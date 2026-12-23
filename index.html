@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8 + Talo v10</title>
+  <title>Relic Hunter — v2.8.10</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #182219; color: #e2e8f0; user-select: none; }
@@ -185,6 +185,11 @@
     .skill-stat-tile { background: #0d1410; border: 1px solid #334133; border-radius: 8px; padding: 8px 10px; }
     .skill-stat-tile span { display: block; font-size: 0.63rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
     .skill-stat-tile b { font-size: 0.88rem; color: #fef08a; }
+    #update-backdrop { position: fixed; inset: 0; background: rgba(5, 10, 8, 0.88); display: none; align-items: center; justify-content: center; z-index: 280; backdrop-filter: blur(5px); pointer-events: auto; }
+    #update-box { width: min(420px, 92vw); background: #131c16; border: 2px solid #38bdf8; border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 20px 55px rgba(0,0,0,0.85); }
+    #update-box h3 { color: #38bdf8; font-size: 1.08rem; letter-spacing: 0.8px; margin-bottom: 6px; }
+    #update-ver-pill { display: inline-block; background: rgba(56,189,248,0.16); border: 1px solid #38bdf8; color: #bae6fd; font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 10px; }
+    #update-notes { background: #0d1410; border: 1px solid #2b3a2e; border-radius: 8px; padding: 10px; font-size: 0.8rem; color: #e2e8f0; line-height: 1.45; margin-bottom: 14px; text-align: left; }
     #toast { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 18, 0.94); border: 1px solid #d4af37; color: #fef08a; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 220; text-align: center; max-width: 90vw; }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
@@ -196,7 +201,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">Full-screen fireworks discovery announcements + mailbox awards for top-tier graded relics &amp; complete gear/detector/coil/bag stats in Skills.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.10 · Auto-Update enabled via GitHub Pages, fireworks discoveries, mailbox awards &amp; full gear stats.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
@@ -425,6 +430,19 @@
     </div>
   </div>
 
+  <div id="update-backdrop">
+    <div id="update-box">
+      <h3>🚀 UPDATE AVAILABLE</h3>
+      <div id="update-ver-pill">v2.8.10 → v2.8.11</div>
+      <div id="update-notes">A newer version of Relic Hunter is ready.</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="hdr-btn" type="button" onclick="closeUpdateModal()">Later</button>
+        <button class="action-btn blue" type="button" onclick="exportSaveJSON()">Export Save</button>
+        <button class="action-btn green" type="button" id="update-now-btn" onclick="applyGameUpdate()">Update Now</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // --- ONE-TIME FORCED RESET: USERNAME, EMAIL & LEADERBOARD CACHE (v5) ---
     const WIPE_V8_FLAG = 'rh_wipe_v28_talo_v8_done';
@@ -446,6 +464,9 @@
     }
 
     // --- CONFIG & CONSTANTS ---
+    const GAME_VERSION = '2.8.10';
+    const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
+    const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
     const SUBMITTED_UIDS_KEY = 'rh_submitted_uids';
     const TALO_BASE_URL = 'https://api.trytalo.com';
@@ -764,6 +785,64 @@
       { id:'home_cabin', name:'Home Cabin (Walkable)', country:'USA', reqLvl:1, reqRep:0, isHome:true, groundColor:0x4a3525, skyColor:0x222629, desc:'Storage Chest, Bed & Door.', loot:[] }
     ];
     let currentRegion = regions[0];
+
+    // --- AUTO-UPDATE SEQUENCE (GITHUB PAGES version.json) ---
+    let pendingUpdateInfo = null;
+    function compareSemver(a, b) {
+      const pa = String(a || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        const na = pa[i] || 0, nb = pb[i] || 0;
+        if (na > nb) return 1;
+        if (na < nb) return -1;
+      }
+      return 0;
+    }
+    async function checkForGameUpdate(manual = false) {
+      try {
+        const res = await fetch(`${UPDATE_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          if (manual) showToast(`Update check failed (HTTP ${res.status}).`);
+          return;
+        }
+        const data = await res.json();
+        const remoteVer = String(data.version || '').trim();
+        if (remoteVer && compareSemver(remoteVer, GAME_VERSION) > 0) {
+          pendingUpdateInfo = {
+            version: remoteVer,
+            url: data.url || UPDATE_FALLBACK_URL,
+            notes: data.notes || 'New improvements and bug fixes are ready.'
+          };
+          document.getElementById('update-ver-pill').textContent = `v${GAME_VERSION} → v${remoteVer}`;
+          document.getElementById('update-notes').textContent = pendingUpdateInfo.notes;
+          const isHosted = location.protocol.startsWith('http') && location.hostname.includes('github.io');
+          document.getElementById('update-now-btn').textContent = isHosted ? 'Update & Reload' : 'Download Update';
+          document.getElementById('update-backdrop').style.display = 'flex';
+        } else if (manual) {
+          showToast(`You're up to date! (v${GAME_VERSION})`);
+        }
+      } catch (err) {
+        if (manual) showToast('Could not reach GitHub for updates.');
+      }
+    }
+    function closeUpdateModal() {
+      document.getElementById('update-backdrop').style.display = 'none';
+    }
+    function applyGameUpdate() {
+      saveGame();
+      const targetUrl = (pendingUpdateInfo && pendingUpdateInfo.url) || UPDATE_FALLBACK_URL;
+      const isHosted = location.protocol.startsWith('http') && location.hostname.includes('github.io');
+      if (isHosted) {
+        const verTag = encodeURIComponent((pendingUpdateInfo && pendingUpdateInfo.version) || Date.now());
+        location.replace(`${location.origin}${location.pathname}?v=${verTag}&t=${Date.now()}`);
+      } else {
+        window.open(targetUrl, '_blank');
+        closeUpdateModal();
+      }
+    }
+    // Run automatic startup check shortly after page load
+    window.addEventListener('load', () => { setTimeout(() => checkForGameUpdate(false), 1200); });
 
     // --- UTILITIES ---
     function loadKeybinds(){try{const s=JSON.parse(localStorage.getItem(KEYBINDS_KEY));if(s&&typeof s==='object')keybinds={...DEFAULT_KEYBINDS,...s};}catch(e){}}
@@ -3283,6 +3362,7 @@
       if(activeTab==='character'){title.textContent='EQUIPMENT SLOTS';const g=document.createElement('div');g.className='equip-grid';[['hat','Hat'],['eyewear','Eyewear'],['neck','Neck'],['gloves','Gloves'],['boots','Boots']].forEach(([k,l])=>{const w=ownedWearables.find(x=>x.uid===equippedWearables[k]);const el=document.createElement('div');el.className='equip-slot'+(w?' filled':'');el.innerHTML=`<div><div class="slot-lbl">${l}</div><div class="slot-val">${w?`${w.icon} ${w.name}`:'Empty'}</div></div><button class="tiny-btn" onclick="openTab('wearables')">${w?'Swap':'Equip'}</button>`;g.appendChild(el);});body.appendChild(g);return;}
       if(activeTab==='settings'){
         title.textContent='SETTINGS — ACCOUNT, TALO, AUDIO & SENSITIVITY';
+        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Connection &amp; Identify Status</h4><p>Board: <b>${taloLeaderboardName}</b> · Alias ID: <b>${taloAliasId || 'None'}</b> · Player ID: <b>${taloPlayerId || 'Not identified yet'}</b></p></div><button class="action-btn blue" type="button" onclick="identifyTaloPlayer(playerProfile.name).then(r=>{showToast(r.ok?'Identified with Talo!':r.message);renderActiveTab();})">Re-Identify</button></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Username Change (One-Time Free)</h4><p>${freeNameChangesLeft>0?'1 free change available.':'Already used.'} Current: <b>${playerProfile.name}</b></p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="settings-name-input" value="${playerProfile.name}" maxlength="16" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" ${freeNameChangesLeft<=0?'disabled':''} /><button class="action-btn gold" type="button" ${freeNameChangesLeft<=0?'disabled':''} onclick="applyFreeNameChange()">Apply Name</button></div></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Leaderboard Internal Name</h4><p>Matches the internal name/slug in your Talo dashboard.</p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="talo-board-input" value="${taloLeaderboardName}" placeholder="relic-hunter" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" /><button class="action-btn blue" type="button" onclick="saveTaloBoardName()">Save Board</button></div></div></div>`;
