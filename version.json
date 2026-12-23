@@ -1,5 +1,5 @@
 {
-  "version": "2.8.11",
+  "version": "2.8.12",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Replaced grading MIDI tones with Bart Simpson quotes and fixed the grading countdown timer."
+  "notes": "Added installable fullscreen PWA support and offline play."
 }
