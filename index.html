@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.10</title>
+  <title>Relic Hunter — v2.8.11</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #182219; color: #e2e8f0; user-select: none; }
@@ -201,7 +201,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.10 · Auto-Update enabled via GitHub Pages, fireworks discoveries, mailbox awards &amp; full gear stats.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.11 · Bart Simpson grading voice lines, fixed grading countdown timer &amp; GitHub Pages Auto-Update.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
@@ -464,7 +464,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.10';
+    const GAME_VERSION = '2.8.11';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3048,9 +3048,86 @@
     function finishWashReveal(){if(!washTargetRef)return;const{item:it}=washTargetRef,bp=getBagPerkTotals(),luck=getEffSkill('luck')+(bp.itemRarityPct+bp.digLuckPct)*0.08,rar=rollRarity(luck,0);it.cleaned=true;it.rarity=rar.id;const bv=it.baseValue||it.finalValue;it.finalValue=Math.round((it.scratched?bv*0.45:bv)*rar.mult*(luck>=5&&it.isRelic?1.15:1.0));if(!it.uid)it.uid=generateUniqueItemId();it.desc=generateDetailedDescription(it,it.region||currentRegion.name,it.depth||4,it.traits||generateVisualTraits(it),it.foundAt,it.uid);playDigSound(false);closeWashModal();saveGame();renderActiveTab();showToast(`Revealed: [${rar.label}] ${it.name}!`);}
 
     let jingleTimerId=null,pendingGradeJob=null,gradeIntervalId=null;
-    function startGradingJingle(){stopGradingJingle();if(!audioCtx||soundMuted)return;const scale=[261.63,293.66,329.63,392,440,523.25,587.33];jingleTimerId=setInterval(()=>{if(!audioCtx||soundMuted||!pendingGradeJob||pendingGradeJob.ready){stopGradingJingle();return;}const f=scale[Math.floor(Math.random()*scale.length)],o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(f,audioCtx.currentTime);g.gain.setValueAtTime(0.06*masterVolume*sfxVolume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.28);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.3);},320);}
-    function stopGradingJingle(){if(jingleTimerId){clearInterval(jingleTimerId);jingleTimerId=null;}}
-    function startGradingJob(cId,idx){const c=containers.find(x=>x.id===cId),it=c&&c.items[idx];if(!it||isTrashItem(it)||it.cleaned===false||it.grade)return;const fee=calcGradeFee(it)+(sealOnGrade?12:0);if(cash<fee){showToast(`Need $${fee}.`);return;}cash-=fee;updateHudStats();const rar=rarityMeta(it.rarity),totalMs=(rar.gradeSec||4)*1000,started=performance.now();pendingGradeJob={cId,idx,seal:sealOnGrade,totalMs,started,ready:false};document.getElementById('grade-anim-title').textContent=`GRADING: ${it.name}`;document.getElementById('grade-prog-fill').style.width='0%';document.getElementById('parcel-mover').style.left='10%';document.getElementById('grade-done-btn').disabled=true;document.getElementById('grade-backdrop').style.display='flex';startGradingJingle();clearInterval(gradeIntervalId);gradeIntervalId=setInterval(()=>{const el=performance.now()-pendingGradeJob.started,pct=Math.min(1,el/pendingGradeJob.totalMs);document.getElementById('grade-prog-fill').style.width=`${Math.round(pct*100)}%`;document.getElementById('parcel-mover').style.left=`${10+pct*72}%`;if(pct>=1){clearInterval(gradeIntervalId);stopGradingJingle();pendingGradeJob.ready=true;playDigSound(false);document.getElementById('grade-done-btn').disabled=false;document.getElementById('grade-done-btn').textContent='Open Returned Grade';}},100);}
+    const BART_PHRASES = [
+      "Eat my shorts!",
+      "Ay, caramba!",
+      "Don't have a cow, man!",
+      "I didn't do it!",
+      "Cowabunga!",
+      "Whoa, mama!",
+      "Get bent!",
+      "Nobody saw me do it, you can't prove anything!",
+      "I'm Bart Simpson, who the heck are you?",
+      "Ay, caramba! Hurry up already!"
+    ];
+    let lastBartIdx = -1;
+    function speakBartPhrase(){
+      if(!pendingGradeJob||pendingGradeJob.ready){stopGradingJingle();return;}
+      let idx = Math.floor(Math.random()*BART_PHRASES.length);
+      if(idx===lastBartIdx) idx=(idx+1)%BART_PHRASES.length;
+      lastBartIdx=idx;
+      const line = BART_PHRASES[idx];
+      const subEl = document.getElementById('grade-anim-sub');
+      if(subEl) subEl.textContent = `Bart: "${line}"`;
+      if(soundMuted || typeof window.speechSynthesis === 'undefined') return;
+      try {
+        if(window.speechSynthesis.speaking) return;
+        const u = new SpeechSynthesisUtterance(line);
+        u.pitch = 1.48;
+        u.rate = 1.12;
+        u.volume = Math.max(0, Math.min(1, masterVolume * sfxVolume));
+        window.speechSynthesis.speak(u);
+      } catch(e){}
+    }
+    function startGradingJingle(){
+      stopGradingJingle();
+      speakBartPhrase();
+      jingleTimerId = setInterval(() => {
+        if(!pendingGradeJob || pendingGradeJob.ready){ stopGradingJingle(); return; }
+        speakBartPhrase();
+      }, 2100);
+    }
+    function stopGradingJingle(){
+      if(jingleTimerId){ clearInterval(jingleTimerId); jingleTimerId=null; }
+      try { if(typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel(); } catch(e){}
+    }
+    function startGradingJob(cId,idx){
+      const c=containers.find(x=>x.id===cId),it=c&&c.items[idx];
+      if(!it||isTrashItem(it)||it.cleaned===false||it.grade)return;
+      const fee=calcGradeFee(it)+(sealOnGrade?12:0);
+      if(cash<fee){showToast(`Need $${fee}.`);return;}
+      cash-=fee;updateHudStats();
+      const rar=rarityMeta(it.rarity),totalMs=(rar.gradeSec||4)*1000,started=performance.now();
+      pendingGradeJob={cId,idx,seal:sealOnGrade,totalMs,started,ready:false};
+      document.getElementById('grade-anim-title').textContent=`GRADING: ${it.name}`;
+      document.getElementById('grade-prog-fill').style.width='0%';
+      document.getElementById('parcel-mover').style.left='10%';
+      document.getElementById('grade-timer-txt').textContent=`Est. ${(totalMs/1000).toFixed(1)}s remaining…`;
+      const doneBtn=document.getElementById('grade-done-btn');
+      doneBtn.disabled=true;
+      doneBtn.textContent='Grading in progress…';
+      document.getElementById('grade-backdrop').style.display='flex';
+      startGradingJingle();
+      clearInterval(gradeIntervalId);
+      gradeIntervalId=setInterval(()=>{
+        if(!pendingGradeJob){clearInterval(gradeIntervalId);return;}
+        const el=performance.now()-pendingGradeJob.started;
+        const pct=Math.min(1,el/pendingGradeJob.totalMs);
+        const remSec=Math.max(0,(pendingGradeJob.totalMs-el)/1000);
+        document.getElementById('grade-prog-fill').style.width=`${Math.round(pct*100)}%`;
+        document.getElementById('parcel-mover').style.left=`${10+pct*72}%`;
+        document.getElementById('grade-timer-txt').textContent = remSec > 0 ? `Est. ${remSec.toFixed(1)}s remaining…` : 'Grade Ready! Open to reveal.';
+        if(pct>=1){
+          clearInterval(gradeIntervalId);
+          stopGradingJingle();
+          pendingGradeJob.ready=true;
+          playDigSound(false);
+          document.getElementById('grade-anim-sub').textContent='Returned from Grading Lab!';
+          doneBtn.disabled=false;
+          doneBtn.textContent='Open Returned Grade';
+        }
+      },100);
+    }
     let fwAnimId=null, fwRockets=[], fwSparks=[], fwLastLaunch=0;
     function playCelebrationFanfare(){
       if(!audioCtx||soundMuted)return;
