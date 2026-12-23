@@ -1,0 +1,25 @@
+{
+  "name": "Relic Hunter",
+  "short_name": "Relic Hunter",
+  "description": "3D Metal-Detecting & Relic Hunting Adventure",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#182219",
+  "theme_color": "#182219",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
