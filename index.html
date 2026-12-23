@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.12</title>
+  <title>Relic Hunter — v2.8.13</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -208,7 +208,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.12 · Installable Fullscreen PWA with offline play, Bart grading lines &amp; GitHub Pages Auto-Update.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.13 · Upgraded Bart Simpson voice tuning &amp; cadence, PWA offline play &amp; GitHub Pages Auto-Update.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
@@ -472,7 +472,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.12';
+    const GAME_VERSION = '2.8.13';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3087,32 +3087,67 @@
 
     let jingleTimerId=null,pendingGradeJob=null,gradeIntervalId=null;
     const BART_PHRASES = [
-      "Eat my shorts!",
-      "Ay, caramba!",
-      "Don't have a cow, man!",
-      "I didn't do it!",
-      "Cowabunga!",
-      "Whoa, mama!",
-      "Get bent!",
-      "Nobody saw me do it, you can't prove anything!",
-      "I'm Bart Simpson, who the heck are you?",
-      "Ay, caramba! Hurry up already!"
+      { display: "Eat my shorts!", say: "Eat, my shorts!", pitch: 1.58, rate: 1.18 },
+      { display: "Ay, caramba!", say: "Eye, ca-ramba!", pitch: 1.66, rate: 1.24 },
+      { display: "Don't have a cow, man!", say: "Don't have a cow, man!", pitch: 1.50, rate: 1.16 },
+      { display: "I didn't do it!", say: "I didn't do it!", pitch: 1.62, rate: 1.22 },
+      { display: "Cowabunga!", say: "Cow-a-bunga!", pitch: 1.68, rate: 1.25 },
+      { display: "Whoa, mama!", say: "Whoa, mama!", pitch: 1.54, rate: 1.12 },
+      { display: "Get bent!", say: "Get bent!", pitch: 1.46, rate: 1.22 },
+      { display: "Nobody saw me do it, you can't prove anything!", say: "Nobody saw me do it, you can't prove anything!", pitch: 1.56, rate: 1.26 },
+      { display: "I'm Bart Simpson, who the heck are you?", say: "I'm Bart Simpson! Who the heck are you?", pitch: 1.55, rate: 1.18 },
+      { display: "Ay, caramba! Hurry up already!", say: "Eye ca-ramba! Hurry up already!", pitch: 1.64, rate: 1.24 }
     ];
-    let lastBartIdx = -1;
-    function speakBartPhrase(){
-      if(!pendingGradeJob||pendingGradeJob.ready){stopGradingJingle();return;}
+    let lastBartIdx = -1, cachedBartVoice = null;
+    function pickBartVoice(){
+      if(typeof window.speechSynthesis === 'undefined') return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if(!voices.length) return cachedBartVoice;
+      // Prefer youthful/energetic US English voices (Bart is voiced by Nancy Cartwright, so a bright en-US female/alto voice pitched up sounds closest)
+      const enUS = voices.filter(v => /^en[-_]US/i.test(v.lang));
+      const pool = enUS.length ? enUS : voices.filter(v => /^en/i.test(v.lang));
+      const preferred = [
+        /google us english/i,
+        /samantha|aria|jenny|zira|ava|allison|susan|tessa/i,
+        /en-us-x-sfg|en-us-x-iob|en-us-x-tpf|en-us-x-tpc/i,
+        /female|girl|kid|child/i
+      ];
+      for(const rx of preferred){
+        const hit = pool.find(v => rx.test(v.name));
+        if(hit){ cachedBartVoice = hit; return hit; }
+      }
+      cachedBartVoice = pool[0] || voices[0] || null;
+      return cachedBartVoice;
+    }
+    if(typeof window.speechSynthesis !== 'undefined'){
+      pickBartVoice();
+      if('onvoiceschanged' in window.speechSynthesis){
+        window.speechSynthesis.onvoiceschanged = () => pickBartVoice();
+      }
+    }
+    function speakBartPhrase(forceTest=false){
+      if(!forceTest && (!pendingGradeJob||pendingGradeJob.ready)){stopGradingJingle();return;}
       let idx = Math.floor(Math.random()*BART_PHRASES.length);
       if(idx===lastBartIdx) idx=(idx+1)%BART_PHRASES.length;
       lastBartIdx=idx;
-      const line = BART_PHRASES[idx];
-      const subEl = document.getElementById('grade-anim-sub');
-      if(subEl) subEl.textContent = `Bart: "${line}"`;
+      const entry = BART_PHRASES[idx];
+      if(!forceTest){
+        const subEl = document.getElementById('grade-anim-sub');
+        if(subEl) subEl.textContent = `Bart: "${entry.display}"`;
+      } else {
+        showToast(`Bart: "${entry.display}"`);
+      }
       if(soundMuted || typeof window.speechSynthesis === 'undefined') return;
       try {
-        if(window.speechSynthesis.speaking) return;
-        const u = new SpeechSynthesisUtterance(line);
-        u.pitch = 1.48;
-        u.rate = 1.12;
+        if(!forceTest && window.speechSynthesis.speaking) return;
+        if(forceTest) window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(entry.say);
+        const v = pickBartVoice();
+        if(v) u.voice = v;
+        u.lang = 'en-US';
+        // Slight per-utterance jitter keeps it sounding lively and bratty rather than robotic
+        u.pitch = Math.min(2.0, Math.max(1.2, entry.pitch + (Math.random()-0.5)*0.12));
+        u.rate = Math.min(1.5, Math.max(0.95, entry.rate + (Math.random()-0.5)*0.08));
         u.volume = Math.max(0, Math.min(1, masterVolume * sfxVolume));
         window.speechSynthesis.speak(u);
       } catch(e){}
@@ -3477,7 +3512,7 @@
       if(activeTab==='character'){title.textContent='EQUIPMENT SLOTS';const g=document.createElement('div');g.className='equip-grid';[['hat','Hat'],['eyewear','Eyewear'],['neck','Neck'],['gloves','Gloves'],['boots','Boots']].forEach(([k,l])=>{const w=ownedWearables.find(x=>x.uid===equippedWearables[k]);const el=document.createElement('div');el.className='equip-slot'+(w?' filled':'');el.innerHTML=`<div><div class="slot-lbl">${l}</div><div class="slot-val">${w?`${w.icon} ${w.name}`:'Empty'}</div></div><button class="tiny-btn" onclick="openTab('wearables')">${w?'Swap':'Equip'}</button>`;g.appendChild(el);});body.appendChild(g);return;}
       if(activeTab==='settings'){
         title.textContent='SETTINGS — ACCOUNT, TALO, AUDIO & SENSITIVITY';
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div>`;
+        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="speakBartPhrase(true)">Test Bart Voice</button><button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Connection &amp; Identify Status</h4><p>Board: <b>${taloLeaderboardName}</b> · Alias ID: <b>${taloAliasId || 'None'}</b> · Player ID: <b>${taloPlayerId || 'Not identified yet'}</b></p></div><button class="action-btn blue" type="button" onclick="identifyTaloPlayer(playerProfile.name).then(r=>{showToast(r.ok?'Identified with Talo!':r.message);renderActiveTab();})">Re-Identify</button></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Username Change (One-Time Free)</h4><p>${freeNameChangesLeft>0?'1 free change available.':'Already used.'} Current: <b>${playerProfile.name}</b></p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="settings-name-input" value="${playerProfile.name}" maxlength="16" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" ${freeNameChangesLeft<=0?'disabled':''} /><button class="action-btn gold" type="button" ${freeNameChangesLeft<=0?'disabled':''} onclick="applyFreeNameChange()">Apply Name</button></div></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Leaderboard Internal Name</h4><p>Matches the internal name/slug in your Talo dashboard.</p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="talo-board-input" value="${taloLeaderboardName}" placeholder="relic-hunter" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" /><button class="action-btn blue" type="button" onclick="saveTaloBoardName()">Save Board</button></div></div></div>`;
