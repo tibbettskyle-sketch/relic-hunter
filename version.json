@@ -1,5 +1,5 @@
 {
-  "version": "2.8.12",
+  "version": "2.8.13",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Added installable fullscreen PWA support and offline play."
+  "notes": "Upgraded Bart Simpson grading voice tuning and added a Test Bart Voice button in Settings."
 }
