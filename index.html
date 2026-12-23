@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.14</title>
+  <title>Relic Hunter — v2.8.15</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -208,7 +208,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.14 · Death Metal grading riffs + drums, radiating pulsing shimmer ambience, precious metal purity stamps &amp; unique 2D/3D intricate item details.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.15 · Hardcore electric guitar death metal grading riffs, ring-free radiating light + grade sparkles, flush die-stamped purity marks &amp; bespoke 2D/3D artisanal item designs.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
@@ -472,7 +472,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.14';
+    const GAME_VERSION = '2.8.15';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1036,46 +1036,27 @@
         purityStamp = pList[Math.floor(rand() * pList.length)];
       }
 
-      // Unique intricate procedural details synced across 2D & 3D 360° views
-      const ENGRAVING_STYLES = ['filigree', 'rope-twist', 'beaded', 'chevron', 'sunray'];
-      const MAKER_MARKS = ['★', '♦', '⚓', '⚜', '☀', '☾'];
-      const engravingStyle = ENGRAVING_STYLES[Math.floor(rand() * ENGRAVING_STYLES.length)];
-      const makerMark = MAKER_MARKS[Math.floor(rand() * MAKER_MARKS.length)];
-      const patinaPalette = item.metal === 'copper' ? ['#2d6a4f','#1b4332','#5c3a21']
-        : (item.metal === 'gold' ? ['#78350f','#92400e','#573b10']
-        : (item.metal === 'silver' ? ['#334155','#475569','#1e293b'] : ['#451a03','#334155','#57534e']));
-      const patinaColor = patinaPalette[Math.floor(rand() * patinaPalette.length)];
-      const patinaCount = 4 + Math.floor(rand() * 5);
-      const patinaSpots = [];
-      for (let i = 0; i < patinaCount; i++) {
-        patinaSpots.push({
-          x: (rand() - 0.5) * 0.72,
-          y: (rand() - 0.5) * 0.72,
-          r: 0.05 + rand() * 0.09
-        });
-      }
-      const nickCount = 1 + Math.floor(rand() * 3);
-      const edgeNicks = [];
-      for (let i = 0; i < nickCount; i++) {
-        edgeNicks.push({
-          angle: rand() * Math.PI * 2,
-          size: 0.05 + rand() * 0.06
-        });
-      }
-      const scratchCount = 2 + Math.floor(rand() * 3);
-      const microScratches = [];
-      for (let i = 0; i < scratchCount; i++) {
-        const ax = (rand() - 0.5) * 0.56, ay = (rand() - 0.5) * 0.56;
-        const ang = rand() * Math.PI * 2, len = 0.14 + rand() * 0.22;
-        microScratches.push({ x1: ax, y1: ay, x2: ax + Math.cos(ang)*len, y2: ay + Math.sin(ang)*len });
-      }
-      const dimpleCount = 3 + Math.floor(rand() * 4);
-      const hammerDimples = [];
-      for (let i = 0; i < dimpleCount; i++) {
-        hammerDimples.push({ x: (rand() - 0.5) * 0.62, y: (rand() - 0.5) * 0.62, r: 0.03 + rand() * 0.035 });
-      }
-      const stampSide = rand() < 0.5 ? 1 : -1;
-      const details = { engravingStyle, makerMark, patinaColor, patinaSpots, edgeNicks, microScratches, hammerDimples, stampSide };
+      // Unique artisanal design details (crafted motifs, inlays & finishes — NOT wear/tear) synced across 2D & 3D
+      const BORDER_STYLES = ['milgrain', 'rope', 'sunburst', 'laurel', 'filigree', 'meander'];
+      const ACCENT_STYLES = ['twin_gems', 'enamel_inlay', 'scroll_crest', 'star_floret', 'fluted_ribs', 'crown_beads'];
+      const FINISH_STYLES = ['mirror-proof', 'satin-brushed', 'antique-relief', 'fluted-gilt'];
+      const ENAMEL_PALETTE = [
+        { name:'cobalt', hex:'#1d4ed8' },
+        { name:'crimson', hex:'#991b1b' },
+        { name:'emerald', hex:'#047857' },
+        { name:'amethyst', hex:'#6d28d9' },
+        { name:'obsidian', hex:'#0f172a' },
+        { name:'turquoise', hex:'#0e7490' }
+      ];
+      const borderStyle = BORDER_STYLES[Math.floor(rand() * BORDER_STYLES.length)];
+      const accentStyle = ACCENT_STYLES[Math.floor(rand() * ACCENT_STYLES.length)];
+      const finishStyle = FINISH_STYLES[Math.floor(rand() * FINISH_STYLES.length)];
+      const enamel = ENAMEL_PALETTE[Math.floor(rand() * ENAMEL_PALETTE.length)];
+      const secMetalChoices = ['gold', 'silver', 'copper'].filter(m => m !== item.metal);
+      const secondaryMetal = secMetalChoices[Math.floor(rand() * secMetalChoices.length)] || 'gold';
+      const motifCount = [6, 8, 10, 12][Math.floor(rand() * 4)];
+      const stampPos = rand() < 0.5 ? 1 : -1;
+      const details = { borderStyle, accentStyle, finishStyle, enamel, secondaryMetal, motifCount, stampPos };
 
       return {
         seed, gem, prefix, patinaNote, soilNote, serial, procEra, procMotif, procCountry,
@@ -1092,15 +1073,15 @@
     function buildDetailSuffix(item, t) {
       if (!t || item.isCache || item.isLocked || isTrashItem(item)) return '';
       const parts = [];
-      if (t.purityStamp) parts.push(`Hallmarked "${t.purityStamp}"`);
+      if (t.purityStamp) parts.push(`die-stamped "${t.purityStamp}"`);
       if (t.details) {
-        parts.push(`${t.details.engravingStyle} detailing`);
-        parts.push(`maker's punch ${t.details.makerMark}`);
-        if (t.details.edgeNicks && t.details.edgeNicks.length) {
-          parts.push(`${t.details.edgeNicks.length} distinct rim nick${t.details.edgeNicks.length>1?'s':''}`);
-        }
+        const d = t.details;
+        const accLabel = (d.accentStyle || 'scroll_crest').replace(/_/g, ' ');
+        parts.push(`${d.borderStyle} border`);
+        parts.push(`${d.enamel ? d.enamel.name + ' ' : ''}${accLabel}`);
+        parts.push(`${d.finishStyle} finish`);
       }
-      return parts.length ? ` Unique marks: ${parts.join(', ')}.` : '';
+      return parts.length ? ` Crafted design: ${parts.join(', ')}.` : '';
     }
     function generateDetailedDescription(item, regionName, depth, traits, foundAt, uid){
       const t = traits || generateVisualTraits(item);
@@ -2429,6 +2410,10 @@
           ctx.font='bold 18px serif'; ctx.fillText(traits.year,0,78);
         }
       }
+      if (traits.details) drawCraftedCoinBorder(ctx, traits.details, hi, sh, base);
+      if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver') && isReverse) {
+        drawIncuseStamp2D(ctx, traits.purityStamp, 0, 102, 16, pal);
+      }
       ctx.restore();
     }
     function drawTokenFaceCanvas(ctx, item, traits, isReverse){
@@ -2460,6 +2445,10 @@
         else{for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2-Math.PI/2,rr=i%2===0?20:9;if(i===0)ctx.moveTo(Math.cos(a)*rr,12+Math.sin(a)*rr);else ctx.lineTo(Math.cos(a)*rr,12+Math.sin(a)*rr);}ctx.closePath();}
         ctx.fill(); ctx.stroke();
       }
+      if (traits.details) drawCraftedCoinBorder(ctx, traits.details, hi, sh, base);
+      if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver') && isReverse) {
+        drawIncuseStamp2D(ctx, traits.purityStamp, 0, 103, 15, pal);
+      }
       ctx.restore();
     }
     function buildOpaqueCoinTexture(item,isReverse=false){
@@ -2470,210 +2459,315 @@
       const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; return tex;
     }
 
-    // --- PROCEDURAL INTRICATE DETAILS & PRECIOUS METAL PURITY HALLMARKS (2D + 3D SYNCED) ---
-    function createPurityPlaqueTexture(stampText, metal) {
-      const pal = getMetalPalette(metal);
-      const c = document.createElement('canvas'); c.width = 192; c.height = 80;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = pal.sh; ctx.fillRect(0, 0, 192, 80);
-      ctx.fillStyle = pal.base; ctx.fillRect(6, 6, 180, 68);
-      ctx.strokeStyle = pal.hi; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 172, 60);
-      ctx.strokeStyle = pal.sh; ctx.lineWidth = 3; ctx.strokeRect(14, 14, 164, 52);
-      ctx.fillStyle = '#0f172a'; ctx.font = '900 40px "Courier New", monospace';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(stampText, 97, 43);
+    // --- ARTISANAL 2D/3D ITEM DESIGN DETAILS & FLUSH DIE-STAMPED PURITY MARKS ---
+    function drawIncuseStamp2D(ctx, text, x, y, fontSize, pal) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = `900 ${fontSize}px "Courier New", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      // Crisp bright catchlight on bottom-right edge (simulates recessed die-struck metal)
       ctx.fillStyle = pal.hi;
-      ctx.fillText(stampText, 95, 41);
+      ctx.globalAlpha = 0.65;
+      ctx.fillText(text, x + 0.9, y + 0.9);
+      // Deep shadowed recessed letterform struck directly into the metal
+      ctx.fillStyle = pal.sh;
+      ctx.globalAlpha = 0.92;
+      ctx.fillText(text, x, y);
+      ctx.fillStyle = '#090d12';
+      ctx.globalAlpha = 0.45;
+      ctx.fillText(text, x - 0.35, y - 0.35);
+      ctx.restore();
+    }
+    function createFlushStampTexture(stampText, metal) {
+      const pal = getMetalPalette(metal);
+      const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 96);
+      // Pure transparent background — only the die-stamped recessed lettering renders on the metal!
+      ctx.font = '900 54px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.hi;
+      ctx.globalAlpha = 0.72;
+      ctx.fillText(stampText, 130, 50);
+      ctx.fillStyle = pal.sh;
+      ctx.globalAlpha = 0.95;
+      ctx.fillText(stampText, 128, 48);
+      ctx.fillStyle = '#05080c';
+      ctx.globalAlpha = 0.55;
+      ctx.fillText(stampText, 127, 47);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
-    function createMakerMarkTexture(symbol, metal) {
-      const pal = getMetalPalette(metal);
-      const c = document.createElement('canvas'); c.width = 96; c.height = 96;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = pal.base; ctx.fillRect(0, 0, 96, 96);
-      ctx.strokeStyle = pal.sh; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(48, 48, 42, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = pal.sh; ctx.font = 'bold 52px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(symbol, 49, 51);
-      ctx.fillStyle = pal.hi; ctx.fillText(symbol, 47, 49);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+    function drawCraftedCoinBorder(ctx, det, hi, sh, base) {
+      if (!det) return;
+      ctx.save();
+      const style = det.borderStyle || 'milgrain';
+      const cnt = det.motifCount || 8;
+      if (style === 'milgrain') {
+        ctx.fillStyle = hi;
+        for (let i = 0; i < 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 116, Math.sin(a) * 116, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (style === 'rope') {
+        ctx.strokeStyle = sh; ctx.lineWidth = 3;
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 112, Math.sin(a) * 112);
+          ctx.lineTo(Math.cos(a + 0.09) * 120, Math.sin(a + 0.09) * 120);
+          ctx.stroke();
+        }
+      } else if (style === 'sunburst') {
+        ctx.strokeStyle = hi; ctx.globalAlpha = 0.55; ctx.lineWidth = 2;
+        for (let i = 0; i < cnt * 2; i++) {
+          const a = (i / (cnt * 2)) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 96, Math.sin(a) * 96);
+          ctx.lineTo(Math.cos(a) * 118, Math.sin(a) * 118);
+          ctx.stroke();
+        }
+      } else if (style === 'meander') {
+        ctx.strokeStyle = sh; ctx.lineWidth = 2.4; ctx.setLineDash([10, 6]);
+        ctx.beginPath(); ctx.arc(0, 0, 114, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 106, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (style === 'filigree') {
+        ctx.strokeStyle = hi; ctx.lineWidth = 2;
+        for (let i = 0; i < cnt; i++) {
+          const a = (i / cnt) * Math.PI * 2;
+          ctx.save(); ctx.rotate(a);
+          ctx.beginPath(); ctx.arc(110, 0, 7, 0, Math.PI * 1.4); ctx.stroke();
+          ctx.restore();
+        }
+      } else if (style === 'laurel') {
+        drawLaurelWreath(ctx, 110, sh);
+      }
+      if (det.accentStyle === 'enamel_inlay' && det.enamel) {
+        ctx.strokeStyle = det.enamel.hex; ctx.globalAlpha = 0.55; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 102, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
     }
     function attachIntricateItemDetails3D(g, item, traits) {
-      if (!traits || item.isCache || item.isLocked) return;
+      if (!traits || item.isCache || item.isLocked || isTrashItem(item)) return;
       const det = traits.details;
       const pal = getMetalPalette(item.metal);
+      const secPal = getMetalPalette((det && det.secondaryMetal) || 'gold');
       const detGrp = new THREE.Group();
       const s = item.shape || 'coin';
-      // Determine Z offset based on item thickness
-      const zFace = (s === 'coin' || s === 'token') ? 0.056 : (s === 'medallion' || s === 'buckle' ? 0.08 : (s === 'ring' ? 0.11 : 0.18));
 
-      // 1. Precious Metal Purity Hallmark Stamp (ONLY for gold & silver)
-      if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver')) {
-        const pTex = createPurityPlaqueTexture(traits.purityStamp, item.metal);
-        const pMat = new THREE.MeshStandardMaterial({ map: pTex, metalness: 0.65, roughness: 0.32 });
-        const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.025), pMat);
-        if (s === 'ring') {
-          plaque.position.set(0, -0.49, 0.06);
-        } else if (s === 'coin' || s === 'token') {
-          plaque.position.set(0, -0.42, -zFace);
-          plaque.rotation.y = Math.PI;
-        } else {
-          plaque.position.set(0.18 * (det ? det.stampSide : 1), -0.34, zFace);
-        }
-        detGrp.add(plaque);
+      // Adjust metallic finish roughness/metalness subtly on existing meshes based on crafted finishStyle
+      if (det && det.finishStyle) {
+        g.traverse(obj => {
+          if (obj.isMesh && obj.material && obj.material.isMeshStandardMaterial && !obj.material.map) {
+            if (det.finishStyle === 'mirror-proof') { obj.material.roughness = Math.min(obj.material.roughness, 0.14); obj.material.metalness = Math.max(obj.material.metalness, 0.88); }
+            else if (det.finishStyle === 'satin-brushed') { obj.material.roughness = Math.max(obj.material.roughness, 0.36); }
+            else if (det.finishStyle === 'antique-relief') { obj.material.roughness = 0.42; }
+          }
+        });
       }
 
       if (det) {
-        // 2. Seeded Patina / Oxidation Patches
-        const patMat = new THREE.MeshStandardMaterial({ color: det.patinaColor, roughness: 0.92, metalness: 0.15, transparent: true, opacity: 0.72 });
-        (det.patinaSpots || []).forEach((pt, idx) => {
-          const spot = new THREE.Mesh(new THREE.CylinderGeometry(pt.r * 0.85, pt.r * 0.95, 0.015, 7), patMat);
-          spot.rotation.x = Math.PI / 2;
-          spot.position.set(pt.x * 0.85, pt.y * 0.85, (idx % 2 === 0 ? 1 : -1) * (zFace + 0.004));
-          detGrp.add(spot);
-        });
+        const trimMat = new THREE.MeshStandardMaterial({ color: secPal.hex, metalness: 0.86, roughness: 0.22 });
+        const enamelMat = new THREE.MeshStandardMaterial({ color: det.enamel ? det.enamel.hex : 0x1d4ed8, metalness: 0.2, roughness: 0.18 });
+        const gemAccentMat = new THREE.MeshStandardMaterial({ color: traits.gem.col, metalness: 0.15, roughness: 0.08 });
+        const cnt = det.motifCount || 8;
 
-        // 3. Seeded Edge Nicks & Battle Wear Notches
-        const nickMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.3 });
-        (det.edgeNicks || []).forEach(nk => {
-          const rad = (s === 'ring') ? 0.5 : 0.56;
-          const notch = new THREE.Mesh(new THREE.BoxGeometry(nk.size * 1.1, nk.size * 0.7, zFace * 1.65), nickMat);
-          notch.position.set(Math.cos(nk.angle) * rad, Math.sin(nk.angle) * rad, 0);
-          notch.rotation.z = nk.angle;
-          detGrp.add(notch);
-        });
-
-        // 4. Seeded Intricate Engraving Accent Studs / Filigree Beads
-        const studMat = new THREE.MeshStandardMaterial({ color: pal.hex, metalness: 0.88, roughness: 0.2 });
-        const studCount = det.engravingStyle === 'beaded' ? 12 : (det.engravingStyle === 'sunray' ? 8 : 6);
-        const studRad = (s === 'ring') ? 0.5 : 0.48;
-        for (let i = 0; i < studCount; i++) {
-          const a = (i / studCount) * Math.PI * 2 + (traits.seed % 7) * 0.12;
-          const stud = new THREE.Mesh(
-            det.engravingStyle === 'chevron' ? new THREE.OctahedronGeometry(0.03, 0) : new THREE.SphereGeometry(0.024, 6, 6),
-            studMat
-          );
-          stud.position.set(Math.cos(a) * studRad, Math.sin(a) * studRad, zFace);
-          detGrp.add(stud);
+        if (s === 'ring') {
+          // Crafted ring architecture: milgrain/rope band trim, twin shoulder stones, or enamel channel inlay
+          if (det.borderStyle === 'milgrain' || det.borderStyle === 'rope') {
+            const beadN = 20;
+            for (let i = 0; i < beadN; i++) {
+              const a = (i / beadN) * Math.PI * 2;
+              const bead = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), trimMat);
+              bead.position.set(Math.cos(a) * 0.50, Math.sin(a) * 0.50, 0.092);
+              detGrp.add(bead);
+              const beadB = bead.clone(); beadB.position.z = -0.092; detGrp.add(beadB);
+            }
+          }
+          if (det.accentStyle === 'twin_gems') {
+            [-0.36, 0.36].forEach(sx => {
+              const gSide = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), gemAccentMat);
+              gSide.position.set(sx, 0.39, 0.04);
+              detGrp.add(gSide);
+            });
+          } else if (det.accentStyle === 'enamel_inlay') {
+            const inlayBand = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.032, 10, 36), enamelMat);
+            inlayBand.position.z = 0.078;
+            detGrp.add(inlayBand);
+          } else if (det.accentStyle === 'scroll_crest' || det.accentStyle === 'crown_beads') {
+            [-0.44, 0.44].forEach(sx => {
+              const sh = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 8, 16, Math.PI), trimMat);
+              sh.position.set(sx, 0.28, 0);
+              sh.rotation.z = sx < 0 ? 0.8 : -0.8;
+              detGrp.add(sh);
+            });
+          }
+        } else if (s === 'medallion' || s === 'brooch' || s === 'buckle') {
+          const zF = s === 'brooch' ? 0.14 : 0.068;
+          const rx = s === 'buckle' ? 0.56 : 0.44;
+          const ry = s === 'buckle' ? 0.36 : 0.44;
+          if (det.accentStyle === 'enamel_inlay') {
+            const eRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.032, 8, 32), enamelMat);
+            if (s === 'buckle') eRing.scale.set(1.25, 0.82, 1);
+            eRing.position.z = zF;
+            detGrp.add(eRing);
+          } else if (det.borderStyle === 'milgrain' || det.borderStyle === 'filigree' || det.accentStyle === 'crown_beads') {
+            for (let i = 0; i < cnt; i++) {
+              const a = (i / cnt) * Math.PI * 2;
+              const orb = new THREE.Mesh(
+                det.borderStyle === 'filigree' ? new THREE.OctahedronGeometry(0.036, 0) : new THREE.SphereGeometry(0.028, 8, 8),
+                i % 2 === 0 ? trimMat : gemAccentMat
+              );
+              orb.position.set(Math.cos(a) * rx, Math.sin(a) * ry, zF);
+              detGrp.add(orb);
+            }
+          } else if (det.borderStyle === 'sunburst' || det.accentStyle === 'star_floret') {
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              const ray = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.022, 0.02), trimMat);
+              ray.position.set(Math.cos(a) * (rx * 0.72), Math.sin(a) * (ry * 0.72), zF);
+              ray.rotation.z = a;
+              detGrp.add(ray);
+            }
+          }
+        } else if (s === 'sword' || s === 'proc_dagger') {
+          // Crafted fuller inlay & pommel/guard filigree collar
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.024, 8, 16), trimMat);
+          if (s === 'sword') { collar.rotation.y = Math.PI / 2; collar.position.set(-0.32, 0, 0); }
+          else { collar.rotation.x = Math.PI / 2; collar.position.set(0, -0.26, 0); }
+          detGrp.add(collar);
+          if (det.accentStyle === 'twin_gems' || det.accentStyle === 'enamel_inlay') {
+            const inlay = new THREE.Mesh(
+              s === 'sword' ? new THREE.BoxGeometry(0.68, 0.03, 0.052) : new THREE.BoxGeometry(0.03, 0.45, 0.048),
+              det.accentStyle === 'enamel_inlay' ? enamelMat : trimMat
+            );
+            if (s === 'sword') inlay.position.set(0.25, 0, 0);
+            else inlay.position.set(0, 0.12, 0);
+            detGrp.add(inlay);
+          }
+        } else if (s !== 'coin' && s !== 'token') {
+          // Crafted ornamental trim ring for procedural relics, pistols, watches, compasses, etc.
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.02, 8, 24), det.accentStyle === 'enamel_inlay' ? enamelMat : trimMat);
+          band.rotation.x = Math.PI / 2;
+          band.position.y = -0.18;
+          detGrp.add(band);
         }
-
-        // 5. Seeded Maker's Punch Mark Relief Disc
-        if (det.makerMark) {
-          const mTex = createMakerMarkTexture(det.makerMark, item.metal);
-          const mkDisc = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.085, 0.085, 0.02, 16),
-            new THREE.MeshStandardMaterial({ map: mTex, metalness: 0.6, roughness: 0.35 })
-          );
-          mkDisc.rotation.x = Math.PI / 2;
-          mkDisc.position.set(-0.26 * det.stampSide, 0.28, zFace + 0.008);
-          detGrp.add(mkDisc);
-        }
-
-        // 6. Micro-scratches / hairline age lines
-        const scrMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.5 });
-        (det.microScratches || []).forEach(sc => {
-          const dx = sc.x2 - sc.x1, dy = sc.y2 - sc.y1, len = Math.hypot(dx, dy);
-          const lineM = new THREE.Mesh(new THREE.BoxGeometry(len * 0.9, 0.01, 0.008), scrMat);
-          lineM.position.set((sc.x1 + sc.x2) * 0.45, (sc.y1 + sc.y2) * 0.45, zFace + 0.01);
-          lineM.rotation.z = Math.atan2(dy, dx);
-          detGrp.add(lineM);
-        });
       }
+
+      // Flush Die-Stamped Purity Hallmark (ONLY for gold & silver; coins/tokens already have it baked into the reverse face!)
+      if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver') && s !== 'coin' && s !== 'token') {
+        const stampTex = createFlushStampTexture(traits.purityStamp, item.metal);
+        const stampMat = new THREE.MeshBasicMaterial({
+          map: stampTex,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          side: THREE.DoubleSide
+        });
+        const stampPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.10), stampMat);
+        if (s === 'ring') {
+          // Stamped flush on the inside lower curve of the ring band
+          stampPlane.position.set(0, -0.405, 0);
+          stampPlane.rotation.x = -Math.PI / 2;
+        } else if (s === 'medallion') {
+          stampPlane.position.set(0, -0.30, -0.062);
+          stampPlane.rotation.y = Math.PI;
+        } else if (s === 'buckle') {
+          stampPlane.position.set(0, -0.22, -0.052);
+          stampPlane.rotation.y = Math.PI;
+        } else if (s === 'brooch') {
+          stampPlane.position.set(0, -0.20, -0.02);
+          stampPlane.rotation.y = Math.PI;
+        } else if (s === 'sword') {
+          stampPlane.position.set(-0.08, 0, 0.026);
+          stampPlane.scale.setScalar(0.85);
+        } else if (s === 'proc_dagger') {
+          stampPlane.position.set(0, -0.12, 0.042);
+          stampPlane.scale.setScalar(0.85);
+        } else {
+          stampPlane.position.set(0, -0.28, 0.22);
+        }
+        detGrp.add(stampPlane);
+      }
+
       g.add(detGrp);
     }
 
     function drawIntricateItemDetails2D(ctx, item, traits) {
-      if (!traits || item.isCache || item.isLocked) return;
+      if (!traits || item.isCache || item.isLocked || isTrashItem(item)) return;
       const det = traits.details;
       const pal = getMetalPalette(item.metal);
+      const secPal = getMetalPalette((det && det.secondaryMetal) || 'gold');
       const s = item.shape || 'coin';
 
-      if (det) {
+      if (det && s !== 'coin' && s !== 'token') {
         ctx.save();
-        // 1. Seeded Patina / Oxidation Spots
-        ctx.fillStyle = det.patinaColor;
-        ctx.globalAlpha = 0.42;
-        (det.patinaSpots || []).forEach(pt => {
-          ctx.beginPath();
-          ctx.arc(pt.x * 78, pt.y * 78, pt.r * 74, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // 2. Seeded Hand-Hammered Dimples
-        ctx.globalAlpha = 0.28;
-        (det.hammerDimples || []).forEach(dm => {
-          ctx.fillStyle = pal.sh;
-          ctx.beginPath(); ctx.arc(dm.x * 74, dm.y * 74, dm.r * 74, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = pal.hi;
-          ctx.beginPath(); ctx.arc(dm.x * 74 - 1.2, dm.y * 74 - 1.2, dm.r * 38, 0, Math.PI * 2); ctx.fill();
-        });
-
-        // 3. Seeded Intricate Engraving Accents (matching 3D stud positions)
-        ctx.globalAlpha = 0.72;
-        const studCount = det.engravingStyle === 'beaded' ? 12 : (det.engravingStyle === 'sunray' ? 8 : 6);
-        const studRad = (s === 'ring') ? 32 : 36;
-        for (let i = 0; i < studCount; i++) {
-          const a = (i / studCount) * Math.PI * 2 + (traits.seed % 7) * 0.12;
-          const sx = Math.cos(a) * studRad, sy = Math.sin(a) * studRad;
-          ctx.fillStyle = pal.hi; ctx.strokeStyle = pal.sh; ctx.lineWidth = 1;
-          ctx.beginPath();
-          if (det.engravingStyle === 'chevron') {
-            ctx.moveTo(sx, sy - 3.2); ctx.lineTo(sx + 3.2, sy); ctx.lineTo(sx, sy + 3.2); ctx.lineTo(sx - 3.2, sy); ctx.closePath();
-          } else {
-            ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+        const cnt = det.motifCount || 8;
+        if (s === 'ring') {
+          if (det.borderStyle === 'milgrain' || det.borderStyle === 'rope') {
+            ctx.fillStyle = secPal.hi;
+            for (let i = 0; i < 18; i++) {
+              const a = (i / 18) * Math.PI * 2;
+              ctx.beginPath(); ctx.arc(Math.cos(a) * 30, 10 + Math.sin(a) * 30, 1.5, 0, Math.PI * 2); ctx.fill();
+            }
           }
-          ctx.fill(); ctx.stroke();
-        }
-
-        // 4. Seeded Edge Nicks
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = '#090d12';
-        (det.edgeNicks || []).forEach(nk => {
-          const rad = (s === 'ring') ? 34 : 43;
-          ctx.save();
-          ctx.translate(Math.cos(nk.angle) * rad, Math.sin(nk.angle) * rad);
-          ctx.rotate(nk.angle);
-          ctx.fillRect(-nk.size * 38, -nk.size * 26, nk.size * 76, nk.size * 52);
-          ctx.restore();
-        });
-
-        // 5. Seeded Micro-Scratches
-        ctx.globalAlpha = 0.45;
-        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.1;
-        (det.microScratches || []).forEach(sc => {
-          ctx.beginPath(); ctx.moveTo(sc.x1 * 76, sc.y1 * 76); ctx.lineTo(sc.x2 * 76, sc.y2 * 76); ctx.stroke();
-        });
-
-        // 6. Seeded Maker's Punch Mark
-        if (det.makerMark) {
-          const mx = -20 * det.stampSide, my = -22;
-          ctx.globalAlpha = 0.88;
-          ctx.fillStyle = pal.base; ctx.strokeStyle = pal.sh; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.arc(mx, my, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = pal.sh; ctx.font = 'bold 11px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(det.makerMark, mx, my + 0.5);
+          if (det.accentStyle === 'twin_gems') {
+            [-20, 20].forEach(gx => {
+              ctx.fillStyle = traits.gem.col; ctx.strokeStyle = pal.sh; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.arc(gx, -14, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            });
+          } else if (det.accentStyle === 'enamel_inlay' && det.enamel) {
+            ctx.strokeStyle = det.enamel.hex; ctx.globalAlpha = 0.72; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 10, 30, 0.3, Math.PI - 0.3); ctx.stroke();
+          }
+        } else if (s === 'medallion' || s === 'brooch' || s === 'buckle') {
+          const rx = s === 'buckle' ? 38 : 31;
+          const ry = s === 'buckle' ? 23 : 31;
+          if (det.accentStyle === 'enamel_inlay' && det.enamel) {
+            ctx.strokeStyle = det.enamel.hex; ctx.globalAlpha = 0.65; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.84, ry * 0.84, 0, 0, Math.PI * 2); ctx.stroke();
+          } else if (det.borderStyle === 'sunburst' || det.accentStyle === 'star_floret') {
+            ctx.strokeStyle = secPal.hi; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.8;
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * rx * 0.5, Math.sin(a) * ry * 0.5);
+              ctx.lineTo(Math.cos(a) * rx * 0.92, Math.sin(a) * ry * 0.92);
+              ctx.stroke();
+            }
+          } else {
+            for (let i = 0; i < cnt; i++) {
+              const a = (i / cnt) * Math.PI * 2;
+              ctx.fillStyle = i % 2 === 0 ? secPal.hi : traits.gem.col;
+              ctx.strokeStyle = pal.sh; ctx.lineWidth = 0.9;
+              ctx.beginPath(); ctx.arc(Math.cos(a) * rx, Math.sin(a) * ry, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+          }
+        } else if (s === 'sword' || s === 'proc_dagger') {
+          ctx.strokeStyle = (det.accentStyle === 'enamel_inlay' && det.enamel) ? det.enamel.hex : secPal.hi;
+          ctx.lineWidth = 2.4; ctx.globalAlpha = 0.8;
+          ctx.beginPath(); ctx.moveTo(-2, -26); ctx.lineTo(-2, 4); ctx.stroke();
         }
         ctx.restore();
       }
 
-      // 7. Precious Metal Purity Hallmark Stamp (ONLY for gold & silver)
+      // Flush Die-Stamped Purity Hallmark directly on the metal (NO placard box!)
       if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver')) {
-        ctx.save();
-        const px = (s === 'ring') ? 0 : (16 * (det ? det.stampSide : 1));
-        const py = (s === 'ring') ? 38 : 28;
-        ctx.fillStyle = pal.sh;
-        ctx.beginPath(); ctx.roundRect(px - 19, py - 8, 38, 16, 3); ctx.fill();
-        ctx.fillStyle = pal.base;
-        ctx.beginPath(); ctx.roundRect(px - 17, py - 6.5, 34, 13, 2); ctx.fill();
-        ctx.strokeStyle = pal.hi; ctx.lineWidth = 1;
-        ctx.strokeRect(px - 16.5, py - 6, 33, 12);
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 10px "Courier New", monospace';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(traits.purityStamp, px, py + 0.5);
-        ctx.restore();
+        if (s === 'coin' || s === 'token') {
+          drawIncuseStamp2D(ctx, traits.purityStamp, 0, 37, 8.5, pal);
+        } else if (s === 'ring') {
+          drawIncuseStamp2D(ctx, traits.purityStamp, 0, 40, 8.5, pal);
+        } else if (s === 'buckle') {
+          drawIncuseStamp2D(ctx, traits.purityStamp, 0, 20, 8.5, pal);
+        } else {
+          drawIncuseStamp2D(ctx, traits.purityStamp, 0, 26, 9, pal);
+        }
       }
     }
 
@@ -3127,19 +3221,70 @@
       ctx.restore();
     }
 
-    // --- PROGRESSIVE RADIATING SHIMMER AMBIENCE ENGINE (POST-CLEAN ONLY, NONE FOR COMMON/DIRTY) ---
+    // --- RADIATING COLORED LIGHT AMBIENCE + GRADE-DEPENDENT SPARKLE ENGINE (RING-FREE) ---
     let inspectRenderer=null,inspectScene=null,inspectCamera=null,inspectMesh=null,inspectAnimId=null,inspectDragging=false,inspectPrev={x:0,y:0},inspectZoomZ=2.6,inspectPinchDist=0;
-    let inspectAmbGroup=null,inspectAmbParticles=null,inspectAmbRings=[],inspectAmbLights=[],inspectAmbPulses=[],inspectAmbCoreGlow=null,inspectAmbTime=0,inspectCurrentItem=null;
+    let inspectAmbGroup=null,inspectAmbGlows=[],inspectAmbLights=[],inspectSparkles=[],inspectAmbTime=0,inspectCurrentItem=null,inspectItemMats=[];
     let ambAudioNodes=[];
     function getItemAmbienceLevel(item){
       if(!item || item.cleaned===false || item.rarity==='dirty' || item.rarity==='common') return 0;
       const map={ uncommon:1, rare:2, epic:3, legendary:4, mythic:5 };
       return map[item.rarity] || 0;
     }
+    function getGradeSparkleLevel(item){
+      if(!item || !item.grade || item.cleaned===false) return 0;
+      // Fair=0, Good=1, Very Fine=2, Extremely Fine=3, Mint=4
+      const map={ Fair:0, Good:1, 'Very Fine':2, 'Extremely Fine':3, Mint:4 };
+      return map[item.grade] || 0;
+    }
     function getAmbienceCardClass(item){
       const lvl=getItemAmbienceLevel(item);
       if(!lvl) return '';
       return ` amb-${item.rarity}`;
+    }
+    function createSoftGlowSpriteTex(colorHexStr){
+      const c=document.createElement('canvas'); c.width=256; c.height=256;
+      const ctx=c.getContext('2d');
+      const g=ctx.createRadialGradient(128,128,4,128,128,124);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.22, colorHexStr);
+      g.addColorStop(0.55, colorHexStr + '55');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,256,256);
+      const tex=new THREE.CanvasTexture(c);
+      tex.colorSpace=THREE.SRGBColorSpace;
+      return tex;
+    }
+    function createStarSparkleTex(colorHexStr){
+      const c=document.createElement('canvas'); c.width=128; c.height=128;
+      const ctx=c.getContext('2d');
+      ctx.translate(64,64);
+      // Soft halo behind star
+      const hg=ctx.createRadialGradient(0,0,2,0,0,46);
+      hg.addColorStop(0,'#ffffff'); hg.addColorStop(0.35, colorHexStr+'aa'); hg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,46,0,Math.PI*2); ctx.fill();
+      // Crisp 4-point diamond star glint
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0,-58); ctx.quadraticCurveTo(4,-4,58,0);
+      ctx.quadraticCurveTo(4,4,0,58); ctx.quadraticCurveTo(-4,4,-58,0);
+      ctx.quadraticCurveTo(-4,-4,0,-58); ctx.closePath(); ctx.fill();
+      const tex=new THREE.CanvasTexture(c);
+      tex.colorSpace=THREE.SRGBColorSpace;
+      return tex;
+    }
+    function draw4PointSparkle2D(ctx, x, y, size, color, alpha){
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      const hg=ctx.createRadialGradient(0,0,0.5,0,0,size*1.1);
+      hg.addColorStop(0,'#ffffff'); hg.addColorStop(0.4, color); hg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,size*1.1,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0,-size); ctx.quadraticCurveTo(size*0.14,-size*0.14,size,0);
+      ctx.quadraticCurveTo(size*0.14,size*0.14,0,size); ctx.quadraticCurveTo(-size*0.14,size*0.14,-size,0);
+      ctx.quadraticCurveTo(-size*0.14,-size*0.14,0,-size); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
     function stopRarityAmbienceAudio(){
       if(!ambAudioNodes.length) return;
@@ -3169,7 +3314,6 @@
       const baseVol = (0.016 + lvl * 0.007) * masterVolume * sfxVolume;
       const now = audioCtx.currentTime;
 
-      // Radiating Shimmer Bus: LFO pulses both filter brightness and volume swell in waves
       const busFilter = audioCtx.createBiquadFilter();
       busFilter.type = 'lowpass';
       busFilter.frequency.setValueAtTime(900 + lvl * 280, now);
@@ -3186,7 +3330,6 @@
       pulseGain.connect(masterGain);
       masterGain.connect(audioCtx.destination);
 
-      // Volume-swell LFO (radiating pulse)
       const lfo = audioCtx.createOscillator();
       lfo.type = 'sine';
       lfo.frequency.setValueAtTime(0.55 + lvl * 0.18, now);
@@ -3195,7 +3338,6 @@
       lfo.connect(lfoAmp);
       lfoAmp.connect(pulseGain.gain);
 
-      // Filter-sweep LFO (shimmering harmonic bloom)
       const lfoFilt = audioCtx.createGain();
       lfoFilt.gain.setValueAtTime(420 + lvl * 180, now);
       lfo.connect(lfoFilt);
@@ -3217,116 +3359,136 @@
     }
     function drawItemRarityAmbience2D(ctx, item, cw=260, ch=260, phase=0){
       const lvl=getItemAmbienceLevel(item);
-      if(!lvl) return;
+      const gLvl=getGradeSparkleLevel(item);
+      if(!lvl && !gLvl) return;
       const r=rarityMeta(item.rarity);
-      const breathe = 0.86 + 0.22 * Math.sin(phase * (1.8 + lvl * 0.35));
       ctx.save(); ctx.translate(cw/2, ch/2);
-      // Breathing core radial shimmer
-      const grad=ctx.createRadialGradient(0,0,8,0,0,cw*0.48*breathe);
-      grad.addColorStop(0, r.color + (lvl>=4?'88':(lvl>=2?'58':'3c')));
-      grad.addColorStop(0.55, r.color + (lvl>=4?'30':'18'));
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(0,0,cw*0.48,0,Math.PI*2); ctx.fill();
 
-      // Radiating expanding shimmer pulse rings
-      const waveCount = Math.min(4, lvl);
-      for(let w=0; w<waveCount; w++){
-        const p = (phase * (0.36 + lvl*0.07) + w / waveCount) % 1;
-        const rad = 26 + p * (cw * 0.44);
-        const alpha = Math.sin(p * Math.PI) * (0.28 + lvl * 0.08);
-        ctx.strokeStyle = (lvl===5 && w%2===1) ? '#fef08a' : r.color;
-        ctx.globalAlpha = Math.max(0, alpha);
-        ctx.lineWidth = (2.2 + lvl * 0.55) * (1 - p * 0.55);
-        ctx.beginPath(); ctx.arc(0,0,rad,0,Math.PI*2); ctx.stroke();
-      }
+      // Ring-free radiating colored light shining off the item
+      if(lvl > 0){
+        const pulse1 = 0.84 + 0.20 * Math.sin(phase * (1.7 + lvl * 0.3));
+        const pulse2 = 0.78 + 0.24 * Math.sin(phase * (1.1 + lvl * 0.22) + 1.4);
+        const outerR = cw * (0.36 + lvl * 0.032) * pulse1;
+        const g1 = ctx.createRadialGradient(0, 0, 6, 0, 0, outerR);
+        g1.addColorStop(0, r.color + (lvl>=4?'b8':(lvl>=2?'78':'48')));
+        g1.addColorStop(0.45, r.color + (lvl>=4?'44':'22'));
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        ctx.beginPath(); ctx.arc(0, 0, outerR, 0, Math.PI * 2); ctx.fill();
 
-      if(lvl>=3){
-        const rays=lvl===5?16:(lvl===4?12:8);
-        ctx.strokeStyle=r.color; ctx.globalAlpha=(0.20+lvl*0.06)*breathe; ctx.lineWidth=2;
-        for(let i=0;i<rays;i++){
-          const a=(i/rays)*Math.PI*2 + phase*0.18;
-          ctx.beginPath(); ctx.moveTo(Math.cos(a)*42,Math.sin(a)*42); ctx.lineTo(Math.cos(a)*(66+lvl*10)*breathe,Math.sin(a)*(66+lvl*10)*breathe); ctx.stroke();
+        // Soft radiating volumetric light rays (no rings!)
+        const rayCount = 6 + lvl * 2;
+        ctx.globalCompositeOperation = 'lighter';
+        for(let i=0; i<rayCount; i++){
+          const a = (i / rayCount) * Math.PI * 2 + phase * 0.14;
+          const len = cw * (0.32 + lvl * 0.036) * (i % 2 === 0 ? pulse1 : pulse2);
+          const rg = ctx.createLinearGradient(0, 0, Math.cos(a)*len, Math.sin(a)*len);
+          rg.addColorStop(0, r.color + (lvl>=4?'55':'2c'));
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = rg;
+          ctx.lineWidth = 6 + lvl * 2.2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*len, Math.sin(a)*len); ctx.stroke();
         }
+        ctx.globalCompositeOperation = 'source-over';
       }
-      if(lvl>=4){
-        const sparks=lvl===5?22:12;
-        ctx.fillStyle=lvl===5?'#fff1f2':'#fef9c3';
-        for(let i=0;i<sparks;i++){
-          const a=(i/sparks)*Math.PI*2 + phase*0.25;
-          const tw = 0.45 + 0.55 * Math.abs(Math.sin(phase*3 + i));
-          const rad = 54 + (i%3)*19;
-          ctx.globalAlpha = 0.85 * tw;
-          ctx.beginPath(); ctx.arc(Math.cos(a)*rad,Math.sin(a)*rad,(lvl===5?2.9:2.2)*tw,0,Math.PI*2); ctx.fill();
+
+      // Grade-dependent diamond sparkles around the item
+      if(gLvl > 0){
+        const spCounts = [0, 4, 8, 13, 20];
+        const cnt = spCounts[gLvl] || 0;
+        const spCol = gLvl >= 4 ? '#fef08a' : (lvl > 0 ? r.color : '#e2e8f0');
+        for(let i=0; i<cnt; i++){
+          const baseA = (i / cnt) * Math.PI * 2 + (i % 3) * 0.35;
+          const dist = 46 + ((i * 29) % 44);
+          const tw = Math.pow(Math.max(0, Math.sin(phase * (2.6 + (i % 4) * 0.7) + i * 1.7)), 2);
+          if(tw < 0.08) continue;
+          const sz = (5 + gLvl * 2.2) * (0.55 + 0.65 * tw);
+          draw4PointSparkle2D(ctx, Math.cos(baseA)*dist, Math.sin(baseA)*dist, sz, spCol, tw * 0.95);
         }
       }
       ctx.restore();
     }
-    function attachRarityAmbience3D(sceneRef, item){
-      inspectAmbGroup=null; inspectAmbParticles=null; inspectAmbRings=[]; inspectAmbLights=[]; inspectAmbPulses=[]; inspectAmbCoreGlow=null; inspectAmbTime=0;
+    function attachRarityAmbience3D(sceneRef, item, meshRef){
+      inspectAmbGroup=null; inspectAmbGlows=[]; inspectAmbLights=[]; inspectSparkles=[]; inspectItemMats=[]; inspectAmbTime=0;
       const lvl=getItemAmbienceLevel(item);
-      if(!lvl) return;
+      const gLvl=getGradeSparkleLevel(item);
+      if(!lvl && !gLvl) return;
       const r=rarityMeta(item.rarity);
       inspectAmbGroup=new THREE.Group();
       sceneRef.add(inspectAmbGroup);
 
-      // Progressive pulsing point lights
-      const pLight=new THREE.PointLight(r.hex, 0.85 + lvl*0.55, 8);
-      pLight.position.set(0, 0.4, 1.4);
-      inspectAmbGroup.add(pLight); inspectAmbLights.push(pLight);
-      if(lvl>=4){
-        const pLight2=new THREE.PointLight(lvl>=5?0xfbbf24:r.hex, 1.4, 7);
-        pLight2.position.set(-1.1, -0.6, 1.0);
-        inspectAmbGroup.add(pLight2); inspectAmbLights.push(pLight2);
-      }
-
-      // Soft breathing inner shimmer halo behind the item
-      const haloMat = new THREE.MeshBasicMaterial({
-        color: r.hex, transparent: true, opacity: 0.14 + lvl*0.035,
-        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
-      });
-      inspectAmbCoreGlow = new THREE.Mesh(new THREE.CircleGeometry(0.78, 36), haloMat);
-      inspectAmbCoreGlow.position.z = -0.35;
-      inspectAmbGroup.add(inspectAmbCoreGlow);
-
-      // Radiating pulsing shimmer waves expanding outward from the item
-      const waveCount = Math.min(5, lvl);
-      for(let w=0; w<waveCount; w++){
-        const wMat = new THREE.MeshBasicMaterial({
-          color: (lvl===5 && w%2===1) ? 0xfef08a : r.hex,
-          transparent: true, opacity: 0.0, side: THREE.DoubleSide,
-          blending: THREE.AdditiveBlending, depthWrite: false
+      // Collect item materials so we can pulse subtle colored light sheen directly off the item
+      if(lvl > 0 && meshRef){
+        meshRef.traverse(obj => {
+          if(obj.isMesh && obj.material && obj.material.isMeshStandardMaterial){
+            obj.material.emissive = new THREE.Color(r.hex);
+            obj.material.emissiveIntensity = 0.04 + lvl * 0.025;
+            inspectItemMats.push(obj.material);
+          }
         });
-        const wMesh = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.49 + lvl*0.012, 44), wMat);
-        wMesh.position.z = -0.25 + w*0.015;
-        inspectAmbGroup.add(wMesh);
-        inspectAmbPulses.push({ mesh: wMesh, mat: wMat, offset: w / waveCount });
       }
 
-      // Progressive orbiting rings
-      const ringCount = lvl===1?1:(lvl<=3?lvl-1:Math.min(3,lvl-1));
-      for(let i=0;i<ringCount;i++){
-        const ring=new THREE.Mesh(
-          new THREE.TorusGeometry(0.86 + i*0.18, 0.012 + lvl*0.003, 8, 48),
-          new THREE.MeshBasicMaterial({color:i===2?0xfef08a:r.hex,transparent:true,opacity:0.22+lvl*0.09,blending:THREE.AdditiveBlending,depthWrite:false})
-        );
-        ring.rotation.x = Math.PI/2 + (i*0.55);
-        ring.rotation.y = i*0.8;
-        inspectAmbGroup.add(ring);
-        inspectAmbRings.push({mesh:ring, sx:(i%2===0?1:-1)*(0.35+lvl*0.14), sy:(i%2===0?-1:1)*(0.45+lvl*0.16)});
-      }
+      // Ring-free radiating colored light (layered volumetric glow sprites + pulsing colored point lights)
+      if(lvl > 0){
+        const pLight1 = new THREE.PointLight(r.hex, 1.0 + lvl * 0.65, 9);
+        pLight1.position.set(0, 0.35, 1.5);
+        inspectAmbGroup.add(pLight1); inspectAmbLights.push({ light: pLight1, base: 1.0 + lvl * 0.65, spd: 2.0 + lvl * 0.25, off: 0 });
 
-      // Progressive floating/radiating shimmer motes
-      if(lvl>=2){
-        const cnt = lvl===2?24:(lvl===3?44:(lvl===4?68:100));
-        const pGeo=new THREE.BufferGeometry(), pos=new Float32Array(cnt*3);
-        for(let i=0;i<cnt;i++){
-          const a=Math.random()*Math.PI*2, rad=0.68+Math.random()*0.72, yy=(Math.random()-0.5)*1.45;
-          pos[i*3]=Math.cos(a)*rad; pos[i*3+1]=yy; pos[i*3+2]=Math.sin(a)*rad;
+        const pLight2 = new THREE.PointLight(lvl >= 5 ? 0xfbbf24 : r.hex, 0.8 + lvl * 0.45, 8);
+        pLight2.position.set(-1.1, -0.5, -0.8);
+        inspectAmbGroup.add(pLight2); inspectAmbLights.push({ light: pLight2, base: 0.8 + lvl * 0.45, spd: 1.5 + lvl * 0.2, off: 1.6 });
+
+        const glowTex = createSoftGlowSpriteTex(r.color);
+        const layers = [
+          { scale: 1.85 + lvl * 0.22, op: 0.28 + lvl * 0.06, spd: 1.8 + lvl * 0.25, off: 0, z: -0.35 },
+          { scale: 2.55 + lvl * 0.32, op: 0.16 + lvl * 0.045, spd: 1.25 + lvl * 0.18, off: 1.5, z: -0.45 }
+        ];
+        if(lvl >= 4){
+          layers.push({ scale: 1.35, op: 0.32, spd: 2.6, off: 2.8, z: -0.22 });
         }
-        pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
-        const pMat=new THREE.PointsMaterial({color:lvl===5?0xfda4af:r.hex,size:0.048+lvl*0.012,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false});
-        inspectAmbParticles=new THREE.Points(pGeo, pMat);
-        inspectAmbGroup.add(inspectAmbParticles);
+        layers.forEach(ly => {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTex, transparent: true, opacity: ly.op,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+          sp.position.set(0, 0, ly.z);
+          sp.scale.set(ly.scale, ly.scale, 1);
+          inspectAmbGroup.add(sp);
+          inspectAmbGlows.push({ sprite: sp, baseScale: ly.scale, baseOp: ly.op, spd: ly.spd, off: ly.off });
+        });
+      }
+
+      // Grade-dependent 3D diamond sparkles twinkling around the item
+      if(gLvl > 0){
+        const spCounts = [0, 5, 10, 17, 26];
+        const cnt = spCounts[gLvl] || 0;
+        const spTexMain = createStarSparkleTex(gLvl >= 4 ? '#fef08a' : (lvl > 0 ? r.color : '#f8fafc'));
+        const spTexWhite = createStarSparkleTex('#ffffff');
+        for(let i=0; i<cnt; i++){
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const rad = 0.62 + Math.random() * 0.58;
+          const mat = new THREE.SpriteMaterial({
+            map: i % 3 === 0 ? spTexWhite : spTexMain,
+            transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          });
+          const sp = new THREE.Sprite(mat);
+          sp.position.set(
+            rad * Math.sin(phi) * Math.cos(theta),
+            rad * Math.cos(phi) * 0.9,
+            rad * Math.sin(phi) * Math.sin(theta)
+          );
+          const maxSz = (0.12 + gLvl * 0.045) * (0.65 + Math.random() * 0.7);
+          inspectAmbGroup.add(sp);
+          inspectSparkles.push({
+            sprite: sp, mat, maxSz,
+            spd: 2.2 + Math.random() * 2.8,
+            off: Math.random() * Math.PI * 2,
+            driftY: 0.06 + Math.random() * 0.1,
+            basePos: sp.position.clone()
+          });
+        }
       }
     }
     function adjustInspectZoom(d){inspectZoomZ=Math.max(0.75,Math.min(4.8,inspectZoomZ+d));if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}}
@@ -3350,14 +3512,17 @@
       drawAuthenticItem(i2Ctx,item,130,130,!!item.scratched,false,false,false,260,260,true);
       const iBox=document.getElementById('inspect-box');
       iBox.classList.remove('amb-uncommon','amb-rare','amb-epic','amb-legendary','amb-mythic');
-      const ambLvl=getItemAmbienceLevel(item);
+      const ambLvl=getItemAmbienceLevel(item), gLvl=getGradeSparkleLevel(item);
       if(ambLvl) iBox.classList.add(`amb-${item.rarity}`);
       const wrap=document.getElementById('inspect-canvas-wrap');wrap.innerHTML='';inspectZoomZ=2.6;
       inspectScene=new THREE.Scene();inspectScene.background=new THREE.Color(ambLvl>=5?0x160a10:(ambLvl>=4?0x151109:0x0d131a));inspectCamera=new THREE.PerspectiveCamera(42,wrap.clientWidth/235,0.1,20);inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);
-      inspectRenderer=new THREE.WebGLRenderer({antialias:true});inspectRenderer.setSize(wrap.clientWidth,235);wrap.appendChild(inspectRenderer.domElement);
-      inspectScene.add(new THREE.HemisphereLight(0xffffff,0x9ca3af,1.25));const dl=new THREE.DirectionalLight(0xffffff,1.15);dl.position.set(3,5,4);inspectScene.add(dl);
+      inspectRenderer=new THREE.WebGLRenderer({antialias:true});inspectRenderer.setSize(wrap.clientWidth,235);inspectRenderer.toneMapping=THREE.ACESFilmicToneMapping;inspectRenderer.outputColorSpace=THREE.SRGBColorSpace;wrap.appendChild(inspectRenderer.domElement);
+      // Refined 3-point jewelry studio lighting
+      inspectScene.add(new THREE.HemisphereLight(0xf8fafc,0x334155,1.05));
+      const keyL=new THREE.DirectionalLight(0xfff7e6,1.35); keyL.position.set(3,5,4); inspectScene.add(keyL);
+      const rimL=new THREE.DirectionalLight(0xbae6fd,0.75); rimL.position.set(-4,2,-3); inspectScene.add(rimL);
       inspectMesh=createItemMesh3D(item);inspectScene.add(inspectMesh);
-      attachRarityAmbience3D(inspectScene,item);
+      attachRarityAmbience3D(inspectScene,item,inspectMesh);
       startRarityAmbienceAudio(item);
       const el=inspectRenderer.domElement;
       el.onpointerdown=e=>{inspectDragging=true;inspectPrev={x:e.clientX,y:e.clientY};};el.onpointermove=e=>{if(!inspectDragging||!inspectMesh)return;inspectMesh.rotation.y+=(e.clientX-inspectPrev.x)*0.015;inspectMesh.rotation.x+=(e.clientY-inspectPrev.y)*0.015;inspectPrev={x:e.clientX,y:e.clientY};};el.onpointerup=()=>{inspectDragging=false;};
@@ -3370,26 +3535,28 @@
         inspectAnimId=requestAnimationFrame(loopI);
         inspectAmbTime+=0.016;
         if(!inspectDragging&&inspectMesh)inspectMesh.rotation.y+=0.011;
-        inspectAmbRings.forEach(rObj=>{rObj.mesh.rotation.x+=rObj.sx*0.016;rObj.mesh.rotation.y+=rObj.sy*0.016;});
-        if(inspectAmbCoreGlow){
-          const b=0.88+0.24*Math.sin(inspectAmbTime*(2.0+ambLvl*0.35));
-          inspectAmbCoreGlow.scale.setScalar(b);
-          inspectAmbCoreGlow.material.opacity=(0.12+ambLvl*0.035)*b;
-        }
-        inspectAmbPulses.forEach(pObj=>{
-          const p = (inspectAmbTime*(0.38+ambLvl*0.08)+pObj.offset) % 1;
-          const sc = 0.55 + p * (1.85 + ambLvl*0.18);
-          pObj.mesh.scale.setScalar(sc);
-          pObj.mat.opacity = Math.sin(p * Math.PI) * (0.28 + ambLvl*0.10);
+        // Radiating colored light pulse
+        inspectAmbGlows.forEach(gl=>{
+          const w = 0.84 + 0.24 * Math.sin(inspectAmbTime * gl.spd + gl.off);
+          gl.sprite.scale.set(gl.baseScale * w, gl.baseScale * w, 1);
+          gl.sprite.material.opacity = gl.baseOp * (0.72 + 0.36 * Math.sin(inspectAmbTime * gl.spd + gl.off));
         });
-        if(inspectAmbParticles){
-          inspectAmbParticles.rotation.y+=0.008*(1+ambLvl*0.25);
-          const pArr=inspectAmbParticles.geometry.attributes.position.array;
-          for(let i=1;i<pArr.length;i+=3){pArr[i]+=0.004*ambLvl;if(pArr[i]>0.8)pArr[i]=-0.8;}
-          inspectAmbParticles.geometry.attributes.position.needsUpdate=true;
+        inspectAmbLights.forEach(ltObj=>{
+          ltObj.light.intensity = ltObj.base * (0.78 + 0.34 * Math.sin(inspectAmbTime * ltObj.spd + ltObj.off));
+        });
+        if(ambLvl > 0 && inspectItemMats.length){
+          const em = (0.04 + ambLvl * 0.024) * (0.65 + 0.55 * Math.sin(inspectAmbTime * (1.8 + ambLvl * 0.3)));
+          inspectItemMats.forEach(m => { m.emissiveIntensity = em; });
         }
-        inspectAmbLights.forEach((lt,idx)=>{lt.intensity=(0.8+ambLvl*0.5)+Math.sin(inspectAmbTime*(2.4+idx*0.6))*0.45;});
-        if(ambLvl>0 && inspectCurrentItem && (++frame2d % 2 === 0)){
+        // Grade-dependent twinkling star sparkles
+        inspectSparkles.forEach(spObj=>{
+          const tw = Math.pow(Math.max(0, Math.sin(inspectAmbTime * spObj.spd + spObj.off)), 3);
+          spObj.mat.opacity = tw * 0.96;
+          const sz = spObj.maxSz * (0.35 + 0.85 * tw);
+          spObj.sprite.scale.set(sz, sz, 1);
+          spObj.sprite.position.y = spObj.basePos.y + Math.sin(inspectAmbTime * 1.2 + spObj.off) * spObj.driftY;
+        });
+        if((ambLvl > 0 || gLvl > 0) && inspectCurrentItem && (++frame2d % 2 === 0)){
           i2Ctx.clearRect(0,0,260,260);
           drawItemRarityAmbience2D(i2Ctx,inspectCurrentItem,260,260,inspectAmbTime);
           drawAuthenticItem(i2Ctx,inspectCurrentItem,130,130,!!inspectCurrentItem.scratched,false,false,false,260,260,true);
@@ -3467,116 +3634,169 @@
     function finishWashReveal(){if(!washTargetRef)return;const{item:it}=washTargetRef,bp=getBagPerkTotals(),luck=getEffSkill('luck')+(bp.itemRarityPct+bp.digLuckPct)*0.08,rar=rollRarity(luck,0);it.cleaned=true;it.rarity=rar.id;const bv=it.baseValue||it.finalValue;it.finalValue=Math.round((it.scratched?bv*0.45:bv)*rar.mult*(luck>=5&&it.isRelic?1.15:1.0));if(!it.uid)it.uid=generateUniqueItemId();it.desc=generateDetailedDescription(it,it.region||currentRegion.name,it.depth||4,it.traits||generateVisualTraits(it),it.foundAt,it.uid);playDigSound(false);closeWashModal();saveGame();renderActiveTab();showToast(`Revealed: [${rar.label}] ${it.name}!`);}
 
     let jingleTimerId=null,pendingGradeJob=null,gradeIntervalId=null;
-    let metalDistCurve=null, metalTestStopTimer=null;
-    function getMetalDistortionCurve(amount=420){
-      if(metalDistCurve) return metalDistCurve;
-      const n=2048, curve=new Float32Array(n), deg=Math.PI/180;
+    let metalPreCurve=null, metalPowCurve=null, metalTestStopTimer=null;
+    function getTubePreampCurve(){
+      if(metalPreCurve) return metalPreCurve;
+      const n=2048, c=new Float32Array(n);
       for(let i=0;i<n;i++){
         const x=(i*2)/n-1;
-        curve[i]=((3+amount)*x*20*deg)/(Math.PI+amount*Math.abs(x));
+        // Asymmetric high-gain tube overdrive (generates rich even+odd electric guitar harmonics)
+        c[i] = x >= 0 ? Math.tanh(x * 16) : Math.tanh(x * 11) * 0.92;
       }
-      metalDistCurve=curve;
-      return curve;
+      metalPreCurve=c; return c;
     }
+    function getPowerAmpCurve(){
+      if(metalPowCurve) return metalPowCurve;
+      const n=2048, c=new Float32Array(n);
+      for(let i=0;i<n;i++){
+        const x=(i*2)/n-1;
+        c[i] = Math.max(-0.95, Math.min(0.95, Math.tanh(x * 7.5)));
+      }
+      metalPowCurve=c; return c;
+    }
+    // Notes: >=0 semitones above root, -1 = rest, +100 = PINCH HARMONIC SQUEAL!
     const DEATH_METAL_RIFFS = [
-      { name:'Drop-B Blast-Beat Tremolo', bpm:188, root:61.74, notes:[0,1,4,3,0,1,6,5,0,1,4,3,7,6,3,1], kicks:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], snares:[0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] },
-      { name:'Drop-C Breakdown Chug',     bpm:152, root:65.41, notes:[0,0,-1,0,0,1,0,-1,0,0,0,3,1,0,-1,6], kicks:[1,1,0,1,1,0,1,0,1,1,1,0,1,0,0,1], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] },
-      { name:'Phrygian Gallop Assault',   bpm:176, root:73.42, notes:[0,0,0,1,0,0,0,4,0,0,0,3,1,0,6,5], kicks:[1,0,1,1,1,0,1,1,1,0,1,1,1,1,1,0], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1] },
-      { name:'Diminished Crypt Shred',    bpm:182, root:55.00, notes:[0,3,6,3,1,4,7,4,0,6,3,1,6,5,3,1], kicks:[1,1,0,1,1,1,0,1,1,1,1,0,1,1,1,1], snares:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0], hats:[1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1] },
-      { name:'Slam Pit Stomp',            bpm:144, root:58.27, notes:[0,0,1,0,-1,0,3,1,0,0,1,0,-1,6,5,1], kicks:[1,1,0,1,0,1,1,0,1,1,0,1,0,1,0,1], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0], hats:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0] }
+      { name:'Drop-A Chainsaw Tremolo',     bpm:196, root:55.00, notes:[0,1,4,3,0,1,6,5,0,1,4,3,107,6,3,1],   pm:[1,1,0,0,1,1,0,0,1,1,0,0,0,0,1,1], kicks:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], snares:[0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] },
+      { name:'Brutal Slam Breakdown',       bpm:146, root:58.27, notes:[0,0,-1,0,0,1,0,-1,0,0,0,3,1,0,-1,106], pm:[1,1,0,1,1,0,1,0,1,1,1,0,0,1,0,0], kicks:[1,1,0,1,1,0,1,0,1,1,1,0,1,0,0,1], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] },
+      { name:'Thrash-Death Gallop Assault', bpm:184, root:61.74, notes:[0,0,0,1,0,0,0,4,0,0,0,3,1,0,6,105],    pm:[1,1,1,0,1,1,1,0,1,1,1,0,0,1,0,0], kicks:[1,0,1,1,1,0,1,1,1,0,1,1,1,1,1,0], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1] },
+      { name:'Technical Crypt Shred',       bpm:190, root:55.00, notes:[0,3,6,3,1,4,7,4,0,6,3,1,106,5,3,1],    pm:[1,0,0,1,1,0,0,1,1,0,1,1,0,0,1,1], kicks:[1,1,0,1,1,1,0,1,1,1,1,0,1,1,1,1], snares:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0], hats:[1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1] },
+      { name:'Pit Stomp Annihilator',       bpm:156, root:51.91, notes:[0,0,1,0,-1,0,3,1,0,0,1,0,-1,106,5,1],  pm:[1,1,0,1,0,1,0,0,1,1,0,1,0,0,0,1], kicks:[1,1,0,1,0,1,1,0,1,1,0,1,0,1,0,1], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0], hats:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0] }
     ];
-    function playMetalGuitarStep(freq, durSec, palmMute, vol){
+    function playHardcoreGuitarStep(freq, durSec, palmMute, isPinch, vol){
       if(!audioCtx || soundMuted) return;
       const now = audioCtx.currentTime;
-      const shaper = audioCtx.createWaveShaper();
-      shaper.curve = getMetalDistortionCurve(440);
-      shaper.oversample = '2x';
-      const cab = audioCtx.createBiquadFilter();
-      cab.type = 'lowpass';
-      cab.frequency.setValueAtTime(palmMute ? 1150 : 2400, now);
-      cab.Q.value = 2.4;
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(vol * 0.16, now + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.001, now + (palmMute ? durSec * 0.72 : durSec * 1.12));
+      const noteLen = isPinch ? durSec * 1.85 : (palmMute ? durSec * 0.68 : durSec * 1.18);
 
-      // Root + Power 5th (dual detuned sawtooth oscillators for thick wall-of-sound metal tone)
-      [freq, freq * 1.498].forEach((f, idx)=>{
+      // 1. Pre-gain input mixer
+      const preIn = audioCtx.createGain();
+      preIn.gain.setValueAtTime(palmMute ? 1.35 : 1.75, now);
+
+      // 2. Percussive guitar pick-attack scrape transient
+      if(noiseBuffer){
+        const pickSrc = audioCtx.createBufferSource(); pickSrc.buffer = noiseBuffer;
+        const pickBp = audioCtx.createBiquadFilter(); pickBp.type = 'bandpass'; pickBp.frequency.value = isPinch ? 3800 : 2600; pickBp.Q.value = 2.0;
+        const pickG = audioCtx.createGain();
+        pickG.gain.setValueAtTime(0.45, now);
+        pickG.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+        pickSrc.connect(pickBp); pickBp.connect(pickG); pickG.connect(preIn);
+        pickSrc.start(now); pickSrc.stop(now + 0.022);
+      }
+
+      // 3. Electric Guitar Voice Stack: Power Chord (Root + 5th + Octave) or Pinch Harmonic Squeal
+      const ratios = isPinch ? [4.0, 6.0] : [1.0, 1.498, 2.0];
+      ratios.forEach((rat, idx) => {
         const osc = audioCtx.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(f, now);
-        osc.detune.setValueAtTime(idx === 0 ? -7 : 7, now);
-        osc.connect(shaper);
-        osc.start(now);
-        osc.stop(now + durSec * 1.2);
+        osc.type = idx === 0 ? 'sawtooth' : 'square';
+        const f0 = freq * rat;
+        osc.frequency.setValueAtTime(isPinch ? f0 * 0.92 : f0, now);
+        if(isPinch){
+          osc.frequency.exponentialRampToValueAtTime(f0 * 1.14, now + 0.09);
+          osc.frequency.linearRampToValueAtTime(f0 * 1.06, now + noteLen);
+        }
+        osc.detune.setValueAtTime(idx === 0 ? -9 : (idx === 1 ? 8 : 3), now);
+        const og = audioCtx.createGain();
+        og.gain.setValueAtTime(idx === 0 ? 0.55 : (idx === 1 ? 0.42 : 0.22), now);
+        osc.connect(og); og.connect(preIn);
+        osc.start(now); osc.stop(now + noteLen + 0.04);
       });
-      shaper.connect(cab);
-      cab.connect(g);
-      g.connect(audioCtx.destination);
+
+      // 4. Cascaded High-Gain Tube Preamp -> Mid-Scoop -> Power Amp -> 4x12 Cab Speaker Filter
+      const shaper1 = audioCtx.createWaveShaper(); shaper1.curve = getTubePreampCurve(); shaper1.oversample = '2x';
+      const scoop = audioCtx.createBiquadFilter(); scoop.type = 'peaking'; scoop.frequency.value = 660; scoop.Q.value = 1.2; scoop.gain.value = -7.5;
+      const shaper2 = audioCtx.createWaveShaper(); shaper2.curve = getPowerAmpCurve(); shaper2.oversample = '2x';
+      const chugLow = audioCtx.createBiquadFilter(); chugLow.type = 'peaking'; chugLow.frequency.value = 118; chugLow.Q.value = 1.8; chugLow.gain.value = palmMute ? 8.5 : 4.0;
+      const cabBite = audioCtx.createBiquadFilter(); cabBite.type = 'peaking'; cabBite.frequency.value = 2750; cabBite.Q.value = 1.4; cabBite.gain.value = isPinch ? 9.0 : 5.0;
+      const cabRoll = audioCtx.createBiquadFilter(); cabRoll.type = 'lowpass';
+      cabRoll.frequency.setValueAtTime(palmMute ? 1350 : (isPinch ? 4800 : 3900), now);
+      if(palmMute) cabRoll.frequency.exponentialRampToValueAtTime(520, now + noteLen);
+
+      const outG = audioCtx.createGain();
+      outG.gain.setValueAtTime(0.001, now);
+      outG.gain.linearRampToValueAtTime(vol * (isPinch ? 0.21 : 0.19), now + 0.005);
+      outG.gain.exponentialRampToValueAtTime(0.001, now + noteLen);
+
+      preIn.connect(shaper1);
+      shaper1.connect(scoop);
+      scoop.connect(shaper2);
+      shaper2.connect(chugLow);
+      chugLow.connect(cabBite);
+      cabBite.connect(cabRoll);
+      cabRoll.connect(outG);
+      outG.connect(audioCtx.destination);
     }
     function playMetalKick(vol){
       if(!audioCtx || soundMuted) return;
       const now = audioCtx.currentTime;
+      // Triggered death-metal double-kick: sub thump + sharp beater click
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(145, now);
-      o.frequency.exponentialRampToValueAtTime(42, now + 0.085);
-      g.gain.setValueAtTime(vol * 0.34, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      o.frequency.setValueAtTime(165, now);
+      o.frequency.exponentialRampToValueAtTime(44, now + 0.065);
+      g.gain.setValueAtTime(vol * 0.36, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(now); o.stop(now + 0.12);
+      o.start(now); o.stop(now + 0.11);
+      if(noiseBuffer){
+        const clk = audioCtx.createBufferSource(); clk.buffer = noiseBuffer;
+        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3400; bp.Q.value = 1.5;
+        const cg = audioCtx.createGain();
+        cg.gain.setValueAtTime(vol * 0.18, now);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+        clk.connect(bp); bp.connect(cg); cg.connect(audioCtx.destination);
+        clk.start(now); clk.stop(now + 0.02);
+      }
     }
     function playMetalSnare(vol){
       if(!audioCtx || soundMuted || !noiseBuffer) return;
       const now = audioCtx.currentTime;
       const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer;
-      const hp = audioCtx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1850; hp.Q.value = 0.8;
+      const hp = audioCtx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2100; hp.Q.value = 0.7;
       const ng = audioCtx.createGain();
-      ng.gain.setValueAtTime(vol * 0.24, now);
-      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      ng.gain.setValueAtTime(vol * 0.28, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.125);
       src.connect(hp); hp.connect(ng); ng.connect(audioCtx.destination);
       src.start(now); src.stop(now + 0.14);
       const body = audioCtx.createOscillator(), bg = audioCtx.createGain();
-      body.type = 'triangle'; body.frequency.setValueAtTime(195, now); body.frequency.exponentialRampToValueAtTime(115, now + 0.06);
-      bg.gain.setValueAtTime(vol * 0.18, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      body.type = 'triangle'; body.frequency.setValueAtTime(215, now); body.frequency.exponentialRampToValueAtTime(125, now + 0.05);
+      bg.gain.setValueAtTime(vol * 0.22, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
       body.connect(bg); bg.connect(audioCtx.destination);
-      body.start(now); body.stop(now + 0.09);
+      body.start(now); body.stop(now + 0.085);
     }
     function playMetalCymbal(vol, isCrash=false){
       if(!audioCtx || soundMuted || !noiseBuffer) return;
       const now = audioCtx.currentTime;
       const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer;
-      const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = isCrash ? 5200 : 7200;
+      const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = isCrash ? 4800 : 7400;
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(vol * (isCrash ? 0.14 : 0.075), now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + (isCrash ? 0.36 : 0.055));
+      g.gain.setValueAtTime(vol * (isCrash ? 0.16 : 0.08), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (isCrash ? 0.38 : 0.05));
       src.connect(hp); hp.connect(g); g.connect(audioCtx.destination);
-      src.start(now); src.stop(now + (isCrash ? 0.38 : 0.065));
+      src.start(now); src.stop(now + (isCrash ? 0.40 : 0.06));
     }
     function startGradingJingle(isTest=false){
       stopGradingJingle();
       initAudio();
       if(soundMuted) return;
       const base = DEATH_METAL_RIFFS[Math.floor(Math.random()*DEATH_METAL_RIFFS.length)];
-      // Slight random transposition & tempo variation so every riff feels fresh
       const transpose = Math.pow(2, (Math.floor(Math.random()*5)-2)/12);
-      const bpm = Math.round(base.bpm + (Math.random()-0.5)*16);
-      const stepMs = Math.round((60 / bpm / 2) * 1000); // 8th-note grid
+      const bpm = Math.round(base.bpm + (Math.random()-0.5)*14);
+      const stepMs = Math.round((60 / bpm / 2) * 1000);
       const stepSec = stepMs / 1000;
       const subEl = document.getElementById('grade-anim-sub');
-      if(!isTest && subEl) subEl.textContent = `🎸 ${base.name} (${bpm} BPM)`;
-      if(isTest) showToast(`🎸 ${base.name} (${bpm} BPM)`);
+      if(!isTest && subEl) subEl.textContent = `🤘 ${base.name} (${bpm} BPM)`;
+      if(isTest) showToast(`🤘 ${base.name} (${bpm} BPM)`);
       let step = 0;
       const playStep = () => {
         if(!isTest && (!pendingGradeJob || pendingGradeJob.ready)){ stopGradingJingle(); return; }
         const vol = masterVolume * sfxVolume;
         const idx = step % base.notes.length;
-        // Occasional random chromatic variation on repeat bars
-        let semi = base.notes[idx];
-        if(step >= 16 && semi >= 0 && Math.random() < 0.22) semi += (Math.random()<0.5?1:-1);
+        let rawNote = base.notes[idx];
+        const isPinch = rawNote >= 100;
+        let semi = isPinch ? (rawNote - 100) : rawNote;
+        if(step >= 16 && semi >= 0 && !isPinch && Math.random() < 0.22) semi += (Math.random()<0.5?1:-1);
         if(semi >= 0){
           const freq = base.root * transpose * Math.pow(2, semi/12);
-          playMetalGuitarStep(freq, stepSec, semi === 0, vol);
+          playHardcoreGuitarStep(freq, stepSec, !!base.pm[idx], isPinch, vol);
         }
         if(base.kicks[idx]) playMetalKick(vol);
         if(base.snares[idx]) playMetalSnare(vol);
@@ -3587,7 +3807,7 @@
       playStep();
       jingleTimerId = setInterval(playStep, stepMs);
       if(isTest){
-        metalTestStopTimer = setTimeout(() => stopGradingJingle(), 3200);
+        metalTestStopTimer = setTimeout(() => stopGradingJingle(), 3400);
       }
     }
     function stopGradingJingle(){
