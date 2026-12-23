@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.11</title>
+  <title>Relic Hunter — v2.8.12</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#182219" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow: hidden; background: #182219; color: #e2e8f0; user-select: none; }
@@ -201,11 +208,12 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.11 · Bart Simpson grading voice lines, fixed grading countdown timer &amp; GitHub Pages Auto-Update.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.12 · Installable Fullscreen PWA with offline play, Bart grading lines &amp; GitHub Pages Auto-Update.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
       <button class="btn secondary" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Load Saved Game</button>
+      <button class="btn blue" type="button" id="pwa-install-btn" style="display:none;" onclick="promptPwaInstall()">📲 Install App (Fullscreen &amp; Offline)</button>
     </div>
 
     <div id="creator-panel">
@@ -464,7 +472,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.11';
+    const GAME_VERSION = '2.8.12';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -829,11 +837,36 @@
     function closeUpdateModal() {
       document.getElementById('update-backdrop').style.display = 'none';
     }
-    function applyGameUpdate() {
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.style.display = 'block';
+    });
+    async function promptPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.style.display = 'none';
+    }
+    async function applyGameUpdate() {
       saveGame();
       const targetUrl = (pendingUpdateInfo && pendingUpdateInfo.url) || UPDATE_FALLBACK_URL;
       const isHosted = location.protocol.startsWith('http') && location.hostname.includes('github.io');
       if (isHosted) {
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.update()));
+          }
+        } catch(e) {}
         const verTag = encodeURIComponent((pendingUpdateInfo && pendingUpdateInfo.version) || Date.now());
         location.replace(`${location.origin}${location.pathname}?v=${verTag}&t=${Date.now()}`);
       } else {
@@ -841,8 +874,13 @@
         closeUpdateModal();
       }
     }
-    // Run automatic startup check shortly after page load
-    window.addEventListener('load', () => { setTimeout(() => checkForGameUpdate(false), 1200); });
+    // Register Service Worker for offline PWA support & run startup update check
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      setTimeout(() => checkForGameUpdate(false), 1200);
+    });
 
     // --- UTILITIES ---
     function loadKeybinds(){try{const s=JSON.parse(localStorage.getItem(KEYBINDS_KEY));if(s&&typeof s==='object')keybinds={...DEFAULT_KEYBINDS,...s};}catch(e){}}
