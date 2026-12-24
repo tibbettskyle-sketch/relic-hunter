@@ -1,5 +1,5 @@
 {
-  "version": "2.9.3",
+  "version": "2.9.4",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Fixed 3D Pawn Shop & Sal NPC rendering and buttons, moved left/right item swiping directly into the 360-degree Inspector across all inventory and storage lists, and restored normal storage grids with integrated Museum grading."
+  "notes": "Fantasy Update! Added 8 off-the-wall rarity tiers (Peculiar, Cursed-Chic, Bizarre, Fever-Dream, Unhinged, Eldritch-Absurd, Cosmic Soup, Reality Glitch) with weird visual and audio ambiences, plus 100 new fantasy items across 10 expanded categories with 100% matched 2D/3D art and descriptions."
 }
