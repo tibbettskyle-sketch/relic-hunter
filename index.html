@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.2</title>
+  <title>Relic Hunter — v2.9.3</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -262,7 +262,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.2 · Swipeable Inventory &amp; Storage, Integrated Museum Grading on Item Cards, and 3D Pawn Shop with NPC &amp; Player Consignment Wearables.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.3 · Fixed 3D Pawn Shop &amp; Sal NPC, 360° Inspector Left/Right Swiping across Inventory &amp; Storage, and Restored Storage Grids with Integrated Grading.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -405,9 +405,14 @@
 
     <div id="inspect-backdrop" onclick="if(event.target===this) closeInspector()">
       <div id="inspect-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 id="inspect-title" style="color:#d4af37;font-size:1rem;">Item Inspector</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 id="inspect-title" style="color:#d4af37;font-size:1rem;flex:1;">Item Inspector</h3>
           <button class="hdr-btn" type="button" onclick="closeInspector()">Close</button>
+        </div>
+        <div id="inspect-nav-bar" style="display:none;justify-content:space-between;align-items:center;gap:8px;background:#0d1410;border:1px solid #2b3a2e;border-radius:8px;padding:5px 8px;">
+          <button class="swipe-nav-btn" type="button" style="padding:4px 11px;font-size:0.82rem;" onclick="stepInspector(-1)">◀ Prev</button>
+          <span id="inspect-nav-label" style="font-size:0.72rem;color:#cbd5e1;font-weight:700;text-align:center;">1 / 1 · Swipe details ◀▶</span>
+          <button class="swipe-nav-btn" type="button" style="padding:4px 11px;font-size:0.82rem;" onclick="stepInspector(1)">Next ▶</button>
         </div>
         <div class="slab-banner" id="inspect-slab-banner">🛡️ SEALED &amp; GRADED SLAB</div>
         <div id="inspect-canvas-wrap"></div>
@@ -552,7 +557,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.2';
+    const GAME_VERSION = '2.9.3';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3749,7 +3754,7 @@
 
     // --- RADIATING COLORED LIGHT AMBIENCE + GRADE-DEPENDENT SPARKLE ENGINE (RING-FREE) ---
     let inspectRenderer=null,inspectScene=null,inspectCamera=null,inspectMesh=null,inspectAnimId=null,inspectDragging=false,inspectPrev={x:0,y:0},inspectZoomZ=2.6,inspectPinchDist=0;
-    let inspectAmbGroup=null,inspectAmbGlows=[],inspectAmbLights=[],inspectSparkles=[],inspectAmbTime=0,inspectCurrentItem=null,inspectItemMats=[];
+    let inspectAmbGroup=null,inspectAmbGlows=[],inspectAmbLights=[],inspectSparkles=[],inspectAmbTime=0,inspectCurrentItem=null,inspectItemMats=[],inspectList=[],inspectIndex=0,inspectSwipeBound=false;
     let ambAudioNodes=[];
     function getItemAmbienceLevel(item){
       if(!item || item.cleaned===false || item.rarity==='dirty' || item.rarity==='common') return 0;
@@ -4019,8 +4024,67 @@
     }
     function adjustInspectZoom(d){inspectZoomZ=Math.max(0.75,Math.min(4.8,inspectZoomZ+d));if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}}
     function resetInspectZoom(){inspectZoomZ=2.6;if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}if(inspectMesh)inspectMesh.rotation.set(0,0,0);}
-    function openInspector(item){
+    function stepInspector(dir){
+      if(!inspectList || inspectList.length <= 1) return;
+      const nextIdx = (inspectIndex + dir + inspectList.length) % inspectList.length;
+      openInspector(inspectList[nextIdx], inspectList, nextIdx);
+    }
+    function bindInspectorSwipe(){
+      if(inspectSwipeBound) return;
+      inspectSwipeBound = true;
+      const box = document.getElementById('inspect-box');
+      if(!box) return;
+      let sx = 0, sy = 0, active = false;
+      box.addEventListener('touchstart', e => {
+        if(e.touches.length !== 1) return;
+        // Ignore touches inside the 3D rotation canvas so 360° spinning never conflicts
+        if(e.target && e.target.closest && e.target.closest('#inspect-canvas-wrap')) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; active = true;
+      }, { passive: true });
+      box.addEventListener('touchend', e => {
+        if(!active || !inspectList || inspectList.length <= 1) return;
+        active = false;
+        const t = e.changedTouches[0]; if(!t) return;
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if(Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.1){
+          stepInspector(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+      window.addEventListener('keydown', e => {
+        const bd = document.getElementById('inspect-backdrop');
+        if(!bd || bd.style.display !== 'flex') return;
+        if(e.code === 'ArrowLeft'){ e.preventDefault(); stepInspector(-1); }
+        else if(e.code === 'ArrowRight'){ e.preventDefault(); stepInspector(1); }
+        else if(e.code === 'Escape'){ closeInspector(); }
+      });
+    }
+    function openInspector(item, listOverride=null, startIdx=-1){
+      bindInspectorSwipe();
       inspectCurrentItem = item;
+      if(Array.isArray(listOverride) && listOverride.length){
+        inspectList = listOverride;
+        inspectIndex = startIdx >= 0 ? startIdx : Math.max(0, inspectList.indexOf(item));
+      } else {
+        // Auto-detect which inventory/storage list this item belongs to
+        const allInv = getAllItemsFlat().map(x => x.item);
+        const invIdx = allInv.indexOf(item);
+        const homeIdx = homeStash.indexOf(item);
+        const dispIdx = displayList.indexOf(item);
+        if(invIdx >= 0){ inspectList = allInv; inspectIndex = invIdx; }
+        else if(homeIdx >= 0){ inspectList = homeStash; inspectIndex = homeIdx; }
+        else if(dispIdx >= 0){ inspectList = displayList; inspectIndex = dispIdx; }
+        else { inspectList = [item]; inspectIndex = 0; }
+      }
+      const navBar = document.getElementById('inspect-nav-bar');
+      const navLbl = document.getElementById('inspect-nav-label');
+      if(navBar && navLbl){
+        if(inspectList.length > 1){
+          navBar.style.display = 'flex';
+          navLbl.textContent = `Item ${inspectIndex + 1} of ${inspectList.length} · Swipe details ◀▶`;
+        } else {
+          navBar.style.display = 'none';
+        }
+      }
       document.getElementById('inspect-backdrop').style.display='flex';const r=rarityMeta(item.rarity),tEl=document.getElementById('inspect-title');tEl.textContent=item.name;tEl.style.color=r.color;
       const sb=document.getElementById('inspect-slab-banner');if(item.sealed){sb.style.display='block';sb.textContent=`🛡️ SEALED SLAB · ${r.label.toUpperCase()} · ${item.grade||'GRADED'}`;}else sb.style.display='none';
       if(!item.uid) item.uid = generateUniqueItemId();
@@ -4883,47 +4947,40 @@
         [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'🏪',label:'3D Pawn Shop',sub:'Discount & Sell'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
         const sr=document.createElement('div');sr.className='card-row';sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">☁️ Save</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn purple" onclick="logOutToLoginScreen()">🚪 Log Out</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="resetSave()">Reset</button></div>`;body.appendChild(sr);
       } else if(activeTab==='storage'){
-        title.textContent='STORAGE — SWIPE, WASH, GRADE & SELL';
+        title.textContent='STORAGE — WASH, GRADE, SEAL & SELL';
         const tq=getAllItemsFlat().filter(x=>isTrashItem(x.item)).reduce((s,x)=>s+(x.item.count||1),0);
-        body.innerHTML+=`<div class="card-row"><div><h4>Trash (${tq}) · Lockpicks: 🔑 ${lockpicks}</h4></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn blue" onclick="sortStorageContainers('rarity')">Sort: Rarity</button><button class="tiny-btn gold" onclick="sortStorageContainers('value')">Sort: Value</button><button class="tiny-btn" onclick="sortStorageContainers('name')">Sort: Name</button><button class="action-btn" ${tq===0?'disabled':''} onclick="recycleAllTrash()">Recycle</button></div></div>`;
+        body.innerHTML+=`<div class="card-row"><div><h4>Trash (${tq}) · Lockpicks: 🔑 ${lockpicks}</h4><p>Tap any item for 360° view (swipe left/right inside 360° view to browse).</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn blue" onclick="sortStorageContainers('rarity')">Sort: Rarity</button><button class="tiny-btn gold" onclick="sortStorageContainers('value')">Sort: Value</button><button class="tiny-btn" onclick="sortStorageContainers('name')">Sort: Name</button><button class="action-btn" ${tq===0?'disabled':''} onclick="recycleAllTrash()">Recycle</button></div></div>`;
         const so=document.createElement('label');so.className='seal-check';so.innerHTML=`<input type="checkbox" ${sealOnGrade?'checked':''} onchange="sealOnGrade=this.checked;renderActiveTab();" /> <span>🛡️ Seal in Acrylic Slab when Grading (+$12, +10% value)</span>`;body.appendChild(so);
-
-        // Bag filter pills
-        const ownedBags=containers.filter(c=>c.owned);
-        const allFlat=getAllItemsFlat();
-        const pills=document.createElement('div'); pills.className='swipe-pills';
-        const mkPill=(id,lbl)=>{const b=document.createElement('button');b.type='button';b.className='bag-pill'+(storageBagFilter===id?' active':'');b.textContent=lbl;b.onclick=()=>{storageBagFilter=id;swipeIndices.storage=0;renderActiveTab();};return b;};
-        pills.appendChild(mkPill('all',`All Bags (${allFlat.length})`));
-        ownedBags.forEach(c=>pills.appendChild(mkPill(c.id,`${c.name} (${c.items.length}/${c.capacity})`)));
-        body.appendChild(pills);
-
-        const filtered = storageBagFilter==='all' ? allFlat : allFlat.filter(e=>e.containerId===storageBagFilter);
-        renderSwipeBrowser(body, 'storage', filtered, (entry) => {
-          const it=entry.item, cObj=containers.find(x=>x.id===entry.containerId), r=rarityMeta(it.rarity);
-          const fee=calcGradeFee(it)+(sealOnGrade?12:0);
-          const pOffer=Math.max(1,Math.round((it.finalValue||1)*(it.count||1)*0.92));
-          let acts='';
-          if(it.isLocked) acts+=`<button class="action-btn gold" onclick="startLockpick('${entry.containerId}',${entry.index})">Pick Lock 🔑</button>`;
-          else if(it.isCache) acts+=`<button class="action-btn gold" onclick="openCache('${entry.containerId}',${entry.index},false)">Open Cache</button>`;
-          else if(it.cleaned===false&&!isTrashItem(it)) acts+=`<button class="action-btn blue" onclick="openWashModal('${entry.containerId}',${entry.index})">🧼 Wash &amp; Reveal</button>`;
-          else if(isTrashItem(it)) acts+=`<button class="action-btn" onclick="sellSingleTrash('${entry.containerId}',${entry.index})">Sell Trash</button>`;
-          else {
-            if(!it.grade) acts+=`<button class="action-btn purple" onclick="startGradingJob('${entry.containerId}',${entry.index})">🏛️ Grade $${fee}</button>`;
-            else if(!it.sealed) acts+=`<button class="action-btn gold" onclick="sealExistingItem('${entry.containerId}',${entry.index})">🛡️ Seal $12</button>`;
-            acts+=`<button class="action-btn green" onclick="pawnItem('${entry.containerId}',${entry.index},${pOffer})">💵 Pawn $${pOffer}</button>`;
-            acts+=`<button class="action-btn blue" onclick="sellToMuseum('${entry.containerId}',${entry.index})">🏛️ Offer Museum</button>`;
-          }
-          acts+=`<button class="tiny-btn gold" onclick="openInspector(containers.find(x=>x.id==='${entry.containerId}').items[${entry.index}])">360°</button>`;
-          acts+=`<button class="tiny-btn green" onclick="sendToHomeFromStorage('${entry.containerId}',${entry.index})">→ Home</button>`;
-          return {
-            item: it,
-            cardClass: getAmbienceCardClass(it),
-            titleHtml: `<span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="font-size:0.72rem;color:#fef08a;">(${it.grade})</span>`:''}`,
-            metaHtml: `Bag: <b>${cObj?cObj.name:''}</b> · Worth: <b style="color:#4ade80;">${it.cleaned===false?'Wash to reveal':('$'+Math.round(it.finalValue||0))}</b><br/>${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}`,
-            actionsHtml: acts,
-            onThumbClick: () => openInspector(it)
-          };
-        }, 'No items in this bag yet. Go detect and dig some finds!');
+        const g=document.createElement('div');g.className='inv-grid';
+        containers.filter(c=>c.owned).forEach(c=>{
+          const rC=rarityMeta(c.rarity||'common');
+          const card=document.createElement('div');card.className='container-card';
+          card.innerHTML=`<h4><span class="${rC.cls}">[${rC.label}] ${c.name}</span><span>${c.items.length}/${c.capacity}</span></h4>${c.bonusPerk?`<div style="font-size:0.66rem;color:#86efac;margin-bottom:5px;">Perk: ${c.bonusPerk}</div>`:''}`;
+          const z=document.createElement('div');z.className='drop-zone';
+          if(!c.items.length) z.innerHTML=`<div style="color:#64748b;font-size:0.72rem;text-align:center;padding:8px;">Empty</div>`;
+          else c.items.forEach((it,idx)=>{
+            const r=rarityMeta(it.rarity),el=document.createElement('div');
+            el.className='inv-item'+getAmbienceCardClass(it);
+            el.onclick=()=>openInspector(it, c.items, idx);
+            const fee=calcGradeFee(it)+(sealOnGrade?12:0);
+            let act='';
+            if(it.isLocked) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;
+            else if(it.isCache) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();openCache('${c.id}',${idx},false)">Open</button>`;
+            else if(it.cleaned===false&&!isTrashItem(it)) act+=`<button class="tiny-btn blue" onclick="event.stopPropagation();openWashModal('${c.id}',${idx})">Wash</button>`;
+            else if(isTrashItem(it)) act+=`<button class="tiny-btn" onclick="event.stopPropagation();sellSingleTrash('${c.id}',${idx})">Sell</button>`;
+            else {
+              const pOffer=Math.max(1,Math.round((it.finalValue||1)*(it.count||1)*0.92));
+              if(!it.grade) act+=`<button class="tiny-btn" style="background:#9333ea;color:#fff;" onclick="event.stopPropagation();startGradingJob('${c.id}',${idx})">Grade $${fee}</button> `;
+              else if(!it.sealed) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();sealExistingItem('${c.id}',${idx})">Seal $12</button> `;
+              act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();pawnItem('${c.id}',${idx},${pOffer})">Pawn $${pOffer}</button> <button class="tiny-btn blue" onclick="event.stopPropagation();sellToMuseum('${c.id}',${idx})">🏛️ Offer</button>`;
+            }
+            act+=` <button class="tiny-btn green" onclick="event.stopPropagation();sendToHomeFromStorage('${c.id}',${idx})">→ Home</button>`;
+            el.innerHTML=`<div><span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="font-size:0.65rem;color:#fef08a;">(${it.grade})</span>`:''}<span style="display:block;font-size:0.64rem;color:#94a3b8;">${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;">${act}</div>`;
+            z.appendChild(el);
+          });
+          card.appendChild(z);g.appendChild(card);
+        });
+        body.appendChild(g);
       } else if(activeTab==='pawn'){
         title.textContent='3D PAWN SHOP — SAL’S CONSIGNMENT & BUYBACK';
         renderPawnShop3DTab(body);
@@ -4939,51 +4996,15 @@
         body.innerHTML+=`<div class="section-hdr">Storage Containers (Random Rarity + Extra Slots &amp; Perks!)</div>`;
         containers.filter(c=>c.price>0).forEach(c=>{const r=rarityMeta(c.rarity||'common'),rrCost=Math.max(1,Math.round(c.price*0.5)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4 class="${c.owned?r.cls:''}">${c.owned?`[${r.label}] `:''}${c.name} (${c.capacity} slots)</h4><p>${c.bonusPerk||'Rolls random extra slots & speed/luck/rarity perk on purchase!'}</p></div><div style="display:flex;gap:5px;">${c.owned?`<button class="action-btn purple" onclick="rerollContainer('${c.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn" ${c.owned?'disabled':''} onclick="buyContainer('${c.id}')">${c.owned?'Owned':`Buy $${c.price}`}</button></div>`;body.appendChild(row);});
       } else if(activeTab==='display'){
-        title.textContent=`DISPLAY LIST (${displayList.length}) — SWIPE TO BROWSE`;
-        renderSwipeBrowser(body, 'display', displayList, (it, idx) => {
-          const r=rarityMeta(it.rarity);
-          return {
-            item: it,
-            cardClass: getAmbienceCardClass(it),
-            titleHtml: `<span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="color:#fef08a;font-size:0.74rem;">(${it.grade})</span>`:''}`,
-            metaHtml: `Worth: <b style="color:#4ade80;">$${Math.round(it.finalValue||0)}</b> · ${it.uid||''}<br/>${it.region||'Field'}`,
-            actionsHtml: `<button class="action-btn gold" onclick="openInspector(displayList[${idx}])">360° Inspect</button><button class="tiny-btn blue" onclick="const added=addItemToInventory({...displayList[${idx}]});if(added){displayList.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Return to Pack</button>`,
-            onThumbClick: () => openInspector(it)
-          };
-        }, 'No displayed trophies yet. Add clean finds from your pack below!');
-        const addable=getAllItemsFlat().filter(x=>!isTrashItem(x.item)&&!x.item.isCache&&!x.item.isLocked&&x.item.cleaned!==false);
-        if(addable.length){
-          body.innerHTML+=`<div class="section-hdr">Add From Pack</div>`;
-          addable.forEach(e=>{const row=document.createElement('div');row.className='inv-item';row.innerHTML=`<span>${e.item.name}</span><button class="tiny-btn blue" onclick="moveToDisplay('${e.containerId}',${e.index})">Add</button>`;body.appendChild(row);});
-        }
+        title.textContent=`DISPLAY LIST (${displayList.length})`;
+        displayList.forEach((it,i)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='card-row'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it,displayList,i);row.innerHTML=`<div><h4 class="${r.cls}">[${r.label}] ${it.name}</h4><p>$${Math.round(it.finalValue)}</p></div><button class="tiny-btn gold" onclick="event.stopPropagation();openInspector(displayList[${i}],displayList,${i})">360°</button>`;body.appendChild(row);});
+        getAllItemsFlat().filter(x=>!isTrashItem(x.item)&&!x.item.isCache&&!x.item.isLocked&&x.item.cleaned!==false).forEach(e=>{const row=document.createElement('div');row.className='inv-item';row.innerHTML=`<span>${e.item.name}</span><button class="tiny-btn blue" onclick="moveToDisplay('${e.containerId}',${e.index})">Add</button>`;body.appendChild(row);});
       } else if(activeTab==='home'){
-        title.textContent=`HOME CABIN STASH (${homeStash.length}/${HOME_STASH_CAP}) — SWIPE TO BROWSE`;
+        title.textContent=`HOME CABIN STASH (${homeStash.length}/${HOME_STASH_CAP})`;
         body.innerHTML+=`<div class="card-row"><div><h4>Walkable Cabin / Sleep</h4></div><div style="display:flex;gap:6px;"><button class="action-btn gold" onclick="travelTo('home_cabin')">Enter</button><button class="action-btn blue" onclick="sleepUntilMorning()">Sleep → Day ${gameDay+1}</button></div></div>`;
-        renderSwipeBrowser(body, 'home', homeStash, (it, idx) => {
-          const r=rarityMeta(it.rarity);
-          return {
-            item: it,
-            cardClass: getAmbienceCardClass(it),
-            titleHtml: `<span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="color:#fef08a;font-size:0.74rem;">(${it.grade})</span>`:''}`,
-            metaHtml: `Worth: <b style="color:#4ade80;">${it.cleaned===false?'Dirty':('$'+Math.round(it.finalValue||0))}</b> · ${it.uid||''}<br/>${it.region||'Field'}`,
-            actionsHtml: `<button class="action-btn gold" onclick="const added=addItemToInventory({...homeStash[${idx}]});if(added){homeStash.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Take to Pack</button><button class="tiny-btn blue" onclick="openInspector(homeStash[${idx}])">360°</button>`,
-            onThumbClick: () => openInspector(it)
-          };
-        }, 'Your Home Cabin Stash is empty. Send finds here from Storage!');
+        homeStash.forEach((it,idx)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='inv-item'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it,homeStash,idx);row.innerHTML=`<span class="${r.cls}">[${r.label}] ${it.name}</span><button class="tiny-btn gold" onclick="event.stopPropagation();const added=addItemToInventory({...homeStash[${idx}]});if(added){homeStash.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Take</button>`;body.appendChild(row);});
       } else if(activeTab==='wearables'){
-        title.textContent=`WEARABLES (${ownedWearables.length}) — SWIPE TO BROWSE`;
-        renderSwipeBrowser(body, 'wearables', ownedWearables, (w) => {
-          const r=rarityMeta(w.rarity), isEq=equippedWearables[w.slot]===w.uid, rrCost=Math.max(1,Math.round((w.price||120)*0.5));
-          const upfront=Math.round((w.price||120)*0.45), disc=Math.round((w.price||120)*0.75), comm=Math.round(disc*0.40);
-          const statPills=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join(' ');
-          return {
-            iconText: w.icon,
-            cardClass: ` rar-${w.rarity}`,
-            titleHtml: `<span class="${r.cls}">${w.name}</span>`,
-            metaHtml: `Slot: <b>${w.slot.toUpperCase()}</b> · Retail: <b>$${w.price}</b><div class="wear-stats" style="margin-top:5px;">${statPills}</div>`,
-            actionsHtml: `<button class="action-btn ${isEq?'green':'blue'}" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 Re-roll $${rrCost}</button><button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn ($${upfront} + $${comm} comm)</button>`
-          };
-        }, 'No wearables owned yet. Check the Gear Shop or 3D Pawn Shop for discounted gear!');
+        title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5)),upfront=Math.max(15,Math.round((w.price||120)*0.45));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button><button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn $${upfront}</button></div>`);});body.appendChild(g);
       } else if(activeTab==='map'){
         title.textContent='WORLD GLOBE — TAP A PIN TO TRAVEL';
         renderGlobeMapTab(body);
@@ -5342,6 +5363,7 @@
       pawnScene.add(new THREE.HemisphereLight(0xfef3c7, 0x2b2016, 0.85));
       const shopLamp1 = new THREE.PointLight(0xffd27d, 2.4, 9); shopLamp1.position.set(0, 2.8, 1.2); pawnScene.add(shopLamp1);
       const shopLamp2 = new THREE.PointLight(0x93c5fd, 1.1, 6); shopLamp2.position.set(-2.2, 2.2, 0.6); pawnScene.add(shopLamp2);
+      const frontKey = new THREE.DirectionalLight(0xfffbeb, 1.0); frontKey.position.set(1.2, 3.2, 3.8); pawnScene.add(frontKey);
 
       const woodMat = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x5c3a21, roughness: 0.78 });
       const wallMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x3a2b22, roughness: 0.92 });
@@ -5414,6 +5436,120 @@
       loopPawn();
     }
 
+    function setPawnSubTab(k){
+      pawnSubTab = k;
+      document.querySelectorAll('.pawn-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.pt === k));
+      renderPawnSubContent();
+    }
+    function renderPawnSubContent(){
+      const speechEl = document.getElementById('pawn-npc-speech');
+      if(speechEl) speechEl.innerHTML = `<b>Sal:</b> ${pawnNpcQuote}`;
+      const sub = document.getElementById('pawn-sub-content');
+      if(!sub) return;
+      sub.innerHTML = '';
+
+      const myName = sanitizeNickname(playerProfile.name).toLowerCase();
+      const market = loadPawnMarketListings();
+
+      if(pawnSubTab === 'buy'){
+        const available = market.filter(m => !m.sold && (m.sellerName || '').toLowerCase() !== myName);
+        const hdr = document.createElement('div');
+        hdr.className = 'card-row';
+        hdr.innerHTML = `<div><h4>Discounted Player-Pawned Wearables (25% Off!)</h4><p>Buy gear pawned by other hunters at a discount — the seller earns 40% commission!</p></div><button class="tiny-btn blue" type="button" onclick="syncPawnMarketWithTalo().then(()=>renderPawnSubContent())">🔄 Refresh</button>`;
+        sub.appendChild(hdr);
+
+        renderSwipeBrowser(sub, 'pawn_market', available, (m) => {
+          const w = m.wearable, r = rarityMeta(w.rarity);
+          const statsHtml = Object.entries(w.bonuses || {}).map(([k,v]) => `<span class="stat-pill">+${v} ${k}</span>`).join(' ');
+          return {
+            iconText: w.icon,
+            cardClass: ` rar-${w.rarity}`,
+            titleHtml: `<span class="${r.cls}">${w.name}</span>`,
+            metaHtml: `Pawned by <b>${m.sellerName}</b> · <s style="color:#64748b;">$${m.retailPrice}</s> <b style="color:#4ade80;">$${m.discountPrice} (25% OFF)</b><div class="wear-stats" style="margin-top:5px;">${statsHtml}</div>`,
+            actionsHtml: `<button class="action-btn green" type="button" ${cash < m.discountPrice ? 'disabled' : ''} onclick="buyPawnedWearable('${m.listingId}')">Buy $${m.discountPrice}</button>`
+          };
+        }, 'No other players’ wearables on the rack right now. Tap Refresh!');
+      } else if(pawnSubTab === 'sell'){
+        const h1 = document.createElement('div'); h1.className = 'section-hdr';
+        h1.textContent = 'Pawn Your Wearables (45% Cash Now + 40% Commission When Sold!)';
+        sub.appendChild(h1);
+
+        if(!ownedWearables.length){
+          const p = document.createElement('p');
+          p.style.cssText = 'font-size:0.76rem;color:#64748b;';
+          p.textContent = 'You have no wearables to pawn.';
+          sub.appendChild(p);
+        } else {
+          ownedWearables.forEach(w => {
+            const retail = Math.max(40, Math.round(w.price || 120));
+            const upfront = Math.max(15, Math.round(retail * 0.45));
+            const disc = Math.max(25, Math.round(retail * 0.75));
+            const comm = Math.round(disc * 0.40);
+            const r = rarityMeta(w.rarity);
+            const row = document.createElement('div'); row.className = 'card-row';
+            row.innerHTML = `<div><h4 class="${r.cls}">${w.icon} ${w.name}</h4><p>Upfront: <b style="color:#4ade80;">$${upfront}</b> · Lists at $${disc} (25% off) → You earn <b style="color:#fef08a;">+$${comm}</b> when bought!</p></div><button class="action-btn gold" type="button" onclick="pawnWearableConsignment('${w.uid}')">Pawn +$${upfront}</button>`;
+            sub.appendChild(row);
+          });
+        }
+
+        const h2 = document.createElement('div'); h2.className = 'section-hdr';
+        h2.textContent = 'Sell Finds & Surplus Gear';
+        sub.appendChild(h2);
+
+        const allItems = getAllItemsFlat();
+        if(!allItems.length){
+          const p = document.createElement('p');
+          p.style.cssText = 'font-size:0.76rem;color:#64748b;';
+          p.textContent = 'No finds in your pack to sell.';
+          sub.appendChild(p);
+        } else {
+          allItems.forEach(e => {
+            const offer = Math.max(1, Math.round(e.item.finalValue * (e.item.count || 1) * 0.92));
+            const row = document.createElement('div'); row.className = 'card-row';
+            row.innerHTML = `<div><h4>${e.item.name}</h4><p>Cash Offer: $${offer}</p></div><button class="action-btn green" type="button" onclick="pawnItem('${e.containerId}',${e.index},${offer})">Sell $${offer}</button>`;
+            sub.appendChild(row);
+          });
+        }
+        detectors.filter(d => d.owned && d.price > 0 && d.id !== equippedDetector.id).forEach(d => {
+          const offer = Math.round(d.price * 0.65);
+          const row = document.createElement('div'); row.className = 'card-row';
+          row.innerHTML = `<div><h4>[${rarityMeta(d.rarity).label}] ${d.name}</h4><p>Detector Sell Value: $${offer}</p></div><button class="action-btn red" type="button" onclick="const x=detectors.find(i=>i.id==='${d.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderPawnSubContent();">Sell $${offer}</button>`;
+          sub.appendChild(row);
+        });
+        coils.filter(cl => cl.owned && cl.price > 0 && cl.id !== equippedCoil.id).forEach(cl => {
+          const offer = Math.round(cl.price * 0.65);
+          const row = document.createElement('div'); row.className = 'card-row';
+          row.innerHTML = `<div><h4>[${rarityMeta(cl.rarity).label}] ${cl.name}</h4><p>Coil Sell Value: $${offer}</p></div><button class="action-btn red" type="button" onclick="const x=coils.find(i=>i.id==='${cl.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderPawnSubContent();">Sell $${offer}</button>`;
+          sub.appendChild(row);
+        });
+        containers.filter(c => c.owned && c.price > 0 && c.items.length === 0).forEach(c => {
+          const offer = Math.round(c.price * 0.65);
+          const row = document.createElement('div'); row.className = 'card-row';
+          row.innerHTML = `<div><h4>[${rarityMeta(c.rarity || 'common').label}] ${c.name}</h4><p>Container Sell Value: $${offer}</p></div><button class="action-btn red" type="button" onclick="const x=containers.find(i=>i.id==='${c.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderPawnSubContent();">Sell $${offer}</button>`;
+          sub.appendChild(row);
+        });
+      } else if(pawnSubTab === 'mine'){
+        const mine = market.filter(m => !m.sold && (m.sellerName || '').toLowerCase() === myName);
+        const topRow = document.createElement('div'); topRow.className = 'card-row';
+        topRow.innerHTML = `<div><h4>Your Active Pawn Consignments (${mine.length})</h4><p>When another player purchases your wearable, your 40% commission arrives in your Mailbox!</p></div><button class="action-btn blue" type="button" onclick="checkConsignmentSales()">🔄 Check Sales</button>`;
+        sub.appendChild(topRow);
+
+        if(!mine.length){
+          const p = document.createElement('p');
+          p.style.cssText = 'font-size:0.78rem;color:#64748b;text-align:center;padding:12px;';
+          p.textContent = 'You have no wearables currently on the discount rack.';
+          sub.appendChild(p);
+        } else {
+          mine.forEach(m => {
+            const w = m.wearable, r = rarityMeta(w.rarity), comm = Math.round(m.discountPrice * 0.40);
+            const row = document.createElement('div'); row.className = 'card-row';
+            row.innerHTML = `<div><h4 class="${r.cls}">${w.icon} ${w.name}</h4><p>On Shelf: <b>$${m.discountPrice}</b> (25% off $${m.retailPrice}) · Your 40% Commission: <b style="color:#4ade80;">+$${comm}</b></p></div><span class="slab-badge">LISTED</span>`;
+            sub.appendChild(row);
+          });
+        }
+      }
+    }
+
     function renderPawnShop3DTab(body){
       // 1. Fixed-Angle 3D Pawn Shop with Sal the Pawnbroker NPC
       const wrap = document.createElement('div');
@@ -5421,7 +5557,7 @@
       wrap.innerHTML = `<div id="pawn-npc-speech"><b>Sal:</b> ${pawnNpcQuote}</div>`;
       body.appendChild(wrap);
 
-      // 2. Sub-tab switcher
+      // 2. Sub-tab switcher (uses setPawnSubTab so the 3D scene stays live!)
       const bar = document.createElement('div');
       bar.className = 'pawn-tabs-bar';
       [
@@ -5431,80 +5567,21 @@
       ].forEach(([k, lbl]) => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.dataset.pt = k;
         b.className = 'pawn-tab-btn' + (pawnSubTab === k ? ' active' : '');
         b.textContent = lbl;
-        b.onclick = () => { pawnSubTab = k; renderActiveTab(); };
+        b.onclick = () => setPawnSubTab(k);
         bar.appendChild(b);
       });
       body.appendChild(bar);
 
-      const myName = sanitizeNickname(playerProfile.name).toLowerCase();
-      const market = loadPawnMarketListings();
+      // 3. Dedicated sub-content container (never touches body.innerHTML!)
+      const sub = document.createElement('div');
+      sub.id = 'pawn-sub-content';
+      sub.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+      body.appendChild(sub);
 
-      if(pawnSubTab === 'buy'){
-        const available = market.filter(m => !m.sold && (m.sellerName || '').toLowerCase() !== myName);
-        body.innerHTML += `<div class="card-row"><div><h4>Discounted Player-Pawned Wearables (25% Off!)</h4><p>Buy gear pawned by other hunters at a discount — the seller earns 40% commission!</p></div><button class="tiny-btn blue" onclick="syncPawnMarketWithTalo().then(()=>renderActiveTab())">🔄 Refresh</button></div>`;
-        renderSwipeBrowser(body, 'pawn_market', available, (m) => {
-          const w = m.wearable, r = rarityMeta(w.rarity);
-          const statsHtml = Object.entries(w.bonuses || {}).map(([k,v]) => `<span class="stat-pill">+${v} ${k}</span>`).join(' ');
-          return {
-            iconText: w.icon,
-            cardClass: ` rar-${w.rarity}`,
-            titleHtml: `<span class="${r.cls}">${w.name}</span>`,
-            metaHtml: `Pawned by <b>${m.sellerName}</b> · <s style="color:#64748b;">$${m.retailPrice}</s> <b style="color:#4ade80;">$${m.discountPrice} (25% OFF)</b><div class="wear-stats" style="margin-top:5px;">${statsHtml}</div>`,
-            actionsHtml: `<button class="action-btn green" ${cash < m.discountPrice ? 'disabled' : ''} onclick="buyPawnedWearable('${m.listingId}')">Buy $${m.discountPrice}</button>`
-          };
-        }, 'No other players’ wearables on the rack right now. Tap Refresh!');
-      } else if(pawnSubTab === 'sell'){
-        body.innerHTML += `<div class="section-hdr">Pawn Your Wearables (45% Cash Now + 40% Commission When Sold!)</div>`;
-        if(!ownedWearables.length){
-          body.innerHTML += `<p style="font-size:0.76rem;color:#64748b;">You have no wearables to pawn.</p>`;
-        } else {
-          ownedWearables.forEach(w => {
-            const retail = Math.max(40, Math.round(w.price || 120));
-            const upfront = Math.max(15, Math.round(retail * 0.45));
-            const disc = Math.max(25, Math.round(retail * 0.75));
-            const comm = Math.round(disc * 0.40);
-            const r = rarityMeta(w.rarity);
-            const row = document.createElement('div'); row.className = 'card-row';
-            row.innerHTML = `<div><h4 class="${r.cls}">${w.icon} ${w.name}</h4><p>Upfront: <b style="color:#4ade80;">$${upfront}</b> · Lists at $${disc} (25% off) → You earn <b style="color:#fef08a;">+$${comm}</b> when bought!</p></div><button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">Pawn +$${upfront}</button>`;
-            body.appendChild(row);
-          });
-        }
-        body.innerHTML += `<div class="section-hdr">Sell Finds &amp; Surplus Gear</div>`;
-        getAllItemsFlat().forEach(e => {
-          const offer = Math.max(1, Math.round(e.item.finalValue * (e.item.count || 1) * 0.92));
-          const row = document.createElement('div'); row.className = 'card-row';
-          row.innerHTML = `<div><h4>${e.item.name}</h4><p>Cash Offer: $${offer}</p></div><button class="action-btn green" onclick="pawnItem('${e.containerId}',${e.index},${offer})">Sell $${offer}</button>`;
-          body.appendChild(row);
-        });
-        detectors.filter(d => d.owned && d.price > 0 && d.id !== equippedDetector.id).forEach(d => {
-          const offer = Math.round(d.price * 0.65);
-          body.innerHTML += `<div class="card-row"><div><h4>[${rarityMeta(d.rarity).label}] ${d.name}</h4><p>Detector Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=detectors.find(i=>i.id==='${d.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;
-        });
-        coils.filter(cl => cl.owned && cl.price > 0 && cl.id !== equippedCoil.id).forEach(cl => {
-          const offer = Math.round(cl.price * 0.65);
-          body.innerHTML += `<div class="card-row"><div><h4>[${rarityMeta(cl.rarity).label}] ${cl.name}</h4><p>Coil Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=coils.find(i=>i.id==='${cl.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;
-        });
-        containers.filter(c => c.owned && c.price > 0 && c.items.length === 0).forEach(c => {
-          const offer = Math.round(c.price * 0.65);
-          body.innerHTML += `<div class="card-row"><div><h4>[${rarityMeta(c.rarity || 'common').label}] ${c.name}</h4><p>Container Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=containers.find(i=>i.id==='${c.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;
-        });
-      } else if(pawnSubTab === 'mine'){
-        const mine = market.filter(m => !m.sold && (m.sellerName || '').toLowerCase() === myName);
-        body.innerHTML += `<div class="card-row"><div><h4>Your Active Pawn Consignments (${mine.length})</h4><p>When another player purchases your wearable, your 40% commission arrives in your Mailbox!</p></div><button class="action-btn blue" onclick="checkConsignmentSales()">🔄 Check Sales</button></div>`;
-        if(!mine.length){
-          body.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:12px;">You have no wearables currently on the discount rack.</p>`;
-        } else {
-          mine.forEach(m => {
-            const w = m.wearable, r = rarityMeta(w.rarity), comm = Math.round(m.discountPrice * 0.40);
-            const row = document.createElement('div'); row.className = 'card-row';
-            row.innerHTML = `<div><h4 class="${r.cls}">${w.icon} ${w.name}</h4><p>On Shelf: <b>$${m.discountPrice}</b> (25% off $${m.retailPrice}) · Your 40% Commission: <b style="color:#4ade80;">+$${comm}</b></p></div><span class="slab-badge">LISTED</span>`;
-            body.appendChild(row);
-          });
-        }
-      }
-
+      renderPawnSubContent();
       requestAnimationFrame(() => initPawn3D(wrap));
     }
 
@@ -6229,30 +6306,30 @@
           });
         }
       } else if(forgeStation === 'chest'){
-        const alHdr = document.createElement('div'); alHdr.className = 'section-hdr'; alHdr.textContent = `Smelted Alloys (${forgeChest.alloys.length}) — Swipe`; container.appendChild(alHdr);
-        renderSwipeBrowser(container, 'forge_alloys', forgeChest.alloys, (a) => {
-          const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
-          return {
-            swatchColor: pal.base,
-            cardClass: getAmbienceCardClass({ rarity: a.rarity, cleaned: true }),
-            titleHtml: `<span class="${r.cls}">[${r.label}] ${a.name}</span>`,
-            metaHtml: `Weight: <b>${a.weight} oz</b> · Est. Worth: <b style="color:#4ade80;">$${a.value}</b>`,
-            actionsHtml: `<button class="action-btn gold" onclick="setForgeStation('anvil')">⚒️ Forge on Anvil</button><button class="tiny-btn green" onclick="sellForgeChestEntry('alloy','${a.id}',false)">Sell $${Math.round(a.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('alloy','${a.id}',true)">🏛️ Museum</button>`
-          };
-        }, 'No alloys stored. Smelt items in the Furnace!');
-
-        const gmHdr = document.createElement('div'); gmHdr.className = 'section-hdr'; gmHdr.textContent = `Extracted Gemstones (${forgeChest.gems.length}) — Swipe`; container.appendChild(gmHdr);
-        renderSwipeBrowser(container, 'forge_gems', forgeChest.gems, (gm) => {
-          const r = rarityMeta(gm.rarity);
-          return {
-            swatchColor: gm.col,
-            iconText: '💎',
-            cardClass: getAmbienceCardClass({ rarity: gm.rarity, cleaned: true }),
-            titleHtml: `<span class="${r.cls}">[${r.label}] ${gm.name}</span>`,
-            metaHtml: `Cut: <b>${gm.cut||'Faceted'}</b> · Est. Worth: <b style="color:#4ade80;">$${gm.value}</b>`,
-            actionsHtml: `<button class="action-btn blue" onclick="wbSelectedGemId='${gm.id}';setForgeStation('workbench')">💎 Set on Bench</button><button class="tiny-btn green" onclick="sellForgeChestEntry('gem','${gm.id}',false)">Sell $${Math.round(gm.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('gem','${gm.id}',true)">🏛️ Museum</button>`
-          };
-        }, 'No gemstones stored. Smelt gemstone relics in the Furnace!');
+        container.innerHTML += `<div class="section-hdr">Smelted Alloys (${forgeChest.alloys.length})</div>`;
+        if(!forgeChest.alloys.length){
+          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No alloys stored.</p>`;
+        } else {
+          forgeChest.alloys.forEach(a => {
+            const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
+            const row = document.createElement('div');
+            row.className = 'card-row';
+            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${pal.base};"></span><span class="${r.cls}">[${r.label}] ${a.name}</span></h4><p>${a.weight} oz · Worth $${a.value}</p></div><div style="display:flex;gap:5px;"><button class="tiny-btn gold" onclick="sellForgeChestEntry('alloy','${a.id}',false)">Sell $${Math.round(a.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('alloy','${a.id}',true)">🏛️ Museum</button></div>`;
+            container.appendChild(row);
+          });
+        }
+        container.innerHTML += `<div class="section-hdr">Extracted Gemstones (${forgeChest.gems.length})</div>`;
+        if(!forgeChest.gems.length){
+          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No gemstones stored.</p>`;
+        } else {
+          forgeChest.gems.forEach(gm => {
+            const r = rarityMeta(gm.rarity);
+            const row = document.createElement('div');
+            row.className = 'card-row';
+            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${gm.col};"></span><span class="${r.cls}">[${r.label}] ${gm.name}</span></h4><p>Worth $${gm.value}</p></div><div style="display:flex;gap:5px;"><button class="tiny-btn gold" onclick="sellForgeChestEntry('gem','${gm.id}',false)">Sell $${Math.round(gm.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('gem','${gm.id}',true)">🏛️ Museum</button></div>`;
+            container.appendChild(row);
+          });
+        }
         // Legacy bullion cash-out if player has any left from v2.8
         const legacyTotal = (bullion.gold||0) + (bullion.silver||0) + (bullion.copper||0);
         if(legacyTotal > 0){
