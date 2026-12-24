@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.6</title>
+  <title>Relic Hunter — v2.9.7</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -302,7 +302,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.6 · Stylized Faceted High-Detail Graphics Overhaul (Tactical Avatar, Layered Pines &amp; Faceted Terrain), Location-Specific Landmarks in Every Chunk, and Fixed Universal Gem Socketing for Any Object.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.7 · Major Land-Generation Performance Fix! Instanced Grass, Shared Material/Geometry Caching, Throttled Chunk Streaming &amp; Memory Cleanup (Zero-Lag Faceted Graphics).</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -598,7 +598,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.6';
+    const GAME_VERSION = '2.9.7';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -2266,7 +2266,7 @@
 
     const hemiLight=new THREE.HemisphereLight(0xdbeafe,0x4a3b2c,0.95); scene.add(hemiLight);
     const dirLight=new THREE.DirectionalLight(0xfff1d0,1.65); dirLight.position.set(24,38,20); dirLight.castShadow=true;
-    dirLight.shadow.mapSize.set(2048,2048);
+    dirLight.shadow.mapSize.set(1024,1024);
     dirLight.shadow.camera.near=2; dirLight.shadow.camera.far=95;
     dirLight.shadow.camera.left=-28; dirLight.shadow.camera.right=28;
     dirLight.shadow.camera.top=28; dirLight.shadow.camera.bottom=-28;
@@ -2540,7 +2540,7 @@
     const chunkGroup=new THREE.Group();scene.add(chunkGroup);const loadedChunks=new Map(),chunkColliders=new Map(),dugKeys=new Set();let targets=[];
     function hash2D(cx,cz,salt=0){const n=Math.sin(cx*127.1+cz*311.7+salt*74.7)*43758.5453;return n-Math.floor(n);}
     function pickWeightedLoot(pool,rv){const total=pool.reduce((s,it)=>s+(it.spawnWeight||10),0);let r=rv*total;for(const it of pool){r-=(it.spawnWeight||10);if(r<=0)return it;}return pool[0];}
-    // --- STYLIZED FACETED HIGH-DETAIL ENVIRONMENT & PER-CHUNK LOCATION-SPECIFIC LANDMARKS ---
+    // --- HIGH-FPS STYLIZED FACETED ENVIRONMENT, SHARED CACHES & THROTTLED CHUNK STREAMING ---
     const BIOME_PALETTES = {
       park:        { g1:0x4b7537, g2:0x668f46, dirt:0x8c7051, rock:0x78746c },
       farm:        { g1:0x6e6c38, g2:0x8a7d44, dirt:0x7c5a3c, rock:0x7d766b },
@@ -2559,53 +2559,70 @@
       peru:        { g1:0x726e40, g2:0x8c824c, dirt:0x856a49, rock:0x857f75 }
     };
 
+    // Global shared material & geometry caches (eliminates shader recompilation & GC lag!)
+    const _matCache = new Map();
+    function getFlatMat(hex, rough=0.88, metal=0.0, emissiveHex=0x000000, emInt=0, dbl=false){
+      const k = `${hex}_${rough}_${metal}_${emissiveHex}_${emInt}_${dbl?1:0}`;
+      let m = _matCache.get(k);
+      if(!m){
+        m = new THREE.MeshStandardMaterial({
+          color: hex, roughness: rough, metalness: metal, flatShading: true,
+          ...(emissiveHex ? { emissive: emissiveHex, emissiveIntensity: emInt } : {}),
+          ...(dbl ? { side: THREE.DoubleSide } : {})
+        });
+        _matCache.set(k, m);
+      }
+      return m;
+    }
+    const SHARED_GEOS = {
+      pineTrunk: new THREE.CylinderGeometry(0.14, 0.28, 3.2, 6),
+      pineCones: [
+        new THREE.ConeGeometry(1.85, 1.75, 6),
+        new THREE.ConeGeometry(1.48, 1.6, 6),
+        new THREE.ConeGeometry(1.08, 1.45, 6),
+        new THREE.ConeGeometry(0.68, 1.25, 6)
+      ],
+      oakTrunk: new THREE.CylinderGeometry(0.16, 0.30, 2.5, 6),
+      oakBulb: new THREE.DodecahedronGeometry(1.0, 0),
+      grassBlade: new THREE.ConeGeometry(0.068, 0.42, 3),
+      rock: new THREE.DodecahedronGeometry(1.0, 0),
+      leaf: new THREE.BoxGeometry(0.22, 0.025, 0.14),
+      shell: new THREE.ConeGeometry(0.14, 0.09, 5)
+    };
+    const _instDummy = new THREE.Object3D();
+
     function buildFacetedPineTree(x, z, sc=1.0, snowy=false, tintHex=0x2c5c2d){
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a4e2d, roughness: 0.9, flatShading: true });
-      const leafMat1 = new THREE.MeshStandardMaterial({ color: tintHex, roughness: 0.84, flatShading: true });
-      const leafMat2 = new THREE.MeshStandardMaterial({ color: snowy ? 0xdbeafe : 0x3b7335, roughness: 0.82, flatShading: true });
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14*sc, 0.28*sc, 3.2*sc, 7), trunkMat);
-      trunk.position.y = 1.6*sc; trunk.castShadow = true; trunk.receiveShadow = true; t.add(trunk);
-      const tiers = [
-        [2.2, 1.85, 1.75, 0], [3.2, 1.55, 1.65, 0.5], [4.1, 1.22, 1.5, 1.0], [4.95, 0.88, 1.35, 1.5], [5.7, 0.52, 1.15, 2.0]
-      ];
-      tiers.forEach(([py, rad, h, rotY], idx) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(rad*sc, h*sc, 7), (snowy && idx >= 3) ? leafMat2 : (idx % 2 === 0 ? leafMat1 : leafMat2));
-        cone.position.y = py*sc; cone.rotation.y = rotY; cone.castShadow = true; cone.receiveShadow = true; t.add(cone);
-      });
+      t.scale.setScalar(sc);
+      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, getFlatMat(0x7a4e2d, 0.9));
+      trunk.position.y = 1.6; trunk.castShadow = true; t.add(trunk);
+      const m1 = getFlatMat(tintHex, 0.84), m2 = getFlatMat(snowy ? 0xdbeafe : 0x3b7335, 0.82);
+      const ys = [2.25, 3.3, 4.3, 5.2];
+      for(let i=0; i<4; i++){
+        const cone = new THREE.Mesh(SHARED_GEOS.pineCones[i], (snowy && i >= 2) ? m2 : (i % 2 === 0 ? m1 : m2));
+        cone.position.y = ys[i]; cone.rotation.y = i * 0.55;
+        if(i < 2) cone.castShadow = true;
+        t.add(cone);
+      }
       return t;
     }
 
     function buildFacetedOakTree(x, z, sc=1.0, leafHex=0x3f7532){
-      const t = new THREE.Group(); t.position.set(x, terrainY(x, z), z);
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69452a, roughness: 0.92, flatShading: true });
-      const canopyMat = new THREE.MeshStandardMaterial({ color: leafHex, roughness: 0.85, flatShading: true });
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16*sc, 0.30*sc, 2.5*sc, 6), trunkMat);
-      tr.position.y = 1.25*sc; tr.castShadow = true; t.add(tr);
-      [[0,3.0,0,1.45],[0.75,2.65,0.45,1.05],[-0.72,2.72,-0.38,1.1],[0.15,3.75,-0.2,0.95]].forEach(([cx,cy,cz,r])=>{
-        const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r*sc, 0), canopyMat);
-        b.position.set(cx*sc, cy*sc, cz*sc); b.castShadow = true; b.receiveShadow = true; t.add(b);
+      const t = new THREE.Group();
+      t.position.set(x, terrainY(x, z), z);
+      t.scale.setScalar(sc);
+      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, getFlatMat(0x69452a, 0.92));
+      tr.position.y = 1.25; tr.castShadow = true; t.add(tr);
+      const cMat = getFlatMat(leafHex, 0.85);
+      [[0,3.0,0,1.42],[0.72,2.65,0.42,1.02],[-0.68,2.72,-0.35,1.08]].forEach(([cx,cy,cz,r])=>{
+        const b = new THREE.Mesh(SHARED_GEOS.oakBulb, cMat);
+        b.scale.setScalar(r); b.position.set(cx, cy, cz); b.castShadow = true; t.add(b);
       });
       return t;
     }
 
-    function buildFacetedGrassCluster(x, z, colHex, sc=1.0){
-      const grp = new THREE.Group(); grp.position.set(x, terrainY(x, z), z);
-      const mat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.88, flatShading: true, side: THREE.DoubleSide });
-      for(let i=0; i<5; i++){
-        const a = (i / 5) * Math.PI * 2 + (x + z);
-        const h = (0.34 + (i % 3) * 0.14) * sc;
-        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.065*sc, h, 4), mat);
-        blade.position.set(Math.cos(a)*0.11*sc, h*0.45, Math.sin(a)*0.11*sc);
-        blade.rotation.z = Math.cos(a) * 0.28; blade.rotation.x = Math.sin(a) * 0.28;
-        grp.add(blade);
-      }
-      return grp;
-    }
-
     function populateChunkLocationLandmarks(g, cols, rid, cx, cz, ox, oz){
-      // Deterministic per-chunk signature landmark & regional prop generator so EVERY chunk reflects its location!
       const lx = ox + (0.25 + hash2D(cx, cz, 401) * 0.5) * CHUNK_SIZE;
       const lz = oz + (0.25 + hash2D(cx, cz, 402) * 0.5) * CHUNK_SIZE;
       if(Math.hypot(lx, lz) < 16) return;
@@ -2616,14 +2633,14 @@
       const ly = terrainY(lx, lz);
       const rotY = hash2D(cx, cz, 403) * Math.PI * 2;
       const variant = Math.floor(hash2D(cx, cz, 404) * 3);
-      const woodM = new THREE.MeshStandardMaterial({ color: 0x7c5333, roughness: 0.88, flatShading: true });
-      const darkWoodM = new THREE.MeshStandardMaterial({ color: 0x4e3524, roughness: 0.9, flatShading: true });
-      const stoneM = new THREE.MeshStandardMaterial({ color: 0x87837b, roughness: 0.92, flatShading: true });
-      const mossStoneM = new THREE.MeshStandardMaterial({ color: 0x6c7c66, roughness: 0.94, flatShading: true });
-      const ironM = new THREE.MeshStandardMaterial({ color: 0x272d34, metalness: 0.6, roughness: 0.5, flatShading: true });
-      const canvasM = new THREE.MeshStandardMaterial({ color: 0xd9d2be, roughness: 0.92, flatShading: true });
-      const brickM = new THREE.MeshStandardMaterial({ color: 0x8f3a2b, roughness: 0.88, flatShading: true });
-      const sandStoneM = new THREE.MeshStandardMaterial({ color: 0xd6b47c, roughness: 0.9, flatShading: true });
+      const woodM = getFlatMat(0x7c5333, 0.88);
+      const darkWoodM = getFlatMat(0x4e3524, 0.9);
+      const stoneM = getFlatMat(0x87837b, 0.92);
+      const mossStoneM = getFlatMat(0x6c7c66, 0.94);
+      const ironM = getFlatMat(0x272d34, 0.5, 0.6);
+      const canvasM = getFlatMat(0xd9d2be, 0.92);
+      const brickM = getFlatMat(0x8f3a2b, 0.88);
+      const sandStoneM = getFlatMat(0xd6b47c, 0.9);
 
       const lm = new THREE.Group();
       lm.position.set(lx, ly, lz);
@@ -2632,267 +2649,203 @@
 
       if(rid === 'park'){
         if(variant === 0){
-          // Park bench + classic iron streetlamp
           const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.55), woodM); seat.position.y = 0.48; seat.castShadow = true; lm.add(seat);
-          const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.45, 0.1), woodM); back.position.set(0, 0.74, -0.24); back.castShadow = true; lm.add(back);
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.2, 6), ironM); pole.position.set(1.3, 1.6, -0.2); pole.castShadow = true; lm.add(pole);
-          const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.6 })); lamp.position.set(1.3, 3.3, -0.2); lm.add(lamp);
+          const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.45, 0.1), woodM); back.position.set(0, 0.74, -0.24); lm.add(back);
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.2, 6), ironM); pole.position.set(1.3, 1.6, -0.2); lm.add(pole);
+          const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), getFlatMat(0xfef08a, 0.4, 0, 0xf59e0b, 0.6)); lamp.position.set(1.3, 3.3, -0.2); lm.add(lamp);
           colR = 1.3;
         } else if(variant === 1){
-          // Wooden picnic table
           const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.95), woodM); top.position.y = 0.78; top.castShadow = true; lm.add(top);
-          [-0.78, 0.78].forEach(bz => { const bn = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.34), woodM); bn.position.set(0, 0.45, bz); bn.castShadow = true; lm.add(bn); });
+          [-0.78, 0.78].forEach(bz => { const bn = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.34), woodM); bn.position.set(0, 0.45, bz); lm.add(bn); });
           colR = 1.35;
         } else {
-          // Stone flower planter / trail marker
           const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.35, 0.55, 8), stoneM); rim.position.y = 0.28; rim.castShadow = true; lm.add(rim);
-          const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), new THREE.MeshStandardMaterial({ color: 0x3f8f3b, flatShading: true })); bush.position.y = 0.75; bush.castShadow = true; lm.add(bush);
+          const bush = new THREE.Mesh(SHARED_GEOS.oakBulb, getFlatMat(0x3f8f3b, 0.85)); bush.scale.setScalar(0.75); bush.position.y = 0.75; lm.add(bush);
           colR = 1.35;
         }
       } else if(rid === 'farm'){
         if(variant === 0){
-          // Stacked hay bales + split-rail fence section
-          const hayM = new THREE.MeshStandardMaterial({ color: 0xd4a94e, roughness: 0.94, flatShading: true });
+          const hayM = getFlatMat(0xd4a94e, 0.94);
           [[-0.7,0.75,0],[0.75,0.75,0.2],[0,1.95,0.1]].forEach(([hx,hy,hz])=>{
             const b = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.25, 8), hayM); b.rotation.z = Math.PI/2; b.position.set(hx, hy, hz); b.castShadow = true; lm.add(b);
           });
           colR = 1.6;
         } else if(variant === 1){
-          // Rustic split-rail fence + stone farm well
           const well = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.95, 8), stoneM); well.position.y = 0.48; well.castShadow = true; lm.add(well);
-          [-0.75,0.75].forEach(px=>{ const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 0.14), woodM); p.position.set(px, 1.2, 0); lm.add(p); });
           const roof = new THREE.Mesh(new THREE.ConeGeometry(1.25, 0.85, 4), darkWoodM); roof.rotation.y = Math.PI/4; roof.position.y = 2.4; roof.castShadow = true; lm.add(roof);
           colR = 1.2;
         } else {
-          // Split-rail wooden fence run
-          for(let fx=-2.4; fx<=2.4; fx+=2.4){ const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 0.18), darkWoodM); p.position.set(fx, 0.62, 0); p.castShadow = true; lm.add(p); }
-          [0.45, 0.95].forEach(ry=>{ const r = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.12, 0.12), woodM); r.position.y = ry; r.castShadow = true; lm.add(r); });
+          for(let fx=-2.4; fx<=2.4; fx+=2.4){ const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 0.18), darkWoodM); p.position.set(fx, 0.62, 0); lm.add(p); }
+          [0.45, 0.95].forEach(ry=>{ const r = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.12, 0.12), woodM); r.position.y = ry; lm.add(r); });
           colR = 1.8;
         }
       } else if(rid === 'battlefield'){
         if(variant === 0){
-          // Stacked stone breastwork fortification + supply crates
           const wall = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.05, 0.75), stoneM); wall.position.y = 0.52; wall.castShadow = true; lm.add(wall);
-          const crate = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.75), woodM); crate.position.set(1.2, 0.33, 0.85); crate.castShadow = true; lm.add(crate);
+          const crate = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.75), woodM); crate.position.set(1.2, 0.33, 0.85); lm.add(crate);
           colR = 1.9;
         } else if(variant === 1){
-          // Civil War canvas camp tent
           const tent = new THREE.Mesh(new THREE.ConeGeometry(2.1, 2.4, 4), canvasM); tent.rotation.y = Math.PI/4; tent.position.y = 1.2; tent.castShadow = true; lm.add(tent);
           colR = 1.85;
         } else {
-          // Bronze field cannon emplacement
-          const brM = new THREE.MeshStandardMaterial({ color: 0x3b3c36, metalness: 0.75, roughness: 0.35, flatShading: true });
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 2.0, 8), brM); barrel.rotation.x = Math.PI/2; barrel.position.y = 0.85; barrel.castShadow = true; lm.add(barrel);
-          [-0.45,0.45].forEach(wx=>{ const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 10), darkWoodM); wh.rotation.z = Math.PI/2; wh.position.set(wx, 0.55, 0.1); wh.castShadow = true; lm.add(wh); });
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 2.0, 8), getFlatMat(0x3b3c36, 0.35, 0.75)); barrel.rotation.x = Math.PI/2; barrel.position.y = 0.85; barrel.castShadow = true; lm.add(barrel);
+          [-0.45,0.45].forEach(wx=>{ const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 8), darkWoodM); wh.rotation.z = Math.PI/2; wh.position.set(wx, 0.55, 0.1); lm.add(wh); });
           colR = 1.4;
         }
       } else if(rid === 'uk'){
         if(variant === 0){
-          // Mossy Yorkshire dry-stone wall
           const wall = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.15, 0.65), mossStoneM); wall.position.y = 0.58; wall.castShadow = true; lm.add(wall);
           colR = 2.0;
         } else if(variant === 1){
-          // Ancient mossy abbey stone archway ruin
           [-1.3, 1.3].forEach(px=>{ const p = new THREE.Mesh(new THREE.BoxGeometry(0.75, 3.6, 0.75), mossStoneM); p.position.set(px, 1.8, 0); p.castShadow = true; lm.add(p); });
-          const top = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.68, 0.82), mossStoneM); top.position.y = 3.7; top.castShadow = true; lm.add(top);
+          const top = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.68, 0.82), mossStoneM); top.position.y = 3.7; lm.add(top);
           colR = 1.8;
         } else {
-          // Celtic standing stones circle fragment
-          [[-1.1,0,2.5],[0.9,0.7,2.1],[0.2,-1.1,1.7]].forEach(([sx,sz,sh])=>{
+          [[-1.1,0,2.5],[0.9,0.7,2.1]].forEach(([sx,sz,sh])=>{
             const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, sh, 6), mossStoneM); st.position.set(sx, sh*0.48, sz); st.castShadow = true; lm.add(st);
           });
           colR = 1.6;
         }
       } else if(rid === 'egypt'){
         if(variant === 0){
-          // Half-buried sandstone obelisk
           const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.58, 4.6, 4), sandStoneM); ob.position.y = 2.2; ob.rotation.z = 0.14; ob.castShadow = true; lm.add(ob);
-          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 4), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7, flatShading: true })); tip.position.set(-0.32, 4.7, 0); tip.rotation.z = 0.14; lm.add(tip);
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 4), getFlatMat(0xd4af37, 0.35, 0.7)); tip.position.set(-0.32, 4.7, 0); tip.rotation.z = 0.14; lm.add(tip);
           colR = 1.1;
         } else if(variant === 1){
-          // Broken sandstone temple columns
           const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 4.0, 8), sandStoneM); c1.position.set(-1.0, 2.0, 0); c1.castShadow = true; lm.add(c1);
-          const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 2.1, 8), sandStoneM); c2.position.set(1.1, 1.05, 0.5); c2.castShadow = true; lm.add(c2);
+          const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 2.1, 8), sandStoneM); c2.position.set(1.1, 1.05, 0.5); lm.add(c2);
           colR = 1.7;
         } else {
-          // Sandstone shrine wall + clay amphorae
           const sw = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.8, 0.7), sandStoneM); sw.position.y = 0.9; sw.castShadow = true; lm.add(sw);
-          const potM = new THREE.MeshStandardMaterial({ color: 0xb45309, flatShading: true });
-          const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.75, 7), potM); jar.position.set(1.2, 0.38, 0.7); lm.add(jar);
           colR = 1.7;
         }
       } else if(rid === 'australia'){
-        const redRockM = new THREE.MeshStandardMaterial({ color: 0x8c3b24, roughness: 0.92, flatShading: true });
         if(variant === 0){
-          // Timber gold-mine headframe
-          [-1.0,1.0].forEach(px=>{ const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 0.22), darkWoodM); p.position.set(px, 1.7, 0); p.castShadow = true; lm.add(p); });
+          [-1.0,1.0].forEach(px=>{ const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.4, 0.22), darkWoodM); p.position.set(px, 1.7, 0); lm.add(p); });
           const beam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.24, 0.28), darkWoodM); beam.position.y = 3.4; lm.add(beam);
-          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.14, 10), ironM); wheel.rotation.x = Math.PI/2; wheel.position.y = 2.85; lm.add(wheel);
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.14, 8), ironM); wheel.rotation.x = Math.PI/2; wheel.position.y = 2.85; lm.add(wheel);
           colR = 1.5;
         } else if(variant === 1){
-          // Corrugated tin outback miner shanty
-          const tinM = new THREE.MeshStandardMaterial({ color: 0x7c858e, metalness: 0.45, roughness: 0.7, flatShading: true });
-          const sh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.2, 2.4), tinM); sh.position.y = 1.1; sh.castShadow = true; lm.add(sh);
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.2, 2.4), getFlatMat(0x7c858e, 0.7, 0.45)); sh.position.y = 1.1; sh.castShadow = true; lm.add(sh);
           colR = 1.8;
         } else {
-          // Red-rock quartz outcrop
-          const qz = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 0), redRockM); qz.scale.set(1.3, 0.85, 1.1); qz.position.y = 0.7; qz.castShadow = true; lm.add(qz);
-          const vein = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, flatShading: true })); vein.position.set(0.6, 0.9, 0.5); lm.add(vein);
+          const qz = new THREE.Mesh(SHARED_GEOS.rock, getFlatMat(0x8c3b24, 0.92)); qz.scale.set(1.8, 1.2, 1.5); qz.position.y = 0.7; qz.castShadow = true; lm.add(qz);
           colR = 1.6;
         }
       } else if(rid === 'va_colonial'){
         if(variant === 0){
-          // Colonial red-brick garden wall
           const wall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.25, 0.55), brickM); wall.position.y = 0.62; wall.castShadow = true; lm.add(wall);
           colR = 1.9;
         } else if(variant === 1){
-          // Historic colonial stone & brick chimney ruin
           const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.6, 1.2), brickM); base.position.y = 0.8; base.castShadow = true; lm.add(base);
-          const stack = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.6, 0.9), brickM); stack.position.y = 2.8; stack.castShadow = true; lm.add(stack);
+          const stack = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.6, 0.9), brickM); stack.position.y = 2.8; lm.add(stack);
           colR = 1.3;
         } else {
-          // White colonial estate fence
-          const wM = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75, flatShading: true });
-          [-2,0,2].forEach(px=>{ const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 0.16), wM); p.position.set(px, 0.58, 0); lm.add(p); });
+          const wM = getFlatMat(0xf1f5f9, 0.75);
           [0.4,0.9].forEach(ry=>{ const r = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 0.08), wM); r.position.y = ry; lm.add(r); });
           colR = 1.7;
         }
       } else if(rid === 'fl_beach'){
         if(variant === 0){
-          // Colorful beach umbrella & towel
           const uCols = [0xef4444, 0x0ea5e9, 0xf59e0b, 0xec4899];
           const uc = uCols[Math.abs(cx * 3 + cz) % uCols.length];
           const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), woodM); pole.position.y = 1.1; lm.add(pole);
-          const top = new THREE.Mesh(new THREE.ConeGeometry(1.65, 0.62, 8), new THREE.MeshStandardMaterial({ color: uc, flatShading: true })); top.position.y = 2.2; top.castShadow = true; lm.add(top);
-          const towel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.04, 2.2), new THREE.MeshStandardMaterial({ color: 0x38bdf8, flatShading: true })); towel.position.set(0.9, 0.03, 0.4); lm.add(towel);
+          const top = new THREE.Mesh(new THREE.ConeGeometry(1.65, 0.62, 7), getFlatMat(uc, 0.8)); top.position.y = 2.2; top.castShadow = true; lm.add(top);
           colR = 0.7;
         } else if(variant === 1){
-          // Weathered driftwood & coral rock
-          const log = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0xa89b86, flatShading: true })); log.rotation.z = Math.PI/2; log.position.y = 0.22; log.castShadow = true; lm.add(log);
+          const log = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 3.2, 6), getFlatMat(0xa89b86, 0.9)); log.rotation.z = Math.PI/2; log.position.y = 0.22; lm.add(log);
           colR = 1.3;
         } else {
-          // Weathered wooden pier pilings
-          [[-0.8,0,1.5],[0.6,0.4,1.9],[0.1,-0.8,1.2]].forEach(([px,pz,ph])=>{
-            const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, ph, 7), darkWoodM); pil.position.set(px, ph*0.5, pz); pil.castShadow = true; lm.add(pil);
+          [[-0.8,0,1.5],[0.6,0.4,1.9]].forEach(([px,pz,ph])=>{
+            const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, ph, 6), darkWoodM); pil.position.set(px, ph*0.5, pz); lm.add(pil);
           });
           colR = 1.2;
         }
       } else if(rid === 'tx_ranch'){
         if(variant === 0){
-          // Timber cattle corral fence + water trough
           const trough = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.65, 0.9), woodM); trough.position.y = 0.32; trough.castShadow = true; lm.add(trough);
-          const wSurf = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.72), waterMat); wSurf.position.y = 0.6; lm.add(wSurf);
           colR = 1.3;
         } else if(variant === 1){
-          // Red-rock Texas mesa boulder outcrop
-          const mesaM = new THREE.MeshStandardMaterial({ color: 0xa35638, roughness: 0.92, flatShading: true });
-          const b = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 2.2, 6), mesaM); b.position.y = 1.1; b.castShadow = true; lm.add(b);
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 2.2, 6), getFlatMat(0xa35638, 0.92)); b.position.y = 1.1; b.castShadow = true; lm.add(b);
           colR = 1.7;
         } else {
-          // Prairie windmill tower
           const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 5.2, 4), woodM); tw.position.y = 2.6; tw.castShadow = true; lm.add(tw);
           const bl = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.1, 8), ironM); bl.rotation.x = Math.PI/2; bl.position.set(0, 5.1, 0.4); lm.add(bl);
           colR = 1.0;
         }
       } else if(rid === 'ca_gold'){
         if(variant === 0){
-          // 1849 Prospector A-frame canvas tent + crate
           const tent = new THREE.Mesh(new THREE.ConeGeometry(2.0, 2.3, 4), canvasM); tent.rotation.y = Math.PI/4; tent.position.y = 1.15; tent.castShadow = true; lm.add(tent);
-          const cr = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), woodM); cr.position.set(1.6, 0.3, 0.4); lm.add(cr);
           colR = 1.8;
         } else if(variant === 1){
-          // Gold-rush wooden sluice box trough
           const trough = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 3.8), woodM); trough.position.y = 0.42; trough.rotation.x = 0.12; trough.castShadow = true; lm.add(trough);
           colR = 1.7;
         } else {
-          // Sierra granite boulder cluster
-          const grM = new THREE.MeshStandardMaterial({ color: 0x7c838a, roughness: 0.9, flatShading: true });
-          const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 0), grM); r1.position.y = 0.85; r1.castShadow = true; lm.add(r1);
-          const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 0), grM); r2.position.set(1.2, 0.5, 0.6); r2.castShadow = true; lm.add(r2);
+          const r1 = new THREE.Mesh(SHARED_GEOS.rock, getFlatMat(0x7c838a, 0.9)); r1.scale.setScalar(1.4); r1.position.y = 0.85; r1.castShadow = true; lm.add(r1);
           colR = 1.75;
         }
       } else if(rid === 'mexico'){
         if(variant === 0){
-          // Mayan stepped stone altar
           const s1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.65, 3.2), mossStoneM); s1.position.y = 0.32; s1.castShadow = true; lm.add(s1);
-          const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.65, 2.0), mossStoneM); s2.position.y = 0.95; s2.castShadow = true; lm.add(s2);
-          const s3 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.55, 1.0), sandStoneM); s3.position.y = 1.5; lm.add(s3);
+          const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.65, 2.0), mossStoneM); s2.position.y = 0.95; lm.add(s2);
           colR = 1.9;
         } else if(variant === 1){
-          // Carved Mayan stone stela pillar
           const stela = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.2, 0.55), mossStoneM); stela.position.y = 1.6; stela.castShadow = true; lm.add(stela);
           colR = 0.9;
         } else {
-          // Jungle limestone ruin blocks
-          const b1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 1.3), mossStoneM); b1.position.y = 0.6; b1.castShadow = true; lm.add(b1);
+          const b1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 1.3), mossStoneM); b1.position.y = 0.6; lm.add(b1);
           colR = 1.4;
         }
       } else if(rid === 'italy'){
         if(variant === 0){
-          // Tuscan stone vineyard wall + terracotta amphora
           const wall = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.1, 0.6), sandStoneM); wall.position.y = 0.55; wall.castShadow = true; lm.add(wall);
-          const amp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.85, 7), brickM); amp.position.set(1.5, 0.42, 0.65); lm.add(amp);
           colR = 1.8;
         } else if(variant === 1){
-          // Roman marble column fragment
-          const marbM = new THREE.MeshStandardMaterial({ color: 0xe7e2d8, roughness: 0.7, flatShading: true });
-          const col1 = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 3.2, 8), marbM); col1.position.y = 1.6; col1.castShadow = true; lm.add(col1);
+          const col1 = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 3.2, 8), getFlatMat(0xe7e2d8, 0.7)); col1.position.y = 1.6; col1.castShadow = true; lm.add(col1);
           colR = 0.8;
         } else {
-          // Tall slender Tuscan cypress pair
-          const cypM = new THREE.MeshStandardMaterial({ color: 0x24522a, flatShading: true });
-          [-0.9, 0.9].forEach(cx0=>{ const c = new THREE.Mesh(new THREE.ConeGeometry(0.65, 5.4, 7), cypM); c.position.set(cx0, 2.7, 0); c.castShadow = true; lm.add(c); });
+          const cypM = getFlatMat(0x24522a, 0.88);
+          [-0.9, 0.9].forEach(cx0=>{ const c = new THREE.Mesh(new THREE.ConeGeometry(0.65, 5.4, 6), cypM); c.position.set(cx0, 2.7, 0); c.castShadow = true; lm.add(c); });
           colR = 1.2;
         }
       } else if(rid === 'japan'){
-        const toriiM = new THREE.MeshStandardMaterial({ color: 0xc21e1e, roughness: 0.55, flatShading: true });
+        const toriiM = getFlatMat(0xc21e1e, 0.55);
         if(variant === 0){
-          // Miniature vermilion Torii shrine gate
-          [-1.2, 1.2].forEach(px=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 3.2, 8), toriiM); c.position.set(px, 1.6, 0); c.castShadow = true; lm.add(c); });
-          const beam = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 0.34), toriiM); beam.position.y = 3.2; beam.castShadow = true; lm.add(beam);
+          [-1.2, 1.2].forEach(px=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 3.2, 6), toriiM); c.position.set(px, 1.6, 0); c.castShadow = true; lm.add(c); });
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 0.34), toriiM); beam.position.y = 3.2; lm.add(beam);
           colR = 1.5;
         } else if(variant === 1){
-          // Mossy stone Toro garden lantern
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 1.4, 6), mossStoneM); ped.position.y = 0.7; ped.castShadow = true; lm.add(ped);
-          const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.45 })); box.position.y = 1.6; lm.add(box);
-          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.5, 6), mossStoneM); cap.position.y = 2.05; cap.castShadow = true; lm.add(cap);
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 1.4, 6), mossStoneM); ped.position.y = 0.7; lm.add(ped);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.5, 6), mossStoneM); cap.position.y = 2.0; lm.add(cap);
           colR = 0.8;
         } else {
-          // Kyoto bamboo grove cluster
-          const bamM = new THREE.MeshStandardMaterial({ color: 0x4d8c3a, flatShading: true });
-          for(let b=0; b<6; b++){ const ba=(b/6)*Math.PI*2; const st=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,4.6+(b%3)*0.6,6),bamM); st.position.set(Math.cos(ba)*0.65,2.3,Math.sin(ba)*0.65); st.castShadow=true; lm.add(st); }
+          const bamM = getFlatMat(0x4d8c3a, 0.85);
+          for(let b=0; b<4; b++){ const ba=(b/4)*Math.PI*2; const st=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,4.6,5),bamM); st.position.set(Math.cos(ba)*0.6,2.3,Math.sin(ba)*0.6); lm.add(st); }
           colR = 1.0;
         }
       } else if(rid === 'norway'){
         if(variant === 0){
-          // Carved Norse runestone
-          const rs = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.7, 0.42), new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true })); rs.position.y = 1.35; rs.castShadow = true; lm.add(rs);
-          const rune = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.6, 0.46), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 })); rune.position.y = 1.4; lm.add(rune);
+          const rs = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.7, 0.42), getFlatMat(0x64748b, 0.9)); rs.position.y = 1.35; rs.castShadow = true; lm.add(rs);
+          const rune = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.6, 0.46), getFlatMat(0x38bdf8, 0.4, 0, 0x0284c7, 0.45)); rune.position.y = 1.4; lm.add(rune);
           colR = 0.8;
         } else if(variant === 1){
-          // Stacked Viking stone cairn
-          [0.95, 0.68, 0.42].forEach((r, idx)=>{ const c = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), stoneM); c.scale.set(1.2, 0.65, 1.1); c.position.y = 0.45 + idx * 0.62; c.castShadow = true; lm.add(c); });
+          const c = new THREE.Mesh(SHARED_GEOS.rock, stoneM); c.scale.set(1.2, 0.8, 1.1); c.position.y = 0.55; c.castShadow = true; lm.add(c);
           colR = 1.2;
         } else {
-          // Weathered timber longboat ribs
-          for(let i=-2; i<=2; i++){ const rib = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 10, Math.PI), darkWoodM); rib.rotation.z = Math.PI; rib.position.set(0, 0.85, i*0.65); lm.add(rib); }
+          for(let i=-1; i<=1; i++){ const rib = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 5, 8, Math.PI), darkWoodM); rib.rotation.z = Math.PI; rib.position.set(0, 0.85, i*0.8); lm.add(rib); }
           colR = 1.6;
         }
       } else if(rid === 'peru'){
         if(variant === 0){
-          // Stepped Inca dry-stone terrace wall
           const w1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.0, 1.4), stoneM); w1.position.y = 0.5; w1.castShadow = true; lm.add(w1);
-          const w2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 1.0), stoneM); w2.position.set(0, 1.35, -0.35); w2.castShadow = true; lm.add(w2);
+          const w2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 1.0), stoneM); w2.position.set(0, 1.35, -0.35); lm.add(w2);
           colR = 2.0;
         } else if(variant === 1){
-          // Carved Inti stone sun-altar
           const base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 0.85, 6), stoneM); base.position.y = 0.42; base.castShadow = true; lm.add(base);
-          const sun = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7, flatShading: true })); sun.position.y = 0.9; lm.add(sun);
+          const sun = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.12, 10), getFlatMat(0xd4af37, 0.35, 0.7)); sun.position.y = 0.9; lm.add(sun);
           colR = 1.4;
         } else {
-          // Andean weathered adobe ruin wall
-          const adM = new THREE.MeshStandardMaterial({ color: 0xa68966, flatShading: true });
-          const wall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 0.65), adM); wall.position.y = 0.95; wall.castShadow = true; lm.add(wall);
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 0.65), getFlatMat(0xa68966, 0.92)); wall.position.y = 0.95; wall.castShadow = true; lm.add(wall);
           colR = 1.8;
         }
       }
@@ -2907,9 +2860,9 @@
       const rid=currentRegion.id;
       const bPal=BIOME_PALETTES[rid]||BIOME_PALETTES.park;
 
-      // High-detail crisp faceted terrain with per-vertex soil/grass/rock blending (SurrounDead style!)
-      const rawGeo=new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE,14,14); rawGeo.rotateX(-Math.PI/2);
-      const pGeo=rawGeo.toNonIndexed();
+      // Crisp faceted 10x10 terrain with per-vertex biome soil/grass/rock blending
+      const rawGeo=new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE,10,10); rawGeo.rotateX(-Math.PI/2);
+      const pGeo=rawGeo.toNonIndexed(); rawGeo.dispose();
       const pos=pGeo.attributes.position;
       const colors=new Float32Array(pos.count*3);
       const c1=new THREE.Color(bPal.g1), c2=new THREE.Color(bPal.g2), cDirt=new THREE.Color(bPal.dirt), cRock=new THREE.Color(bPal.rock), tmpC=new THREE.Color();
@@ -2928,14 +2881,14 @@
       pGeo.computeVertexNormals();
       const tile=new THREE.Mesh(pGeo,groundMat);tile.position.set(ox+CHUNK_SIZE/2,0,oz+CHUNK_SIZE/2);tile.receiveShadow=true;g.add(tile);
 
-      const bridgeWood=new THREE.MeshStandardMaterial({map:barkTex,color:0x6b472b,roughness:0.88,flatShading:true});
+      const bridgeWood=getFlatMat(0x6b472b, 0.88);
       if(rid==='park'&&ox<=-16&&ox+CHUNK_SIZE>=-22){
         const cSeg=new THREE.Mesh(new THREE.PlaneGeometry(4.2,CHUNK_SIZE+0.1),waterMat);
         cSeg.rotation.x=-Math.PI/2; cSeg.position.set(-19,0.035,oz+CHUNK_SIZE/2); g.add(cSeg);
         const bZ=Math.round((oz+CHUNK_SIZE/2)/48)*48;
         if(bZ>=oz&&bZ<oz+CHUNK_SIZE){
           const br=new THREE.Mesh(new THREE.BoxGeometry(5.8,0.26,3.4),bridgeWood);
-          br.position.set(-19,0.16,bZ); br.castShadow=true; br.receiveShadow=true; g.add(br);
+          br.position.set(-19,0.16,bZ); br.receiveShadow=true; g.add(br);
         }
       }
       if(rid==='ca_gold'&&ox<=-12&&ox+CHUNK_SIZE>=-20){
@@ -2944,7 +2897,7 @@
         const bZ=Math.round((oz+CHUNK_SIZE/2)/48)*48;
         if(bZ>=oz&&bZ<oz+CHUNK_SIZE){
           const br=new THREE.Mesh(new THREE.BoxGeometry(6.4,0.26,3.4),bridgeWood);
-          br.position.set(-16,0.16,bZ); br.castShadow=true; br.receiveShadow=true; g.add(br);
+          br.position.set(-16,0.16,bZ); br.receiveShadow=true; g.add(br);
         }
       }
       if(rid==='fl_beach'&&oz<=-10){
@@ -2956,56 +2909,53 @@
         fSeg.rotation.x=-Math.PI/2; fSeg.position.set(ox+CHUNK_SIZE/2,0.055,-10.5); g.add(fSeg);
       }
 
-      // Dense faceted grass blades, fallen leaves & ground clutter matching the screenshots
-      const leafMatD=new THREE.MeshStandardMaterial({color:0x8c5523,roughness:0.9,flatShading:true});
-      const leafMatG=new THREE.MeshStandardMaterial({color:0x5a7d32,roughness:0.9,flatShading:true});
-      const shellMat=new THREE.MeshStandardMaterial({color:0xfef3c7,roughness:0.45,flatShading:true});
-      const shellPink=new THREE.MeshStandardMaterial({color:0xfbcfe8,roughness:0.45,flatShading:true});
+      // SINGLE-DRAW-CALL INSTANCED GRASS (replaces 90 separate meshes per chunk with 1 InstancedMesh!)
       const grassCol = (rid==='egypt'||rid==='tx_ranch'||rid==='australia') ? 0x9e8c52 : (rid==='norway' ? 0x5c7560 : 0x5a8f34);
-      for(let i=0;i<18;i++){
-        const gx=ox+hash2D(cx,cz,300+i)*CHUNK_SIZE,gz=oz+hash2D(cx,cz,320+i)*CHUNK_SIZE,gy=terrainY(gx,gz);
-        if(rid==='fl_beach'){
-          if(gz<-10)continue;
-          if(i%3===0&&gz>2){ g.add(buildFacetedGrassCluster(gx,gz,0x7da34b,0.9)); }
-          else {
-            const sh=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.09,6),i%2===0?shellMat:shellPink);
-            sh.rotation.x=Math.PI/2.4; sh.rotation.z=hash2D(cx,cz,340+i)*6; sh.position.set(gx,gy+0.04,gz); g.add(sh);
-          }
-        } else {
-          if(i%2===0){
-            g.add(buildFacetedGrassCluster(gx, gz, i%4===0?grassCol:0x768f4a, 0.75 + hash2D(cx,cz,350+i)*0.65));
-          } else {
-            const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.025,0.14), i%3===0?leafMatG:leafMatD);
-            leaf.rotation.y=hash2D(cx,cz,340+i)*6; leaf.position.set(gx,gy+0.025,gz); g.add(leaf);
-          }
+      const bladeCount = rid === 'fl_beach' ? 16 : 40;
+      const grassInst = new THREE.InstancedMesh(SHARED_GEOS.grassBlade, getFlatMat(grassCol, 0.88, 0, 0, 0, true), bladeCount);
+      let bIdx = 0;
+      for(let i=0; i<10 && bIdx < bladeCount; i++){
+        const gx=ox+hash2D(cx,cz,300+i)*CHUNK_SIZE, gz=oz+hash2D(cx,cz,320+i)*CHUNK_SIZE;
+        if(rid==='fl_beach' && gz < 2) continue;
+        const gy=terrainY(gx,gz), sc=0.75+hash2D(cx,cz,350+i)*0.65;
+        for(let k=0; k<4 && bIdx < bladeCount; k++){
+          const a = (k / 4) * Math.PI * 2 + i;
+          _instDummy.position.set(gx + Math.cos(a)*0.12*sc, gy + 0.18*sc, gz + Math.sin(a)*0.12*sc);
+          _instDummy.rotation.set(Math.sin(a)*0.25, a, Math.cos(a)*0.25);
+          _instDummy.scale.set(sc, sc * (0.85 + (k % 2) * 0.35), sc);
+          _instDummy.updateMatrix();
+          grassInst.setMatrixAt(bIdx++, _instDummy.matrix);
         }
       }
+      grassInst.count = bIdx;
+      grassInst.instanceMatrix.needsUpdate = true;
+      if(bIdx > 0) g.add(grassInst);
 
       // Location-specific procedural landmarks in EVERY chunk
       populateChunkLocationLandmarks(g, cols, rid, cx, cz, ox, oz);
 
       // Location-authentic faceted trees & flora
-      for(let i=0;i<Math.floor(hash2D(cx,cz,1)*2)+2;i++){
+      for(let i=0;i<Math.floor(hash2D(cx,cz,1)*2)+1;i++){
         const tx=ox+hash2D(cx,cz,10+i)*CHUNK_SIZE,tz=oz+hash2D(cx,cz,20+i)*CHUNK_SIZE;
         if(Math.hypot(tx,tz)<16)continue;
         if(rid==='park'&&(Math.abs(tx+19)<4.5||Math.hypot(tx-16.5,tz-14.5)<6))continue;
         if(rid==='ca_gold'&&Math.abs(tx+16)<5.0)continue;
-        const tScale = 0.85 + hash2D(cx,cz,25+i)*0.55;
+        const tScale = 0.85 + hash2D(cx,cz,25+i)*0.5;
         if(rid==='fl_beach'||rid==='mexico'){
           if(rid==='fl_beach'&&tz<3)continue;
           g.add(buildPalmTree(tx,tz)); cols.push({type:'circle',x:tx,z:tz,r:0.45});
         } else if(rid==='tx_ranch'||rid==='egypt'){
-          if(rid==='egypt'&&i>0){ continue; }
+          if(rid==='egypt'&&i>0) continue;
           const cac=new THREE.Group(); cac.position.set(tx,terrainY(tx,tz),tz);
-          const cMat=new THREE.MeshStandardMaterial({color:0x3f7d3a,roughness:0.85,flatShading:true});
-          const mainC=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,2.4,7),cMat); mainC.position.y=1.2; mainC.castShadow=true; cac.add(mainC);
-          const arm1=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.95,6),cMat); arm1.position.set(0.36,1.4,0); arm1.rotation.z=-0.5; cac.add(arm1);
+          const cMat=getFlatMat(0x3f7d3a, 0.85);
+          const mainC=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,2.4,6),cMat); mainC.position.y=1.2; mainC.castShadow=true; cac.add(mainC);
+          const arm1=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.95,5),cMat); arm1.position.set(0.36,1.4,0); arm1.rotation.z=-0.5; cac.add(arm1);
           g.add(cac); cols.push({type:'circle',x:tx,z:tz,r:0.4});
         } else if(rid==='australia'){
-          const bush=new THREE.Mesh(new THREE.DodecahedronGeometry(0.95*tScale,0),new THREE.MeshStandardMaterial({color:0x6b7c3c,roughness:0.92,flatShading:true}));
-          bush.scale.set(1.3,0.75,1.2); bush.position.set(tx,terrainY(tx,tz)+0.45,tz); bush.castShadow=true; g.add(bush); cols.push({type:'circle',x:tx,z:tz,r:0.75});
+          const bush=new THREE.Mesh(SHARED_GEOS.oakBulb, getFlatMat(0x6b7c3c, 0.92));
+          bush.scale.set(1.2*tScale, 0.72*tScale, 1.1*tScale); bush.position.set(tx,terrainY(tx,tz)+0.45,tz); g.add(bush); cols.push({type:'circle',x:tx,z:tz,r:0.75});
         } else if(rid==='italy'){
-          const cyp=new THREE.Mesh(new THREE.ConeGeometry(0.62*tScale,5.6*tScale,7),new THREE.MeshStandardMaterial({color:0x224f27,flatShading:true}));
+          const cyp=new THREE.Mesh(new THREE.ConeGeometry(0.62*tScale,5.6*tScale,6), getFlatMat(0x224f27, 0.88));
           cyp.position.set(tx,terrainY(tx,tz)+2.8*tScale,tz); cyp.castShadow=true; g.add(cyp); cols.push({type:'circle',x:tx,z:tz,r:0.55});
         } else if(rid==='norway'){
           g.add(buildFacetedPineTree(tx,tz,tScale,true,0x274d35)); cols.push({type:'circle',x:tx,z:tz,r:0.5});
@@ -3018,18 +2968,64 @@
         }
       }
 
-      // Faceted rock outcrops
-      for(let i=0;i<2;i++){
-        const rx0=ox+hash2D(cx,cz,31+i)*CHUNK_SIZE,rz0=oz+hash2D(cx,cz,41+i)*CHUNK_SIZE;if(Math.hypot(rx0,rz0)<14)continue;
-        const rSz=0.25+hash2D(cx,cz,51+i)*0.6,rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rSz,0),new THREE.MeshStandardMaterial({color:bPal.rock,roughness:0.9,flatShading:true}));
-        rock.scale.set(1.25,0.7,1.05);rock.position.set(rx0,terrainY(rx0,rz0)+rSz*0.32,rz0);rock.castShadow=true;rock.receiveShadow=true;g.add(rock);if(rSz>0.4)cols.push({type:'circle',x:rx0,z:rz0,r:rSz*0.95});
+      // Faceted rock outcrop (shared geometry + shared material)
+      const rx0=ox+hash2D(cx,cz,31)*CHUNK_SIZE, rz0=oz+hash2D(cx,cz,41)*CHUNK_SIZE;
+      if(Math.hypot(rx0,rz0)>=14){
+        const rSz=0.28+hash2D(cx,cz,51)*0.55, rock=new THREE.Mesh(SHARED_GEOS.rock, getFlatMat(bPal.rock, 0.9));
+        rock.scale.set(1.25*rSz, 0.7*rSz, 1.05*rSz); rock.position.set(rx0,terrainY(rx0,rz0)+rSz*0.32,rz0); g.add(rock);
+        if(rSz>0.42) cols.push({type:'circle',x:rx0,z:rz0,r:rSz*0.95});
       }
 
       for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.06)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.28)?FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i)*FANTASY_100_CATALOG.length)]:((uRoll<0.40)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i))));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
       chunkGroup.add(g);loadedChunks.set(key,g);chunkColliders.set(key,cols);
     }
 
-    function updateChunksAroundPlayer(){if(currentRegion.isHome)return;const px=Math.floor(player.position.x/CHUNK_SIZE),pz=Math.floor(player.position.z/CHUNK_SIZE),needed=new Set();for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){needed.add(`${currentRegion.id}:${px+dx},${pz+dz}`);ensureChunk(px+dx,pz+dz);}for(const[k,grp]of loadedChunks.entries())if(!needed.has(k)){chunkGroup.remove(grp);loadedChunks.delete(k);chunkColliders.delete(k);targets=targets.filter(t=>t.chunkKey!==k);}}
+    function disposeChunkGroup(grp){
+      const sharedGeoSet = new Set([
+        SHARED_GEOS.pineTrunk, ...SHARED_GEOS.pineCones, SHARED_GEOS.oakTrunk,
+        SHARED_GEOS.oakBulb, SHARED_GEOS.grassBlade, SHARED_GEOS.rock, SHARED_GEOS.leaf, SHARED_GEOS.shell
+      ]);
+      grp.traverse(o => {
+        if(o.isMesh && o.geometry && !sharedGeoSet.has(o.geometry)){
+          o.geometry.dispose();
+        }
+      });
+    }
+
+    function updateChunksAroundPlayer(){
+      if(currentRegion.isHome) return;
+      const px = Math.floor(player.position.x / CHUNK_SIZE);
+      const pz = Math.floor(player.position.z / CHUNK_SIZE);
+      const needed = new Set();
+      const missing = [];
+      for(let dx = -2; dx <= 2; dx++){
+        for(let dz = -2; dz <= 2; dz++){
+          const cx = px + dx, cz = pz + dz;
+          const k = `${currentRegion.id}:${cx},${cz}`;
+          needed.add(k);
+          if(!loadedChunks.has(k)){
+            missing.push({ cx, cz, dist: dx*dx + dz*dz });
+          }
+        }
+      }
+      // Build closest chunks first; throttle to 2 chunks/frame while walking (up to 9 on initial region spawn)
+      if(missing.length){
+        missing.sort((a, b) => a.dist - b.dist);
+        const budget = loadedChunks.size < 9 ? 9 : 2;
+        for(let i = 0; i < Math.min(budget, missing.length); i++){
+          ensureChunk(missing[i].cx, missing[i].cz);
+        }
+      }
+      for(const [k, grp] of loadedChunks.entries()){
+        if(!needed.has(k)){
+          chunkGroup.remove(grp);
+          disposeChunkGroup(grp);
+          loadedChunks.delete(k);
+          chunkColliders.delete(k);
+          targets = targets.filter(t => t.chunkKey !== k);
+        }
+      }
+    }
 
     // --- HIGH-POLY SCULPTED HEX 3D AVATAR ---
     function buildLifelikeAvatar(opts){
