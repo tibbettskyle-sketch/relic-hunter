@@ -1,5 +1,5 @@
 {
-  "version": "2.9.6",
+  "version": "2.9.7",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Stylized faceted high-detail graphics overhaul (tactical explorer avatar, multi-compartment rucksack, layered pine forests, faceted vertex-colored terrain & crisp follow-shadows), location-specific procedural landmarks in every generated chunk across all 15 regions, and fixed universal Gem Socketing allowing up to 3 gems in any item, detector, coil, wearable, or bag."
+  "notes": "Major land-generation performance fix: single-draw-call instanced grass, shared material & geometry caching, throttled 2-chunks-per-frame streaming, automatic chunk geometry disposal, and mobile-optimized shadow maps."
 }
