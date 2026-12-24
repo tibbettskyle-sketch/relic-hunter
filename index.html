@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.3</title>
+  <title>Relic Hunter — v2.9.4</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -216,6 +216,26 @@
     .amb-mythic { border-color: rgba(251,113,133,0.98) !important; box-shadow: 0 0 24px rgba(244,63,94,0.6), inset 0 0 12px rgba(244,63,94,0.22); animation: ambPulseMythic 1.8s ease-in-out infinite; }
     @keyframes ambPulseGold { 0%,100%{box-shadow:0 0 16px rgba(251,191,36,0.38);} 50%{box-shadow:0 0 26px rgba(251,191,36,0.72);} }
     @keyframes ambPulseMythic { 0%,100%{box-shadow:0 0 18px rgba(244,63,94,0.5), inset 0 0 10px rgba(244,63,94,0.2);} 50%{box-shadow:0 0 32px rgba(251,113,133,0.9), inset 0 0 18px rgba(251,113,133,0.38);} }
+    .rarity-peculiar { color: #a3e635; font-weight: 700; text-shadow: 0 0 6px rgba(163,230,53,0.45); }
+    .rarity-cursed_chic { color: #2dd4bf; font-weight: 700; text-shadow: 0 0 7px rgba(45,212,191,0.5); }
+    .rarity-bizarre { color: #e879f9; font-weight: 800; text-shadow: 0 0 8px rgba(232,121,249,0.55); }
+    .rarity-fever_dream { color: #fb923c; font-weight: 800; text-shadow: 0 0 9px rgba(251,146,60,0.6); }
+    .rarity-unhinged { color: #fde047; font-weight: 900; text-shadow: 0 0 10px rgba(250,204,21,0.7); }
+    .rarity-eldritch_absurd { color: #22d3ee; font-weight: 900; text-shadow: 0 0 12px rgba(34,211,238,0.85); }
+    .rarity-cosmic_soup { color: #f472b6; font-weight: 900; text-shadow: 0 0 14px rgba(244,114,182,0.9); }
+    .rarity-reality_glitch { color: #ffffff; font-weight: 900; text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff, 0 0 12px #ffffff; }
+    .amb-peculiar { border-color: rgba(163,230,53,0.7) !important; box-shadow: 0 0 10px rgba(163,230,53,0.28); }
+    .amb-cursed_chic { border-color: rgba(45,212,191,0.75) !important; box-shadow: 0 0 14px rgba(45,212,191,0.34); }
+    .amb-bizarre { border-color: rgba(232,121,249,0.85) !important; box-shadow: 0 0 18px rgba(232,121,249,0.45); animation: ambWobbleWeird 2.1s ease-in-out infinite; }
+    .amb-fever_dream { border-color: rgba(251,146,60,0.9) !important; box-shadow: 0 0 20px rgba(251,146,60,0.5); animation: ambWobbleWeird 1.7s ease-in-out infinite; }
+    .amb-unhinged { border-color: rgba(253,224,71,0.95) !important; box-shadow: 0 0 24px rgba(250,204,21,0.65); animation: ambPulseGold 1.3s ease-in-out infinite; }
+    .amb-eldritch_absurd { border-color: rgba(34,211,238,0.98) !important; box-shadow: 0 0 28px rgba(34,211,238,0.75), inset 0 0 14px rgba(14,116,144,0.38); animation: ambEldritch 2.0s ease-in-out infinite; }
+    .amb-cosmic_soup { border-color: rgba(244,114,182,0.98) !important; box-shadow: 0 0 30px rgba(244,114,182,0.8), inset 0 0 16px rgba(168,85,247,0.4); animation: ambCosmicSoup 2.4s linear infinite; }
+    .amb-reality_glitch { border-color: #ffffff !important; box-shadow: -3px 0 24px rgba(255,0,85,0.85), 3px 0 24px rgba(0,240,255,0.85), inset 0 0 18px rgba(255,255,255,0.35); animation: ambRealityGlitch 0.9s steps(3) infinite; }
+    @keyframes ambWobbleWeird { 0%,100%{transform:skewX(0deg);box-shadow:0 0 16px rgba(232,121,249,0.45);} 50%{transform:skewX(0.6deg);box-shadow:0 0 28px rgba(251,146,60,0.75);} }
+    @keyframes ambEldritch { 0%,100%{box-shadow:0 0 20px rgba(34,211,238,0.6), inset 0 0 10px rgba(6,182,212,0.28);} 50%{box-shadow:0 0 38px rgba(34,211,238,0.95), inset 0 0 22px rgba(168,85,247,0.5);} }
+    @keyframes ambCosmicSoup { 0%{filter:hue-rotate(0deg);} 100%{filter:hue-rotate(360deg);} }
+    @keyframes ambRealityGlitch { 0%{box-shadow:-3px 0 22px #ff0055, 3px 0 22px #00f0ff;} 50%{box-shadow:3px 0 28px #00ff88, -3px 0 28px #ff00ff;} 100%{box-shadow:-3px 0 22px #ff0055, 3px 0 22px #00f0ff;} }
     .tiny-btn { padding: 4px 7px; font-size: 0.66rem; font-weight: 700; border: none; border-radius: 4px; background: #475569; color: #f8fafc; cursor: pointer; }
     .tiny-btn.gold { background: #d4af37; color: #0f172a; } .tiny-btn.blue { background: #2563eb; color: #fff; } .tiny-btn.red { background: #b91c1c; color: #fff; } .tiny-btn.green { background: #16a34a; color: #fff; }
     .card-row { background: #0d1410; border: 1px solid #334133; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -262,7 +282,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.3 · Fixed 3D Pawn Shop &amp; Sal NPC, 360° Inspector Left/Right Swiping across Inventory &amp; Storage, and Restored Storage Grids with Integrated Grading.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.4 · Fantasy Update! 8 New Off-the-Wall Rarity Tiers (In-Between &amp; Beyond Mythic) with Weird Ambiences + 100 Randomly Generated Fantasy Items across 10 New Categories.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -557,7 +577,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.3';
+    const GAME_VERSION = '2.9.4';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -576,17 +596,24 @@
     const CHUNK_SIZE = 16;
 
     const DEFAULT_KEYBINDS = { pinpoint:'KeyP', dig:'KeyF', camera:'KeyV', menu:'Tab', talk:'KeyT', turnLeft:'KeyQ', turnRight:'KeyE' };
-    const RARITY_RANK = { common:1, uncommon:2, rare:3, epic:4, legendary:5, mythic:6 };
-    const GRADE_RANK = { Fair:1, Good:2, 'Very Fine':3, 'Extremely Fine':4, Mint:5 };
-
     const RARITIES = [
-      { id:'common', label:'Common', mult:1.0, weight:64, gradeSec:3, gearBonus:0, cls:'rarity-common', color:'#cbd5e1', hex:0xcbd5e1 },
-      { id:'uncommon', label:'Uncommon', mult:1.35, weight:22, gradeSec:5, gearBonus:1, cls:'rarity-uncommon', color:'#4ade80', hex:0x4ade80 },
-      { id:'rare', label:'Rare', mult:1.9, weight:9.2, gradeSec:8, gearBonus:2, cls:'rarity-rare', color:'#60a5fa', hex:0x60a5fa },
-      { id:'epic', label:'Epic', mult:2.8, weight:3.5, gradeSec:11, gearBonus:3, cls:'rarity-epic', color:'#c084fc', hex:0xc084fc },
-      { id:'legendary', label:'Legendary', mult:4.4, weight:1.05, gradeSec:15, gearBonus:5, cls:'rarity-legendary', color:'#fbbf24', hex:0xfbbf24 },
-      { id:'mythic', label:'Mythic', mult:7.2, weight:0.25, gradeSec:20, gearBonus:7, cls:'rarity-mythic', color:'#fb7185', hex:0xf43f5e }
+      { id:'common',          label:'Common',          mult:1.0,  weight:50.0, gradeSec:3,  gearBonus:0,  cls:'rarity-common',          color:'#cbd5e1', hex:0xcbd5e1, weird:'none' },
+      { id:'peculiar',        label:'Peculiar',        mult:1.18, weight:14.0, gradeSec:4,  gearBonus:1,  cls:'rarity-peculiar',        color:'#a3e635', hex:0xa3e635, weird:'wobble_lime' },
+      { id:'uncommon',        label:'Uncommon',        mult:1.4,  weight:16.0, gradeSec:5,  gearBonus:1,  cls:'rarity-uncommon',        color:'#4ade80', hex:0x4ade80, weird:'none' },
+      { id:'cursed_chic',     label:'Cursed-Chic',     mult:1.68, weight:7.0,  gradeSec:6,  gearBonus:2,  cls:'rarity-cursed_chic',     color:'#2dd4bf', hex:0x2dd4bf, weird:'ghost_teal' },
+      { id:'rare',            label:'Rare',            mult:2.0,  weight:6.2,  gradeSec:8,  gearBonus:2,  cls:'rarity-rare',            color:'#60a5fa', hex:0x60a5fa, weird:'none' },
+      { id:'bizarre',         label:'Bizarre',         mult:2.45, weight:2.8,  gradeSec:9,  gearBonus:3,  cls:'rarity-bizarre',         color:'#e879f9', hex:0xe879f9, weird:'theremin_neon' },
+      { id:'epic',            label:'Epic',            mult:3.0,  weight:2.1,  gradeSec:11, gearBonus:3,  cls:'rarity-epic',            color:'#c084fc', hex:0xc084fc, weird:'none' },
+      { id:'fever_dream',     label:'Fever-Dream',     mult:3.75, weight:1.1,  gradeSec:13, gearBonus:4,  cls:'rarity-fever_dream',     color:'#fb923c', hex:0xfb923c, weird:'psychedelic_ripple' },
+      { id:'legendary',       label:'Legendary',       mult:4.6,  weight:0.75, gradeSec:15, gearBonus:5,  cls:'rarity-legendary',       color:'#fbbf24', hex:0xfbbf24, weird:'none' },
+      { id:'unhinged',        label:'Unhinged',        mult:5.8,  weight:0.42, gradeSec:17, gearBonus:6,  cls:'rarity-unhinged',        color:'#fde047', hex:0xfde047, weird:'glitch_strobe' },
+      { id:'mythic',          label:'Mythic',          mult:7.4,  weight:0.24, gradeSec:20, gearBonus:7,  cls:'rarity-mythic',          color:'#fb7185', hex:0xf43f5e, weird:'none' },
+      { id:'eldritch_absurd', label:'Eldritch-Absurd', mult:9.8,  weight:0.12, gradeSec:22, gearBonus:9,  cls:'rarity-eldritch_absurd', color:'#22d3ee', hex:0x22d3ee, weird:'void_vortex' },
+      { id:'cosmic_soup',     label:'Cosmic Soup',     mult:13.5, weight:0.06, gradeSec:24, gearBonus:11, cls:'rarity-cosmic_soup',     color:'#f472b6', hex:0xf472b6, weird:'prismatic_nebula' },
+      { id:'reality_glitch',  label:'Reality Glitch',  mult:19.0, weight:0.03, gradeSec:26, gearBonus:14, cls:'rarity-reality_glitch',  color:'#ffffff', hex:0xffffff, weird:'quantum_glitch' }
     ];
+    const RARITY_RANK = Object.fromEntries(RARITIES.map((r, i) => [r.id, i + 1]));
+    const GRADE_RANK = { Fair:1, Good:2, 'Very Fine':3, 'Extremely Fine':4, Mint:5 };
     const GRADES = [
       { label:'Fair', mult:0.9, bumpChance:0.0, weight:20 },
       { label:'Good', mult:1.1, bumpChance:0.14, weight:28 },
@@ -788,6 +815,135 @@
       { name:'Lost Explorer Pocket Watch', shape:'lore_watch', vdi:85, depth:6.8, value:710, isRelic:true, isUnique:true, uniqueCat:'lore', metal:'gold', weight:2, spawnWeight:0.6 },
       { name:'Sunken Captain Spyglass', shape:'lore_spyglass', vdi:73, depth:9.2, value:820, isRelic:true, isUnique:true, uniqueCat:'lore', metal:'copper', weight:3, spawnWeight:0.5 }
     ];
+    // --- 100 RANDOMLY GENERATED FANTASY ITEMS ACROSS 10 EXPANDED CATEGORIES (2D + 3D + DESCRIPTION 100% SYNCED) ---
+    const FANTASY_100_CATALOG = (() => {
+      const specs = [
+        // 1. Alchemical Elixirs & Vials (10)
+        ['Bottled Thunderhead','Alchemical Elixir','fant_vial','#38bdf8','electric-blue','silver',72,5.8,310,'crackling miniature storm-cloud suspended in liquid'],
+        ['Goblin-Tear Tonic','Alchemical Elixir','fant_vial','#84cc16','glowing lime-green','copper',64,4.6,240,'fizzy sour emerald elixir that smells faintly of pickles'],
+        ['Liquid Starlight Flask','Alchemical Elixir','fant_vial','#fde047','shimmering star-gold','gold',86,8.2,520,'luminous golden essence that glows even in pitch darkness'],
+        ['Sneeze-Powder Ampoule','Alchemical Elixir','fant_vial','#fb923c','spicy amber-orange','copper',58,4.1,210,'swirling orange dust that makes nearby pigeons sneeze'],
+        ['Moon-Dew Decanter','Alchemical Elixir','fant_vial','#c084fc','pale moon-violet','silver',81,7.0,430,'cool lavender dew harvested during a crescent eclipse'],
+        ['Frog-Prince Perfume','Alchemical Elixir','fant_vial','#10b981','pond-emerald','gold',69,5.2,295,'sweet floral potion with a suspiciously royal croak'],
+        ['Ember-Sap Phial','Alchemical Elixir','fant_vial','#ef4444','molten crimson','copper',75,6.4,380,'warm volcanic resin that never quite cools down'],
+        ['Cloud-Catcher Bottle','Alchemical Elixir','fant_vial','#e0f2fe','wispy sky-white','silver',77,6.0,340,'weightless mist that tugs gently upward on its cork'],
+        ['Liquid Luck Carafe','Alchemical Elixir','fant_vial','#fbbf24','radiant honey-gold','gold',91,9.5,690,'golden swirl rumored to make every coin toss land heads'],
+        ['Void-Ink Vial','Alchemical Elixir','fant_vial','#6366f1','deep abyssal indigo','silver',88,8.8,590,'pitch-indigo ink that absorbs stray candlelight'],
+
+        // 2. Arcane Tomes & Grimoires (10)
+        ['Grimoire of Mild Inconveniences','Arcane Tome','fant_tome','#9333ea','royal purple','gold',74,6.5,360,'bound in purple leather with spells for untying shoelaces'],
+        ['Pocket Spellbook of Floating','Arcane Tome','fant_tome','#0ea5e9','cerulean blue','silver',79,7.1,420,'sky-blue manual that hovers a millimeter off any table'],
+        ['Velvet Necromancer Almanac','Arcane Tome','fant_tome','#991b1b','blood-crimson','silver',84,8.4,540,'crimson-bound almanac with silver corner clasps'],
+        ['Gilded Fae Cookbook','Arcane Tome','fant_tome','#15803d','forest-green','gold',70,5.6,310,'emerald-covered recipe book for acorn soufflés and dew tea'],
+        ['Star-Chart Codex','Arcane Tome','fant_tome','#1d4ed8','midnight-blue','gold',89,9.2,640,'cobalt folio charting constellations from forgotten eras'],
+        ['Whispering Leather Folio','Arcane Tome','fant_tome','#78350f','aged chestnut','copper',66,5.0,275,'warm brown ledger that mutters gossip when opened'],
+        ['Runed Weather Ledger','Arcane Tome','fant_tome','#0f766e','storm-teal','silver',76,6.8,390,'teal tome predicting rainstorms three centuries in advance'],
+        ['Chronomancer Diary','Arcane Tome','fant_tome','#b45309','burnished amber','gold',92,10.1,760,'amber-bound journal written from next Tuesday'],
+        ['Cursed Limerick Compendium','Arcane Tome','fant_tome','#be123c','jester-rose','copper',62,4.4,245,'rose-red booklet of terribly catchy enchanted rhymes'],
+        ['Astral Cartography Atlas','Arcane Tome','fant_tome','#4338ca','astral indigo','gold',94,10.6,820,'indigo atlas mapping islands that only exist at twilight'],
+
+        // 3. Clockwork & Aether Oddities (10)
+        ['Brass Time-Hiccup Gear','Clockwork Oddity','fant_clockwork','#f59e0b','amber-gold','copper',68,5.5,320,'interlocking brass gear that ticks backward every seventh second'],
+        ['Pocket Gravity Regulator','Clockwork Oddity','fant_clockwork','#38bdf8','aether-cyan','silver',83,8.0,510,'silver cogwheel housing a humming cyan gravity core'],
+        ['Aether-Wound Gyroscope','Clockwork Oddity','fant_clockwork','#a855f7','arcane-violet','gold',87,8.8,610,'gilded gyroscope spinning endlessly on violet aether'],
+        ['Goblin Metronome','Clockwork Oddity','fant_clockwork','#84cc16','acid-green','copper',61,4.5,235,'clattering copper mechanism that keeps erratic goblin tempo'],
+        ['Steam-Powered Monocle','Clockwork Oddity','fant_clockwork','#22d3ee','crystal-aqua','gold',78,6.9,440,'precision-toothed brass lens with an aqua-tinted eyepiece'],
+        ['Ticking Dream-Catcher','Clockwork Oddity','fant_clockwork','#f472b6','dream-pink','silver',75,6.3,395,'delicate silver gear-wheel with a pulsing pink dream core'],
+        ['Chrono-Spring Escapement','Clockwork Oddity','fant_clockwork','#fbbf24','sun-gold','gold',90,9.4,680,'masterwork golden watch-heart that slows down Mondays'],
+        ['Whirring Compass-Heart','Clockwork Oddity','fant_clockwork','#ef4444','ruby-red','copper',73,6.1,365,'copper cog-assembly whose needle points toward lost snacks'],
+        ['Perpetual Tea-Stirrer','Clockwork Oddity','fant_clockwork','#14b8a6','mint-teal','silver',65,4.9,265,'polite clockwork rotor that stirs tea clockwise forever'],
+        ['Brass Paradox Wheel','Clockwork Oddity','fant_clockwork','#e879f9','paradox-magenta','gold',93,10.4,790,'impossible golden gear-ring glowing with magenta energy'],
+
+        // 4. Crystalline & Astral Orbs (10)
+        ['Snowglobe of a Tiny Storm','Astral Orb','fant_orb','#38bdf8','storm-blue','silver',76,6.4,390,'crystal sphere trapping a miniature flashing thunderstorm'],
+        ['Captured Comet Core','Astral Orb','fant_orb','#f97316','comet-orange','gold',89,9.1,670,'blazing orange orb cradled in a gilded orbital ring'],
+        ['Gazing Pearl of Mild Prophecy','Astral Orb','fant_orb','#e2e8f0','opalescent pearl','silver',72,5.8,330,'milky pearl sphere that predicts what you had for lunch'],
+        ['Bottled Eclipse Sphere','Astral Orb','fant_orb','#312e81','eclipse-indigo','gold',94,10.8,860,'dark indigo sphere haloed by a blazing golden corona'],
+        ['Prism of Forgotten Songs','Astral Orb','fant_orb','#ec4899','melody-pink','silver',82,7.5,480,'rose-crystal orb humming faint ballroom waltzes'],
+        ['Floating Nebula Marble','Astral Orb','fant_orb','#a855f7','nebula-violet','gold',91,9.6,720,'swirling violet galaxy compressed into a pocket sphere'],
+        ['Frost-Giant Eye-Crystal','Astral Orb','fant_orb','#67e8f9','glacial-ice','silver',85,8.2,550,'freezing ice-cyan crystal orb that frosts nearby grass'],
+        ['Singing Quartz Orb','Astral Orb','fant_orb','#4ade80','meadow-green','copper',69,5.3,305,'clear green quartz sphere that chimes when tapped'],
+        ['Gravity-Defying Bauble','Astral Orb','fant_orb','#facc15','solar-yellow','gold',80,7.0,455,'bright yellow orb balanced effortlessly in a brass cradle'],
+        ['Shattered Star-Seed','Astral Orb','fant_orb','#fb7185','nova-crimson','gold',96,11.4,940,'radiant crimson star-fragment pulsing with cosmic heat'],
+
+        // 5. Fae & Botanical Curios (10)
+        ['Gilded Toadstool Totem','Fae Botanical','fant_mushroom','#ef4444','spotted scarlet','gold',67,4.8,290,'scarlet-capped mushroom charm speckled with glowing dots'],
+        ['Bioluminescent Spore-Bell','Fae Botanical','fant_mushroom','#22d3ee','neon-cyan','silver',78,6.6,410,'glowing cyan toadstool that chimes softly in the dark'],
+        ['Dryad Crystal Acorn','Fae Botanical','fant_mushroom','#84cc16','moss-emerald','copper',64,4.5,255,'bright green woodland cap mounted on a twisted copper stem'],
+        ['Dewdrop Fairy Lantern','Fae Botanical','fant_mushroom','#facc15','firefly-gold','gold',83,7.6,505,'golden-domed mushroom lantern glowing like fireflies'],
+        ['Petrified Moon-Lotus','Fae Botanical','fant_mushroom','#c084fc','lunar-lavender','silver',86,8.4,580,'lavender fae-cap crystallized under a full harvest moon'],
+        ['Pixie-Dust Terrarium','Fae Botanical','fant_mushroom','#f472b6','blossom-pink','gold',74,6.0,370,'pink-domed fairy cap dusted with sparkling pollen'],
+        ['Gnome Porcelain Cap','Fae Botanical','fant_mushroom','#3b82f6','cobalt-blue','copper',62,4.2,230,'cobalt garden-gnome toadstool with shiny white spots'],
+        ['Whispering Moss-Charm','Fae Botanical','fant_mushroom','#10b981','deep emerald','copper',71,5.4,325,'lush emerald mushroom talisman smelling of pine needles'],
+        ['Enchanted Thistle-Crown','Fae Botanical','fant_mushroom','#a855f7','royal thistle','silver',80,7.1,460,'spiky violet fae-cap woven with silver thread'],
+        ['Starlight Fern-Relic','Fae Botanical','fant_mushroom','#fde047','celestial-gold','gold',92,9.8,740,'radiant golden botanical relic shimmering with starlight'],
+
+        // 6. Dragon & Monster Trophies (10)
+        ['Capped Wyvern Fang','Monster Trophy','fant_fang','#ef4444','ruby-red','gold',79,7.4,470,'curved ivory wyvern fang capped in gold with a ruby stud'],
+        ['Gold-Capped Basilisk Tooth','Monster Trophy','fant_fang','#22c55e','venom-emerald','gold',84,8.2,560,'sharp basilisk tooth set with a glowing emerald gem'],
+        ['Kraken Ink-Claw','Monster Trophy','fant_fang','#38bdf8','abyssal-blue','silver',82,7.8,510,'silver-mounted sea-beast claw with an ocean-blue jewel'],
+        ['Griffin Talon Pendant','Monster Trophy','fant_fang','#f59e0b','amber-topaz','gold',80,7.2,485,'regal curved talon bound in gold with an amber stone'],
+        ['Hydra Scale-Spike','Monster Trophy','fant_fang','#a855f7','amethyst-purple','silver',88,9.0,640,'silver-collared hydra fang pulsing with amethyst light'],
+        ['Phoenix Spur-Charm','Monster Trophy','fant_fang','#fb923c','flame-orange','gold',91,9.6,730,'warm golden-capped phoenix spur with a fiery orange gem'],
+        ['Leviathan Ivory Barb','Monster Trophy','fant_fang','#06b6d4','deep-turquoise','silver',86,8.7,605,'massive silver-bound sea barb set with turquoise'],
+        ['Manticore Stinger-Pin','Monster Trophy','fant_fang','#f43f5e','crimson-rose','copper',75,6.5,405,'barbed copper-capped stinger with a crimson jewel'],
+        ['Drake-Horn Talisman','Monster Trophy','fant_fang','#eab308','sun-citrine','copper',73,6.1,375,'carved drake-horn tip banded in copper and citrine'],
+        ['Yeti Frost-Tusk','Monster Trophy','fant_fang','#bae6fd','glacier-white','silver',89,9.3,685,'frost-rimmed silver-capped tusk with an ice diamond'],
+
+        // 7. Enchanted Musical Relics (10)
+        ['Siren Porcelain Ocarina','Musical Relic','fant_ocarina','#38bdf8','seafoam-blue','silver',77,6.6,415,'sculpted sea-blue ocarina that echoes like ocean waves'],
+        ['Bard Golden Pan-Flute','Musical Relic','fant_ocarina','#fbbf24','burnished-gold','gold',82,7.4,495,'gilded wind-ocarina with six precision-tuned finger holes'],
+        ['Fae-Wind Whistle','Musical Relic','fant_ocarina','#4ade80','leaf-green','copper',65,4.7,260,'emerald ceramic whistle that summons a gentle breeze'],
+        ['Gilded Tuning Charm','Musical Relic','fant_ocarina','#fde047','bright-gold','gold',74,6.0,365,'resonant golden instrument that rings pure concert A'],
+        ['Goblin Nose-Flute','Musical Relic','fant_ocarina','#84cc16','swamp-lime','copper',59,3.9,215,'quirky lime-green flute prized by underground goblin bands'],
+        ['Celestial Chime-Ocarina','Musical Relic','fant_ocarina','#c084fc','starlight-violet','silver',88,8.9,630,'violet astral ocarina trimmed in shimmering silver'],
+        ['Dragon-Bone Fife','Musical Relic','fant_ocarina','#f8fafc','polished-ivory','gold',85,8.1,565,'ivory-bodied wind relic banded in engraved gold'],
+        ['Echoing Shell-Horn','Musical Relic','fant_ocarina','#fb7185','coral-pink','copper',71,5.5,335,'coral-pink spiral ocarina humming with coastal tides'],
+        ['Phantom Ballad-Flute','Musical Relic','fant_ocarina','#2dd4bf','spectral-teal','silver',83,7.7,525,'ghostly teal ocarina that plays a haunting solo by itself'],
+        ['Banshee Crystal Kazoo','Musical Relic','fant_ocarina','#e879f9','electric-magenta','gold',79,6.9,445,'vivid magenta wind-charm with an unforgettable wail'],
+
+        // 8. Mystical Culinary & Tavern Relics (10)
+        ['Genie Pocket Teapot','Tavern Relic','fant_teapot','#fbbf24','lamp-gold','gold',86,8.3,585,'ornate golden teapot with a curled spout and glowing lid gem'],
+        ['Bottomless Espresso Pot','Tavern Relic','fant_teapot','#b45309','roasted-copper','copper',70,5.2,320,'steaming copper kettle that never runs out of dark roast'],
+        ['Wizard Self-Heating Kettle','Tavern Relic','fant_teapot','#3b82f6','sapphire-blue','silver',78,6.7,430,'cobalt-enameled kettle topped with a luminous sapphire'],
+        ['Dwarven Ale-Kettle','Tavern Relic','fant_teapot','#78716c','forged-pewter','silver',72,5.8,350,'stout silver-rimmed tavern pot forged in mountain halls'],
+        ['Alchemist Spice-Censer','Tavern Relic','fant_teapot','#a855f7','amethyst-purple','gold',81,7.3,475,'violet filigree vessel perfumed with cinnamon and star-anise'],
+        ['Dragon-Breath Kettle','Tavern Relic','fant_teapot','#dc2626','dragon-red','gold',88,8.8,635,'scarlet-bodied teapot that boils water in half a second'],
+        ['Fae-Honey Pitcher','Tavern Relic','fant_teapot','#f59e0b','golden-amber','copper',68,5.0,295,'warm amber pitcher dripping with enchanted clover nectar'],
+        ['Moonlight Tea-Urn','Tavern Relic','fant_teapot','#67e8f9','moon-aqua','silver',84,7.9,540,'aqua-glazed silver teapot that brews calming lunar tea'],
+        ['Goblin Gravy-Boat','Tavern Relic','fant_teapot','#65a30d','pickle-green','copper',60,4.1,225,'eccentric lime-green gravy vessel with brass trim'],
+        ['Royal Biscuit-Kettle','Tavern Relic','fant_teapot','#ec4899','royal-rose','gold',76,6.4,400,'rose-enameled golden teapot fit for a fairy queen'],
+
+        // 9. Eldritch & Cosmic Artifacts (10)
+        ['All-Seeing Pocket Eyeball','Eldritch Relic','fant_eye','#22d3ee','electric-cyan','gold',87,8.6,620,'gilded eye-frame holding a luminous cyan iris that follows you'],
+        ['Void-Walker Third Eye','Eldritch Relic','fant_eye','#a855f7','void-violet','silver',91,9.5,735,'silver-rimmed talisman with a deep violet slit-pupil eye'],
+        ['Blinking Obsidian Amulet','Eldritch Relic','fant_eye','#ef4444','crimson-ember','gold',85,8.2,575,'golden eye-brooch featuring a fiery red dragon-like iris'],
+        ['Tentacle-Framed Monocle','Eldritch Relic','fant_eye','#10b981','abyssal-green','copper',80,7.4,485,'copper-framed eldritch eye glowing with emerald light'],
+        ['Cosmic Watcher Lens','Eldritch Relic','fant_eye','#3b82f6','nebula-blue','silver',89,9.1,670,'silver ocular relic reflecting distant blue galaxies'],
+        ['Astral Pupil Talisman','Eldritch Relic','fant_eye','#facc15','solar-gold','gold',93,10.2,810,'radiant golden eye-amulet with a blazing yellow iris'],
+        ['Abyssal Gaze-Stone','Eldritch Relic','fant_eye','#ec4899','magenta-void','silver',86,8.5,595,'silver eye-pendant centered with a hypnotic magenta iris'],
+        ['Star-Spawn Iris Brooch','Eldritch Relic','fant_eye','#f97316','supernova-orange','gold',90,9.4,710,'golden eye-emblem pulsing with bright orange starfire'],
+        ['Dimensional Peephole','Eldritch Relic','fant_eye','#14b8a6','rift-teal','silver',94,10.7,855,'silver-framed teal eye peering into parallel worlds'],
+        ['Luminous Cyclops-Eye','Eldritch Relic','fant_eye','#f43f5e','ruby-rose','copper',77,6.8,435,'bold copper eye-medallion housing a bright rose iris'],
+
+        // 10. Whimsical Enchanted Toys & Timepieces (10)
+        ['Reverse-Flow Hourglass','Enchanted Timepiece','fant_hourglass','#38bdf8','sky-blue','gold',84,8.0,545,'gilded twin-pillar hourglass whose blue sand falls upward'],
+        ['Pocket Sand-of-Time','Enchanted Timepiece','fant_hourglass','#fbbf24','shimmering gold','gold',92,9.9,765,'ornate golden hourglass filled with glowing golden time-sand'],
+        ['Goblin Lucky Timer','Enchanted Timepiece','fant_hourglass','#84cc16','neon-lime','copper',66,4.9,280,'copper-framed hourglass trickling bright lime-green sand'],
+        ['Fairy-Dust Chronometer','Enchanted Timepiece','fant_hourglass','#f472b6','pixie-pink','silver',80,7.2,470,'silver hourglass filled with sparkling pink fairy dust'],
+        ['Volcanic Ash-Timer','Enchanted Timepiece','fant_hourglass','#ef4444','ember-red','copper',74,6.2,375,'copper hourglass measuring time in glowing crimson embers'],
+        ['Void-Sand Hourglass','Enchanted Timepiece','fant_hourglass','#8b5cf6','abyssal-violet','silver',90,9.3,695,'silver-pillared hourglass streaming dark violet void-sand'],
+        ['Mint-Breeze Timepiece','Enchanted Timepiece','fant_hourglass','#2dd4bf','frost-teal','silver',76,6.5,405,'cool silver hourglass filled with swirling teal frost-sand'],
+        ['Sunbeam Sand-Glass','Enchanted Timepiece','fant_hourglass','#fb923c','sunset-orange','gold',82,7.6,505,'golden hourglass glowing with warm sunset-orange grains'],
+        ['Emerald Paradox Glass','Enchanted Timepiece','fant_hourglass','#10b981','emerald-green','gold',87,8.7,615,'gilded hourglass whose emerald sand pauses when watched'],
+        ['Quantum Glitch-Glass','Enchanted Timepiece','fant_hourglass','#e879f9','chromatic-magenta','silver',95,11.2,910,'silver hourglass flickering with hyper-bright magenta sand']
+      ];
+      return specs.map(([name, category, shape, accentCol, accentName, metal, vdi, depth, value, flavor], i) => ({
+        name, category, shape, accentCol, accentName, metal, vdi, depth, value, flavor,
+        isRelic: true, isFantasy: true, isFantasy100: true, weight: 2, catalogIdx: i + 1
+      }));
+    })();
+
     const FANTASY_LOOT = [
       { name:'Elven Moonstone Circlet', shape:'fantasy_circlet', vdi:86, depth:9.5, value:1650, isRelic:true, isFantasy:true, metal:'silver', weight:2, spawnWeight:1 },
       { name:'Aetherial Pocket Astrolabe', shape:'fantasy_astrolabe', vdi:74, depth:11.0, value:1950, isRelic:true, isFantasy:true, metal:'gold', weight:3, spawnWeight:1 },
@@ -1280,6 +1436,25 @@
         const tag = item.uniqueCat === 'goofy' ? 'GOOFY UNIQUE' : 'LORE RELIC';
         return `Catalog ID ${idStr} [${tag}] — Discovered on ${when} at ${dStr}" deep in ${where}. ${UNIQUE_LORE_TEXT[s]}${dSuf}`;
       }
+      if (item.isFantasy100 || (s && s.startsWith('fant_'))) {
+        const cat = (item.category || 'Fantasy Relic').toUpperCase();
+        const aCol = item.accentName || (t.gem ? t.gem.name.toLowerCase() : 'luminous');
+        const mTxt = (item.metal || 'gold').toLowerCase();
+        const shapeVisual = {
+          fant_vial: `A corked glass potion vial trimmed in ${mTxt} and filled with ${aCol} liquid`,
+          fant_tome: `A ${aCol}-bound arcane grimoire with ${mTxt} corner clasps and a glowing centerpiece rune`,
+          fant_clockwork: `An interlocking ${mTxt} clockwork gear assembly powered by a glowing ${aCol} core`,
+          fant_orb: `A luminous ${aCol} crystal sphere cradled in an ornate ${mTxt} orbital ring`,
+          fant_mushroom: `A sculpted ${aCol} spotted mushroom relic atop a ${mTxt} stem`,
+          fant_fang: `A curved ivory monster fang capped in ${mTxt} and inlaid with a ${aCol} jewel`,
+          fant_ocarina: `A sculpted ${aCol} wind ocarina with tuned finger holes and ${mTxt} trim`,
+          fant_teapot: `An ornate ${aCol} genie-style teapot with a curved ${mTxt} spout, handle, and lid finial`,
+          fant_eye: `An ornate ${mTxt} ocular amulet framing a vivid ${aCol} iris`,
+          fant_hourglass: `A twin-pillar ${mTxt} hourglass streaming glowing ${aCol} sand`
+        }[s] || `A ${aCol} ${mTxt} fantasy curiosity`;
+        const flav = item.flavor ? ` — ${item.flavor}.` : '.';
+        return `Catalog ID ${idStr} [${cat}] — Unearthed on ${when} at ${dStr}" deep in ${where}. ${shapeVisual}${flav}${dSuf}`;
+      }
       if (item.isFantasy) {
         const lore = FANTASY_LORE[s] || 'An otherworldly artifact radiating subtle arcane energy.';
         const extra = s==='medallion' ? ` Shaped as a ${t.medallionSizeLabel.toLowerCase()} ${t.medallionShapeLabel} pendant with ${t.medallionEmblemLabel}.`
@@ -1519,7 +1694,7 @@
         }
       }catch(e){showToast('Network or CORS error reaching Talo.');}
     }
-    function decodeFindScore(score){const rIdx=Math.floor(score/1000000),gIdx=Math.floor((score%1000000)/100000),worth=score%100000,rN=['','Common','Uncommon','Rare','Epic','Legendary','Mythic'],gN=['Ungraded','Fair','Good','Very Fine','Extremely Fine','Mint'];return{rarityLabel:rN[rIdx]||'Common',rarityId:(rN[rIdx]||'common').toLowerCase(),gradeLabel:gN[gIdx]||'Ungraded',worth};}
+    function decodeFindScore(score){const rIdx=Math.floor(score/1000000),gIdx=Math.floor((score%1000000)/100000),worth=score%100000,rObj=RARITIES[rIdx-1]||RARITIES[0],gN=['Ungraded','Fair','Good','Very Fine','Extremely Fine','Mint'];return{rarityLabel:rObj.label,rarityId:rObj.id,gradeLabel:gN[gIdx]||'Ungraded',worth};}
     function inspectLeaderboardEntry(idx){
       const e = lastLeaderboardEntries[idx];
       if(e && e.item) openInspector(e.item);
@@ -2419,7 +2594,7 @@
         const rSz=0.2+hash2D(cx,cz,51+i)*0.55,rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rSz,0),new THREE.MeshStandardMaterial({map:stoneTex}));
         rock.scale.set(1.2,0.72,1.0);rock.position.set(rx0,terrainY(rx0,rz0)+rSz*0.35,rz0);g.add(rock);if(rSz>0.38)cols.push({type:'circle',x:rx0,z:rz0,r:rSz*0.95});
       }
-      for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.065)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.225)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i)));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
+      for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.06)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.28)?FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i)*FANTASY_100_CATALOG.length)]:((uRoll<0.40)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i))));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
       chunkGroup.add(g);loadedChunks.set(key,g);chunkColliders.set(key,cols);
     }
     function updateChunksAroundPlayer(){if(currentRegion.isHome)return;const px=Math.floor(player.position.x/CHUNK_SIZE),pz=Math.floor(player.position.z/CHUNK_SIZE),needed=new Set();for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){needed.add(`${currentRegion.id}:${px+dx},${pz+dz}`);ensureChunk(px+dx,pz+dz);}for(const[k,grp]of loadedChunks.entries())if(!needed.has(k)){chunkGroup.remove(grp);loadedChunks.delete(k);chunkColliders.delete(k);targets=targets.filter(t=>t.chunkKey!==k);}}
@@ -3522,6 +3697,81 @@
         const s1=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.18,0.55,18),woodMat3); s1.rotation.z=Math.PI/2; s1.position.x=-0.28; g.add(s1);
         const s2=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.45,18),mMat); s2.rotation.z=Math.PI/2; s2.position.x=0.16; g.add(s2);
         const s3=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.35,18),mMat); s3.rotation.z=Math.PI/2; s3.position.x=0.5; g.add(s3);
+      } else if(shape==='fant_vial'){
+        const liqCol = item.accentCol || traits.gem.col;
+        const liqMat = new THREE.MeshStandardMaterial({color:liqCol,emissive:liqCol,emissiveIntensity:0.5,roughness:0.15,metalness:0.1});
+        const glMat = new THREE.MeshStandardMaterial({color:0xe0f2fe,transparent:true,opacity:0.35,roughness:0.08,metalness:0.15});
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.42,20,16),glMat); bulb.position.y=-0.16; g.add(bulb);
+        const liq = new THREE.Mesh(new THREE.SphereGeometry(0.35,18,14),liqMat); liq.position.y=-0.2; g.add(liq);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.16,0.38,14),glMat); neck.position.y=0.32; g.add(neck);
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16,0.032,8,18),mMat); collar.rotation.x=Math.PI/2; collar.position.y=0.38; g.add(collar);
+        const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.10,0.18,12),woodMat3); cork.position.y=0.56; g.add(cork);
+      } else if(shape==='fant_tome'){
+        const covCol = item.accentCol || '#4338ca';
+        const covMat = new THREE.MeshStandardMaterial({color:covCol,roughness:0.65,metalness:0.15});
+        const pgMat = new THREE.MeshStandardMaterial({color:0xfef3c7,roughness:0.9});
+        const cover = new THREE.Mesh(new THREE.BoxGeometry(0.76,0.98,0.22),covMat); g.add(cover);
+        const pages = new THREE.Mesh(new THREE.BoxGeometry(0.70,0.92,0.17),pgMat); pages.position.x=0.04; g.add(pages);
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.98,10,1,false,Math.PI/2,Math.PI),covMat); spine.position.x=-0.38; g.add(spine);
+        [[-0.34,0.44],[0.34,0.44],[-0.34,-0.44],[0.34,-0.44]].forEach(([cx,cy])=>{const cl=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.24),mMat);cl.position.set(cx,cy,0);g.add(cl);});
+        const rune = new THREE.Mesh(new THREE.OctahedronGeometry(0.16,0),new THREE.MeshStandardMaterial({color:covCol,emissive:covCol,emissiveIntensity:0.7})); rune.position.z=0.13; rune.scale.set(1,1,0.4); g.add(rune);
+      } else if(shape==='fant_clockwork'){
+        const cCol = item.accentCol || traits.gem.col;
+        const coreMat = new THREE.MeshStandardMaterial({color:cCol,emissive:cCol,emissiveIntensity:0.6,roughness:0.15});
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46,0.08,10,28),mMat); g.add(ring);
+        for(let i=0;i<12;i++){const a=(i/12)*Math.PI*2;const tooth=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.12),mMat);tooth.position.set(Math.cos(a)*0.56,Math.sin(a)*0.56,0);tooth.rotation.z=a;g.add(tooth);}
+        const inner = new THREE.Mesh(new THREE.TorusGeometry(0.24,0.04,8,18),mMat); g.add(inner);
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.18,0),coreMat); g.add(core);
+      } else if(shape==='fant_orb'){
+        const oCol = item.accentCol || traits.gem.col;
+        const orbMat = new THREE.MeshStandardMaterial({color:oCol,emissive:oCol,emissiveIntensity:0.55,roughness:0.1,metalness:0.2});
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.42,24,18),orbMat); g.add(sphere);
+        const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.56,0.032,10,32),mMat); r1.rotation.x=Math.PI/3; g.add(r1);
+        const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.56,0.032,10,32),mMat); r2.rotation.y=Math.PI/3; g.add(r2);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.32,0.16,14),mMat); base.position.y=-0.52; g.add(base);
+      } else if(shape==='fant_mushroom'){
+        const capCol = item.accentCol || '#ef4444';
+        const capMat = new THREE.MeshStandardMaterial({color:capCol,emissive:capCol,emissiveIntensity:0.32,roughness:0.35});
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.22,0.58,14),mMat); stem.position.y=-0.24; g.add(stem);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.52,20,14,0,Math.PI*2,0,Math.PI*0.58),capMat); cap.position.y=0.04; g.add(cap);
+        const spMat = new THREE.MeshBasicMaterial({color:0xfefce8});
+        for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2;const sp=new THREE.Mesh(new THREE.SphereGeometry(0.065,8,8),spMat);sp.position.set(Math.cos(a)*0.34,0.26+(i%2)*0.12,Math.sin(a)*0.34);g.add(sp);}
+      } else if(shape==='fant_fang'){
+        const fCol = item.accentCol || traits.gem.col;
+        const ivMat = new THREE.MeshStandardMaterial({color:0xfef3c7,roughness:0.32,metalness:0.08});
+        const fGem = new THREE.MeshStandardMaterial({color:fCol,emissive:fCol,emissiveIntensity:0.55,roughness:0.1});
+        const fang = new THREE.Mesh(new THREE.ConeGeometry(0.20,1.05,12),ivMat); fang.rotation.x=Math.PI; fang.rotation.z=0.18; fang.position.y=-0.12; g.add(fang);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.22,0.28,12),mMat); cap.position.set(0.08,0.40,0); g.add(cap);
+        const stud = new THREE.Mesh(new THREE.OctahedronGeometry(0.11,0),fGem); stud.position.set(0.08,0.40,0.23); g.add(stud);
+      } else if(shape==='fant_ocarina'){
+        const oCol = item.accentCol || '#38bdf8';
+        const ocMat = new THREE.MeshStandardMaterial({color:oCol,roughness:0.25,metalness:0.2});
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.42,20,16),ocMat); body.scale.set(1.3,0.75,0.65); g.add(body);
+        const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,0.34,12),mMat); mouth.rotation.z=-0.55; mouth.position.set(-0.48,-0.16,0); g.add(mouth);
+        const holeM = new THREE.MeshBasicMaterial({color:0x0f172a});
+        [-0.22,-0.06,0.10,0.26].forEach(hx=>{const h=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.06,10),holeM);h.rotation.x=Math.PI/2;h.position.set(hx,0.04,0.26);g.add(h);});
+      } else if(shape==='fant_teapot'){
+        const tCol = item.accentCol || '#fbbf24';
+        const tpMat = new THREE.MeshStandardMaterial({color:tCol,metalness:0.55,roughness:0.28});
+        const pot = new THREE.Mesh(new THREE.SphereGeometry(0.42,20,16),tpMat); pot.scale.set(1.15,0.82,1.0); pot.position.y=-0.06; g.add(pot);
+        const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.11,0.48,10),mMat); spout.rotation.z=-0.85; spout.position.set(0.48,0.08,0); g.add(spout);
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22,0.04,8,18,Math.PI*1.3),mMat); handle.rotation.z=Math.PI*0.65; handle.position.set(-0.42,0.02,0); g.add(handle);
+        const lid = new THREE.Mesh(new THREE.ConeGeometry(0.26,0.22,14),mMat); lid.position.y=0.34; g.add(lid);
+        const fin = new THREE.Mesh(new THREE.OctahedronGeometry(0.09,0),new THREE.MeshStandardMaterial({color:tCol,emissive:tCol,emissiveIntensity:0.6})); fin.position.y=0.50; g.add(fin);
+      } else if(shape==='fant_eye'){
+        const eCol = item.accentCol || '#22d3ee';
+        const frame = new THREE.Mesh(new THREE.TorusGeometry(0.48,0.075,12,32),mMat); frame.scale.set(1.28,0.78,1); g.add(frame);
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.36,18,14),new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.2})); sclera.scale.set(1.22,0.72,0.52); g.add(sclera);
+        const iris = new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.20,0.08,20),new THREE.MeshStandardMaterial({color:eCol,emissive:eCol,emissiveIntensity:0.65})); iris.rotation.x=Math.PI/2; iris.position.z=0.17; g.add(iris);
+        const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.24,0.06),new THREE.MeshBasicMaterial({color:0x090d12})); pupil.position.z=0.20; g.add(pupil);
+      } else if(shape==='fant_hourglass'){
+        const sCol = item.accentCol || '#38bdf8';
+        const sandM = new THREE.MeshStandardMaterial({color:sCol,emissive:sCol,emissiveIntensity:0.55});
+        const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.08,16),mMat); topCap.position.y=0.52; g.add(topCap);
+        const botCap = topCap.clone(); botCap.position.y=-0.52; g.add(botCap);
+        [-0.30,0.30].forEach(px=>{const pil=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.02,8),mMat);pil.position.set(px,0,0);g.add(pil);});
+        const bTop = new THREE.Mesh(new THREE.ConeGeometry(0.26,0.44,14),sandM); bTop.rotation.x=Math.PI; bTop.position.y=0.22; g.add(bTop);
+        const bBot = new THREE.Mesh(new THREE.ConeGeometry(0.26,0.44,14),sandM); bBot.position.y=-0.22; g.add(bBot);
       } else if(shape==='cache'||shape==='locked'){
         const box=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.72,0.68),new THREE.MeshStandardMaterial({color:shape==='locked'?0x292524:0x5c3a21,roughness:0.85}));g.add(box);
         const b1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.76,0.72),rimMat);b1.position.x=-0.32;g.add(b1);
@@ -3701,6 +3951,79 @@
         ctx.fillStyle='#6b3f21'; ctx.fillRect(-46,-12,38,24);
         ctx.fillStyle=base; ctx.fillRect(-8,-9,30,18); ctx.fillRect(22,-7,24,14);
         ctx.fillStyle=hi; ctx.fillRect(-10,-13,4,26); ctx.fillRect(20,-10,4,20);
+      } else if(s==='fant_vial'){
+        const lc = item.accentCol || traits.gem.col;
+        ctx.fillStyle='#6b3f21'; ctx.fillRect(-9,-46,18,12);
+        ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=3; ctx.fillStyle='rgba(224,242,254,0.22)';
+        ctx.beginPath(); ctx.arc(0,12,32,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=lc; ctx.beginPath(); ctx.arc(0,14,26,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(-9,4,6,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=base; ctx.fillRect(-13,-34,26,8);
+      } else if(s==='fant_tome'){
+        const cc = item.accentCol || '#4338ca';
+        ctx.fillStyle=cc; ctx.strokeStyle=sh; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.roundRect(-34,-44,68,88,6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#fef3c7'; ctx.fillRect(28,-40,7,80);
+        ctx.fillStyle=hi;
+        [[-34,-44],[22,-44],[-34,32],[22,32]].forEach(([cx,cy])=>ctx.fillRect(cx,cy,12,12));
+        ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.moveTo(0,-16); ctx.lineTo(12,0); ctx.lineTo(0,16); ctx.lineTo(-12,0); ctx.closePath(); ctx.fill();
+      } else if(s==='fant_clockwork'){
+        const cc = item.accentCol || traits.gem.col;
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2;ctx.save();ctx.rotate(a);ctx.fillRect(-6,-46,12,12);ctx.restore();}
+        ctx.beginPath(); ctx.arc(0,0,36,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#090d12'; ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=cc; ctx.beginPath(); ctx.arc(0,0,13,0,Math.PI*2); ctx.fill();
+      } else if(s==='fant_orb'){
+        const oc = item.accentCol || traits.gem.col;
+        ctx.strokeStyle=hi; ctx.lineWidth=3.5;
+        ctx.beginPath(); ctx.ellipse(0,0,44,18,0.5,0,Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0,0,44,18,-0.5,0,Math.PI*2); ctx.stroke();
+        const og=ctx.createRadialGradient(-10,-10,4,0,0,30); og.addColorStop(0,'#ffffff'); og.addColorStop(0.45,oc); og.addColorStop(1,'#090d12');
+        ctx.fillStyle=og; ctx.beginPath(); ctx.arc(0,0,28,0,Math.PI*2); ctx.fill();
+      } else if(s==='fant_mushroom'){
+        const mc = item.accentCol || '#ef4444';
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.roundRect(-12,2,24,40,6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=mc; ctx.beginPath(); ctx.arc(0,4,38,Math.PI,0,false); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#fefce8';
+        [[-16,-14,6],[14,-18,5],[0,-26,6],[-4,-8,4],[22,-6,4]].forEach(([sx,sy,sr])=>{ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();});
+      } else if(s==='fant_fang'){
+        const fc = item.accentCol || traits.gem.col;
+        ctx.fillStyle='#fef3c7'; ctx.strokeStyle='#78350f'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(-16,-24); ctx.quadraticCurveTo(-8,22,12,46); ctx.quadraticCurveTo(22,8,16,-24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.fillRect(-19,-42,38,20); ctx.strokeRect(-19,-42,38,20);
+        ctx.fillStyle=fc; ctx.beginPath(); ctx.arc(0,-32,7,0,Math.PI*2); ctx.fill();
+      } else if(s==='fant_ocarina'){
+        const oc = item.accentCol || '#38bdf8';
+        ctx.fillStyle=base; ctx.fillRect(-44,2,20,12);
+        ctx.fillStyle=oc; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.ellipse(4,0,36,24,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#0f172a';
+        [-12,0,12,24].forEach(hx=>{ctx.beginPath();ctx.arc(hx,0,4,0,Math.PI*2);ctx.fill();});
+      } else if(s==='fant_teapot'){
+        const tc = item.accentCol || '#fbbf24';
+        ctx.strokeStyle=hi; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(-28,4,14,Math.PI*0.5,Math.PI*1.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(24,8); ctx.quadraticCurveTo(44,0,42,-18); ctx.stroke();
+        ctx.fillStyle=tc; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.ellipse(0,8,30,24,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=base; ctx.beginPath(); ctx.arc(0,-14,16,Math.PI,0,false); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=tc; ctx.beginPath(); ctx.arc(0,-32,6,0,Math.PI*2); ctx.fill();
+      } else if(s==='fant_eye'){
+        const ec = item.accentCol || '#22d3ee';
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.moveTo(-46,0); ctx.quadraticCurveTo(0,-36,46,0); ctx.quadraticCurveTo(0,36,-46,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.moveTo(-36,0); ctx.quadraticCurveTo(0,-24,36,0); ctx.quadraticCurveTo(0,24,-36,0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle=ec; ctx.beginPath(); ctx.arc(0,0,16,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#090d12'; ctx.fillRect(-3,-12,6,24);
+      } else if(s==='fant_hourglass'){
+        const sc = item.accentCol || '#38bdf8';
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.fillRect(-30,-42,60,9); ctx.fillRect(-30,33,60,9);
+        ctx.fillRect(-24,-33,5,66); ctx.fillRect(19,-33,5,66);
+        ctx.fillStyle=sc;
+        ctx.beginPath(); ctx.moveTo(-20,-33); ctx.lineTo(20,-33); ctx.lineTo(0,0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-20,33); ctx.lineTo(20,33); ctx.lineTo(0,0); ctx.closePath(); ctx.fill();
       } else if(s==='pulltab'){
         const pg=ctx.createLinearGradient(-22,-40,22,40); pg.addColorStop(0,'#f8fafc'); pg.addColorStop(0.5,'#94a3b8'); pg.addColorStop(1,'#475569');
         ctx.fillStyle=pg; ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
@@ -3758,8 +4081,8 @@
     let ambAudioNodes=[];
     function getItemAmbienceLevel(item){
       if(!item || item.cleaned===false || item.rarity==='dirty' || item.rarity==='common') return 0;
-      const map={ uncommon:1, rare:2, epic:3, legendary:4, mythic:5 };
-      return map[item.rarity] || 0;
+      const idx = RARITIES.findIndex(r => r.id === item.rarity);
+      return idx > 0 ? idx : 0;
     }
     function getGradeSparkleLevel(item){
       if(!item || !item.grade || item.cleaned===false) return 0;
@@ -3834,15 +4157,25 @@
       const lvl=getItemAmbienceLevel(item);
       if(!lvl || !audioCtx || soundMuted) return;
       if(audioCtx.state==='suspended') audioCtx.resume();
-      const chords = {
-        1: [261.63],
-        2: [293.66, 440.0],
-        3: [329.63, 493.88, 659.25],
-        4: [261.63, 392.0, 523.25, 659.25],
-        5: [220.0, 329.63, 440.0, 554.37, 880.0]
+      const rObj = rarityMeta(item.rarity);
+      const weird = rObj.weird || 'none';
+      const weirdChords = {
+        wobble_lime:       [277.18, 369.99, 415.30],
+        ghost_teal:        [246.94, 311.13, 466.16],
+        theremin_neon:     [523.25, 554.37, 783.99],
+        psychedelic_ripple:[220.00, 311.13, 440.00, 622.25],
+        glitch_strobe:     [293.66, 415.30, 587.33, 830.61],
+        void_vortex:       [110.00, 155.56, 233.08, 329.63, 466.16],
+        prismatic_nebula:  [261.63, 329.63, 392.00, 493.88, 587.33, 783.99],
+        quantum_glitch:    [196.00, 277.18, 392.00, 554.37, 783.99, 1108.73]
       };
-      const freqs = chords[lvl] || [];
-      const baseVol = (0.016 + lvl * 0.007) * masterVolume * sfxVolume;
+      const stdChords = [
+        [261.63], [293.66, 440.0], [329.63, 493.88, 659.25],
+        [261.63, 392.0, 523.25, 659.25], [220.0, 329.63, 440.0, 554.37, 880.0]
+      ];
+      const freqs = weirdChords[weird] || stdChords[Math.min(4, Math.floor(lvl / 2))];
+      const effLvl = Math.min(6, 1 + Math.floor(lvl / 2));
+      const baseVol = (0.015 + effLvl * 0.0055) * masterVolume * sfxVolume;
       const now = audioCtx.currentTime;
 
       const busFilter = audioCtx.createBiquadFilter();
@@ -3899,7 +4232,7 @@
       if(lvl > 0){
         const pulse1 = 0.84 + 0.20 * Math.sin(phase * (1.7 + lvl * 0.3));
         const pulse2 = 0.78 + 0.24 * Math.sin(phase * (1.1 + lvl * 0.22) + 1.4);
-        const outerR = cw * (0.36 + lvl * 0.032) * pulse1;
+        const cLvl = Math.min(6, 1 + lvl * 0.42); const outerR = cw * (0.34 + cLvl * 0.028) * pulse1;
         const g1 = ctx.createRadialGradient(0, 0, 6, 0, 0, outerR);
         g1.addColorStop(0, r.color + (lvl>=4?'b8':(lvl>=2?'78':'48')));
         g1.addColorStop(0.45, r.color + (lvl>=4?'44':'22'));
@@ -3908,7 +4241,7 @@
         ctx.beginPath(); ctx.arc(0, 0, outerR, 0, Math.PI * 2); ctx.fill();
 
         // Soft radiating volumetric light rays (no rings!)
-        const rayCount = 6 + lvl * 2;
+        const rayCount = Math.min(20, 6 + Math.round(cLvl * 2.2));
         ctx.globalCompositeOperation = 'lighter';
         for(let i=0; i<rayCount; i++){
           const a = (i / rayCount) * Math.PI * 2 + phase * 0.14;
@@ -4101,7 +4434,7 @@
       drawItemRarityAmbience2D(i2Ctx,item,260,260,0);
       drawAuthenticItem(i2Ctx,item,130,130,!!item.scratched,false,false,false,260,260,true);
       const iBox=document.getElementById('inspect-box');
-      iBox.classList.remove('amb-uncommon','amb-rare','amb-epic','amb-legendary','amb-mythic');
+      RARITIES.forEach(rx => iBox.classList.remove('amb-' + rx.id));
       const ambLvl=getItemAmbienceLevel(item), gLvl=getGradeSparkleLevel(item);
       if(ambLvl) iBox.classList.add(`amb-${item.rarity}`);
       disposeInspector3D();
@@ -4794,7 +5127,7 @@
       document.getElementById('dig-status').textContent=`Layer ${digLayersTotal-digLayersRemaining+1}/${digLayersTotal} · Target Exposed: ${Math.min(100,dirtClearedPct)}%`;
     }
     digCanvas.addEventListener('pointerdown',e=>{isDiggingStroke=true;interactDigAt(e.clientX,e.clientY);});digCanvas.addEventListener('pointermove',e=>{if(isDiggingStroke)interactDigAt(e.clientX,e.clientY);});window.addEventListener('pointerup',()=>{isDiggingStroke=false;pingRing.style.display='none';});
-    function collectExcavatedItem(){if(!excavatingTarget)return;const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked;try{playDigSound(digScratched);}catch(e){}totalDigs++;if(!digScratched)cleanDigs++;t.dug=true;dugKeys.add(t.key);const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?'legendary':(trash?'common':'dirty'),cleaned:t.isLocked||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();}
+    function collectExcavatedItem(){if(!excavatingTarget)return;const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked;try{playDigSound(digScratched);}catch(e){}totalDigs++;if(!digScratched)cleanDigs++;t.dug=true;dugKeys.add(t.key);const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?'legendary':(trash?'common':'dirty'),cleaned:t.isLocked||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isFantasy100:!!t.isFantasy100,category:t.category||'',accentCol:t.accentCol||'',accentName:t.accentName||'',flavor:t.flavor||'',isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();}
 
     // --- UI, SHOP, WEARABLES & STORAGE HELPERS ---
     function generateRandomWearable(minRarityIdx=0){const tmpl=WEARABLE_TEMPLATES[Math.floor(Math.random()*WEARABLE_TEMPLATES.length)],rar=rollRarity(getEffSkill('luck'),minRarityIdx),rIdx=RARITIES.findIndex(r=>r.id===rar.id),bonuses={};bonuses[STAT_KEYS[Math.floor(Math.random()*STAT_KEYS.length)]]=1+Math.floor(Math.random()*(rIdx+1));return{uid:'w_'+Math.random().toString(36).slice(2,9),slot:tmpl.slot,name:`${rar.label} ${tmpl.name}`,icon:tmpl.icon,rarity:rar.id,bonuses,price:Math.round((tmpl.basePrice+60)*rar.mult)};}
@@ -5625,14 +5958,22 @@
       }
     }
     function rollCraftedRarity(baseIdx, bonusBoost = 0){
+      const maxIdx = RARITIES.length - 1;
       const craftBonus = (craftingLevel - 1) * 0.085 + bonusBoost;
-      // Direct Mythic crit chance scales with Crafting Level & input rarity
-      const mythicRoll = Math.min(0.28, (getMythicCraftChancePct() / 100) * (0.45 + baseIdx * 0.16));
-      if(Math.random() < mythicRoll) return RARITIES[5]; // Mythic!
-      let idx = Math.max(0, Math.min(5, baseIdx));
+      const mythicIdx = RARITIES.findIndex(r => r.id === 'mythic');
+      const critRoll = Math.min(0.28, (getMythicCraftChancePct() / 100) * (0.40 + baseIdx * 0.09));
+      if(Math.random() < critRoll){
+        // Chance to ascend even beyond Mythic at higher Crafting Levels!
+        const superRoll = Math.random();
+        if(craftingLevel >= 5 && superRoll < 0.12) return RARITIES[maxIdx];
+        if(craftingLevel >= 3 && superRoll < 0.30) return RARITIES[Math.min(maxIdx, mythicIdx + 2)];
+        if(superRoll < 0.52) return RARITIES[Math.min(maxIdx, mythicIdx + 1)];
+        return RARITIES[mythicIdx];
+      }
+      let idx = Math.max(0, Math.min(maxIdx, baseIdx));
       const upRoll = Math.random();
-      if(upRoll < Math.min(0.45, 0.10 + craftBonus) && idx < 5) idx++;
-      else if(upRoll > 0.92 && idx > 0) idx--;
+      if(upRoll < Math.min(0.48, 0.12 + craftBonus) && idx < maxIdx) idx++;
+      else if(upRoll > 0.93 && idx > 0) idx--;
       return RARITIES[idx] || RARITIES[0];
     }
 
