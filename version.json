@@ -1,5 +1,5 @@
 {
-  "version": "2.9.2",
+  "version": "2.9.3",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Added left/right swipe browsing to all inventory and storage tabs, integrated Museum grading directly into item options (removing the Museum tab), and rebuilt the Pawn Shop as a 3D shop with Sal the Pawnbroker NPC and a player-to-player discounted wearable consignment system."
+  "notes": "Fixed 3D Pawn Shop & Sal NPC rendering and buttons, moved left/right item swiping directly into the 360-degree Inspector across all inventory and storage lists, and restored normal storage grids with integrated Museum grading."
 }
