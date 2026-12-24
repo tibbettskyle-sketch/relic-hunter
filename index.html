@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.1</title>
+  <title>Relic Hunter — v2.9.2</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -93,6 +93,27 @@
     .furnace-slot { background: #18120e; border: 1.5px dashed #7c2d12; border-radius: 8px; padding: 8px 6px; text-align: center; font-size: 0.7rem; min-height: 58px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; cursor: pointer; }
     .furnace-slot.filled { border-style: solid; border-color: #f97316; background: #26160d; }
     .alloy-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); vertical-align: middle; margin-right: 4px; }
+    .swipe-shell { background: #0d1410; border: 1.5px solid #334133; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; user-select: none; }
+    .swipe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .swipe-nav-btn { background: #1e2922; border: 1.5px solid #475569; color: #fef08a; border-radius: 8px; padding: 6px 13px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+    .swipe-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .swipe-counter { font-size: 0.74rem; color: #94a3b8; font-weight: 700; text-align: center; }
+    .swipe-card { background: linear-gradient(155deg, #17231a, #0c130e); border: 1.5px solid #3d5242; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s ease-out; }
+    .swipe-card-head { display: flex; gap: 12px; align-items: center; }
+    .swipe-thumb { width: 82px; height: 82px; border-radius: 10px; background: radial-gradient(circle at 50% 45%, #1e293b, #090d12); border: 1.5px solid #334155; flex-shrink: 0; cursor: pointer; display: block; }
+    .swipe-info { flex: 1; min-width: 0; }
+    .swipe-info h4 { font-size: 0.94rem; margin-bottom: 3px; word-break: break-word; }
+    .swipe-info p { font-size: 0.72rem; color: #94a3b8; line-height: 1.4; }
+    .swipe-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .swipe-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .bag-pill { padding: 5px 9px; border-radius: 99px; border: 1px solid #3d5242; background: #131c16; color: #cbd5e1; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .bag-pill.active { background: #d4af37; color: #0f172a; border-color: #fef08a; }
+    .swipe-hint { font-size: 0.63rem; color: #64748b; text-align: center; letter-spacing: 0.3px; }
+    #pawn-3d-wrap { position: relative; width: 100%; height: min(215px, 30vh); background: radial-gradient(circle at 50% 45%, #2b1f14, #0d0a08); border-radius: 12px; border: 1.5px solid #d4af37; overflow: hidden; }
+    #pawn-npc-speech { position: absolute; bottom: 7px; left: 8px; right: 8px; background: rgba(15, 19, 16, 0.86); border: 1px solid #d4af37; color: #fef08a; font-size: 0.72rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; pointer-events: none; z-index: 8; }
+    .pawn-tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pawn-tab-btn { padding: 8px 6px; border-radius: 8px; border: 1.5px solid #3f4f3f; background: #141c16; color: #cbd5e1; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
+    .pawn-tab-btn.active { background: linear-gradient(135deg, #b45309, #d4af37); border-color: #fef08a; color: #0f172a; }
     .turn-btn { width: 46px; height: 34px; border-radius: 8px; border: 1px solid #d4af37; background: rgba(15, 23, 18, 0.82); color: #fef08a; font-size: 1rem; font-weight: 800; cursor: pointer; }
 
     #npc-prompt, #home-prompt { position: absolute; bottom: 138px; left: 50%; transform: translateX(-50%); display: none; z-index: 75; align-items: center; gap: 10px; }
@@ -241,7 +262,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.1 · Fixed Cross-Device Login &amp; Cloud Sync (Talo Game Saves + Player Props fallback), Username Account Reset &amp; 3D Forge Room.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.2 · Swipeable Inventory &amp; Storage, Integrated Museum Grading on Item Cards, and 3D Pawn Shop with NPC &amp; Player Consignment Wearables.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -531,7 +552,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.1';
+    const GAME_VERSION = '2.9.2';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -638,6 +659,12 @@
     const CUSTOM_MIDI_KEY = 'rh_custom_midi_v29';
     let customMidiTrack = null;
     try { const _cm = localStorage.getItem(CUSTOM_MIDI_KEY); if (_cm) customMidiTrack = JSON.parse(_cm); } catch(e) {}
+    const PAWN_MARKET_KEY = 'rh_pawn_consignment_v29';
+    const PAWN_COMMISSIONS_KEY = 'rh_pawn_commissions_v29';
+    let swipeIndices = { storage: 0, home: 0, display: 0, wearables: 0, forge_alloys: 0, forge_gems: 0, pawn_market: 0 };
+    let storageBagFilter = 'all';
+    let pawnSubTab = 'buy';
+    let pawnNpcQuote = '“Welcome to Sal’s Pawn! Pawn wearables for 45% upfront + 40% commission when another hunter buys it at 25% off!”';
     const skills = { perception:0, finesse:0, luck:0, research:0, metallurgy:0, endurance:0 };
     const skillDefs = [
       { id:'perception', name:'Perception', desc:'Reduces VDI jitter.' },
@@ -1659,6 +1686,8 @@
         bullion.gold += m.goldOz || 0;
         bullion.silver += m.silverOz || 0;
         bullion.copper += m.copperOz || 0;
+        cash += m.bonusCash || 0;
+      } else if (m.prizeType === 'pawn_commission') {
         cash += m.bonusCash || 0;
       }
       m.claimed = true;
@@ -4747,8 +4776,8 @@
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;},3400);}
     function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/(level*100))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
     function getAllItemsFlat(){const l=[];containers.forEach(c=>{if(c.owned)c.items.forEach((it,idx)=>l.push({item:it,containerId:c.id,index:idx}));});return l;}
-    function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
-    function closeModal(){stopGlobeMap();disposeForge3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
+    function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();if(tab!=='pawn')disposePawn3D();if(tab==='pawn'||tab==='mailbox')deliverPendingPawnCommissions();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
+    function closeModal(){stopGlobeMap();disposeForge3D();disposePawn3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
     function renderWearableCard(w,btn){const r=rarityMeta(w.rarity),sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div><div class="${r.cls}" style="font-size:0.84rem;">${w.name}</div></div></div><div class="wear-stats">${sh}</div>${btn}</div>`;}
     function sortStorageContainers(mode){storageSortMode=mode;containers.forEach(c=>{if(!c.owned)return;c.items.sort((a,b)=>{if(mode==='value')return(b.finalValue||0)-(a.finalValue||0);if(mode==='name')return(a.name||'').localeCompare(b.name||'');return(RARITY_RANK[b.rarity]||0)-(RARITY_RANK[a.rarity]||0)||(b.finalValue||0)-(a.finalValue||0);});});saveGame();renderActiveTab();showToast(`Sorted by ${mode}!`);}
     function sendToHomeFromStorage(cId,idx){if(homeStash.length>=HOME_STASH_CAP){showToast('Home stash full!');return;}const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);homeStash.push(it);saveGame();renderActiveTab();showToast(`Sent ${it.name} to Home Cabin!`);}
@@ -4851,22 +4880,53 @@
       if(activeTab==='controls'){title.textContent='PC CONTROLS & HOTKEYS';[['dig','Dig Plug'],['camera','Toggle Camera'],['menu','Open Menu'],['talk','Talk to NPC'],['turnLeft','Turn Left'],['turnRight','Turn Right']].forEach(([a,l])=>{const isL=rebindingAction===a,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${l}</h4><p>Key: <b>${formatKeyCode(keybinds[a])}</b></p></div><button class="action-btn ${isL?'purple':''}" onclick="startRebind('${a}')">${isL?'Press key…':'Rebind'}</button>`;body.appendChild(row);});return;}
       if(activeTab==='hub'){
         title.textContent=`${playerProfile.name.toUpperCase()} — MENU`;const grid=document.createElement('div');grid.className='hub-grid';
-        [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'💵',label:'Pawn Shop',sub:'Sell all'},{tab:'museum',icon:'🏛️',label:'Museum',sub:'Grade & Seal'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
+        [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'🏪',label:'3D Pawn Shop',sub:'Discount & Sell'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
         const sr=document.createElement('div');sr.className='card-row';sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">☁️ Save</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn purple" onclick="logOutToLoginScreen()">🚪 Log Out</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="resetSave()">Reset</button></div>`;body.appendChild(sr);
       } else if(activeTab==='storage'){
-        title.textContent='STORAGE — QUICK-SORT, WASH & LOCKPICK';
+        title.textContent='STORAGE — SWIPE, WASH, GRADE & SELL';
         const tq=getAllItemsFlat().filter(x=>isTrashItem(x.item)).reduce((s,x)=>s+(x.item.count||1),0);
         body.innerHTML+=`<div class="card-row"><div><h4>Trash (${tq}) · Lockpicks: 🔑 ${lockpicks}</h4></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn blue" onclick="sortStorageContainers('rarity')">Sort: Rarity</button><button class="tiny-btn gold" onclick="sortStorageContainers('value')">Sort: Value</button><button class="tiny-btn" onclick="sortStorageContainers('name')">Sort: Name</button><button class="action-btn" ${tq===0?'disabled':''} onclick="recycleAllTrash()">Recycle</button></div></div>`;
-        const g=document.createElement('div');g.className='inv-grid';
-        containers.filter(c=>c.owned).forEach(c=>{const rC=rarityMeta(c.rarity||'common');const card=document.createElement('div');card.className='container-card';card.innerHTML=`<h4><span class="${rC.cls}">[${rC.label}] ${c.name}</span><span>${c.items.length}/${c.capacity}</span></h4>${c.bonusPerk?`<div style="font-size:0.66rem;color:#86efac;margin-bottom:5px;">Perk: ${c.bonusPerk}</div>`:''}`;const z=document.createElement('div');z.className='drop-zone';if(!c.items.length)z.innerHTML=`<div style="color:#64748b;font-size:0.72rem;text-align:center;padding:8px;">Empty</div>`;else c.items.forEach((it,idx)=>{const r=rarityMeta(it.rarity),el=document.createElement('div');el.className='inv-item'+getAmbienceCardClass(it);el.onclick=()=>openInspector(it);let act='';if(it.isLocked)act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;else if(it.isCache)act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();openCache('${c.id}',${idx},false)">Open</button>`;else if(it.cleaned===false&&!isTrashItem(it))act+=`<button class="tiny-btn blue" onclick="event.stopPropagation();openWashModal('${c.id}',${idx})">Wash</button>`;else if(isTrashItem(it))act+=`<button class="tiny-btn" onclick="event.stopPropagation();sellSingleTrash('${c.id}',${idx})">Sell</button>`;else{const pOffer=Math.max(1,Math.round((it.finalValue||1)*(it.count||1)*0.92));act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();pawnItem('${c.id}',${idx},${pOffer})">Pawn $${pOffer}</button> <button class="tiny-btn blue" onclick="event.stopPropagation();sellToMuseum('${c.id}',${idx})">🏛️ Museum</button>`;}act+=` <button class="tiny-btn green" onclick="event.stopPropagation();sendToHomeFromStorage('${c.id}',${idx})">→ Home</button>`;el.innerHTML=`<div><span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}<span style="display:block;font-size:0.64rem;color:#94a3b8;">${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}</span></div><div style="display:flex;gap:4px;">${act}</div>`;z.appendChild(el);});card.appendChild(z);g.appendChild(card);});body.appendChild(g);
+        const so=document.createElement('label');so.className='seal-check';so.innerHTML=`<input type="checkbox" ${sealOnGrade?'checked':''} onchange="sealOnGrade=this.checked;renderActiveTab();" /> <span>🛡️ Seal in Acrylic Slab when Grading (+$12, +10% value)</span>`;body.appendChild(so);
+
+        // Bag filter pills
+        const ownedBags=containers.filter(c=>c.owned);
+        const allFlat=getAllItemsFlat();
+        const pills=document.createElement('div'); pills.className='swipe-pills';
+        const mkPill=(id,lbl)=>{const b=document.createElement('button');b.type='button';b.className='bag-pill'+(storageBagFilter===id?' active':'');b.textContent=lbl;b.onclick=()=>{storageBagFilter=id;swipeIndices.storage=0;renderActiveTab();};return b;};
+        pills.appendChild(mkPill('all',`All Bags (${allFlat.length})`));
+        ownedBags.forEach(c=>pills.appendChild(mkPill(c.id,`${c.name} (${c.items.length}/${c.capacity})`)));
+        body.appendChild(pills);
+
+        const filtered = storageBagFilter==='all' ? allFlat : allFlat.filter(e=>e.containerId===storageBagFilter);
+        renderSwipeBrowser(body, 'storage', filtered, (entry) => {
+          const it=entry.item, cObj=containers.find(x=>x.id===entry.containerId), r=rarityMeta(it.rarity);
+          const fee=calcGradeFee(it)+(sealOnGrade?12:0);
+          const pOffer=Math.max(1,Math.round((it.finalValue||1)*(it.count||1)*0.92));
+          let acts='';
+          if(it.isLocked) acts+=`<button class="action-btn gold" onclick="startLockpick('${entry.containerId}',${entry.index})">Pick Lock 🔑</button>`;
+          else if(it.isCache) acts+=`<button class="action-btn gold" onclick="openCache('${entry.containerId}',${entry.index},false)">Open Cache</button>`;
+          else if(it.cleaned===false&&!isTrashItem(it)) acts+=`<button class="action-btn blue" onclick="openWashModal('${entry.containerId}',${entry.index})">🧼 Wash &amp; Reveal</button>`;
+          else if(isTrashItem(it)) acts+=`<button class="action-btn" onclick="sellSingleTrash('${entry.containerId}',${entry.index})">Sell Trash</button>`;
+          else {
+            if(!it.grade) acts+=`<button class="action-btn purple" onclick="startGradingJob('${entry.containerId}',${entry.index})">🏛️ Grade $${fee}</button>`;
+            else if(!it.sealed) acts+=`<button class="action-btn gold" onclick="sealExistingItem('${entry.containerId}',${entry.index})">🛡️ Seal $12</button>`;
+            acts+=`<button class="action-btn green" onclick="pawnItem('${entry.containerId}',${entry.index},${pOffer})">💵 Pawn $${pOffer}</button>`;
+            acts+=`<button class="action-btn blue" onclick="sellToMuseum('${entry.containerId}',${entry.index})">🏛️ Offer Museum</button>`;
+          }
+          acts+=`<button class="tiny-btn gold" onclick="openInspector(containers.find(x=>x.id==='${entry.containerId}').items[${entry.index}])">360°</button>`;
+          acts+=`<button class="tiny-btn green" onclick="sendToHomeFromStorage('${entry.containerId}',${entry.index})">→ Home</button>`;
+          return {
+            item: it,
+            cardClass: getAmbienceCardClass(it),
+            titleHtml: `<span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="font-size:0.72rem;color:#fef08a;">(${it.grade})</span>`:''}`,
+            metaHtml: `Bag: <b>${cObj?cObj.name:''}</b> · Worth: <b style="color:#4ade80;">${it.cleaned===false?'Wash to reveal':('$'+Math.round(it.finalValue||0))}</b><br/>${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}`,
+            actionsHtml: acts,
+            onThumbClick: () => openInspector(it)
+          };
+        }, 'No items in this bag yet. Go detect and dig some finds!');
       } else if(activeTab==='pawn'){
-        title.textContent='PAWN SHOP — SELL FINDS, WEARABLES & GEAR';
-        getAllItemsFlat().forEach(e=>{const offer=Math.max(1,Math.round(e.item.finalValue*(e.item.count||1)*0.92)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${e.item.name}</h4><p>Offer: $${offer}</p></div><button class="action-btn green" onclick="pawnItem('${e.containerId}',${e.index},${offer})">Sell $${offer}</button>`;body.appendChild(row);});
-        ownedWearables.forEach(w=>{const offer=Math.round(w.price*0.65);body.innerHTML+=`<div class="card-row"><div><h4>${w.icon} ${w.name}</h4><p>Wearable: $${offer}</p></div><button class="action-btn red" onclick="sellWearable('${w.uid}',${offer})">Sell $${offer}</button></div>`;});
-        body.innerHTML+=`<div class="section-hdr">Sell Owned Detectors, Coils &amp; Containers</div>`;
-        detectors.filter(d=>d.owned&&d.price>0&&d.id!==equippedDetector.id).forEach(d=>{const offer=Math.round(d.price*0.65);body.innerHTML+=`<div class="card-row"><div><h4>[${rarityMeta(d.rarity).label}] ${d.name}</h4><p>Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=detectors.find(i=>i.id==='${d.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;});
-        coils.filter(cl=>cl.owned&&cl.price>0&&cl.id!==equippedCoil.id).forEach(cl=>{const offer=Math.round(cl.price*0.65);body.innerHTML+=`<div class="card-row"><div><h4>[${rarityMeta(cl.rarity).label}] ${cl.name}</h4><p>Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=coils.find(i=>i.id==='${cl.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;});
-        containers.filter(c=>c.owned&&c.price>0&&c.items.length===0).forEach(c=>{const offer=Math.round(c.price*0.65);body.innerHTML+=`<div class="card-row"><div><h4>[${rarityMeta(c.rarity||'common').label}] ${c.name}</h4><p>Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=containers.find(i=>i.id==='${c.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;});
+        title.textContent='3D PAWN SHOP — SAL’S CONSIGNMENT & BUYBACK';
+        renderPawnShop3DTab(body);
       } else if(activeTab==='shop'){
         title.textContent='GEAR SHOP — LOCKPICKS, GEAR & CONTAINERS';
         body.innerHTML+=`<div class="card-row"><div><h4>🔑 Lockpick Set (×3)</h4></div><button class="action-btn gold" onclick="buyLockpicks()">Buy $45</button></div>`;
@@ -4879,18 +4939,51 @@
         body.innerHTML+=`<div class="section-hdr">Storage Containers (Random Rarity + Extra Slots &amp; Perks!)</div>`;
         containers.filter(c=>c.price>0).forEach(c=>{const r=rarityMeta(c.rarity||'common'),rrCost=Math.max(1,Math.round(c.price*0.5)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4 class="${c.owned?r.cls:''}">${c.owned?`[${r.label}] `:''}${c.name} (${c.capacity} slots)</h4><p>${c.bonusPerk||'Rolls random extra slots & speed/luck/rarity perk on purchase!'}</p></div><div style="display:flex;gap:5px;">${c.owned?`<button class="action-btn purple" onclick="rerollContainer('${c.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn" ${c.owned?'disabled':''} onclick="buyContainer('${c.id}')">${c.owned?'Owned':`Buy $${c.price}`}</button></div>`;body.appendChild(row);});
       } else if(activeTab==='display'){
-        title.textContent=`DISPLAY LIST (${displayList.length})`;displayList.forEach((it,i)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='card-row'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it);row.innerHTML=`<div><h4 class="${r.cls}">[${r.label}] ${it.name}</h4><p>$${Math.round(it.finalValue)}</p></div><button class="tiny-btn gold" onclick="event.stopPropagation();openInspector(displayList[${i}])">360°</button>`;body.appendChild(row);});
-        getAllItemsFlat().filter(x=>!isTrashItem(x.item)&&!x.item.isCache&&!x.item.isLocked&&x.item.cleaned!==false).forEach(e=>{const row=document.createElement('div');row.className='inv-item';row.innerHTML=`<span>${e.item.name}</span><button class="tiny-btn blue" onclick="moveToDisplay('${e.containerId}',${e.index})">Add</button>`;body.appendChild(row);});
+        title.textContent=`DISPLAY LIST (${displayList.length}) — SWIPE TO BROWSE`;
+        renderSwipeBrowser(body, 'display', displayList, (it, idx) => {
+          const r=rarityMeta(it.rarity);
+          return {
+            item: it,
+            cardClass: getAmbienceCardClass(it),
+            titleHtml: `<span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="color:#fef08a;font-size:0.74rem;">(${it.grade})</span>`:''}`,
+            metaHtml: `Worth: <b style="color:#4ade80;">$${Math.round(it.finalValue||0)}</b> · ${it.uid||''}<br/>${it.region||'Field'}`,
+            actionsHtml: `<button class="action-btn gold" onclick="openInspector(displayList[${idx}])">360° Inspect</button><button class="tiny-btn blue" onclick="const added=addItemToInventory({...displayList[${idx}]});if(added){displayList.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Return to Pack</button>`,
+            onThumbClick: () => openInspector(it)
+          };
+        }, 'No displayed trophies yet. Add clean finds from your pack below!');
+        const addable=getAllItemsFlat().filter(x=>!isTrashItem(x.item)&&!x.item.isCache&&!x.item.isLocked&&x.item.cleaned!==false);
+        if(addable.length){
+          body.innerHTML+=`<div class="section-hdr">Add From Pack</div>`;
+          addable.forEach(e=>{const row=document.createElement('div');row.className='inv-item';row.innerHTML=`<span>${e.item.name}</span><button class="tiny-btn blue" onclick="moveToDisplay('${e.containerId}',${e.index})">Add</button>`;body.appendChild(row);});
+        }
       } else if(activeTab==='home'){
-        title.textContent=`HOME CABIN STASH (${homeStash.length}/${HOME_STASH_CAP})`;
+        title.textContent=`HOME CABIN STASH (${homeStash.length}/${HOME_STASH_CAP}) — SWIPE TO BROWSE`;
         body.innerHTML+=`<div class="card-row"><div><h4>Walkable Cabin / Sleep</h4></div><div style="display:flex;gap:6px;"><button class="action-btn gold" onclick="travelTo('home_cabin')">Enter</button><button class="action-btn blue" onclick="sleepUntilMorning()">Sleep → Day ${gameDay+1}</button></div></div>`;
-        homeStash.forEach((it,idx)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='inv-item'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it);row.innerHTML=`<span class="${r.cls}">[${r.label}] ${it.name}</span><button class="tiny-btn gold" onclick="event.stopPropagation();const added=addItemToInventory({...homeStash[${idx}]});if(added){homeStash.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Take</button>`;body.appendChild(row);});
-      } else if(activeTab==='museum'){
-        title.textContent='MUSEUM — GRADE & SEAL';
-        const so=document.createElement('label');so.className='seal-check';so.innerHTML=`<input type="checkbox" ${sealOnGrade?'checked':''} onchange="sealOnGrade=this.checked;renderActiveTab();" /> <span>Seal in Acrylic Slab (+$12, +10% value)</span>`;body.appendChild(so);
-        getAllItemsFlat().filter(x=>!isTrashItem(x.item)&&!x.item.isCache&&!x.item.isLocked&&x.item.cleaned!==false).forEach(e=>{const it=e.item,r=rarityMeta(it.rarity),fee=calcGradeFee(it)+(sealOnGrade?12:0),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4 class="${r.cls}">${it.name}${it.sealed?'<span class="slab-badge">SEALED</span>':''}</h4><p>$${Math.round(it.finalValue)}</p></div><div style="display:flex;gap:5px;">${!it.grade?`<button class="action-btn purple" onclick="startGradingJob('${e.containerId}',${e.index})">Grade $${fee}</button>`:(!it.sealed?`<button class="action-btn gold" onclick="sealExistingItem('${e.containerId}',${e.index})">Seal $12</button>`:'')}<button class="action-btn blue" onclick="sellToMuseum('${e.containerId}',${e.index})">Offer</button></div>`;body.appendChild(row);});
+        renderSwipeBrowser(body, 'home', homeStash, (it, idx) => {
+          const r=rarityMeta(it.rarity);
+          return {
+            item: it,
+            cardClass: getAmbienceCardClass(it),
+            titleHtml: `<span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="color:#fef08a;font-size:0.74rem;">(${it.grade})</span>`:''}`,
+            metaHtml: `Worth: <b style="color:#4ade80;">${it.cleaned===false?'Dirty':('$'+Math.round(it.finalValue||0))}</b> · ${it.uid||''}<br/>${it.region||'Field'}`,
+            actionsHtml: `<button class="action-btn gold" onclick="const added=addItemToInventory({...homeStash[${idx}]});if(added){homeStash.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Take to Pack</button><button class="tiny-btn blue" onclick="openInspector(homeStash[${idx}])">360°</button>`,
+            onThumbClick: () => openInspector(it)
+          };
+        }, 'Your Home Cabin Stash is empty. Send finds here from Storage!');
       } else if(activeTab==='wearables'){
-        title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button></div>`);});body.appendChild(g);
+        title.textContent=`WEARABLES (${ownedWearables.length}) — SWIPE TO BROWSE`;
+        renderSwipeBrowser(body, 'wearables', ownedWearables, (w) => {
+          const r=rarityMeta(w.rarity), isEq=equippedWearables[w.slot]===w.uid, rrCost=Math.max(1,Math.round((w.price||120)*0.5));
+          const upfront=Math.round((w.price||120)*0.45), disc=Math.round((w.price||120)*0.75), comm=Math.round(disc*0.40);
+          const statPills=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join(' ');
+          return {
+            iconText: w.icon,
+            cardClass: ` rar-${w.rarity}`,
+            titleHtml: `<span class="${r.cls}">${w.name}</span>`,
+            metaHtml: `Slot: <b>${w.slot.toUpperCase()}</b> · Retail: <b>$${w.price}</b><div class="wear-stats" style="margin-top:5px;">${statPills}</div>`,
+            actionsHtml: `<button class="action-btn ${isEq?'green':'blue'}" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 Re-roll $${rrCost}</button><button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn ($${upfront} + $${comm} comm)</button>`
+          };
+        }, 'No wearables owned yet. Check the Gear Shop or 3D Pawn Shop for discounted gear!');
       } else if(activeTab==='map'){
         title.textContent='WORLD GLOBE — TAP A PIN TO TRAVEL';
         renderGlobeMapTab(body);
@@ -4898,6 +4991,522 @@
     }
 
 
+
+
+    // --- UNIVERSAL SWIPE CAROUSEL FOR ALL INVENTORY & STORAGE VIEWS ---
+    function renderSwipeBrowser(parent, key, list, mapFn, emptyMsg){
+      if(!list || !list.length){
+        const em = document.createElement('p');
+        em.style.cssText = 'font-size:0.78rem;color:#64748b;text-align:center;padding:14px 8px;';
+        em.textContent = emptyMsg || 'Empty.';
+        parent.appendChild(em);
+        return;
+      }
+      if(typeof swipeIndices[key] !== 'number' || swipeIndices[key] < 0) swipeIndices[key] = 0;
+      if(swipeIndices[key] >= list.length) swipeIndices[key] = list.length - 1;
+
+      const shell = document.createElement('div');
+      shell.className = 'swipe-shell';
+
+      const drawSlide = () => {
+        const idx = Math.max(0, Math.min(list.length - 1, swipeIndices[key]));
+        swipeIndices[key] = idx;
+        const spec = mapFn(list[idx], idx);
+        shell.innerHTML = '';
+
+        const top = document.createElement('div');
+        top.className = 'swipe-top';
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button'; prevBtn.className = 'swipe-nav-btn'; prevBtn.textContent = '◀';
+        prevBtn.disabled = list.length <= 1;
+        prevBtn.onclick = () => { swipeIndices[key] = (idx - 1 + list.length) % list.length; drawSlide(); };
+
+        const ctr = document.createElement('div');
+        ctr.className = 'swipe-counter';
+        ctr.innerHTML = `Item <b>${idx + 1}</b> of <b>${list.length}</b>`;
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button'; nextBtn.className = 'swipe-nav-btn'; nextBtn.textContent = '▶';
+        nextBtn.disabled = list.length <= 1;
+        nextBtn.onclick = () => { swipeIndices[key] = (idx + 1) % list.length; drawSlide(); };
+
+        top.append(prevBtn, ctr, nextBtn);
+        shell.appendChild(top);
+
+        const card = document.createElement('div');
+        card.className = 'swipe-card' + (spec.cardClass || '');
+        const head = document.createElement('div');
+        head.className = 'swipe-card-head';
+
+        if(spec.item){
+          const cvs = document.createElement('canvas');
+          cvs.className = 'swipe-thumb'; cvs.width = 260; cvs.height = 260;
+          const ctx = cvs.getContext('2d');
+          drawItemRarityAmbience2D(ctx, spec.item, 260, 260, 0);
+          drawAuthenticItem(ctx, spec.item, 130, 130, !!spec.item.scratched, false, false, false, 260, 260, true);
+          if(spec.onThumbClick) cvs.onclick = spec.onThumbClick;
+          head.appendChild(cvs);
+        } else {
+          const ico = document.createElement('div');
+          ico.className = 'swipe-thumb';
+          ico.style.cssText = `display:flex;align-items:center;justify-content:center;font-size:2.2rem;${spec.swatchColor?`background:radial-gradient(circle at 35% 35%,#ffffff55,${spec.swatchColor} 65%,#090d12);`:''}`;
+          ico.textContent = spec.iconText || '🪙';
+          head.appendChild(ico);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'swipe-info';
+        info.innerHTML = `<h4>${spec.titleHtml}</h4><p>${spec.metaHtml}</p>`;
+        head.appendChild(info);
+        card.appendChild(head);
+
+        const acts = document.createElement('div');
+        acts.className = 'swipe-actions';
+        acts.innerHTML = spec.actionsHtml || '';
+        card.appendChild(acts);
+        shell.appendChild(card);
+
+        if(list.length > 1){
+          const hint = document.createElement('div');
+          hint.className = 'swipe-hint';
+          hint.textContent = '◀ Swipe left or right to browse items ▶';
+          shell.appendChild(hint);
+        }
+
+        // Touch & pointer horizontal swipe detection
+        let sx = 0, sy = 0, swiping = false;
+        card.addEventListener('touchstart', e => {
+          if(e.touches.length !== 1) return;
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
+        }, { passive: true });
+        card.addEventListener('touchend', e => {
+          if(!swiping || list.length <= 1) return;
+          swiping = false;
+          const t = e.changedTouches[0]; if(!t) return;
+          const dx = t.clientX - sx, dy = t.clientY - sy;
+          if(Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.1){
+            swipeIndices[key] = dx < 0 ? (idx + 1) % list.length : (idx - 1 + list.length) % list.length;
+            drawSlide();
+          }
+        }, { passive: true });
+      };
+
+      drawSlide();
+      parent.appendChild(shell);
+    }
+
+    // --- 3D PAWN SHOP ENGINE & PLAYER CONSIGNMENT WEARABLES MARKET ---
+    let pawnRenderer=null, pawnScene=null, pawnCam=null, pawnAnimId=null, pawnNpcRig=null;
+
+    function loadPawnMarketListings(){
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(PAWN_MARKET_KEY) || '[]'); } catch(e) { list = []; }
+      if(!Array.isArray(list)) list = [];
+      // Seed 3 starter discounted hunter consignments if empty so the rack is never barren
+      if(!list.length){
+        const starterSellers = ['CreekScout42', 'SilverRover88', 'GoldDigger19'];
+        for(let i = 0; i < 3; i++){
+          const w = generateRandomWearable(i === 2 ? 2 : 0);
+          list.push({
+            listingId: 'pm_' + Math.random().toString(36).slice(2, 9),
+            wearable: w,
+            retailPrice: w.price,
+            discountPrice: Math.max(25, Math.round(w.price * 0.75)),
+            sellerName: starterSellers[i],
+            sellerId: 'npc_' + starterSellers[i],
+            listedAt: new Date().toLocaleDateString(),
+            sold: false
+          });
+        }
+        savePawnMarketListings(list);
+      }
+      return list;
+    }
+    function savePawnMarketListings(list){
+      try { localStorage.setItem(PAWN_MARKET_KEY, JSON.stringify(list)); } catch(e) {}
+    }
+    function queuePawnCommission(sellerName, itemName, commissionCash, buyerName){
+      if(!sellerName) return;
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(PAWN_COMMISSIONS_KEY) || '{}'); } catch(e) { map = {}; }
+      const key = sellerName.toLowerCase();
+      if(!Array.isArray(map[key])) map[key] = [];
+      map[key].push({
+        id: 'pcomm_' + Math.random().toString(36).slice(2, 9),
+        itemName,
+        commissionCash,
+        buyerName: buyerName || 'Another Hunter',
+        soldAt: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' })
+      });
+      try { localStorage.setItem(PAWN_COMMISSIONS_KEY, JSON.stringify(map)); } catch(e) {}
+    }
+    function deliverPendingPawnCommissions(){
+      const myName = sanitizeNickname(playerProfile.name || '');
+      if(!myName || myName === 'Hunter') return 0;
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(PAWN_COMMISSIONS_KEY) || '{}'); } catch(e) { map = {}; }
+      const key = myName.toLowerCase();
+      const pending = Array.isArray(map[key]) ? map[key] : [];
+      if(!pending.length) return 0;
+      let delivered = 0;
+      pending.forEach(c => {
+        mailbox.unshift({
+          id: c.id,
+          sentAt: c.soldAt,
+          claimed: false,
+          from: 'Sal’s 3D Pawn Shop',
+          subject: `💵 Pawn Sale Commission: +$${c.commissionCash} (${c.itemName})`,
+          body: `${c.buyerName} bought your pawned ${c.itemName} at the 25% discount rack! Here is your 40% seller commission ($${c.commissionCash}).`,
+          prizeType: 'pawn_commission',
+          bonusCash: c.commissionCash
+        });
+        delivered++;
+      });
+      delete map[key];
+      try { localStorage.setItem(PAWN_COMMISSIONS_KEY, JSON.stringify(map)); } catch(e) {}
+      if(delivered > 0){
+        saveGame();
+        showToast(`📬 ${delivered} Pawn Commission(s) arrived in your Mailbox!`);
+      }
+      return delivered;
+    }
+
+    // Optional live Talo sync for cross-device Pawn Consignment rack (silently falls back if 'pawn-market' board isn't created yet)
+    async function syncPawnMarketWithTalo(newListing = null){
+      const board = 'pawn-market';
+      try {
+        if(newListing && taloAliasId){
+          await fetch(`${TALO_BASE_URL}/v1/leaderboards/${board}/entries`, {
+            method: 'POST',
+            headers: taloHeaders(true),
+            body: JSON.stringify({
+              score: newListing.discountPrice,
+              props: [
+                { key: 'listing', value: JSON.stringify(newListing) }
+              ]
+            })
+          }).catch(()=>{});
+        }
+        const res = await fetch(`${TALO_BASE_URL}/v1/leaderboards/${board}/entries?page=0`, { headers: taloHeaders(false) });
+        if(res.ok){
+          const json = await res.json();
+          const entries = json?.entries || [];
+          const local = loadPawnMarketListings();
+          const ids = new Set(local.map(x => x.listingId));
+          let changed = false;
+          entries.forEach(e => {
+            const raw = extractTaloProp(e.props, 'listing');
+            if(!raw) return;
+            try {
+              const obj = JSON.parse(raw);
+              if(obj && obj.listingId && !ids.has(obj.listingId) && !obj.sold){
+                local.unshift(obj);
+                ids.add(obj.listingId);
+                changed = true;
+              }
+            } catch(err) {}
+          });
+          if(changed) savePawnMarketListings(local.slice(0, 30));
+        }
+      } catch(e) {}
+    }
+
+    function pawnWearableConsignment(uid){
+      const idx = ownedWearables.findIndex(w => w.uid === uid);
+      if(idx < 0) return;
+      const w = ownedWearables[idx];
+      if(equippedWearables[w.slot] === uid) equippedWearables[w.slot] = null;
+      ownedWearables.splice(idx, 1);
+
+      const retail = Math.max(40, Math.round(w.price || 120));
+      const upfront = Math.max(15, Math.round(retail * 0.45));
+      const discountPrice = Math.max(25, Math.round(retail * 0.75));
+      const comm = Math.round(discountPrice * 0.40);
+      cash += upfront;
+
+      const listing = {
+        listingId: 'pm_' + Math.random().toString(36).slice(2, 9),
+        wearable: { ...w },
+        retailPrice: retail,
+        discountPrice,
+        sellerName: sanitizeNickname(playerProfile.name),
+        sellerId: taloPlayerId || 'local',
+        listedAt: new Date().toLocaleDateString(),
+        sold: false
+      };
+      const market = loadPawnMarketListings();
+      market.unshift(listing);
+      savePawnMarketListings(market);
+      syncPawnMarketWithTalo(listing);
+
+      pawnNpcQuote = `“Here’s $${upfront} upfront for your ${w.name}! I put it on the 25%-off rack for $${discountPrice} — you’ll get $${comm} more when another player buys it!”`;
+      playDigSound(false);
+      refreshAvatarAppearance();
+      updateHudStats();
+      saveGame();
+      renderActiveTab();
+      showToast(`🏪 Pawned ${w.name}: +$${upfront} now & +$${comm} when sold!`);
+    }
+
+    function buyPawnedWearable(listingId){
+      const market = loadPawnMarketListings();
+      const idx = market.findIndex(x => x.listingId === listingId && !x.sold);
+      if(idx < 0){ showToast('That item was already purchased!'); renderActiveTab(); return; }
+      const entry = market[idx];
+      if(cash < entry.discountPrice){ showToast(`Need $${entry.discountPrice} to buy this discounted wearable.`); return; }
+
+      cash -= entry.discountPrice;
+      const bought = { ...entry.wearable, uid: 'w_' + Math.random().toString(36).slice(2, 9) };
+      ownedWearables.push(bought);
+      entry.sold = true;
+      entry.buyerName = sanitizeNickname(playerProfile.name);
+      const commission = Math.max(10, Math.round(entry.discountPrice * 0.40));
+      // Credit seller's commission queue (if another player / account pawned it)
+      if(entry.sellerName && entry.sellerName.toLowerCase() !== sanitizeNickname(playerProfile.name).toLowerCase()){
+        queuePawnCommission(entry.sellerName, bought.name, commission, sanitizeNickname(playerProfile.name));
+      }
+      market.splice(idx, 1);
+      savePawnMarketListings(market);
+
+      pawnNpcQuote = `“Great deal! You saved 25% on ${bought.name}, and ${entry.sellerName} just earned a $${commission} seller commission!”`;
+      playDigSound(false);
+      updateHudStats();
+      saveGame();
+      renderActiveTab();
+      showToast(`🛍️ Bought ${bought.name} for $${entry.discountPrice} (25% off)!`);
+    }
+
+    function checkConsignmentSales(){
+      const myName = sanitizeNickname(playerProfile.name).toLowerCase();
+      deliverPendingPawnCommissions();
+      const market = loadPawnMarketListings();
+      let soldCount = 0;
+      const hunterBuyers = ['RidgeSeeker77', 'CopperFinder12', 'MeadowTracker55', 'IronPanner91', 'MossyWarden34'];
+      for(let i = market.length - 1; i >= 0; i--){
+        const m = market[i];
+        if(!m.sold && (m.sellerName || '').toLowerCase() === myName){
+          // 55% chance a visiting hunter picks up your discounted wearable
+          if(Math.random() < 0.55){
+            const buyer = hunterBuyers[Math.floor(Math.random() * hunterBuyers.length)];
+            const comm = Math.max(10, Math.round(m.discountPrice * 0.40));
+            queuePawnCommission(playerProfile.name, m.wearable.name, comm, buyer);
+            market.splice(i, 1);
+            soldCount++;
+          }
+        }
+      }
+      if(soldCount > 0){
+        savePawnMarketListings(market);
+        deliverPendingPawnCommissions();
+        pawnNpcQuote = `“Good news! ${soldCount} of your pawned wearable(s) sold — check your Mailbox for your 40% commission!”`;
+      } else {
+        pawnNpcQuote = '“Your wearables are still on the discount shelf — check back soon or have a friend grab ’em!”';
+        showToast('No new consignment sales yet — check back soon!');
+      }
+      renderActiveTab();
+    }
+
+    function disposePawn3D(){
+      cancelAnimationFrame(pawnAnimId);
+      pawnAnimId = null;
+      if(pawnRenderer){
+        try{ pawnRenderer.dispose(); pawnRenderer.forceContextLoss(); }catch(e){}
+        if(pawnRenderer.domElement && pawnRenderer.domElement.parentNode){
+          pawnRenderer.domElement.parentNode.removeChild(pawnRenderer.domElement);
+        }
+        pawnRenderer = null;
+      }
+      pawnScene = null; pawnCam = null; pawnNpcRig = null;
+    }
+
+    function initPawn3D(wrap){
+      disposePawn3D();
+      const W = Math.max(280, wrap.clientWidth || 620);
+      const H = Math.max(185, wrap.clientHeight || 210);
+
+      pawnScene = new THREE.Scene();
+      pawnScene.background = new THREE.Color(0x1a1410);
+      pawnScene.fog = new THREE.FogExp2(0x1a1410, 0.048);
+
+      pawnCam = new THREE.PerspectiveCamera(40, W / H, 0.1, 30);
+      pawnCam.position.set(0, 1.95, 4.35);
+      pawnCam.lookAt(0, 1.15, -0.4);
+
+      pawnRenderer = new THREE.WebGLRenderer({ antialias: true });
+      pawnRenderer.setSize(W, H);
+      pawnRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      pawnRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      pawnRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      wrap.appendChild(pawnRenderer.domElement);
+
+      pawnScene.add(new THREE.HemisphereLight(0xfef3c7, 0x2b2016, 0.85));
+      const shopLamp1 = new THREE.PointLight(0xffd27d, 2.4, 9); shopLamp1.position.set(0, 2.8, 1.2); pawnScene.add(shopLamp1);
+      const shopLamp2 = new THREE.PointLight(0x93c5fd, 1.1, 6); shopLamp2.position.set(-2.2, 2.2, 0.6); pawnScene.add(shopLamp2);
+
+      const woodMat = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x5c3a21, roughness: 0.78 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x3a2b22, roughness: 0.92 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.22 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.34, roughness: 0.1, metalness: 0.2 });
+
+      // Floor & warm wood-paneled walls
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 9), new THREE.MeshStandardMaterial({ map: barkTex, color: 0x422d1e, roughness: 0.85 }));
+      floor.rotation.x = -Math.PI / 2; pawnScene.add(floor);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(11, 4.8, 0.3), wallMat);
+      backWall.position.set(0, 2.4, -2.0); pawnScene.add(backWall);
+
+      // Back wooden shelves stocked with curios & hats
+      [-1.7, 1.7].forEach(sx => {
+        for(let sy = 1.1; sy <= 2.3; sy += 0.6){
+          const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.45), woodMat);
+          shelf.position.set(sx, sy, -1.72); pawnScene.add(shelf);
+          const curio = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldMat);
+          curio.position.set(sx - 0.5, sy + 0.18, -1.7); pawnScene.add(curio);
+          const curio2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.26, 8), new THREE.MeshStandardMaterial({ color: sy > 1.6 ? 0x38bdf8 : 0xc084fc, metalness: 0.6, roughness: 0.25 }));
+          curio2.position.set(sx + 0.45, sy + 0.18, -1.7); pawnScene.add(curio2);
+        }
+      });
+
+      // Gold "PAWN" emblem plaque above NPC
+      const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 0.1), new THREE.MeshStandardMaterial({ color: 0x1e2922, roughness: 0.5 }));
+      signBoard.position.set(0, 2.55, -1.8); pawnScene.add(signBoard);
+      const signTrim = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.63, 0.06), goldMat);
+      signTrim.position.set(0, 2.55, -1.83); pawnScene.add(signTrim);
+
+      // Glass-top Pawn Shop Counter
+      const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.82, 0.95), woodMat);
+      counterBase.position.set(0, 0.41, 0.55); pawnScene.add(counterBase);
+      const glassCase = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.34, 0.9), glassMat);
+      glassCase.position.set(0, 0.99, 0.55); pawnScene.add(glassCase);
+      // Display items inside glass counter
+      [-1.5, -0.75, 0.75, 1.5].forEach((gx, i) => {
+        const gItem = new THREE.Mesh(
+          i % 2 === 0 ? new THREE.TorusGeometry(0.11, 0.035, 10, 20) : new THREE.OctahedronGeometry(0.12, 0),
+          i === 1 ? new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.3, roughness: 0.1 }) : goldMat
+        );
+        gItem.position.set(gx, 0.92, 0.58);
+        gItem.rotation.x = Math.PI / 2;
+        pawnScene.add(gItem);
+      });
+
+      // 3D Pawn Shop NPC ("Sal the Pawnbroker") standing behind the counter facing the player
+      pawnNpcRig = buildLifelikeAvatar({
+        skin: '#e0ac69', hair: '#4a301e', shirt: '#7c2d12', pants: '#1e293b',
+        build: 'ath', beard: 'mustache', mouthShape: 'smile', scale: 1.05
+      });
+      pawnNpcRig.shadesMesh.visible = true;
+      pawnNpcRig.medalMesh.visible = true;
+      pawnNpcRig.group.position.set(0, 0, -0.35);
+      pawnNpcRig.group.rotation.y = Math.PI; // face forward toward camera
+      pawnScene.add(pawnNpcRig.group);
+
+      let pt = 0;
+      function loopPawn(){
+        pawnAnimId = requestAnimationFrame(loopPawn);
+        if(!pawnRenderer || !pawnScene || !pawnCam) return;
+        pt += 0.03;
+        if(pawnNpcRig){
+          pawnNpcRig.group.position.y = Math.sin(pt * 1.4) * 0.02;
+          pawnNpcRig.group.rotation.y = Math.PI + Math.sin(pt * 0.65) * 0.16;
+          pawnNpcRig.armR.rotation.x = -0.35 + Math.sin(pt * 1.6) * 0.12;
+        }
+        pawnRenderer.render(pawnScene, pawnCam);
+      }
+      loopPawn();
+    }
+
+    function renderPawnShop3DTab(body){
+      // 1. Fixed-Angle 3D Pawn Shop with Sal the Pawnbroker NPC
+      const wrap = document.createElement('div');
+      wrap.id = 'pawn-3d-wrap';
+      wrap.innerHTML = `<div id="pawn-npc-speech"><b>Sal:</b> ${pawnNpcQuote}</div>`;
+      body.appendChild(wrap);
+
+      // 2. Sub-tab switcher
+      const bar = document.createElement('div');
+      bar.className = 'pawn-tabs-bar';
+      [
+        ['buy', '🛍️ Discount Rack (25% Off)'],
+        ['sell', '💵 Pawn & Sell'],
+        ['mine', '🏷️ My Consignments']
+      ].forEach(([k, lbl]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pawn-tab-btn' + (pawnSubTab === k ? ' active' : '');
+        b.textContent = lbl;
+        b.onclick = () => { pawnSubTab = k; renderActiveTab(); };
+        bar.appendChild(b);
+      });
+      body.appendChild(bar);
+
+      const myName = sanitizeNickname(playerProfile.name).toLowerCase();
+      const market = loadPawnMarketListings();
+
+      if(pawnSubTab === 'buy'){
+        const available = market.filter(m => !m.sold && (m.sellerName || '').toLowerCase() !== myName);
+        body.innerHTML += `<div class="card-row"><div><h4>Discounted Player-Pawned Wearables (25% Off!)</h4><p>Buy gear pawned by other hunters at a discount — the seller earns 40% commission!</p></div><button class="tiny-btn blue" onclick="syncPawnMarketWithTalo().then(()=>renderActiveTab())">🔄 Refresh</button></div>`;
+        renderSwipeBrowser(body, 'pawn_market', available, (m) => {
+          const w = m.wearable, r = rarityMeta(w.rarity);
+          const statsHtml = Object.entries(w.bonuses || {}).map(([k,v]) => `<span class="stat-pill">+${v} ${k}</span>`).join(' ');
+          return {
+            iconText: w.icon,
+            cardClass: ` rar-${w.rarity}`,
+            titleHtml: `<span class="${r.cls}">${w.name}</span>`,
+            metaHtml: `Pawned by <b>${m.sellerName}</b> · <s style="color:#64748b;">$${m.retailPrice}</s> <b style="color:#4ade80;">$${m.discountPrice} (25% OFF)</b><div class="wear-stats" style="margin-top:5px;">${statsHtml}</div>`,
+            actionsHtml: `<button class="action-btn green" ${cash < m.discountPrice ? 'disabled' : ''} onclick="buyPawnedWearable('${m.listingId}')">Buy $${m.discountPrice}</button>`
+          };
+        }, 'No other players’ wearables on the rack right now. Tap Refresh!');
+      } else if(pawnSubTab === 'sell'){
+        body.innerHTML += `<div class="section-hdr">Pawn Your Wearables (45% Cash Now + 40% Commission When Sold!)</div>`;
+        if(!ownedWearables.length){
+          body.innerHTML += `<p style="font-size:0.76rem;color:#64748b;">You have no wearables to pawn.</p>`;
+        } else {
+          ownedWearables.forEach(w => {
+            const retail = Math.max(40, Math.round(w.price || 120));
+            const upfront = Math.max(15, Math.round(retail * 0.45));
+            const disc = Math.max(25, Math.round(retail * 0.75));
+            const comm = Math.round(disc * 0.40);
+            const r = rarityMeta(w.rarity);
+            const row = document.createElement('div'); row.className = 'card-row';
+            row.innerHTML = `<div><h4 class="${r.cls}">${w.icon} ${w.name}</h4><p>Upfront: <b style="color:#4ade80;">$${upfront}</b> · Lists at $${disc} (25% off) → You earn <b style="color:#fef08a;">+$${comm}</b> when bought!</p></div><button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">Pawn +$${upfront}</button>`;
+            body.appendChild(row);
+          });
+        }
+        body.innerHTML += `<div class="section-hdr">Sell Finds &amp; Surplus Gear</div>`;
+        getAllItemsFlat().forEach(e => {
+          const offer = Math.max(1, Math.round(e.item.finalValue * (e.item.count || 1) * 0.92));
+          const row = document.createElement('div'); row.className = 'card-row';
+          row.innerHTML = `<div><h4>${e.item.name}</h4><p>Cash Offer: $${offer}</p></div><button class="action-btn green" onclick="pawnItem('${e.containerId}',${e.index},${offer})">Sell $${offer}</button>`;
+          body.appendChild(row);
+        });
+        detectors.filter(d => d.owned && d.price > 0 && d.id !== equippedDetector.id).forEach(d => {
+          const offer = Math.round(d.price * 0.65);
+          body.innerHTML += `<div class="card-row"><div><h4>[${rarityMeta(d.rarity).label}] ${d.name}</h4><p>Detector Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=detectors.find(i=>i.id==='${d.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;
+        });
+        coils.filter(cl => cl.owned && cl.price > 0 && cl.id !== equippedCoil.id).forEach(cl => {
+          const offer = Math.round(cl.price * 0.65);
+          body.innerHTML += `<div class="card-row"><div><h4>[${rarityMeta(cl.rarity).label}] ${cl.name}</h4><p>Coil Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=coils.find(i=>i.id==='${cl.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;
+        });
+        containers.filter(c => c.owned && c.price > 0 && c.items.length === 0).forEach(c => {
+          const offer = Math.round(c.price * 0.65);
+          body.innerHTML += `<div class="card-row"><div><h4>[${rarityMeta(c.rarity || 'common').label}] ${c.name}</h4><p>Container Sell Value: $${offer}</p></div><button class="action-btn red" onclick="const x=containers.find(i=>i.id==='${c.id}');x.owned=false;cash+=${offer};saveGame();updateHudStats();renderActiveTab();">Sell $${offer}</button></div>`;
+        });
+      } else if(pawnSubTab === 'mine'){
+        const mine = market.filter(m => !m.sold && (m.sellerName || '').toLowerCase() === myName);
+        body.innerHTML += `<div class="card-row"><div><h4>Your Active Pawn Consignments (${mine.length})</h4><p>When another player purchases your wearable, your 40% commission arrives in your Mailbox!</p></div><button class="action-btn blue" onclick="checkConsignmentSales()">🔄 Check Sales</button></div>`;
+        if(!mine.length){
+          body.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:12px;">You have no wearables currently on the discount rack.</p>`;
+        } else {
+          mine.forEach(m => {
+            const w = m.wearable, r = rarityMeta(w.rarity), comm = Math.round(m.discountPrice * 0.40);
+            const row = document.createElement('div'); row.className = 'card-row';
+            row.innerHTML = `<div><h4 class="${r.cls}">${w.icon} ${w.name}</h4><p>On Shelf: <b>$${m.discountPrice}</b> (25% off $${m.retailPrice}) · Your 40% Commission: <b style="color:#4ade80;">+$${comm}</b></p></div><span class="slab-badge">LISTED</span>`;
+            body.appendChild(row);
+          });
+        }
+      }
+
+      requestAnimationFrame(() => initPawn3D(wrap));
+    }
 
     // --- 3D FORGE ROOM ENGINE (FIXED-ANGLE 3D FURNACE, ANVIL & WORKBENCH + CRAFTING LEVELS) ---
     let forgeRenderer=null, forgeScene=null, forgeCam=null, forgeAnimId=null;
@@ -5620,30 +6229,30 @@
           });
         }
       } else if(forgeStation === 'chest'){
-        container.innerHTML += `<div class="section-hdr">Smelted Alloys (${forgeChest.alloys.length})</div>`;
-        if(!forgeChest.alloys.length){
-          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No alloys stored.</p>`;
-        } else {
-          forgeChest.alloys.forEach(a => {
-            const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
-            const row = document.createElement('div');
-            row.className = 'card-row';
-            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${pal.base};"></span><span class="${r.cls}">[${r.label}] ${a.name}</span></h4><p>${a.weight} oz · Worth $${a.value}</p></div><div style="display:flex;gap:5px;"><button class="tiny-btn gold" onclick="sellForgeChestEntry('alloy','${a.id}',false)">Sell $${Math.round(a.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('alloy','${a.id}',true)">🏛️ Museum</button></div>`;
-            container.appendChild(row);
-          });
-        }
-        container.innerHTML += `<div class="section-hdr">Extracted Gemstones (${forgeChest.gems.length})</div>`;
-        if(!forgeChest.gems.length){
-          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No gemstones stored.</p>`;
-        } else {
-          forgeChest.gems.forEach(gm => {
-            const r = rarityMeta(gm.rarity);
-            const row = document.createElement('div');
-            row.className = 'card-row';
-            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${gm.col};"></span><span class="${r.cls}">[${r.label}] ${gm.name}</span></h4><p>Worth $${gm.value}</p></div><div style="display:flex;gap:5px;"><button class="tiny-btn gold" onclick="sellForgeChestEntry('gem','${gm.id}',false)">Sell $${Math.round(gm.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('gem','${gm.id}',true)">🏛️ Museum</button></div>`;
-            container.appendChild(row);
-          });
-        }
+        const alHdr = document.createElement('div'); alHdr.className = 'section-hdr'; alHdr.textContent = `Smelted Alloys (${forgeChest.alloys.length}) — Swipe`; container.appendChild(alHdr);
+        renderSwipeBrowser(container, 'forge_alloys', forgeChest.alloys, (a) => {
+          const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
+          return {
+            swatchColor: pal.base,
+            cardClass: getAmbienceCardClass({ rarity: a.rarity, cleaned: true }),
+            titleHtml: `<span class="${r.cls}">[${r.label}] ${a.name}</span>`,
+            metaHtml: `Weight: <b>${a.weight} oz</b> · Est. Worth: <b style="color:#4ade80;">$${a.value}</b>`,
+            actionsHtml: `<button class="action-btn gold" onclick="setForgeStation('anvil')">⚒️ Forge on Anvil</button><button class="tiny-btn green" onclick="sellForgeChestEntry('alloy','${a.id}',false)">Sell $${Math.round(a.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('alloy','${a.id}',true)">🏛️ Museum</button>`
+          };
+        }, 'No alloys stored. Smelt items in the Furnace!');
+
+        const gmHdr = document.createElement('div'); gmHdr.className = 'section-hdr'; gmHdr.textContent = `Extracted Gemstones (${forgeChest.gems.length}) — Swipe`; container.appendChild(gmHdr);
+        renderSwipeBrowser(container, 'forge_gems', forgeChest.gems, (gm) => {
+          const r = rarityMeta(gm.rarity);
+          return {
+            swatchColor: gm.col,
+            iconText: '💎',
+            cardClass: getAmbienceCardClass({ rarity: gm.rarity, cleaned: true }),
+            titleHtml: `<span class="${r.cls}">[${r.label}] ${gm.name}</span>`,
+            metaHtml: `Cut: <b>${gm.cut||'Faceted'}</b> · Est. Worth: <b style="color:#4ade80;">$${gm.value}</b>`,
+            actionsHtml: `<button class="action-btn blue" onclick="wbSelectedGemId='${gm.id}';setForgeStation('workbench')">💎 Set on Bench</button><button class="tiny-btn green" onclick="sellForgeChestEntry('gem','${gm.id}',false)">Sell $${Math.round(gm.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('gem','${gm.id}',true)">🏛️ Museum</button>`
+          };
+        }, 'No gemstones stored. Smelt gemstone relics in the Furnace!');
         // Legacy bullion cash-out if player has any left from v2.8
         const legacyTotal = (bullion.gold||0) + (bullion.silver||0) + (bullion.copper||0);
         if(legacyTotal > 0){
