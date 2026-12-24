@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.17</title>
+  <title>Relic Hunter — v2.8.18</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -26,6 +26,11 @@
     .btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
 
     #creator-panel { display: none; flex-direction: column; align-items: center; width: min(840px, 97vw); max-height: 92vh; }
+    #login-panel { display: none; flex-direction: column; align-items: center; width: min(440px, 94vw); background: #141e16; border: 1.5px solid #3d5242; border-radius: 12px; padding: 18px; gap: 11px; margin: 10px 0; }
+    #login-panel h2 { font-size: 1.05rem; color: #d4af37; letter-spacing: 0.8px; }
+    #login-panel .field-row { width: 100%; }
+    #login-panel textarea { width: 100%; min-height: 62px; padding: 7px 9px; border-radius: 6px; border: 1px solid #3f4f3f; background: #0d1410; color: #e2e8f0; font-size: 0.72rem; font-family: monospace; resize: vertical; }
+    #login-status { font-size: 0.76rem; min-height: 18px; text-align: center; }
     .creator-wrap { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: stretch; background: #141e16; border: 1px solid #334133; border-radius: 12px; padding: 14px; width: 100%; margin: 8px 0; max-height: 76vh; overflow-y: auto; }
     #creator-3d-wrap { width: 230px; height: 310px; background: radial-gradient(circle at 50% 40%, #344a39, #0e1510); border-radius: 10px; border: 1.5px solid #d4af37; position: relative; overflow: hidden; cursor: grab; touch-action: none; flex-shrink: 0; }
     #creator-3d-hint { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 0.65rem; color: #cbd5e1; pointer-events: none; text-shadow: 0 1px 3px #000; z-index: 5; }
@@ -223,12 +228,30 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.17 · Auto color-pinpointing VDI screen (no pinpoint button), dedicated Shovel Dig button above movement joystick &amp; 3D World Globe.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.18 · White-screen WebGL fix, Cross-Device Login &amp; Cloud Sync (Mobile ⇄ PC), and realistic Classical Violin grading music.</p>
 
     <div class="title-menu" id="title-menu">
-      <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
-      <button class="btn secondary" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Load Saved Game</button>
-      <button class="btn blue" type="button" id="pwa-install-btn" style="display:none;" onclick="promptPwaInstall()">📲 Install App (Fullscreen &amp; Offline)</button>
+      <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
+      <button class="btn blue" type="button" onclick="openLoginPanel()">🔑 Login / Switch Device (Mobile ⇄ PC)</button>
+      <button class="btn secondary" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
+      <button class="btn secondary" type="button" id="pwa-install-btn" style="display:none;" onclick="promptPwaInstall()">📲 Install App (Fullscreen &amp; Offline)</button>
+    </div>
+
+    <div id="login-panel">
+      <h2>🔑 ACCOUNT LOGIN (MOBILE ⇄ PC)</h2>
+      <p style="font-size:0.76rem;color:#94a3b8;text-align:center;">Sign in with your Username &amp; Email to pull your latest cloud save from Talo and continue right where you left off.</p>
+      <div class="field-row"><label>Username</label><input type="text" id="login-user-input" maxlength="16" placeholder="Your Relic Hunter username" /></div>
+      <div class="field-row"><label>Email</label><input type="email" id="login-email-input" placeholder="you@example.com" /></div>
+      <div id="login-status"></div>
+      <div style="display:flex;gap:8px;width:100%;">
+        <button class="btn secondary" type="button" style="flex:0 0 auto;" onclick="backToTitleMenu()">← Back</button>
+        <button class="btn blue" type="button" id="login-submit-btn" style="flex:1;" onclick="performAccountLogin()">Sign In &amp; Load Save</button>
+      </div>
+      <div style="width:100%;border-top:1px solid #2b3a2e;padding-top:10px;margin-top:4px;">
+        <label style="display:block;font-size:0.65rem;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">Or Paste Portable Sync Code (Instant Offline Transfer)</label>
+        <textarea id="login-sync-code" placeholder="Paste RH-SYNC:... code copied from your other device"></textarea>
+        <button class="btn secondary" type="button" style="width:100%;margin-top:6px;padding:8px 14px;font-size:0.8rem;" onclick="importPortableSyncCode()">Import Sync Code &amp; Play</button>
+      </div>
     </div>
 
     <div id="creator-panel">
@@ -494,7 +517,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.17';
+    const GAME_VERSION = '2.8.18';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -506,6 +529,7 @@
     const TALO_SESSION_KEY = 'rh_talo_player_session';
     const TALO_PLAYER_ID_KEY = 'rh_talo_player_id';
     const TALO_ALIAS_ID_KEY = 'rh_talo_alias_id';
+    const TALO_SAVE_ID_KEY = 'rh_talo_save_id';
     const EMAIL_KEY = 'rh_account_email';
     const KEYBINDS_KEY = 'rh_keybinds';
     const HOME_STASH_CAP = 40;
@@ -575,6 +599,8 @@
     let taloLeaderboardName = localStorage.getItem(TALO_LB_NAME_KEY) || 'relic-hunter';
     let taloPlayerId = localStorage.getItem(TALO_PLAYER_ID_KEY) || '';
     let taloAliasId = localStorage.getItem(TALO_ALIAS_ID_KEY) || '';
+    let taloSaveId = localStorage.getItem(TALO_SAVE_ID_KEY) || '';
+    let cloudSyncStatus = 'Not synced yet', cloudSyncTimer = null, mainAnimId = null;
     let submittedUids = [];
     try { submittedUids = JSON.parse(localStorage.getItem(SUBMITTED_UIDS_KEY) || '[]'); } catch(e) { submittedUids = []; }
     let lastLeaderboardEntries = [];
@@ -1696,12 +1722,215 @@
       displayList.forEach(ensureItemMeta);
       return true;
     }
-    function saveGame(manual=false){try{localStorage.setItem(SAVE_KEY,JSON.stringify(buildSavePayload()));lastSavedText='Saved at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(manual){showToast('Progress saved!');if(activeTab==='hub')renderActiveTab();}}catch(e){}}
+    function saveGame(manual=false){
+      try{
+        const payload = buildSavePayload();
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        lastSavedText='Saved at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+        scheduleCloudSync(manual);
+        if(manual){showToast('Progress saved locally & syncing to cloud…');if(activeTab==='hub'||activeTab==='settings')renderActiveTab();}
+      }catch(e){}
+    }
+    function scheduleCloudSync(immediate=false){
+      if(!playerProfile.name || playerProfile.name==='Hunter') return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { pushSaveToTaloCloud(immediate); }, immediate ? 50 : 4500);
+    }
+    async function pushSaveToTaloCloud(showNotice=false){
+      try{
+        if(!taloPlayerId || String(taloPlayerId).startsWith('usr_') || !taloAliasId){
+          const idr = await identifyTaloPlayer(playerProfile.name);
+          if(!idr.ok) return { ok:false, message: idr.message };
+        }
+        const payload = buildSavePayload();
+        const body = JSON.stringify({ name: 'RelicHunterMainSave', content: payload });
+        let url = `${TALO_BASE_URL}/v1/game-saves`;
+        let method = 'POST';
+        if(taloSaveId){
+          url = `${TALO_BASE_URL}/v1/game-saves/${encodeURIComponent(taloSaveId)}`;
+          method = 'PATCH';
+        }
+        let res = await fetch(url, { method, headers: taloHeaders(true), body });
+        if(!res.ok && method === 'PATCH'){
+          // Fallback to POST if save ID was removed or belongs to another player
+          taloSaveId = '';
+          localStorage.removeItem(TALO_SAVE_ID_KEY);
+          res = await fetch(`${TALO_BASE_URL}/v1/game-saves`, { method:'POST', headers: taloHeaders(true), body });
+        }
+        const json = await res.json().catch(()=>({}));
+        if(res.ok){
+          const sid = json?.save?.id ?? json?.id ?? taloSaveId;
+          if(sid){ taloSaveId = String(sid); localStorage.setItem(TALO_SAVE_ID_KEY, taloSaveId); }
+          cloudSyncStatus = 'Cloud synced at ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+          if(showNotice) showToast('☁️ Cloud save synced!');
+          if(activeTab==='settings'||activeTab==='hub') renderActiveTab();
+          return { ok:true };
+        }
+        const msg = json?.message || `HTTP ${res.status}`;
+        cloudSyncStatus = `Local only (Talo: ${msg})`;
+        if(showNotice) showToast(`Saved locally. Cloud note: ${msg}`);
+        return { ok:false, message: msg };
+      }catch(e){
+        cloudSyncStatus = 'Local only (offline)';
+        if(showNotice) showToast('Saved locally (offline).');
+        return { ok:false, message:'Offline' };
+      }
+    }
+    async function fetchSaveFromTaloCloud(){
+      try{
+        const res = await fetch(`${TALO_BASE_URL}/v1/game-saves`, { headers: taloHeaders(false) });
+        const json = await res.json().catch(()=>({}));
+        if(!res.ok) return { ok:false, status: res.status, message: json?.message || `HTTP ${res.status}` };
+        const saves = json?.saves || json?.data?.saves || (Array.isArray(json) ? json : []);
+        if(!saves.length) return { ok:true, save:null };
+        // Pick most recently updated save
+        saves.sort((a,b) => new Date(b.updatedAt||0) - new Date(a.updatedAt||0));
+        const latest = saves[0];
+        if(latest.id){ taloSaveId = String(latest.id); localStorage.setItem(TALO_SAVE_ID_KEY, taloSaveId); }
+        const content = typeof latest.content === 'string' ? JSON.parse(latest.content) : latest.content;
+        return { ok:true, save: content, updatedAt: latest.updatedAt };
+      }catch(e){
+        return { ok:false, status:0, message:'Network error' };
+      }
+    }
+    function generatePortableSyncCode(){
+      try{
+        const jsonStr = JSON.stringify(buildSavePayload());
+        const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        return 'RH-SYNC:' + b64;
+      }catch(e){ return ''; }
+    }
+    function copyPortableSyncCode(){
+      const code = generatePortableSyncCode();
+      if(!code){ showToast('Could not generate sync code.'); return; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(()=>showToast('📋 Sync Code copied! Paste it on PC or Mobile Login screen.')).catch(()=>{
+          prompt('Copy your Relic Hunter Sync Code:', code);
+        });
+      } else {
+        prompt('Copy your Relic Hunter Sync Code:', code);
+      }
+    }
+    function importPortableSyncCode(){
+      const st = document.getElementById('login-status');
+      const raw = (document.getElementById('login-sync-code')?.value || '').trim();
+      if(!raw){ if(st) st.innerHTML='<span class="status-err">Paste a sync code first.</span>'; return; }
+      try{
+        const cleaned = raw.startsWith('RH-SYNC:') ? raw.slice(8) : raw;
+        const jsonStr = decodeURIComponent(escape(atob(cleaned)));
+        const obj = JSON.parse(jsonStr);
+        if(!applySaveObject(obj)) throw new Error('Invalid save data');
+        localStorage.setItem(SAVE_KEY, JSON.stringify(buildSavePayload()));
+        if(accountEmail) localStorage.setItem(EMAIL_KEY, accountEmail);
+        identifyTaloPlayer(playerProfile.name);
+        if(st) st.innerHTML=`<span class="status-ok">✔ Imported ${playerProfile.name} (Lv.${level}, $${Math.round(cash)})!</span>`;
+        cancelAnimationFrame(crAnimId);
+        launchGame();
+      }catch(err){
+        if(st) st.innerHTML='<span class="status-err">✖ Invalid Sync Code. Make sure you copied the full code.</span>';
+      }
+    }
+    function openLoginPanel(){
+      document.getElementById('title-menu').style.display='none';
+      document.getElementById('creator-panel').style.display='none';
+      document.getElementById('login-panel').style.display='flex';
+      document.getElementById('login-status').innerHTML='';
+      if(playerProfile.name && playerProfile.name!=='Hunter') document.getElementById('login-user-input').value = playerProfile.name;
+      if(accountEmail) document.getElementById('login-email-input').value = accountEmail;
+    }
+    async function performAccountLogin(){
+      const btn = document.getElementById('login-submit-btn');
+      const st = document.getElementById('login-status');
+      const rawUser = (document.getElementById('login-user-input')?.value || '').trim();
+      const rawEmail = (document.getElementById('login-email-input')?.value || '').trim().toLowerCase();
+      if(rawUser.length < 3){ st.innerHTML='<span class="status-err">Enter your username (at least 3 characters).</span>'; return; }
+      if(!rawEmail || !rawEmail.includes('@')){ st.innerHTML='<span class="status-err">Enter your account email.</span>'; return; }
+
+      btn.disabled = true;
+      const cn = sanitizeNickname(rawUser);
+      st.innerHTML = `<span class="status-warn">Signing in as "${cn}" &amp; checking Talo Cloud Save…</span>`;
+
+      const idRes = await identifyTaloPlayer(cn);
+      if(!idRes.ok){
+        btn.disabled = false;
+        st.innerHTML = `<span class="status-err">Talo sign-in failed (${idRes.message}). You can also paste a Sync Code below.</span>`;
+        return;
+      }
+
+      const cloudRes = await fetchSaveFromTaloCloud();
+      if(cloudRes.ok && cloudRes.save){
+        if(applySaveObject(cloudRes.save)){
+          playerProfile.name = cn;
+          accountEmail = rawEmail;
+          localStorage.setItem(EMAIL_KEY, rawEmail);
+          localStorage.setItem(SAVE_KEY, JSON.stringify(buildSavePayload()));
+          cloudSyncStatus = 'Loaded from Talo Cloud';
+          st.innerHTML = `<span class="status-ok">✔ Cloud Save loaded for ${cn} (Lv.${level})!</span>`;
+          btn.disabled = false;
+          cancelAnimationFrame(crAnimId);
+          launchGame();
+          return;
+        }
+      }
+
+      // Check if local save on this device matches this user
+      const localRaw = getExistingSaveRaw();
+      if(localRaw){
+        try{
+          const localObj = JSON.parse(localRaw);
+          const localName = (localObj?.playerProfile?.name || '').toLowerCase();
+          if(localName === cn.toLowerCase()){
+            applySaveObject(localObj);
+            accountEmail = rawEmail;
+            localStorage.setItem(EMAIL_KEY, rawEmail);
+            st.innerHTML = `<span class="status-ok">✔ Loaded local save for ${cn} &amp; syncing to cloud…</span>`;
+            btn.disabled = false;
+            cancelAnimationFrame(crAnimId);
+            launchGame();
+            pushSaveToTaloCloud(false);
+            return;
+          }
+        }catch(e){}
+      }
+
+      btn.disabled = false;
+      if(!cloudRes.ok){
+        st.innerHTML = `<span class="status-warn">Signed in as "${cn}", but Talo Cloud Saves returned "${cloudRes.message}". Enable read/write Game Saves on your Talo key or paste a Sync Code below!</span>`;
+      } else {
+        st.innerHTML = `<span class="status-warn">No cloud save found yet for "${cn}". Save once on your other device first, or paste a Sync Code below.</span>`;
+      }
+    }
+    async function logOutToLoginScreen(){
+      showToast('Syncing progress before logout…');
+      await pushSaveToTaloCloud(false);
+      closeModal();
+      closeInspector();
+      closeWashModal();
+      closeLockpick();
+      closeDiscoveryAnnouncement();
+      stopGradingJingle();
+      stopRarityAmbienceAudio();
+      cancelAnimationFrame(mainAnimId);
+      mainAnimId = null;
+      document.getElementById('hud').style.display='none';
+      document.getElementById('start-screen').style.display='flex';
+      document.getElementById('title-menu').style.display='none';
+      document.getElementById('creator-panel').style.display='none';
+      document.getElementById('login-panel').style.display='flex';
+      document.getElementById('login-user-input').value = playerProfile.name || '';
+      document.getElementById('login-email-input').value = accountEmail || '';
+      document.getElementById('login-status').innerHTML = `<span class="status-ok">Logged out safely. (${cloudSyncStatus})</span>`;
+      const loadBtn = document.getElementById('load-saved-btn');
+      if(loadBtn && getExistingSaveRaw()){
+        loadBtn.style.display='block';
+        loadBtn.textContent = `Continue as ${playerProfile.name}`;
+      }
+    }
     function exportSaveJSON(){try{const blob=new Blob([JSON.stringify(buildSavePayload(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relic_hunter_v28_talo_save.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}catch(e){}}
     function triggerImportSaveJSON(){document.getElementById('import-save-input').value='';document.getElementById('import-save-input').click();}
     document.getElementById('import-save-input').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{if(applySaveObject(JSON.parse(ev.target.result))){refreshAvatarAppearance();applyCoilVisual();applyCameraMode();switchRegion(currentRegion);updateHudStats();saveGame();showToast('Save loaded!');}}catch(err){showToast('Invalid JSON.');}};r.readAsText(file);});
     function resetSave(){localStorage.removeItem(SAVE_KEY);location.reload();}
-    if(getExistingSaveRaw()){document.getElementById('load-saved-btn').style.display='block';}
+    if(getExistingSaveRaw()){try{const _sd=JSON.parse(getExistingSaveRaw()),_nm=_sd?.playerProfile?.name;const _lb=document.getElementById('load-saved-btn');_lb.style.display='block';if(_nm)_lb.textContent=`Continue as ${_nm}`;}catch(e){document.getElementById('load-saved-btn').style.display='block';}}
 
     // --- THREE.JS WORLD, SKY, WEATHER & FULL LANDMARKS (NO Object.assign ON .position!) ---
     const scene=new THREE.Scene(); scene.background=new THREE.Color(currentRegion.skyColor); scene.fog=new THREE.FogExp2(currentRegion.skyColor,0.018);
@@ -1710,7 +1939,25 @@
     renderer.domElement.className='game-canvas'; renderer.setSize(window.innerWidth,window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
     renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1; renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.setClearColor(currentRegion.skyColor, 1);
     document.body.appendChild(renderer.domElement);
+    // Automatic WebGL Context Loss & Restore Recovery (prevents permanent white screen on mobile)
+    let webglContextLost = false;
+    renderer.domElement.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      webglContextLost = true;
+      showToast('Recovering graphics context…');
+    }, false);
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      webglContextLost = false;
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(currentRegion.skyColor, 1);
+      [groundTex, barkTex, stoneTex, waterTex].forEach(t => { if (t) t.needsUpdate = true; });
+      applyCameraMode();
+      renderer.render(scene, camera);
+      showToast('Graphics restored!');
+    }, false);
 
     const hemiLight=new THREE.HemisphereLight(0xe0f2fe,0x3f4d2e,0.92); scene.add(hemiLight);
     const dirLight=new THREE.DirectionalLight(0xfff4d6,1.42); dirLight.position.set(24,38,20); dirLight.castShadow=true; scene.add(dirLight);
@@ -2278,7 +2525,7 @@
         syncCreator3D();
       });
     }
-    function backToTitleMenu(){document.getElementById('creator-panel').style.display='none';document.getElementById('title-menu').style.display='flex';}
+    function backToTitleMenu(){document.getElementById('creator-panel').style.display='none';document.getElementById('login-panel').style.display='none';document.getElementById('title-menu').style.display='flex';}
     async function confirmCreateAndStart(){
       const btn=document.getElementById('confirm-create-btn');
       const statusEl=document.getElementById('name-lock-status');
@@ -2309,7 +2556,27 @@
       launchGame();
     }
     function loadAndStartSaved(){const raw=getExistingSaveRaw();if(!raw)return;applySaveObject(JSON.parse(raw));cancelAnimationFrame(crAnimId);launchGame();}
-    function launchGame(){rollShopWearables(false);refreshDailyQuests();refreshAvatarAppearance();applyCameraMode();applyCoilVisual();switchRegion(currentRegion);initAudio();saveGame();document.getElementById('start-screen').style.display='none';document.getElementById('hud').style.display='block';updateHudStats();animate();}
+    function disposeCreator3D(){
+      cancelAnimationFrame(crAnimId); crAnimId=null;
+      if(crRenderer){
+        try{ crRenderer.dispose(); crRenderer.forceContextLoss(); }catch(e){}
+        if(crRenderer.domElement && crRenderer.domElement.parentNode) crRenderer.domElement.parentNode.removeChild(crRenderer.domElement);
+        crRenderer=null;
+      }
+      crScene=null; crCam=null; crRig=null;
+    }
+    function launchGame(){
+      disposeCreator3D();
+      rollShopWearables(false);refreshDailyQuests();refreshAvatarAppearance();applyCameraMode();applyCoilVisual();switchRegion(currentRegion);initAudio();saveGame();
+      document.getElementById('start-screen').style.display='none';
+      document.getElementById('login-panel').style.display='none';
+      document.getElementById('creator-panel').style.display='none';
+      document.getElementById('hud').style.display='block';
+      updateHudStats();
+      cancelAnimationFrame(mainAnimId);
+      mainAnimId = null;
+      animate();
+    }
 
     function renderSwatchSet(id,arr,prop){const w=document.getElementById(id);if(!w)return;w.innerHTML='';arr.forEach(c=>{const d=document.createElement('div');d.className='swatch'+(playerProfile[prop]===c?' selected':'');d.style.background=c;d.onclick=()=>{playerProfile[prop]=c;renderSwatchSet(id,arr,prop);syncCreator3D();};w.appendChild(d);});}
     function renderAllSwatches(){renderSwatchSet('skin-swatches',skinTones,'skin');renderSwatchSet('hair-swatches',hairColors,'hair');renderSwatchSet('eye-swatches',eyeColors,'eyeColor');renderSwatchSet('shirt-swatches',shirtColors,'shirt');renderSwatchSet('pants-swatches',pantsColors,'pants');}
@@ -3654,9 +3921,11 @@
       iBox.classList.remove('amb-uncommon','amb-rare','amb-epic','amb-legendary','amb-mythic');
       const ambLvl=getItemAmbienceLevel(item), gLvl=getGradeSparkleLevel(item);
       if(ambLvl) iBox.classList.add(`amb-${item.rarity}`);
+      disposeInspector3D();
       const wrap=document.getElementById('inspect-canvas-wrap');wrap.innerHTML='';inspectZoomZ=2.6;
-      inspectScene=new THREE.Scene();inspectScene.background=new THREE.Color(ambLvl>=5?0x160a10:(ambLvl>=4?0x151109:0x0d131a));inspectCamera=new THREE.PerspectiveCamera(42,wrap.clientWidth/235,0.1,20);inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);
-      inspectRenderer=new THREE.WebGLRenderer({antialias:true});inspectRenderer.setSize(wrap.clientWidth,235);inspectRenderer.toneMapping=THREE.ACESFilmicToneMapping;inspectRenderer.outputColorSpace=THREE.SRGBColorSpace;wrap.appendChild(inspectRenderer.domElement);
+      const iW=Math.max(240, wrap.clientWidth||360);
+      inspectScene=new THREE.Scene();inspectScene.background=new THREE.Color(ambLvl>=5?0x160a10:(ambLvl>=4?0x151109:0x0d131a));inspectCamera=new THREE.PerspectiveCamera(42,iW/235,0.1,20);inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);
+      inspectRenderer=new THREE.WebGLRenderer({antialias:true});inspectRenderer.setSize(iW,235);inspectRenderer.toneMapping=THREE.ACESFilmicToneMapping;inspectRenderer.outputColorSpace=THREE.SRGBColorSpace;wrap.appendChild(inspectRenderer.domElement);
       // Refined 3-point jewelry studio lighting
       inspectScene.add(new THREE.HemisphereLight(0xf8fafc,0x334155,1.05));
       const keyL=new THREE.DirectionalLight(0xfff7e6,1.35); keyL.position.set(3,5,4); inspectScene.add(keyL);
@@ -3704,7 +3973,17 @@
         inspectRenderer.render(inspectScene,inspectCamera);
       })();
     }
-    function closeInspector(){inspectCurrentItem=null;document.getElementById('inspect-backdrop').style.display='none';cancelAnimationFrame(inspectAnimId);stopRarityAmbienceAudio();}
+    function disposeInspector3D(){
+      cancelAnimationFrame(inspectAnimId); inspectAnimId=null;
+      if(inspectRenderer){
+        try{ inspectRenderer.dispose(); inspectRenderer.forceContextLoss(); }catch(e){}
+        if(inspectRenderer.domElement && inspectRenderer.domElement.parentNode) inspectRenderer.domElement.parentNode.removeChild(inspectRenderer.domElement);
+        inspectRenderer=null;
+      }
+      inspectScene=null; inspectCamera=null; inspectMesh=null;
+      inspectAmbGroup=null; inspectAmbGlows=[]; inspectAmbLights=[]; inspectSparkles=[]; inspectItemMats=[];
+    }
+    function closeInspector(){inspectCurrentItem=null;document.getElementById('inspect-backdrop').style.display='none';disposeInspector3D();stopRarityAmbienceAudio();}
 
     // --- SIMPLIFIED, GLITCH-FREE LOCKPICKING (2 PINS, WIDE 34% ZONE, DT-CLAMPED) ---
     let lpTarget=null,lpPinsLeft=2,lpPinPos=50,lpDir=1,lpSweetStart=33,lpSweetWidth=34,lpAnimId=null,lpLastTime=0;
@@ -3774,185 +4053,222 @@
     function finishWashReveal(){if(!washTargetRef)return;const{item:it}=washTargetRef,bp=getBagPerkTotals(),luck=getEffSkill('luck')+(bp.itemRarityPct+bp.digLuckPct)*0.08,rar=rollRarity(luck,0);it.cleaned=true;it.rarity=rar.id;const bv=it.baseValue||it.finalValue;it.finalValue=Math.round((it.scratched?bv*0.45:bv)*rar.mult*(luck>=5&&it.isRelic?1.15:1.0));if(!it.uid)it.uid=generateUniqueItemId();it.desc=generateDetailedDescription(it,it.region||currentRegion.name,it.depth||4,it.traits||generateVisualTraits(it),it.foundAt,it.uid);playDigSound(false);closeWashModal();saveGame();renderActiveTab();showToast(`Revealed: [${rar.label}] ${it.name}!`);}
 
     let jingleTimerId=null,pendingGradeJob=null,gradeIntervalId=null;
-    let metalPreCurve=null, metalPowCurve=null, metalTestStopTimer=null;
-    function getTubePreampCurve(){
-      if(metalPreCurve) return metalPreCurve;
-      const n=2048, c=new Float32Array(n);
-      for(let i=0;i<n;i++){
-        const x=(i*2)/n-1;
-        // Asymmetric high-gain tube overdrive (generates rich even+odd electric guitar harmonics)
-        c[i] = x >= 0 ? Math.tanh(x * 16) : Math.tanh(x * 11) * 0.92;
-      }
-      metalPreCurve=c; return c;
-    }
-    function getPowerAmpCurve(){
-      if(metalPowCurve) return metalPowCurve;
-      const n=2048, c=new Float32Array(n);
-      for(let i=0;i<n;i++){
-        const x=(i*2)/n-1;
-        c[i] = Math.max(-0.95, Math.min(0.95, Math.tanh(x * 7.5)));
-      }
-      metalPowCurve=c; return c;
-    }
-    // Notes: >=0 semitones above root, -1 = rest, +100 = PINCH HARMONIC SQUEAL!
-    const DEATH_METAL_RIFFS = [
-      { name:'Drop-A Chainsaw Tremolo',     bpm:196, root:55.00, notes:[0,1,4,3,0,1,6,5,0,1,4,3,107,6,3,1],   pm:[1,1,0,0,1,1,0,0,1,1,0,0,0,0,1,1], kicks:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], snares:[0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] },
-      { name:'Brutal Slam Breakdown',       bpm:146, root:58.27, notes:[0,0,-1,0,0,1,0,-1,0,0,0,3,1,0,-1,106], pm:[1,1,0,1,1,0,1,0,1,1,1,0,0,1,0,0], kicks:[1,1,0,1,1,0,1,0,1,1,1,0,1,0,0,1], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] },
-      { name:'Thrash-Death Gallop Assault', bpm:184, root:61.74, notes:[0,0,0,1,0,0,0,4,0,0,0,3,1,0,6,105],    pm:[1,1,1,0,1,1,1,0,1,1,1,0,0,1,0,0], kicks:[1,0,1,1,1,0,1,1,1,0,1,1,1,1,1,0], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1], hats:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1] },
-      { name:'Technical Crypt Shred',       bpm:190, root:55.00, notes:[0,3,6,3,1,4,7,4,0,6,3,1,106,5,3,1],    pm:[1,0,0,1,1,0,0,1,1,0,1,1,0,0,1,1], kicks:[1,1,0,1,1,1,0,1,1,1,1,0,1,1,1,1], snares:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0], hats:[1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1] },
-      { name:'Pit Stomp Annihilator',       bpm:156, root:51.91, notes:[0,0,1,0,-1,0,3,1,0,0,1,0,-1,106,5,1],  pm:[1,1,0,1,0,1,0,0,1,1,0,1,0,0,0,1], kicks:[1,1,0,1,0,1,1,0,1,1,0,1,0,1,0,1], snares:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0], hats:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0] }
-    ];
-    function playHardcoreGuitarStep(freq, durSec, palmMute, isPinch, vol){
-      if(!audioCtx || soundMuted) return;
-      const now = audioCtx.currentTime;
-      const noteLen = isPinch ? durSec * 1.85 : (palmMute ? durSec * 0.68 : durSec * 1.18);
+    let violinReverbNode=null, violinActiveNodes=[], violinTestStopTimer=null;
 
-      // 1. Pre-gain input mixer
-      const preIn = audioCtx.createGain();
-      preIn.gain.setValueAtTime(palmMute ? 1.35 : 1.75, now);
-
-      // 2. Percussive guitar pick-attack scrape transient
-      if(noiseBuffer){
-        const pickSrc = audioCtx.createBufferSource(); pickSrc.buffer = noiseBuffer;
-        const pickBp = audioCtx.createBiquadFilter(); pickBp.type = 'bandpass'; pickBp.frequency.value = isPinch ? 3800 : 2600; pickBp.Q.value = 2.0;
-        const pickG = audioCtx.createGain();
-        pickG.gain.setValueAtTime(0.45, now);
-        pickG.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-        pickSrc.connect(pickBp); pickBp.connect(pickG); pickG.connect(preIn);
-        pickSrc.start(now); pickSrc.stop(now + 0.022);
-      }
-
-      // 3. Electric Guitar Voice Stack: Power Chord (Root + 5th + Octave) or Pinch Harmonic Squeal
-      const ratios = isPinch ? [4.0, 6.0] : [1.0, 1.498, 2.0];
-      ratios.forEach((rat, idx) => {
-        const osc = audioCtx.createOscillator();
-        osc.type = idx === 0 ? 'sawtooth' : 'square';
-        const f0 = freq * rat;
-        osc.frequency.setValueAtTime(isPinch ? f0 * 0.92 : f0, now);
-        if(isPinch){
-          osc.frequency.exponentialRampToValueAtTime(f0 * 1.14, now + 0.09);
-          osc.frequency.linearRampToValueAtTime(f0 * 1.06, now + noteLen);
+    function getViolinReverb(){
+      if(violinReverbNode) return violinReverbNode;
+      if(!audioCtx) return null;
+      const sr = audioCtx.sampleRate, len = Math.floor(sr * 1.75);
+      const ir = audioCtx.createBuffer(2, len, sr);
+      for(let ch=0; ch<2; ch++){
+        const data = ir.getChannelData(ch);
+        let lp = 0;
+        for(let i=0; i<len; i++){
+          const t = i / len;
+          // Smooth chamber-hall exponential tail with gentle high-frequency damping
+          const env = Math.pow(1 - t, 2.7);
+          const n = (Math.random() * 2 - 1) * env;
+          lp = lp * 0.72 + n * 0.28;
+          data[i] = lp * (i < 420 ? (i / 420) : 1.0);
         }
-        osc.detune.setValueAtTime(idx === 0 ? -9 : (idx === 1 ? 8 : 3), now);
-        const og = audioCtx.createGain();
-        og.gain.setValueAtTime(idx === 0 ? 0.55 : (idx === 1 ? 0.42 : 0.22), now);
-        osc.connect(og); og.connect(preIn);
-        osc.start(now); osc.stop(now + noteLen + 0.04);
-      });
-
-      // 4. Cascaded High-Gain Tube Preamp -> Mid-Scoop -> Power Amp -> 4x12 Cab Speaker Filter
-      const shaper1 = audioCtx.createWaveShaper(); shaper1.curve = getTubePreampCurve(); shaper1.oversample = '2x';
-      const scoop = audioCtx.createBiquadFilter(); scoop.type = 'peaking'; scoop.frequency.value = 660; scoop.Q.value = 1.2; scoop.gain.value = -7.5;
-      const shaper2 = audioCtx.createWaveShaper(); shaper2.curve = getPowerAmpCurve(); shaper2.oversample = '2x';
-      const chugLow = audioCtx.createBiquadFilter(); chugLow.type = 'peaking'; chugLow.frequency.value = 118; chugLow.Q.value = 1.8; chugLow.gain.value = palmMute ? 8.5 : 4.0;
-      const cabBite = audioCtx.createBiquadFilter(); cabBite.type = 'peaking'; cabBite.frequency.value = 2750; cabBite.Q.value = 1.4; cabBite.gain.value = isPinch ? 9.0 : 5.0;
-      const cabRoll = audioCtx.createBiquadFilter(); cabRoll.type = 'lowpass';
-      cabRoll.frequency.setValueAtTime(palmMute ? 1350 : (isPinch ? 4800 : 3900), now);
-      if(palmMute) cabRoll.frequency.exponentialRampToValueAtTime(520, now + noteLen);
-
-      const outG = audioCtx.createGain();
-      outG.gain.setValueAtTime(0.001, now);
-      outG.gain.linearRampToValueAtTime(vol * (isPinch ? 0.21 : 0.19), now + 0.005);
-      outG.gain.exponentialRampToValueAtTime(0.001, now + noteLen);
-
-      preIn.connect(shaper1);
-      shaper1.connect(scoop);
-      scoop.connect(shaper2);
-      shaper2.connect(chugLow);
-      chugLow.connect(cabBite);
-      cabBite.connect(cabRoll);
-      cabRoll.connect(outG);
-      outG.connect(audioCtx.destination);
+      }
+      const conv = audioCtx.createConvolver();
+      conv.buffer = ir;
+      violinReverbNode = conv;
+      return conv;
     }
-    function playMetalKick(vol){
+
+    // Classical Solo Violin Passages (MIDI note numbers, duration in beats, optional cello bass note)
+    const CLASSICAL_VIOLIN_PIECES = [
+      {
+        name: 'Partita in D Minor (Baroque)',
+        bpm: 96,
+        notes: [
+          [69,1,50],[74,0.5],[77,0.5],[76,0.5],[74,0.5],[73,1,45],
+          [74,0.5],[76,0.5],[77,1,50],[79,0.5],[77,0.5],[76,1,45],
+          [74,0.5],[72,0.5],[70,1,46],[69,0.5],[67,0.5],[69,1.5,45],[65,0.5],
+          [69,0.5],[74,0.5],[76,0.5],[77,0.5],[76,1,45],[74,2,50]
+        ]
+      },
+      {
+        name: 'Allegro in A Minor (Vivaldi Style)',
+        bpm: 118,
+        notes: [
+          [69,0.5,45],[72,0.5],[76,0.5],[72,0.5],[76,0.5],[81,0.5],[79,0.5],[76,0.5],
+          [77,0.5,50],[74,0.5],[76,0.5],[72,0.5],[74,0.5],[71,0.5],[72,1,45],
+          [76,0.5,52],[79,0.5],[81,0.5],[79,0.5],[77,0.5],[76,0.5],[74,0.5],[72,0.5],
+          [71,0.5,52],[74,0.5],[76,0.5],[71,0.5],[69,2,45]
+        ]
+      },
+      {
+        name: 'Nocturne in G Minor (Romantic)',
+        bpm: 78,
+        notes: [
+          [74,1.5,43],[79,0.5],[78,1,50],[79,0.5],[81,0.5],[82,1.5,46],[79,0.5],
+          [77,1,48],[75,0.5],[74,0.5],[75,1,48],[74,0.5],[72,0.5],[74,1.5,50],[70,0.5],
+          [69,1,50],[74,0.5],[78,0.5],[79,2,43]
+        ]
+      },
+      {
+        name: 'Elegy in E Minor (Chamber)',
+        bpm: 88,
+        notes: [
+          [71,1,52],[76,0.5],[79,0.5],[78,1,47],[76,0.5],[74,0.5],[76,1,52],[71,1],
+          [72,1,48],[76,0.5],[79,0.5],[81,1,45],[79,0.5],[78,0.5],[76,1,52],[74,0.5],[71,0.5],
+          [72,1,48],[71,0.5],[69,0.5],[71,1,47],[74,0.5],[78,0.5],[76,2,52]
+        ]
+      }
+    ];
+
+    function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function playPizzicatoCello(midi, vol){
       if(!audioCtx || soundMuted) return;
       const now = audioCtx.currentTime;
-      // Triggered death-metal double-kick: sub thump + sharp beater click
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(165, now);
-      o.frequency.exponentialRampToValueAtTime(44, now + 0.065);
-      g.gain.setValueAtTime(vol * 0.36, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now); o.stop(now + 0.11);
-      if(noiseBuffer){
-        const clk = audioCtx.createBufferSource(); clk.buffer = noiseBuffer;
-        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3400; bp.Q.value = 1.5;
-        const cg = audioCtx.createGain();
-        cg.gain.setValueAtTime(vol * 0.18, now);
-        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
-        clk.connect(bp); bp.connect(cg); cg.connect(audioCtx.destination);
-        clk.start(now); clk.stop(now + 0.02);
-      }
-    }
-    function playMetalSnare(vol){
-      if(!audioCtx || soundMuted || !noiseBuffer) return;
-      const now = audioCtx.currentTime;
-      const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer;
-      const hp = audioCtx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2100; hp.Q.value = 0.7;
-      const ng = audioCtx.createGain();
-      ng.gain.setValueAtTime(vol * 0.28, now);
-      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.125);
-      src.connect(hp); hp.connect(ng); ng.connect(audioCtx.destination);
-      src.start(now); src.stop(now + 0.14);
-      const body = audioCtx.createOscillator(), bg = audioCtx.createGain();
-      body.type = 'triangle'; body.frequency.setValueAtTime(215, now); body.frequency.exponentialRampToValueAtTime(125, now + 0.05);
-      bg.gain.setValueAtTime(vol * 0.22, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-      body.connect(bg); bg.connect(audioCtx.destination);
-      body.start(now); body.stop(now + 0.085);
-    }
-    function playMetalCymbal(vol, isCrash=false){
-      if(!audioCtx || soundMuted || !noiseBuffer) return;
-      const now = audioCtx.currentTime;
-      const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer;
-      const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = isCrash ? 4800 : 7400;
+      const f = midiToFreq(midi);
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now);
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(520, now);
+      lp.frequency.exponentialRampToValueAtTime(160, now + 0.42);
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(vol * (isCrash ? 0.16 : 0.08), now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + (isCrash ? 0.38 : 0.05));
-      src.connect(hp); hp.connect(g); g.connect(audioCtx.destination);
-      src.start(now); src.stop(now + (isCrash ? 0.40 : 0.06));
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol * 0.12, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+      osc.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.58);
+      violinActiveNodes.push({ osc, gain: g });
     }
+
+    function playClassicalViolinNote(midi, durSec, prevMidi, vol){
+      if(!audioCtx || soundMuted) return;
+      const now = audioCtx.currentTime;
+      const freq = midiToFreq(midi);
+      const prevFreq = prevMidi ? midiToFreq(prevMidi) : freq;
+      const noteLen = Math.max(0.18, durSec * 1.10);
+      const attack = Math.min(0.11, noteLen * 0.24);
+      const release = Math.min(0.18, noteLen * 0.28);
+
+      // 1. Bowed string core (sawtooth + subtle unison overtone)
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = 'sawtooth';
+      // Expressive subtle legato portamento from previous pitch
+      osc1.frequency.setValueAtTime(prevFreq + (freq - prevFreq) * 0.72, now);
+      osc1.frequency.exponentialRampToValueAtTime(freq, now + Math.min(0.045, attack));
+
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq, now);
+      osc2.detune.setValueAtTime(-2.5, now);
+
+      const mix = audioCtx.createGain();
+      const g1 = audioCtx.createGain(); g1.gain.value = 0.72;
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.28;
+      osc1.connect(g1); g1.connect(mix);
+      osc2.connect(g2); g2.connect(mix);
+
+      // 2. Subtle bow-hair rosin attack breath
+      if(noiseBuffer){
+        const bowSrc = audioCtx.createBufferSource(); bowSrc.buffer = noiseBuffer;
+        const bowBp = audioCtx.createBiquadFilter(); bowBp.type = 'bandpass'; bowBp.frequency.value = 3400; bowBp.Q.value = 2.6;
+        const bowG = audioCtx.createGain();
+        bowG.gain.setValueAtTime(0.0001, now);
+        bowG.gain.linearRampToValueAtTime(0.045, now + 0.02);
+        bowG.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.09, attack * 1.3));
+        bowSrc.connect(bowBp); bowBp.connect(bowG); bowG.connect(mix);
+        bowSrc.start(now); bowSrc.stop(now + 0.11);
+      }
+
+      // 3. Delayed Natural Classical Vibrato (~5.6 Hz, blooms smoothly after bow settles)
+      const vibOsc = audioCtx.createOscillator();
+      vibOsc.type = 'sine';
+      vibOsc.frequency.setValueAtTime(5.4 + Math.random() * 0.5, now);
+      const vibGain = audioCtx.createGain();
+      vibGain.gain.setValueAtTime(0.0001, now);
+      if(noteLen > 0.28){
+        vibGain.gain.linearRampToValueAtTime(0.0001, now + 0.10);
+        vibGain.gain.linearRampToValueAtTime(13.5, now + Math.min(0.32, noteLen * 0.65));
+      }
+      vibOsc.connect(vibGain);
+      vibGain.connect(osc1.detune);
+      vibGain.connect(osc2.detune);
+
+      // 4. Acoustic Violin Wood Body Formant Filter Chain (A0 air + B1 wood + Bridge hill + warmth rolloff)
+      const fA0 = audioCtx.createBiquadFilter(); fA0.type = 'peaking'; fA0.frequency.value = 285; fA0.Q.value = 3.2; fA0.gain.value = 5.5;
+      const fB1 = audioCtx.createBiquadFilter(); fB1.type = 'peaking'; fB1.frequency.value = 490; fB1.Q.value = 2.4; fB1.gain.value = 6.5;
+      const fBridge = audioCtx.createBiquadFilter(); fBridge.type = 'peaking'; fBridge.frequency.value = 2450; fBridge.Q.value = 1.9; fBridge.gain.value = 4.2;
+      const fWarm = audioCtx.createBiquadFilter(); fWarm.type = 'lowpass';
+      fWarm.frequency.setValueAtTime(2800, now);
+      fWarm.frequency.linearRampToValueAtTime(4300, now + attack + 0.06);
+      fWarm.frequency.linearRampToValueAtTime(3200, now + noteLen);
+      fWarm.Q.value = 0.7;
+
+      // 5. Expressive Bow Envelope
+      const env = audioCtx.createGain();
+      const peak = vol * 0.16;
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(peak, now + attack);
+      env.gain.linearRampToValueAtTime(peak * 0.88, now + Math.max(attack + 0.02, noteLen - release));
+      env.gain.exponentialRampToValueAtTime(0.0001, now + noteLen);
+
+      mix.connect(fA0); fA0.connect(fB1); fB1.connect(fBridge); fBridge.connect(fWarm); fWarm.connect(env);
+
+      // Dry + Concert Hall Chamber Reverb Send
+      const dryG = audioCtx.createGain(); dryG.gain.value = 0.72;
+      env.connect(dryG); dryG.connect(audioCtx.destination);
+      const rev = getViolinReverb();
+      if(rev){
+        const wetG = audioCtx.createGain(); wetG.gain.value = 0.36;
+        env.connect(wetG); wetG.connect(rev); rev.connect(audioCtx.destination);
+      }
+
+      osc1.start(now); osc2.start(now); vibOsc.start(now);
+      osc1.stop(now + noteLen + 0.04);
+      osc2.stop(now + noteLen + 0.04);
+      vibOsc.stop(now + noteLen + 0.04);
+      violinActiveNodes.push({ osc: osc1, gain: env }, { osc: osc2 }, { osc: vibOsc });
+    }
+
     function startGradingJingle(isTest=false){
       stopGradingJingle();
       initAudio();
       if(soundMuted) return;
-      const base = DEATH_METAL_RIFFS[Math.floor(Math.random()*DEATH_METAL_RIFFS.length)];
-      const transpose = Math.pow(2, (Math.floor(Math.random()*5)-2)/12);
-      const bpm = Math.round(base.bpm + (Math.random()-0.5)*14);
-      const stepMs = Math.round((60 / bpm / 2) * 1000);
-      const stepSec = stepMs / 1000;
+      const piece = CLASSICAL_VIOLIN_PIECES[Math.floor(Math.random() * CLASSICAL_VIOLIN_PIECES.length)];
+      const beatMs = (60 / piece.bpm) * 1000;
       const subEl = document.getElementById('grade-anim-sub');
-      if(!isTest && subEl) subEl.textContent = `🤘 ${base.name} (${bpm} BPM)`;
-      if(isTest) showToast(`🤘 ${base.name} (${bpm} BPM)`);
-      let step = 0;
-      const playStep = () => {
+      if(!isTest && subEl) subEl.textContent = `🎻 ${piece.name}`;
+      if(isTest) showToast(`🎻 ${piece.name}`);
+      let idx = 0, prevMidi = null;
+
+      const scheduleNext = () => {
         if(!isTest && (!pendingGradeJob || pendingGradeJob.ready)){ stopGradingJingle(); return; }
+        const [midi, beats, bassMidi] = piece.notes[idx % piece.notes.length];
+        const durMs = Math.max(120, Math.round(beats * beatMs));
         const vol = masterVolume * sfxVolume;
-        const idx = step % base.notes.length;
-        let rawNote = base.notes[idx];
-        const isPinch = rawNote >= 100;
-        let semi = isPinch ? (rawNote - 100) : rawNote;
-        if(step >= 16 && semi >= 0 && !isPinch && Math.random() < 0.22) semi += (Math.random()<0.5?1:-1);
-        if(semi >= 0){
-          const freq = base.root * transpose * Math.pow(2, semi/12);
-          playHardcoreGuitarStep(freq, stepSec, !!base.pm[idx], isPinch, vol);
-        }
-        if(base.kicks[idx]) playMetalKick(vol);
-        if(base.snares[idx]) playMetalSnare(vol);
-        if(idx === 0) playMetalCymbal(vol, true);
-        else if(base.hats[idx]) playMetalCymbal(vol, false);
-        step++;
+        playClassicalViolinNote(midi, durMs / 1000, prevMidi, vol);
+        if(bassMidi) playPizzicatoCello(bassMidi, vol);
+        prevMidi = midi;
+        idx++;
+        jingleTimerId = setTimeout(scheduleNext, durMs);
       };
-      playStep();
-      jingleTimerId = setInterval(playStep, stepMs);
+      scheduleNext();
       if(isTest){
-        metalTestStopTimer = setTimeout(() => stopGradingJingle(), 3400);
+        violinTestStopTimer = setTimeout(() => stopGradingJingle(), 4800);
       }
     }
     function stopGradingJingle(){
-      if(jingleTimerId){ clearInterval(jingleTimerId); jingleTimerId=null; }
-      if(metalTestStopTimer){ clearTimeout(metalTestStopTimer); metalTestStopTimer=null; }
+      if(jingleTimerId){ clearTimeout(jingleTimerId); jingleTimerId=null; }
+      if(violinTestStopTimer){ clearTimeout(violinTestStopTimer); violinTestStopTimer=null; }
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      violinActiveNodes.forEach(n => {
+        try{
+          if(n.gain && audioCtx) n.gain.gain.setTargetAtTime(0.0001, now, 0.04);
+          if(n.osc) n.osc.stop(now + 0.12);
+        }catch(e){}
+      });
+      violinActiveNodes = [];
     }
 
     function startGradingJob(cId,idx){
@@ -4220,7 +4536,7 @@
     function sendToHomeFromStorage(cId,idx){if(homeStash.length>=HOME_STASH_CAP){showToast('Home stash full!');return;}const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);homeStash.push(it);saveGame();renderActiveTab();showToast(`Sent ${it.name} to Home Cabin!`);}
 
     function applyCameraMode(){const btn=document.getElementById('cam-toggle-btn');if(cameraMode==='first'){pRig.group.visible=false;camera.fov=Math.max(30,Math.min(82,56*gameZoom));camera.updateProjectionMatrix();camera.position.set(0,1.68,-0.05);camera.rotation.set(-0.52,0,0);btn.textContent=`Cam: 1st (${formatKeyCode(keybinds.camera)})`;}else{pRig.group.visible=true;camera.fov=60;camera.updateProjectionMatrix();camera.position.set(0,1.85+0.7*gameZoom,3.6*gameZoom);camera.rotation.set(-0.46,0,0);btn.textContent=`Cam: 3rd (${formatKeyCode(keybinds.camera)})`;}}
-    function adjustGameZoom(d){gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
+    function adjustGameZoom(d){if(!Number.isFinite(d))return;if(!Number.isFinite(gameZoom))gameZoom=1.0;gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
     function toggleCameraMode(){cameraMode=cameraMode==='first'?'third':'first';applyCameraMode();saveGame();}
     function switchRegion(region){currentRegion=region;targets=[];for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(region.groundColor);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
@@ -4303,7 +4619,8 @@
       if(activeTab==='character'){title.textContent='EQUIPMENT SLOTS';const g=document.createElement('div');g.className='equip-grid';[['hat','Hat'],['eyewear','Eyewear'],['neck','Neck'],['gloves','Gloves'],['boots','Boots']].forEach(([k,l])=>{const w=ownedWearables.find(x=>x.uid===equippedWearables[k]);const el=document.createElement('div');el.className='equip-slot'+(w?' filled':'');el.innerHTML=`<div><div class="slot-lbl">${l}</div><div class="slot-val">${w?`${w.icon} ${w.name}`:'Empty'}</div></div><button class="tiny-btn" onclick="openTab('wearables')">${w?'Swap':'Equip'}</button>`;g.appendChild(el);});body.appendChild(g);return;}
       if(activeTab==='settings'){
         title.textContent='SETTINGS — ACCOUNT, TALO, AUDIO & SENSITIVITY';
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="startGradingJingle(true)">🎸 Test Metal Riff</button><button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div></div>`;
+        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="startGradingJingle(true)">🎻 Test Violin</button><button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div></div>`;
+        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Cross-Device Cloud Save (Mobile ⇄ PC)</h4><p>Account: <b>${playerProfile.name}</b> (${accountEmail || 'No email'}) · Status: <b>${cloudSyncStatus}</b></p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" type="button" onclick="pushSaveToTaloCloud(true)">☁️ Cloud Sync</button><button class="action-btn blue" type="button" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn red" type="button" onclick="logOutToLoginScreen()">🚪 Log Out</button></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Connection &amp; Identify Status</h4><p>Board: <b>${taloLeaderboardName}</b> · Alias ID: <b>${taloAliasId || 'None'}</b> · Player ID: <b>${taloPlayerId || 'Not identified yet'}</b></p></div><button class="action-btn blue" type="button" onclick="identifyTaloPlayer(playerProfile.name).then(r=>{showToast(r.ok?'Identified with Talo!':r.message);renderActiveTab();})">Re-Identify</button></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Username Change (One-Time Free)</h4><p>${freeNameChangesLeft>0?'1 free change available.':'Already used.'} Current: <b>${playerProfile.name}</b></p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="settings-name-input" value="${playerProfile.name}" maxlength="16" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" ${freeNameChangesLeft<=0?'disabled':''} /><button class="action-btn gold" type="button" ${freeNameChangesLeft<=0?'disabled':''} onclick="applyFreeNameChange()">Apply Name</button></div></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Leaderboard Internal Name</h4><p>Matches the internal name/slug in your Talo dashboard.</p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="talo-board-input" value="${taloLeaderboardName}" placeholder="relic-hunter" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" /><button class="action-btn blue" type="button" onclick="saveTaloBoardName()">Save Board</button></div></div></div>`;
@@ -4317,7 +4634,7 @@
       if(activeTab==='hub'){
         title.textContent=`${playerProfile.name.toUpperCase()} — MENU`;const grid=document.createElement('div');grid.className='hub-grid';
         [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'💵',label:'Pawn Shop',sub:'Sell all'},{tab:'museum',icon:'🏛️',label:'Museum',sub:'Grade & Seal'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'Furnace',sub:'Smelt'},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
-        const sr=document.createElement('div');sr.className='card-row';sr.innerHTML=`<div><h4>Save &amp; Backup</h4><p>${lastSavedText}</p></div><div style="display:flex;gap:6px;"><button class="action-btn green" onclick="saveGame(true)">Save</button><button class="action-btn blue" onclick="exportSaveJSON()">Export</button><button class="action-btn purple" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="resetSave()">Reset</button></div>`;body.appendChild(sr);
+        const sr=document.createElement('div');sr.className='card-row';sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">☁️ Save</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn purple" onclick="logOutToLoginScreen()">🚪 Log Out</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="resetSave()">Reset</button></div>`;body.appendChild(sr);
       } else if(activeTab==='storage'){
         title.textContent='STORAGE — QUICK-SORT, WASH & LOCKPICK';
         const tq=getAllItemsFlat().filter(x=>isTrashItem(x.item)).reduce((s,x)=>s+(x.item.count||1),0);
@@ -4461,7 +4778,8 @@
       cancelAnimationFrame(globeAnimId);
       globeAnimId=null;
       if(globeRenderer){
-        try{ globeRenderer.dispose(); }catch(e){}
+        try{ globeRenderer.dispose(); globeRenderer.forceContextLoss(); }catch(e){}
+        if(globeRenderer.domElement && globeRenderer.domElement.parentNode) globeRenderer.domElement.parentNode.removeChild(globeRenderer.domElement);
         globeRenderer=null;
       }
       globeScene=null; globeCam=null; globeGroup=null; globePins=[];
@@ -4926,7 +5244,7 @@
 
     const clock=new THREE.Clock(),coilWorldPos=new THREE.Vector3();
     function animate(){
-      requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),0.05);npcTime+=dt;updateDayNightAndWeather(dt);waterTex.offset.y+=dt*0.25;
+      mainAnimId=requestAnimationFrame(animate);if(webglContextLost)return;const dt=Math.min(clock.getDelta(),0.05);npcTime+=dt;updateDayNightAndWeather(dt);waterTex.offset.y+=dt*0.25;
       pondRipples.forEach(r=>{const s=1+((npcTime*0.65+r.phase)%3)*2.2;r.mesh.scale.set(s,s,1);r.mesh.material.opacity=Math.max(0,0.45-(s-1)*0.07);});
       ducks.forEach(dk=>{dk.angle+=dk.speed*dt;const nx=dk.cx+Math.cos(dk.angle)*dk.rad,nz=dk.cz+Math.sin(dk.angle)*dk.rad;dk.mesh.rotation.y=Math.atan2(dk.mesh.position.x-nx,dk.mesh.position.z-nz)+Math.PI;dk.mesh.position.set(nx,0.08,nz);});
       let isMoving=false;
