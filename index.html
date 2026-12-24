@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.0</title>
+  <title>Relic Hunter — v2.9.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -241,7 +241,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.0 · 3D Forge Room (Smelting Furnace, Anvil &amp; Gemstone Workbench), Crafting Levels, Alloy &amp; Gem Economy, and String Quartet / Custom MIDI Grading Audio.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.1 · Fixed Cross-Device Login &amp; Cloud Sync (Talo Game Saves + Player Props fallback), Username Account Reset &amp; 3D Forge Room.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -254,7 +254,7 @@
       <h2>🔑 ACCOUNT LOGIN (MOBILE ⇄ PC)</h2>
       <p style="font-size:0.76rem;color:#94a3b8;text-align:center;">Sign in with your Username &amp; Email to pull your latest cloud save from Talo and continue right where you left off.</p>
       <div class="field-row"><label>Username</label><input type="text" id="login-user-input" maxlength="16" placeholder="Your Relic Hunter username" /></div>
-      <div class="field-row"><label>Email</label><input type="email" id="login-email-input" placeholder="you@example.com" /></div>
+      <div class="field-row"><label>Email (Optional)</label><input type="email" id="login-email-input" placeholder="you@example.com (optional)" /></div>
       <div id="login-status"></div>
       <div style="display:flex;gap:8px;width:100%;">
         <button class="btn secondary" type="button" style="flex:0 0 auto;" onclick="backToTitleMenu()">← Back</button>
@@ -510,9 +510,9 @@
   </div>
 
   <script>
-    // --- ONE-TIME FORCED RESET: USERNAME, EMAIL & LEADERBOARD CACHE (v5) ---
-    const WIPE_V8_FLAG = 'rh_wipe_v28_talo_v8_done';
-    if (!localStorage.getItem(WIPE_V8_FLAG)) {
+    // --- ONE-TIME FORCED USERNAME & ACCOUNT RESET (v2.9.1) ---
+    const WIPE_V29_FLAG = 'rh_wipe_v29_1_account_reset_done';
+    if (!localStorage.getItem(WIPE_V29_FLAG)) {
       [
         'relic_hunter_v28_talo_save',
         'relic_hunter_v28_save',
@@ -520,17 +520,18 @@
         'rh_talo_player_session',
         'rh_talo_player_id',
         'rh_talo_alias_id',
+        'rh_talo_save_id',
         'rh_account_email',
         'rh_submitted_uids'
       ].forEach(k => localStorage.removeItem(k));
       Object.keys(localStorage).forEach(k => {
-        if (k.startsWith('rh_locked_username_')) localStorage.removeItem(k);
+        if (k.startsWith('rh_locked_username_') || k.startsWith('rh_save_user_')) localStorage.removeItem(k);
       });
-      localStorage.setItem(WIPE_V8_FLAG, '1');
+      localStorage.setItem(WIPE_V29_FLAG, '1');
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.0';
+    const GAME_VERSION = '2.9.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1306,6 +1307,7 @@
         if (res.ok) {
           const aid = json?.alias?.id ?? json?.id ?? '';
           const pid = json?.alias?.player?.id ?? json?.alias?.playerId ?? json?.player?.id ?? json?.playerId ?? '';
+          const props = json?.alias?.player?.props ?? json?.player?.props ?? [];
           if (aid) {
             taloAliasId = String(aid);
             localStorage.setItem(TALO_ALIAS_ID_KEY, taloAliasId);
@@ -1315,7 +1317,7 @@
             localStorage.setItem(TALO_PLAYER_ID_KEY, taloPlayerId);
           }
           localStorage.setItem(TALO_SESSION_KEY, JSON.stringify({ identifier, aliasId: taloAliasId, playerId: taloPlayerId, updatedAt: Date.now() }));
-          return { ok: true, identifier, aliasId: taloAliasId, playerId: taloPlayerId };
+          return { ok: true, identifier, aliasId: taloAliasId, playerId: taloPlayerId, props };
         }
         const detail = json?.message || (json?.errors ? JSON.stringify(json.errors) : '') || json?.error || `HTTP ${res.status}`;
         return { ok: false, status: res.status, message: detail };
@@ -1752,7 +1754,11 @@
     function saveGame(manual=false){
       try{
         const payload = buildSavePayload();
-        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        const str = JSON.stringify(payload);
+        localStorage.setItem(SAVE_KEY, str);
+        if(playerProfile.name && playerProfile.name !== 'Hunter'){
+          localStorage.setItem('rh_save_user_' + sanitizeNickname(playerProfile.name).toLowerCase(), str);
+        }
         lastSavedText='Saved at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
         scheduleCloudSync(manual);
         if(manual){showToast('Progress saved locally & syncing to cloud…');if(activeTab==='hub'||activeTab==='settings')renderActiveTab();}
@@ -1761,7 +1767,28 @@
     function scheduleCloudSync(immediate=false){
       if(!playerProfile.name || playerProfile.name==='Hunter') return;
       clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => { pushSaveToTaloCloud(immediate); }, immediate ? 50 : 4500);
+      cloudSyncTimer = setTimeout(() => { pushSaveToTaloCloud(immediate); }, immediate ? 50 : 4000);
+    }
+    function decodeSaveFromProps(props){
+      try{
+        const raw = extractTaloProp(props, 'rh_cloud_save_b64');
+        if(!raw) return null;
+        const jsonStr = decodeURIComponent(escape(atob(String(raw))));
+        return JSON.parse(jsonStr);
+      }catch(e){ return null; }
+    }
+    async function pushSaveToPlayerProps(payload){
+      if(!taloPlayerId || String(taloPlayerId).startsWith('usr_')) return { ok:false, message:'No Talo player ID' };
+      try{
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const res = await fetch(`${TALO_BASE_URL}/v1/players/${encodeURIComponent(taloPlayerId)}`, {
+          method: 'PATCH',
+          headers: taloHeaders(true),
+          body: JSON.stringify({ props: [{ key: 'rh_cloud_save_b64', value: b64 }] })
+        });
+        const json = await res.json().catch(()=>({}));
+        return res.ok ? { ok:true } : { ok:false, message: json?.message || `HTTP ${res.status}` };
+      }catch(e){ return { ok:false, message:'Network error' }; }
     }
     async function pushSaveToTaloCloud(showNotice=false){
       try{
@@ -1770,7 +1797,8 @@
           if(!idr.ok) return { ok:false, message: idr.message };
         }
         const payload = buildSavePayload();
-        const body = JSON.stringify({ name: 'RelicHunterMainSave', content: payload });
+        // 1. Try Talo Game Saves API (/v1/game-saves)
+        const body = JSON.stringify({ name: 'RelicHunterMainSave', content: { objects: [payload] } });
         let url = `${TALO_BASE_URL}/v1/game-saves`;
         let method = 'POST';
         if(taloSaveId){
@@ -1779,7 +1807,6 @@
         }
         let res = await fetch(url, { method, headers: taloHeaders(true), body });
         if(!res.ok && method === 'PATCH'){
-          // Fallback to POST if save ID was removed or belongs to another player
           taloSaveId = '';
           localStorage.removeItem(TALO_SAVE_ID_KEY);
           res = await fetch(`${TALO_BASE_URL}/v1/game-saves`, { method:'POST', headers: taloHeaders(true), body });
@@ -1793,8 +1820,16 @@
           if(activeTab==='settings'||activeTab==='hub') renderActiveTab();
           return { ok:true };
         }
-        const msg = json?.message || `HTTP ${res.status}`;
-        cloudSyncStatus = `Local only (Talo: ${msg})`;
+        // 2. Fallback: Save directly to Talo Player Props (works even if gameSaves scope is disabled)
+        const propRes = await pushSaveToPlayerProps(payload);
+        if(propRes.ok){
+          cloudSyncStatus = 'Cloud synced (Props) at ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+          if(showNotice) showToast('☁️ Cloud save synced!');
+          if(activeTab==='settings'||activeTab==='hub') renderActiveTab();
+          return { ok:true };
+        }
+        const msg = json?.message || propRes.message || `HTTP ${res.status}`;
+        cloudSyncStatus = `Local only (${msg})`;
         if(showNotice) showToast(`Saved locally. Cloud note: ${msg}`);
         return { ok:false, message: msg };
       }catch(e){
@@ -1803,22 +1838,27 @@
         return { ok:false, message:'Offline' };
       }
     }
-    async function fetchSaveFromTaloCloud(){
+    async function fetchSaveFromTaloCloud(identifiedProps){
+      // 1. Try Talo Game Saves API first
       try{
         const res = await fetch(`${TALO_BASE_URL}/v1/game-saves`, { headers: taloHeaders(false) });
         const json = await res.json().catch(()=>({}));
-        if(!res.ok) return { ok:false, status: res.status, message: json?.message || `HTTP ${res.status}` };
-        const saves = json?.saves || json?.data?.saves || (Array.isArray(json) ? json : []);
-        if(!saves.length) return { ok:true, save:null };
-        // Pick most recently updated save
-        saves.sort((a,b) => new Date(b.updatedAt||0) - new Date(a.updatedAt||0));
-        const latest = saves[0];
-        if(latest.id){ taloSaveId = String(latest.id); localStorage.setItem(TALO_SAVE_ID_KEY, taloSaveId); }
-        const content = typeof latest.content === 'string' ? JSON.parse(latest.content) : latest.content;
-        return { ok:true, save: content, updatedAt: latest.updatedAt };
-      }catch(e){
-        return { ok:false, status:0, message:'Network error' };
-      }
+        if(res.ok){
+          const saves = json?.saves || json?.data?.saves || (Array.isArray(json) ? json : []);
+          if(saves.length){
+            saves.sort((a,b) => new Date(b.updatedAt||0) - new Date(a.updatedAt||0));
+            const latest = saves[0];
+            if(latest.id){ taloSaveId = String(latest.id); localStorage.setItem(TALO_SAVE_ID_KEY, taloSaveId); }
+            let content = typeof latest.content === 'string' ? JSON.parse(latest.content) : latest.content;
+            if(content && Array.isArray(content.objects) && content.objects[0]) content = content.objects[0];
+            if(content && typeof content === 'object') return { ok:true, save: content, updatedAt: latest.updatedAt };
+          }
+        }
+      }catch(e){}
+      // 2. Fallback: Check Talo Player Props returned during identify
+      const propSave = decodeSaveFromProps(identifiedProps);
+      if(propSave) return { ok:true, save: propSave };
+      return { ok:true, save:null };
     }
     function generatePortableSyncCode(){
       try{
@@ -1847,9 +1887,10 @@
         const jsonStr = decodeURIComponent(escape(atob(cleaned)));
         const obj = JSON.parse(jsonStr);
         if(!applySaveObject(obj)) throw new Error('Invalid save data');
+        taloSaveId = ''; localStorage.removeItem(TALO_SAVE_ID_KEY);
         localStorage.setItem(SAVE_KEY, JSON.stringify(buildSavePayload()));
         if(accountEmail) localStorage.setItem(EMAIL_KEY, accountEmail);
-        identifyTaloPlayer(playerProfile.name);
+        identifyTaloPlayer(playerProfile.name).then(() => pushSaveToTaloCloud(false));
         if(st) st.innerHTML=`<span class="status-ok">✔ Imported ${playerProfile.name} (Lv.${level}, $${Math.round(cash)})!</span>`;
         cancelAnimationFrame(crAnimId);
         launchGame();
@@ -1871,25 +1912,30 @@
       const rawUser = (document.getElementById('login-user-input')?.value || '').trim();
       const rawEmail = (document.getElementById('login-email-input')?.value || '').trim().toLowerCase();
       if(rawUser.length < 3){ st.innerHTML='<span class="status-err">Enter your username (at least 3 characters).</span>'; return; }
-      if(!rawEmail || !rawEmail.includes('@')){ st.innerHTML='<span class="status-err">Enter your account email.</span>'; return; }
 
       btn.disabled = true;
       const cn = sanitizeNickname(rawUser);
-      st.innerHTML = `<span class="status-warn">Signing in as "${cn}" &amp; checking Talo Cloud Save…</span>`;
+      st.innerHTML = `<span class="status-warn">Signing in as "${cn}" &amp; syncing Talo Cloud Save…</span>`;
+
+      // Clear stale session IDs from any previous account on this device before switching!
+      taloSaveId = ''; taloAliasId = ''; taloPlayerId = '';
+      localStorage.removeItem(TALO_SAVE_ID_KEY);
+      localStorage.removeItem(TALO_ALIAS_ID_KEY);
+      localStorage.removeItem(TALO_PLAYER_ID_KEY);
 
       const idRes = await identifyTaloPlayer(cn);
       if(!idRes.ok){
         btn.disabled = false;
-        st.innerHTML = `<span class="status-err">Talo sign-in failed (${idRes.message}). You can also paste a Sync Code below.</span>`;
+        st.innerHTML = `<span class="status-err">Talo sign-in failed (${idRes.message}). Check connection or paste a Sync Code below.</span>`;
         return;
       }
 
-      const cloudRes = await fetchSaveFromTaloCloud();
+      // 1. Try loading from Talo Cloud (Game Saves API or Player Props)
+      const cloudRes = await fetchSaveFromTaloCloud(idRes.props);
       if(cloudRes.ok && cloudRes.save){
         if(applySaveObject(cloudRes.save)){
           playerProfile.name = cn;
-          accountEmail = rawEmail;
-          localStorage.setItem(EMAIL_KEY, rawEmail);
+          if(rawEmail && rawEmail.includes('@')){ accountEmail = rawEmail; localStorage.setItem(EMAIL_KEY, rawEmail); }
           localStorage.setItem(SAVE_KEY, JSON.stringify(buildSavePayload()));
           cloudSyncStatus = 'Loaded from Talo Cloud';
           st.innerHTML = `<span class="status-ok">✔ Cloud Save loaded for ${cn} (Lv.${level})!</span>`;
@@ -1900,16 +1946,15 @@
         }
       }
 
-      // Check if local save on this device matches this user
-      const localRaw = getExistingSaveRaw();
-      if(localRaw){
+      // 2. Check per-username local save or main local save matching this username
+      const userLocalRaw = localStorage.getItem('rh_save_user_' + cn.toLowerCase()) || getExistingSaveRaw();
+      if(userLocalRaw){
         try{
-          const localObj = JSON.parse(localRaw);
+          const localObj = JSON.parse(userLocalRaw);
           const localName = (localObj?.playerProfile?.name || '').toLowerCase();
           if(localName === cn.toLowerCase()){
             applySaveObject(localObj);
-            accountEmail = rawEmail;
-            localStorage.setItem(EMAIL_KEY, rawEmail);
+            if(rawEmail && rawEmail.includes('@')){ accountEmail = rawEmail; localStorage.setItem(EMAIL_KEY, rawEmail); }
             st.innerHTML = `<span class="status-ok">✔ Loaded local save for ${cn} &amp; syncing to cloud…</span>`;
             btn.disabled = false;
             cancelAnimationFrame(crAnimId);
@@ -1920,13 +1965,16 @@
         }catch(e){}
       }
 
+      // 3. No cloud or local save yet for this username — sign them in cleanly so they are never locked out!
+      playerProfile.name = cn;
+      if(rawEmail && rawEmail.includes('@')){ accountEmail = rawEmail; localStorage.setItem(EMAIL_KEY, rawEmail); }
+      st.innerHTML = `<span class="status-ok">✔ Signed in as "${cn}"! Starting fresh session &amp; enabling Cloud Sync…</span>`;
       btn.disabled = false;
-      if(!cloudRes.ok){
-        st.innerHTML = `<span class="status-warn">Signed in as "${cn}", but Talo Cloud Saves returned "${cloudRes.message}". Enable read/write Game Saves on your Talo key or paste a Sync Code below!</span>`;
-      } else {
-        st.innerHTML = `<span class="status-warn">No cloud save found yet for "${cn}". Save once on your other device first, or paste a Sync Code below.</span>`;
-      }
+      cancelAnimationFrame(crAnimId);
+      launchGame();
+      pushSaveToTaloCloud(false);
     }
+
     async function logOutToLoginScreen(){
       showToast('Syncing progress before logout…');
       await pushSaveToTaloCloud(false);
