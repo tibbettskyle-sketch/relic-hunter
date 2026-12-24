@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.16</title>
+  <title>Relic Hunter — v2.8.17</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -66,7 +66,11 @@
     #sweep-joystick-zone { position: absolute; bottom: 20px; right: 18px; width: 104px; height: 104px; background: rgba(15, 23, 28, 0.52); border: 2px solid rgba(56, 189, 248, 0.55); border-radius: 50%; pointer-events: auto; touch-action: none; z-index: 60; }
     #sweep-joystick-knob { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(56, 189, 248, 0.85); top: 29px; left: 29px; pointer-events: none; box-shadow: 0 0 10px rgba(56,189,248,0.45); }
     .joy-lbl { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.8px; color: rgba(255,255,255,0.65); pointer-events: none; text-transform: uppercase; }
-    #turn-pad { position: absolute; bottom: 132px; left: 18px; display: flex; gap: 8px; z-index: 60; pointer-events: auto; }
+    #dig-shovel-btn { position: absolute; bottom: 132px; left: 18px; width: 104px; height: 48px; border-radius: 12px; border: 2px solid #475569; background: rgba(15, 23, 18, 0.88); color: #94a3b8; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.8px; cursor: pointer; pointer-events: auto; touch-action: manipulation; z-index: 65; transition: background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s, transform 0.1s; }
+    #dig-shovel-btn:active { transform: scale(0.95); }
+    #dig-shovel-btn.ready { background: linear-gradient(135deg, #16a34a, #22c55e); border-color: #bbf7d0; color: #052e16; box-shadow: 0 0 18px rgba(34, 197, 94, 0.72); animation: digReadyPulse 1.2s ease-in-out infinite; }
+    @keyframes digReadyPulse { 0%,100%{box-shadow:0 0 12px rgba(34,197,94,0.55);} 50%{box-shadow:0 0 24px rgba(74,222,128,0.95);} }
+    #turn-pad { position: absolute; bottom: 188px; left: 18px; display: flex; gap: 8px; z-index: 60; pointer-events: auto; }
     #globe-wrap { position: relative; width: 100%; height: min(340px, 46vh); background: radial-gradient(circle at 50% 45%, #0c192c, #030712); border-radius: 12px; border: 1.5px solid #334155; overflow: hidden; touch-action: none; cursor: grab; }
     #globe-wrap:active { cursor: grabbing; }
     #globe-overlay-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; z-index: 10; }
@@ -78,7 +82,10 @@
     #npc-prompt { border: 1.5px solid #60a5fa; background: rgba(15, 23, 35, 0.94); }
     #home-prompt { border: 1.5px solid #d4af37; background: rgba(18, 22, 18, 0.94); }
     #detector-hud { position: absolute; bottom: 132px; right: 14px; z-index: 60; width: min(236px, 52vw); text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-    #vdi-screen { background: #8fa382; color: #162216; border-radius: 6px; padding: 6px; font-family: 'Courier New', monospace; border: 2px inset #5c6b53; margin-bottom: 6px; }
+    #vdi-screen { background: #8fa382; color: #162216; border-radius: 6px; padding: 6px; font-family: 'Courier New', monospace; border: 2px inset #5c6b53; margin-bottom: 6px; transition: background 0.14s, border-color 0.14s, box-shadow 0.14s; }
+    #vdi-screen.pp-far { background: #82a7ba; border-color: #38bdf8; color: #0c1f2e; }
+    #vdi-screen.pp-warm { background: #facc15; border-color: #fef08a; color: #2b1d02; box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
+    #vdi-screen.pp-lock { background: #4ade80; border-color: #dcfce7; color: #052e16; box-shadow: 0 0 18px rgba(74, 222, 128, 0.75); }
     #vdi-top { display: flex; justify-content: space-between; font-size: 0.65rem; font-weight: 700; }
     #vdi-number { font-size: 1.9rem; font-weight: 900; line-height: 1.05; }
     #vdi-depth { font-size: 0.68rem; font-weight: 700; }
@@ -216,7 +223,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.16 · 3D Interactive World Globe with 5 new international maps, mobile pinch-to-zoom, right-side Sweep Joystick &amp; direct Pawn/Museum actions in Storage.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.17 · Auto color-pinpointing VDI screen (no pinpoint button), dedicated Shovel Dig button above movement joystick &amp; 3D World Globe.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
@@ -295,6 +302,14 @@
       <button class="turn-btn" id="turn-left-btn" type="button">⟲</button>
       <button class="turn-btn" id="turn-right-btn" type="button">⟳</button>
     </div>
+    <button id="dig-shovel-btn" type="button" aria-label="Dig Plug">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 22v-5l5-5 5 5-5 5z"/>
+        <path d="M9.5 14.5 16 8"/>
+        <path d="m17 2 5 5-.5.5a3.53 3.53 0 0 1-5 0s0 0 0 0a3.53 3.53 0 0 1 0-5L17 2"/>
+      </svg>
+      <span>DIG</span>
+    </button>
     <div id="joystick-zone"><div id="joystick-knob"></div><div class="joy-lbl">Move</div></div>
     <div id="sweep-joystick-zone"><div id="sweep-joystick-knob"></div><div class="joy-lbl">Sweep</div></div>
 
@@ -310,15 +325,13 @@
 
     <div id="detector-hud">
       <div id="vdi-screen">
-        <div id="vdi-top"><span id="vdi-model">SCOUTPRO 100</span><span id="mode-label">DISCRIM</span></div>
+        <div id="vdi-top"><span id="vdi-model">SCOUTPRO 100</span><span id="mode-label">SCANNING</span></div>
         <div id="vdi-number">--</div>
         <div id="vdi-depth">DEPTH: --</div>
         <div id="vdi-bar-bg"><div id="vdi-bar-fill"></div></div>
       </div>
       <div id="action-row">
-        <button class="small-btn" type="button" id="pinpoint-btn">Pinpoint</button>
         <button class="small-btn notch" type="button" id="notch-btn">Iron: ON</button>
-        <button class="small-btn dig" type="button" id="dig-btn">Dig Plug</button>
       </div>
     </div>
 
@@ -481,7 +494,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.16';
+    const GAME_VERSION = '2.8.17';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -4209,7 +4222,7 @@
     function applyCameraMode(){const btn=document.getElementById('cam-toggle-btn');if(cameraMode==='first'){pRig.group.visible=false;camera.fov=Math.max(30,Math.min(82,56*gameZoom));camera.updateProjectionMatrix();camera.position.set(0,1.68,-0.05);camera.rotation.set(-0.52,0,0);btn.textContent=`Cam: 1st (${formatKeyCode(keybinds.camera)})`;}else{pRig.group.visible=true;camera.fov=60;camera.updateProjectionMatrix();camera.position.set(0,1.85+0.7*gameZoom,3.6*gameZoom);camera.rotation.set(-0.46,0,0);btn.textContent=`Cam: 3rd (${formatKeyCode(keybinds.camera)})`;}}
     function adjustGameZoom(d){gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
     function toggleCameraMode(){cameraMode=cameraMode==='first'?'third':'first';applyCameraMode();saveGame();}
-    function switchRegion(region){currentRegion=region;targets=[];for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';groundMat.color.setHex(region.groundColor);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
+    function switchRegion(region){currentRegion=region;targets=[];for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(region.groundColor);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
     function talkToNearbyNpc(){if(!nearbyNpc)return;activeNpc=nearbyNpc;openTab('npc');}
 
@@ -4300,7 +4313,7 @@
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Sensitivity</h4><div class="audio-row"><span>Mouse Swing</span><input type="range" min="0.4" max="2.2" step="0.1" value="${mouseSens}" oninput="mouseSens=parseFloat(this.value);saveGame();" /></div><div class="audio-row"><span>Touch Swing</span><input type="range" min="0.4" max="2.2" step="0.1" value="${touchSens}" oninput="touchSens=parseFloat(this.value);saveGame();" /></div></div></div>`;
         return;
       }
-      if(activeTab==='controls'){title.textContent='PC CONTROLS & HOTKEYS';[['pinpoint','Hold Pinpoint'],['dig','Dig Plug'],['camera','Toggle Camera'],['menu','Open Menu'],['talk','Talk to NPC'],['turnLeft','Turn Left'],['turnRight','Turn Right']].forEach(([a,l])=>{const isL=rebindingAction===a,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${l}</h4><p>Key: <b>${formatKeyCode(keybinds[a])}</b></p></div><button class="action-btn ${isL?'purple':''}" onclick="startRebind('${a}')">${isL?'Press key…':'Rebind'}</button>`;body.appendChild(row);});return;}
+      if(activeTab==='controls'){title.textContent='PC CONTROLS & HOTKEYS';[['dig','Dig Plug'],['camera','Toggle Camera'],['menu','Open Menu'],['talk','Talk to NPC'],['turnLeft','Turn Left'],['turnRight','Turn Right']].forEach(([a,l])=>{const isL=rebindingAction===a,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${l}</h4><p>Key: <b>${formatKeyCode(keybinds[a])}</b></p></div><button class="action-btn ${isL?'purple':''}" onclick="startRebind('${a}')">${isL?'Press key…':'Rebind'}</button>`;body.appendChild(row);});return;}
       if(activeTab==='hub'){
         title.textContent=`${playerProfile.name.toUpperCase()} — MENU`;const grid=document.createElement('div');grid.className='hub-grid';
         [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'💵',label:'Pawn Shop',sub:'Sell all'},{tab:'museum',icon:'🏛️',label:'Museum',sub:'Grade & Seal'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'Furnace',sub:'Smelt'},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
@@ -4768,8 +4781,27 @@
     function travelTo(id){switchRegion(regions.find(x=>x.id===id));updateHudStats();saveGame();closeModal();}
     function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.round(it.finalValue||0);cash+=val;museumCount++;reputation+=22;playDigSound(false);addXP(28);renderActiveTab();showToast(`Offered ${it.name} to Museum: +$${val} & +22 Rep!`);}
 
-    let lastPinpointLockTime=0;
-    function digPlug(){if(currentRegion.isHome)return;if(!currentTarget){showToast('No signal!');return;}if(!(isPinpointing||performance.now()-lastPinpointLockTime<4500)){showToast(`Hold Pinpoint (${formatKeyCode(keybinds.pinpoint)}) first!`);return;}if(currentDist>0.36){showToast(`Sweep closer (${currentDist.toFixed(2)}m).`);return;}openDigMiniGame(currentTarget);}
+    let lastPinpointLockTime=0, lastPinpointTarget=null;
+    function getDiggableTarget(){
+      if(currentTarget && !currentTarget.dug && currentDist<=0.46) return currentTarget;
+      if(lastPinpointTarget && !lastPinpointTarget.dug && (performance.now()-lastPinpointLockTime<2800)){
+        const pDist=Math.hypot(player.position.x-lastPinpointTarget.x, player.position.z-lastPinpointTarget.z);
+        if(pDist<2.6) return lastPinpointTarget;
+      }
+      return null;
+    }
+    function digPlug(){
+      if(currentRegion.isHome||activeTab||excavatingTarget||washTargetRef||pendingGradeJob||lpTarget)return;
+      const target=getDiggableTarget();
+      if(target){
+        lastPinpointTarget=null;
+        lastPinpointLockTime=0;
+        openDigMiniGame(target);
+        return;
+      }
+      if(!currentTarget){showToast('No signal — sweep to find a target!');return;}
+      showToast(`Center coil until VDI turns GREEN (${currentDist.toFixed(2)}m).`);
+    }
 
     // --- INPUT & MAIN LOOP ---
     const keys={};let sweepTarget=0,isPinpointing=false,currentTarget=null,currentDist=99,joyX=0,joyY=0,walkAnimTime=0,npcTime=0,turnHoldDir=0;
@@ -4876,9 +4908,10 @@
       e.preventDefault();
       adjustGameZoom(e.deltaY>0?0.12:-0.12);
     },{passive:false});
-    const ppBtn=document.getElementById('pinpoint-btn');ppBtn.addEventListener('mousedown',()=>isPinpointing=true);ppBtn.addEventListener('mouseup',()=>isPinpointing=false);ppBtn.addEventListener('touchstart',e=>{e.preventDefault();isPinpointing=true;});ppBtn.addEventListener('touchend',()=>isPinpointing=false);
     document.getElementById('notch-btn').addEventListener('click',()=>{if(!equippedDetector.hasNotch)return;ironNotch=!ironNotch;updateHudStats();});
-    document.getElementById('dig-btn').addEventListener('click',digPlug);
+    const digShovelBtn=document.getElementById('dig-shovel-btn');
+    digShovelBtn.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();digPlug();},{passive:false});
+    digShovelBtn.addEventListener('click',e=>{e.stopPropagation();digPlug();});
 
     function updateDayNightAndWeather(dt){
       if(currentRegion.isHome){scene.background.setHex(0x222629);scene.fog.color.setHex(0x222629);rainPoints.visible=false;headlamp.intensity=0;return;}
@@ -4935,12 +4968,45 @@
       if(!currentRegion.isHome)for(const t of targets){if(t.dug||t.depth>ed)continue;if(ironNotch&&t.vdi<=15)continue;const d=Math.hypot(coilWorldPos.x-t.x,coilWorldPos.z-t.z);if(d<cr&&d<minDist){minDist=d;closest=t;}}
       currentTarget=closest;currentDist=minDist;
       const vdi=document.getElementById('vdi-number'),dep=document.getElementById('vdi-depth'),bf=document.getElementById('vdi-bar-fill');
-      document.getElementById('mode-label').textContent=isPinpointing?'PINPOINT':'DISCRIM';
+      const vdiScreen=document.getElementById('vdi-screen'),modeLbl=document.getElementById('mode-label');
+      const shovelBtn=document.getElementById('dig-shovel-btn');
+      vdiScreen.classList.remove('pp-far','pp-warm','pp-lock');
       if(closest&&!activeTab&&!excavatingTarget){
-        const st=Math.max(0,1-minDist/cr);bf.style.width=`${Math.round(st*100)}%`;dep.textContent=`DEPTH: ${closest.depth.toFixed(1)}"`;marker.visible=isPinpointing;
-        if(isPinpointing){if(minDist<0.38)lastPinpointLockTime=performance.now();marker.position.set(coilWorldPos.x,terrainY(coilWorldPos.x,coilWorldPos.z)+0.04,coilWorldPos.z);vdi.textContent=minDist<0.36?'LOCK':'PP';updateTone(true,300+st*700,0.08,'pinpoint');}
-        else{vdi.textContent=closest.vdi;updateTone(true,closest.vdi>55?860:(closest.vdi>15?480:220),0.06+st*0.08,closest.vdi>55?'high':'mid');}
-      }else{marker.visible=false;vdi.textContent='--';dep.textContent='DEPTH: --';bf.style.width='0%';updateTone(false,0,0);}
+        const st=Math.max(0,1-minDist/cr);
+        bf.style.width=`${Math.round(st*100)}%`;
+        dep.textContent=`DEPTH: ${closest.depth.toFixed(1)}"`;
+        vdi.textContent=closest.vdi;
+        if(minDist<=0.44){
+          lastPinpointTarget=closest;
+          lastPinpointLockTime=performance.now();
+          vdiScreen.classList.add('pp-lock');
+          modeLbl.textContent='PINPOINTED';
+          marker.visible=true;
+          marker.material.color.setHex(0x4ade80);
+          marker.position.set(coilWorldPos.x,terrainY(coilWorldPos.x,coilWorldPos.z)+0.04,coilWorldPos.z);
+          updateTone(true,(closest.vdi>55?960:(closest.vdi>15?620:320))+st*180,0.09+st*0.05,'pinpoint');
+        } else if(minDist<=0.64||st>=0.42){
+          vdiScreen.classList.add('pp-warm');
+          modeLbl.textContent='CLOSING';
+          marker.visible=true;
+          marker.material.color.setHex(0xfacc15);
+          marker.position.set(coilWorldPos.x,terrainY(coilWorldPos.x,coilWorldPos.z)+0.04,coilWorldPos.z);
+          updateTone(true,closest.vdi>55?840:(closest.vdi>15?490:230),0.06+st*0.07,closest.vdi>55?'high':'mid');
+        } else {
+          vdiScreen.classList.add('pp-far');
+          modeLbl.textContent='SIGNAL';
+          marker.visible=false;
+          updateTone(true,closest.vdi>55?760:(closest.vdi>15?430:200),0.04+st*0.06,closest.vdi>55?'high':'mid');
+        }
+      } else {
+        marker.visible=false;
+        vdi.textContent='--';
+        dep.textContent='DEPTH: --';
+        bf.style.width='0%';
+        modeLbl.textContent='SCANNING';
+        updateTone(false,0,0);
+      }
+      if(shovelBtn) shovelBtn.classList.toggle('ready', !!getDiggableTarget());
       renderer.render(scene,camera);
     }
     window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
