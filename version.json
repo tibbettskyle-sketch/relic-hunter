@@ -1,5 +1,5 @@
 {
-  "version": "2.8.16",
+  "version": "2.8.17",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Interactive 3D World Globe with 5 new international maps (Mexico, Italy, Japan, Norway, Peru), mobile pinch-to-zoom, lower-right Sweep Joystick, and direct Pawn/Museum buttons in Storage."
+  "notes": "Fixed digging, combined target VDI with automatic color-coded pinpointing (no pinpoint button), and added a dedicated Shovel Dig button above the movement joystick."
 }
