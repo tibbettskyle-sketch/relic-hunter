@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.18</title>
+  <title>Relic Hunter — v2.9.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -81,6 +81,18 @@
     #globe-overlay-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; z-index: 10; }
     #globe-legend { position: absolute; bottom: 8px; left: 10px; font-size: 0.65rem; color: #cbd5e1; background: rgba(9,13,20,0.72); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 10; }
     #globe-pin-tag { position: absolute; pointer-events: none; z-index: 9; background: rgba(15,23,18,0.92); border: 1px solid #d4af37; color: #fef08a; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -135%); display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+    #forge-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); background: radial-gradient(circle at 50% 48%, #2a1810, #0c0908); border-radius: 12px; border: 1.5px solid #9a3412; overflow: hidden; cursor: pointer; }
+    #forge-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #fed7aa; background: rgba(12,9,8,0.72); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
+    .forge-station-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .forge-st-btn { padding: 8px 6px; border-radius: 8px; border: 1.5px solid #3f4f3f; background: #141c16; color: #cbd5e1; font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center; }
+    .forge-st-btn.active { background: linear-gradient(135deg, #c2410c, #ea580c); border-color: #fdba74; color: #fff; box-shadow: 0 0 12px rgba(234,88,12,0.45); }
+    .craft-lvl-bar { background: #0d1410; border: 1px solid #3f4f3f; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .craft-xp-bg { width: 140px; height: 7px; background: #1e293b; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .craft-xp-fill { height: 100%; background: linear-gradient(90deg, #f97316, #fbbf24); transition: width 0.25s; }
+    .furnace-slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .furnace-slot { background: #18120e; border: 1.5px dashed #7c2d12; border-radius: 8px; padding: 8px 6px; text-align: center; font-size: 0.7rem; min-height: 58px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; cursor: pointer; }
+    .furnace-slot.filled { border-style: solid; border-color: #f97316; background: #26160d; }
+    .alloy-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); vertical-align: middle; margin-right: 4px; }
     .turn-btn { width: 46px; height: 34px; border-radius: 8px; border: 1px solid #d4af37; background: rgba(15, 23, 18, 0.82); color: #fef08a; font-size: 1rem; font-weight: 800; cursor: pointer; }
 
     #npc-prompt, #home-prompt { position: absolute; bottom: 138px; left: 50%; transform: translateX(-50%); display: none; z-index: 75; align-items: center; gap: 10px; }
@@ -224,11 +236,12 @@
 <body>
 
   <input type="file" id="import-save-input" accept=".json,application/json" style="display:none;" />
+  <input type="file" id="import-midi-input" accept=".mid,.midi,audio/midi" style="display:none;" />
 
   <!-- Start Screen -->
   <div id="start-screen">
-    <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.18 · White-screen WebGL fix, Cross-Device Login &amp; Cloud Sync (Mobile ⇄ PC), and realistic Classical Violin grading music.</p>
+    <h1>RELIC HUNTER v2.9 + TALO</h1>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.0 · 3D Forge Room (Smelting Furnace, Anvil &amp; Gemstone Workbench), Crafting Levels, Alloy &amp; Gem Economy, and String Quartet / Custom MIDI Grading Audio.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -517,7 +530,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.18';
+    const GAME_VERSION = '2.9.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -616,6 +629,14 @@
     let ownedWearables = [], equippedWearables = { hat:null, eyewear:null, neck:null, gloves:null, boots:null }, shopWearables = [];
     let homeStash = [], displayList = [], dailyQuests = [], mailbox = [], lastWeeklyPrizeWeek = '';
     let bullion = { gold:0, silver:0, copper:0 }, marketPrices = { gold:95, silver:28, copper:8 }, marketTrends = { gold:0, silver:0, copper:0 };
+    let craftingLevel = 1, craftingXP = 0;
+    let forgeChest = { alloys: [], gems: [] };
+    let furnaceSlots = [];
+    let forgeStation = 'furnace';
+    let wbSelectedItemUid = null, wbSelectedGemId = null;
+    const CUSTOM_MIDI_KEY = 'rh_custom_midi_v29';
+    let customMidiTrack = null;
+    try { const _cm = localStorage.getItem(CUSTOM_MIDI_KEY); if (_cm) customMidiTrack = JSON.parse(_cm); } catch(e) {}
     const skills = { perception:0, finesse:0, luck:0, research:0, metallurgy:0, endurance:0 };
     const skillDefs = [
       { id:'perception', name:'Perception', desc:'Reduces VDI jitter.' },
@@ -1263,7 +1284,7 @@
     function getQuestProgress(t){return t==='dig'?totalDigs:t==='clean'?cleanDigs:t==='trash'?trashRecycled:t==='smelt'?smeltedCount:cachesOpened;}
     function refreshDailyQuests(force=false){const today=getTodayStr();if(!force&&lastQuestDate===today&&dailyQuests.length)return;lastQuestDate=today;dailyQuests=[...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0,3).map((q,i)=>{const goal=q.min+Math.floor(Math.random()*(q.max-q.min+1));return{id:`dq_${today}_${i}`,type:q.type,title:q.title,desc:q.desc.replace('{g}',goal),goal,startVal:getQuestProgress(q.type),rewardCash:q.cash+goal*10,rewardXP:q.xp+goal*10,rewardRep:q.rep,claimed:false};});}
     loadKeybinds();
-    setInterval(()=>{[['gold',70,145,7],['silver',18,46,3],['copper',5,16,2]].forEach(([m,min,max,step])=>{const d=Math.round((Math.random()-0.5)*2*step),nx=Math.max(min,Math.min(max,marketPrices[m]+d));marketTrends[m]=nx-marketPrices[m];marketPrices[m]=nx;});if(activeTab==='furnace')renderActiveTab();},5500);
+    setInterval(()=>{[['gold',70,145,7],['silver',18,46,3],['copper',5,16,2]].forEach(([m,min,max,step])=>{const d=Math.round((Math.random()-0.5)*2*step),nx=Math.max(min,Math.min(max,marketPrices[m]+d));marketTrends[m]=nx-marketPrices[m];marketPrices[m]=nx;});},5500);
 
     // --- TALO LEADERBOARD & PLAYER IDENTIFY ---
     function rollRandomName(){const val=`${RAND_ADJ[Math.floor(Math.random()*RAND_ADJ.length)]}${RAND_NOUN[Math.floor(Math.random()*RAND_NOUN.length)]}${10+Math.floor(Math.random()*89)}`.slice(0,16);document.getElementById('char-name-input').value=val;playerProfile.name=val;document.getElementById('name-lock-status').innerHTML=`<span class="status-warn">Generated "${val}" — tap Check or Lock Name.</span>`;}
@@ -1675,7 +1696,7 @@
 
     // --- SAVE / LOAD ---
     function getExistingSaveRaw(){return localStorage.getItem(SAVE_KEY)||localStorage.getItem('relic_hunter_v28_save');}
-    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,mailbox,lastWeeklyPrizeWeek};}
+    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,mailbox,lastWeeklyPrizeWeek};}
     function applySaveObject(d){
       if(!d||typeof d!=='object')return false;
       if(d.playerProfile)Object.assign(playerProfile,d.playerProfile);
@@ -1707,6 +1728,12 @@
       if(Array.isArray(d.homeStash))homeStash=d.homeStash;
       if(Array.isArray(d.displayList))displayList=d.displayList;
       if(d.bullion)Object.assign(bullion,d.bullion);
+      if(typeof d.craftingLevel==='number')craftingLevel=Math.max(1,d.craftingLevel);
+      if(typeof d.craftingXP==='number')craftingXP=Math.max(0,d.craftingXP);
+      if(d.forgeChest&&typeof d.forgeChest==='object'){
+        forgeChest.alloys=Array.isArray(d.forgeChest.alloys)?d.forgeChest.alloys:[];
+        forgeChest.gems=Array.isArray(d.forgeChest.gems)?d.forgeChest.gems:[];
+      }
       if(Array.isArray(d.mailbox))mailbox=d.mailbox;
       if(typeof d.lastWeeklyPrizeWeek==='string')lastWeeklyPrizeWeek=d.lastWeeklyPrizeWeek;
       const ensureItemMeta = it => {
@@ -2656,10 +2683,25 @@
     function playDigSound(scratched){if(!audioCtx||soundMuted)return;const now=audioCtx.currentTime;(scratched?[880,620]:[523.25,659.25,783.99]).forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=scratched?'sawtooth':'triangle';o.frequency.setValueAtTime(f,now+i*0.06);g.gain.setValueAtTime(0.12*masterVolume*sfxVolume,now+i*0.06);g.gain.exponentialRampToValueAtTime(0.001,now+i*0.06+0.25);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*0.06);o.stop(now+i*0.06+0.27);});}
 
     // --- UNIFIED 2D & TRUE-3D ITEM ART ENGINE (100% MATCHED TO DESCRIPTIONS) ---
+    const ALLOY_PALETTES = {
+      gold:              { base:'#d4af37', hi:'#fef9c3', sh:'#714f0c', hex:0xd4af37 },
+      silver:            { base:'#cbd5e1', hi:'#ffffff', sh:'#475569', hex:0xcbd5e1 },
+      copper:            { base:'#b86b3a', hi:'#f3b285', sh:'#54270e', hex:0xb86b3a },
+      electrum:          { base:'#e3d18a', hi:'#fefce8', sh:'#7c6b2a', hex:0xe3d18a },
+      rose_gold:         { base:'#d8967c', hi:'#fde2d8', sh:'#7a3d2b', hex:0xd8967c },
+      tumbaga:           { base:'#cc844c', hi:'#fbd3b0', sh:'#6b3814', hex:0xcc844c },
+      sterling:          { base:'#d6dde6', hi:'#ffffff', sh:'#526070', hex:0xd6dde6 },
+      billon:            { base:'#a89f96', hi:'#e7e2dc', sh:'#4a433d', hex:0xa89f96 },
+      shibuichi:         { base:'#8e9a98', hi:'#d5e0de', sh:'#394240', hex:0x8e9a98 },
+      corinthian_bronze: { base:'#c49a52', hi:'#fae7be', sh:'#5c4218', hex:0xc49a52 },
+      orichalcum:        { base:'#d99b38', hi:'#fef0b8', sh:'#6e430c', hex:0xd99b38 },
+      cast_bronze:       { base:'#a87038', hi:'#e6ba8a', sh:'#4f2e0f', hex:0xa87038 },
+      forged_brass:      { base:'#c9a842', hi:'#f7e6a1', sh:'#664f12', hex:0xc9a842 },
+      tempered_steel:    { base:'#7b8794', hi:'#dbe4ee', sh:'#29323d', hex:0x7b8794 }
+    };
     function getMetalPalette(metal){
-      if(metal==='gold') return { base:'#d4af37', hi:'#fef9c3', sh:'#714f0c', hex:0xd4af37 };
-      if(metal==='silver') return { base:'#cbd5e1', hi:'#ffffff', sh:'#475569', hex:0xcbd5e1 };
-      if(metal==='copper') return { base:'#b86b3a', hi:'#f3b285', sh:'#54270e', hex:0xb86b3a };
+      if(metal && typeof metal === 'object' && metal.base) return metal;
+      if(metal && ALLOY_PALETTES[metal]) return ALLOY_PALETTES[metal];
       return { base:'#64748b', hi:'#cbd5e1', sh:'#1e293b', hex:0x64748b };
     }
     function drawLaurelWreath(ctx, r, col){
@@ -4078,84 +4120,84 @@
       return conv;
     }
 
-    // Classical Solo Violin Passages (MIDI note numbers, duration in beats, optional cello bass note)
-    const CLASSICAL_VIOLIN_PIECES = [
+    // 4-Part Classical String Quartet Voices (Violin 1, Violin 2, Viola, Cello) + Custom .mid Parser
+    const STRING_QUARTET_PIECES = [
       {
-        name: 'Partita in D Minor (Baroque)',
-        bpm: 96,
-        notes: [
-          [69,1,50],[74,0.5],[77,0.5],[76,0.5],[74,0.5],[73,1,45],
-          [74,0.5],[76,0.5],[77,1,50],[79,0.5],[77,0.5],[76,1,45],
-          [74,0.5],[72,0.5],[70,1,46],[69,0.5],[67,0.5],[69,1.5,45],[65,0.5],
-          [69,0.5],[74,0.5],[76,0.5],[77,0.5],[76,1,45],[74,2,50]
+        name: 'Melodies of Memory — String Quartet in D Major',
+        bpm: 84,
+        // Each step: [durationBeats, [ {m:midi, v:'v1'|'v2'|'va'|'vc'}, ... ]]
+        steps: [
+          [1.0, [{m:66,v:'v1'},{m:62,v:'v2'},{m:57,v:'va'},{m:50,v:'vc'}]],
+          [0.5, [{m:69,v:'v1'}]],
+          [0.5, [{m:74,v:'v1'},{m:66,v:'v2'}]],
+          [1.5, [{m:73,v:'v1'},{m:64,v:'v2'},{m:57,v:'va'},{m:45,v:'vc'}]],
+          [0.5, [{m:69,v:'v1'}]],
+          [1.0, [{m:71,v:'v1'},{m:66,v:'v2'},{m:59,v:'va'},{m:47,v:'vc'}]],
+          [0.5, [{m:69,v:'v1'}]],
+          [0.5, [{m:66,v:'v1'},{m:62,v:'v2'}]],
+          [2.0, [{m:64,v:'v1'},{m:61,v:'v2'},{m:57,v:'va'},{m:45,v:'vc'}]],
+
+          [1.0, [{m:67,v:'v1'},{m:62,v:'v2'},{m:59,v:'va'},{m:43,v:'vc'}]],
+          [0.5, [{m:69,v:'v1'}]],
+          [0.5, [{m:71,v:'v1'},{m:67,v:'v2'}]],
+          [1.0, [{m:74,v:'v1'},{m:66,v:'v2'},{m:57,v:'va'},{m:50,v:'vc'}]],
+          [1.0, [{m:73,v:'v1'},{m:64,v:'v2'},{m:57,v:'va'},{m:45,v:'vc'}]],
+          [1.0, [{m:69,v:'v1'},{m:64,v:'v2'},{m:55,v:'va'},{m:43,v:'vc'}]],
+          [0.5, [{m:71,v:'v1'}]],
+          [0.5, [{m:73,v:'v1'}]],
+          [2.0, [{m:74,v:'v1'},{m:66,v:'v2'},{m:62,v:'va'},{m:50,v:'vc'}]],
+
+          [1.0, [{m:78,v:'v1'},{m:69,v:'v2'},{m:62,v:'va'},{m:50,v:'vc'}]],
+          [0.5, [{m:76,v:'v1'}]],
+          [0.5, [{m:74,v:'v1'},{m:66,v:'v2'}]],
+          [1.0, [{m:73,v:'v1'},{m:69,v:'v2'},{m:61,v:'va'},{m:45,v:'vc'}]],
+          [1.0, [{m:71,v:'v1'},{m:66,v:'v2'},{m:59,v:'va'},{m:47,v:'vc'}]],
+          [1.0, [{m:69,v:'v1'},{m:62,v:'v2'},{m:59,v:'va'},{m:43,v:'vc'}]],
+          [0.5, [{m:67,v:'v1'}]],
+          [0.5, [{m:64,v:'v1'},{m:61,v:'v2'}]],
+          [2.0, [{m:62,v:'v1'},{m:57,v:'v2'},{m:54,v:'va'},{m:50,v:'vc'}]]
         ]
       },
       {
-        name: 'Allegro in A Minor (Vivaldi Style)',
-        bpm: 118,
-        notes: [
-          [69,0.5,45],[72,0.5],[76,0.5],[72,0.5],[76,0.5],[81,0.5],[79,0.5],[76,0.5],
-          [77,0.5,50],[74,0.5],[76,0.5],[72,0.5],[74,0.5],[71,0.5],[72,1,45],
-          [76,0.5,52],[79,0.5],[81,0.5],[79,0.5],[77,0.5],[76,0.5],[74,0.5],[72,0.5],
-          [71,0.5,52],[74,0.5],[76,0.5],[71,0.5],[69,2,45]
-        ]
-      },
-      {
-        name: 'Nocturne in G Minor (Romantic)',
-        bpm: 78,
-        notes: [
-          [74,1.5,43],[79,0.5],[78,1,50],[79,0.5],[81,0.5],[82,1.5,46],[79,0.5],
-          [77,1,48],[75,0.5],[74,0.5],[75,1,48],[74,0.5],[72,0.5],[74,1.5,50],[70,0.5],
-          [69,1,50],[74,0.5],[78,0.5],[79,2,43]
-        ]
-      },
-      {
-        name: 'Elegy in E Minor (Chamber)',
-        bpm: 88,
-        notes: [
-          [71,1,52],[76,0.5],[79,0.5],[78,1,47],[76,0.5],[74,0.5],[76,1,52],[71,1],
-          [72,1,48],[76,0.5],[79,0.5],[81,1,45],[79,0.5],[78,0.5],[76,1,52],[74,0.5],[71,0.5],
-          [72,1,48],[71,0.5],[69,0.5],[71,1,47],[74,0.5],[78,0.5],[76,2,52]
+        name: 'Partita in D Minor — String Quartet',
+        bpm: 94,
+        steps: [
+          [1.0, [{m:69,v:'v1'},{m:65,v:'v2'},{m:57,v:'va'},{m:50,v:'vc'}]],
+          [0.5, [{m:74,v:'v1'}]],[0.5, [{m:77,v:'v1'},{m:69,v:'v2'}]],
+          [0.5, [{m:76,v:'v1'}]],[0.5, [{m:74,v:'v1'}]],
+          [1.0, [{m:73,v:'v1'},{m:64,v:'v2'},{m:57,v:'va'},{m:45,v:'vc'}]],
+          [0.5, [{m:74,v:'v1'}]],[0.5, [{m:76,v:'v1'}]],
+          [1.0, [{m:77,v:'v1'},{m:69,v:'v2'},{m:62,v:'va'},{m:50,v:'vc'}]],
+          [0.5, [{m:79,v:'v1'}]],[0.5, [{m:77,v:'v1'}]],
+          [1.0, [{m:76,v:'v1'},{m:67,v:'v2'},{m:61,v:'va'},{m:45,v:'vc'}]],
+          [1.0, [{m:74,v:'v1'},{m:65,v:'v2'},{m:57,v:'va'},{m:50,v:'vc'}]]
         ]
       }
     ];
 
     function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 
-    function playPizzicatoCello(midi, vol){
-      if(!audioCtx || soundMuted) return;
-      const now = audioCtx.currentTime;
-      const f = midiToFreq(midi);
-      const osc = audioCtx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(f, now);
-      const lp = audioCtx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(520, now);
-      lp.frequency.exponentialRampToValueAtTime(160, now + 0.42);
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol * 0.12, now + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-      osc.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.58);
-      violinActiveNodes.push({ osc, gain: g });
-    }
-
-    function playClassicalViolinNote(midi, durSec, prevMidi, vol){
+    function playQuartetStringVoice(midi, durSec, voice, prevMidi, vol){
       if(!audioCtx || soundMuted) return;
       const now = audioCtx.currentTime;
       const freq = midiToFreq(midi);
       const prevFreq = prevMidi ? midiToFreq(prevMidi) : freq;
-      const noteLen = Math.max(0.18, durSec * 1.10);
-      const attack = Math.min(0.11, noteLen * 0.24);
-      const release = Math.min(0.18, noteLen * 0.28);
+      const noteLen = Math.max(0.18, durSec * 1.12);
+      const attack = Math.min(0.12, noteLen * 0.25);
+      const release = Math.min(0.20, noteLen * 0.30);
 
-      // 1. Bowed string core (sawtooth + subtle unison overtone)
+      // Instrument-specific acoustic body formants & mix balance
+      const cfg = voice === 'vc'
+        ? { a0:130, b1:240, br:1200, lp:1850, gain:0.13, vib:5.0, vibDepth:8.0 }
+        : (voice === 'va'
+          ? { a0:210, b1:380, br:1850, lp:2900, gain:0.095, vib:5.3, vibDepth:10.0 }
+          : (voice === 'v2'
+            ? { a0:275, b1:475, br:2350, lp:3600, gain:0.095, vib:5.5, vibDepth:11.0 }
+            : { a0:285, b1:495, br:2500, lp:4300, gain:0.155, vib:5.7, vibDepth:13.5 }));
+
       const osc1 = audioCtx.createOscillator();
       osc1.type = 'sawtooth';
-      // Expressive subtle legato portamento from previous pitch
-      osc1.frequency.setValueAtTime(prevFreq + (freq - prevFreq) * 0.72, now);
+      osc1.frequency.setValueAtTime(prevFreq + (freq - prevFreq) * 0.74, now);
       osc1.frequency.exponentialRampToValueAtTime(freq, now + Math.min(0.045, attack));
 
       const osc2 = audioCtx.createOscillator();
@@ -4164,98 +4206,226 @@
       osc2.detune.setValueAtTime(-2.5, now);
 
       const mix = audioCtx.createGain();
-      const g1 = audioCtx.createGain(); g1.gain.value = 0.72;
-      const g2 = audioCtx.createGain(); g2.gain.value = 0.28;
+      const g1 = audioCtx.createGain(); g1.gain.value = 0.70;
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.30;
       osc1.connect(g1); g1.connect(mix);
       osc2.connect(g2); g2.connect(mix);
 
-      // 2. Subtle bow-hair rosin attack breath
-      if(noiseBuffer){
+      // Subtle bow-hair rosin attack
+      if(noiseBuffer && (voice === 'v1' || voice === 'vc')){
         const bowSrc = audioCtx.createBufferSource(); bowSrc.buffer = noiseBuffer;
-        const bowBp = audioCtx.createBiquadFilter(); bowBp.type = 'bandpass'; bowBp.frequency.value = 3400; bowBp.Q.value = 2.6;
+        const bowBp = audioCtx.createBiquadFilter(); bowBp.type = 'bandpass'; bowBp.frequency.value = voice==='vc'?1800:3400; bowBp.Q.value = 2.5;
         const bowG = audioCtx.createGain();
         bowG.gain.setValueAtTime(0.0001, now);
-        bowG.gain.linearRampToValueAtTime(0.045, now + 0.02);
+        bowG.gain.linearRampToValueAtTime(0.036, now + 0.02);
         bowG.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.09, attack * 1.3));
         bowSrc.connect(bowBp); bowBp.connect(bowG); bowG.connect(mix);
         bowSrc.start(now); bowSrc.stop(now + 0.11);
       }
 
-      // 3. Delayed Natural Classical Vibrato (~5.6 Hz, blooms smoothly after bow settles)
+      // Natural delayed classical vibrato
       const vibOsc = audioCtx.createOscillator();
       vibOsc.type = 'sine';
-      vibOsc.frequency.setValueAtTime(5.4 + Math.random() * 0.5, now);
+      vibOsc.frequency.setValueAtTime(cfg.vib + Math.random() * 0.35, now);
       const vibGain = audioCtx.createGain();
       vibGain.gain.setValueAtTime(0.0001, now);
       if(noteLen > 0.28){
         vibGain.gain.linearRampToValueAtTime(0.0001, now + 0.10);
-        vibGain.gain.linearRampToValueAtTime(13.5, now + Math.min(0.32, noteLen * 0.65));
+        vibGain.gain.linearRampToValueAtTime(cfg.vibDepth, now + Math.min(0.32, noteLen * 0.65));
       }
       vibOsc.connect(vibGain);
       vibGain.connect(osc1.detune);
       vibGain.connect(osc2.detune);
 
-      // 4. Acoustic Violin Wood Body Formant Filter Chain (A0 air + B1 wood + Bridge hill + warmth rolloff)
-      const fA0 = audioCtx.createBiquadFilter(); fA0.type = 'peaking'; fA0.frequency.value = 285; fA0.Q.value = 3.2; fA0.gain.value = 5.5;
-      const fB1 = audioCtx.createBiquadFilter(); fB1.type = 'peaking'; fB1.frequency.value = 490; fB1.Q.value = 2.4; fB1.gain.value = 6.5;
-      const fBridge = audioCtx.createBiquadFilter(); fBridge.type = 'peaking'; fBridge.frequency.value = 2450; fBridge.Q.value = 1.9; fBridge.gain.value = 4.2;
+      const fA0 = audioCtx.createBiquadFilter(); fA0.type = 'peaking'; fA0.frequency.value = cfg.a0; fA0.Q.value = 3.0; fA0.gain.value = 5.0;
+      const fB1 = audioCtx.createBiquadFilter(); fB1.type = 'peaking'; fB1.frequency.value = cfg.b1; fB1.Q.value = 2.3; fB1.gain.value = 6.0;
+      const fBr = audioCtx.createBiquadFilter(); fBr.type = 'peaking'; fBr.frequency.value = cfg.br; fBr.Q.value = 1.9; fBr.gain.value = 3.8;
       const fWarm = audioCtx.createBiquadFilter(); fWarm.type = 'lowpass';
-      fWarm.frequency.setValueAtTime(2800, now);
-      fWarm.frequency.linearRampToValueAtTime(4300, now + attack + 0.06);
-      fWarm.frequency.linearRampToValueAtTime(3200, now + noteLen);
-      fWarm.Q.value = 0.7;
+      fWarm.frequency.setValueAtTime(cfg.lp * 0.72, now);
+      fWarm.frequency.linearRampToValueAtTime(cfg.lp, now + attack + 0.06);
+      fWarm.frequency.linearRampToValueAtTime(cfg.lp * 0.78, now + noteLen);
 
-      // 5. Expressive Bow Envelope
       const env = audioCtx.createGain();
-      const peak = vol * 0.16;
+      const peak = vol * cfg.gain;
       env.gain.setValueAtTime(0.0001, now);
       env.gain.linearRampToValueAtTime(peak, now + attack);
       env.gain.linearRampToValueAtTime(peak * 0.88, now + Math.max(attack + 0.02, noteLen - release));
       env.gain.exponentialRampToValueAtTime(0.0001, now + noteLen);
 
-      mix.connect(fA0); fA0.connect(fB1); fB1.connect(fBridge); fBridge.connect(fWarm); fWarm.connect(env);
-
-      // Dry + Concert Hall Chamber Reverb Send
-      const dryG = audioCtx.createGain(); dryG.gain.value = 0.72;
+      mix.connect(fA0); fA0.connect(fB1); fB1.connect(fBr); fBr.connect(fWarm); fWarm.connect(env);
+      const dryG = audioCtx.createGain(); dryG.gain.value = 0.70;
       env.connect(dryG); dryG.connect(audioCtx.destination);
       const rev = getViolinReverb();
       if(rev){
-        const wetG = audioCtx.createGain(); wetG.gain.value = 0.36;
+        const wetG = audioCtx.createGain(); wetG.gain.value = 0.38;
         env.connect(wetG); wetG.connect(rev); rev.connect(audioCtx.destination);
       }
 
       osc1.start(now); osc2.start(now); vibOsc.start(now);
-      osc1.stop(now + noteLen + 0.04);
-      osc2.stop(now + noteLen + 0.04);
-      vibOsc.stop(now + noteLen + 0.04);
+      osc1.stop(now + noteLen + 0.05);
+      osc2.stop(now + noteLen + 0.05);
+      vibOsc.stop(now + noteLen + 0.05);
       violinActiveNodes.push({ osc: osc1, gain: env }, { osc: osc2 }, { osc: vibOsc });
     }
+
+    // Standard MIDI File (.mid) Binary Parser -> Plays through the String Quartet Synth!
+    function parseStandardMidi(arrayBuffer, fileName){
+      const d = new DataView(arrayBuffer);
+      if(d.byteLength < 14) throw new Error('File too small');
+      const hdr = String.fromCharCode(d.getUint8(0),d.getUint8(1),d.getUint8(2),d.getUint8(3));
+      if(hdr !== 'MThd') throw new Error('Not a valid .mid MIDI file');
+      const numTracks = d.getUint16(10);
+      const division = d.getUint16(12);
+      const tpq = (division & 0x8000) ? 480 : division;
+      let offset = 8 + d.getUint32(4);
+      let tempoUs = 500000;
+      const notes = [];
+
+      const readVLQ = () => {
+        let val = 0, b = 0;
+        do { b = d.getUint8(offset++); val = (val << 7) | (b & 0x7f); } while (b & 0x80);
+        return val;
+      };
+
+      for(let t = 0; t < numTracks && offset + 8 <= d.byteLength; t++){
+        const id = String.fromCharCode(d.getUint8(offset),d.getUint8(offset+1),d.getUint8(offset+2),d.getUint8(offset+3));
+        const len = d.getUint32(offset + 4);
+        offset += 8;
+        const end = Math.min(d.byteLength, offset + len);
+        if(id !== 'MTrk'){ offset = end; continue; }
+        let tick = 0, runStatus = 0;
+        const active = new Map();
+        while(offset < end){
+          tick += readVLQ();
+          if(offset >= end) break;
+          let st = d.getUint8(offset);
+          if(st < 0x80){ st = runStatus; } else { offset++; if(st < 0xF0) runStatus = st; }
+          const type = st & 0xF0;
+          if(type === 0x90 || type === 0x80){
+            const note = d.getUint8(offset++), vel = d.getUint8(offset++);
+            if(type === 0x90 && vel > 0){
+              active.set(note, { startTick: tick, vel });
+            } else {
+              const on = active.get(note);
+              if(on){
+                const durTicks = Math.max(1, tick - on.startTick);
+                notes.push({ startTick: on.startTick, durTicks, midi: note });
+                active.delete(note);
+              }
+            }
+          } else if(type === 0xA0 || type === 0xB0 || type === 0xE0){
+            offset += 2;
+          } else if(type === 0xC0 || type === 0xD0){
+            offset += 1;
+          } else if(st === 0xFF){
+            const metaType = d.getUint8(offset++);
+            const mLen = readVLQ();
+            if(metaType === 0x51 && mLen === 3){
+              tempoUs = (d.getUint8(offset) << 16) | (d.getUint8(offset+1) << 8) | d.getUint8(offset+2);
+            }
+            offset += mLen;
+          } else if(st === 0xF0 || st === 0xF7){
+            const sLen = readVLQ(); offset += sLen;
+          } else {
+            break;
+          }
+        }
+        offset = end;
+      }
+      if(!notes.length) throw new Error('No playable notes found in MIDI');
+      notes.sort((a,b) => a.startTick - b.startTick);
+      const secPerTick = (tempoUs / 1000000) / tpq;
+      const firstTick = notes[0].startTick;
+      const evs = notes.slice(0, 420).map(n => ({
+        t: Math.round((n.startTick - firstTick) * secPerTick * 1000) / 1000,
+        d: Math.max(0.16, Math.min(2.4, Math.round(n.durTicks * secPerTick * 1000) / 1000)),
+        m: n.midi,
+        v: n.midi < 55 ? 'vc' : (n.midi < 63 ? 'va' : (n.midi < 70 ? 'v2' : 'v1'))
+      }));
+      return { name: fileName.replace(/\.mid(i)?$/i, ''), events: evs };
+    }
+    function triggerImportMidiFile(){
+      const inp = document.getElementById('import-midi-input');
+      if(inp){ inp.value=''; inp.click(); }
+    }
+    function clearCustomMidi(){
+      customMidiTrack = null;
+      localStorage.removeItem(CUSTOM_MIDI_KEY);
+      showToast('Switched back to built-in Classical String Quartet.');
+      if(activeTab==='settings') renderActiveTab();
+    }
+    document.getElementById('import-midi-input').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try{
+          customMidiTrack = parseStandardMidi(ev.target.result, file.name);
+          localStorage.setItem(CUSTOM_MIDI_KEY, JSON.stringify(customMidiTrack));
+          showToast(`🎻 Loaded MIDI "${customMidiTrack.name}" (${customMidiTrack.events.length} notes)!`);
+          if(activeTab==='settings') renderActiveTab();
+          startGradingJingle(true);
+        }catch(err){
+          showToast(`MIDI Error: ${err.message}`);
+        }
+      };
+      r.readAsArrayBuffer(file);
+    });
 
     function startGradingJingle(isTest=false){
       stopGradingJingle();
       initAudio();
       if(soundMuted) return;
-      const piece = CLASSICAL_VIOLIN_PIECES[Math.floor(Math.random() * CLASSICAL_VIOLIN_PIECES.length)];
-      const beatMs = (60 / piece.bpm) * 1000;
       const subEl = document.getElementById('grade-anim-sub');
+
+      // If user loaded a custom .mid file, play it through the String Quartet synthesizer!
+      if(customMidiTrack && customMidiTrack.events && customMidiTrack.events.length){
+        const evs = customMidiTrack.events;
+        if(!isTest && subEl) subEl.textContent = `🎻 MIDI: ${customMidiTrack.name}`;
+        if(isTest) showToast(`🎻 Playing MIDI: ${customMidiTrack.name}`);
+        let idx = 0;
+        const scheduleMidi = () => {
+          if(!isTest && (!pendingGradeJob || pendingGradeJob.ready)){ stopGradingJingle(); return; }
+          if(idx >= evs.length) idx = 0;
+          const curT = evs[idx].t;
+          const vol = masterVolume * sfxVolume;
+          let countAtStep = 0;
+          while(idx < evs.length && Math.abs(evs[idx].t - curT) < 0.025){
+            if(countAtStep < 4){
+              playQuartetStringVoice(evs[idx].m, evs[idx].d, evs[idx].v, null, vol);
+              countAtStep++;
+            }
+            idx++;
+          }
+          const nextDelayMs = idx < evs.length ? Math.max(60, Math.round((evs[idx].t - curT) * 1000)) : 700;
+          jingleTimerId = setTimeout(scheduleMidi, nextDelayMs);
+        };
+        scheduleMidi();
+        if(isTest) violinTestStopTimer = setTimeout(() => stopGradingJingle(), 5500);
+        return;
+      }
+
+      const piece = STRING_QUARTET_PIECES[Math.floor(Math.random() * STRING_QUARTET_PIECES.length)];
+      const beatMs = (60 / piece.bpm) * 1000;
       if(!isTest && subEl) subEl.textContent = `🎻 ${piece.name}`;
       if(isTest) showToast(`🎻 ${piece.name}`);
-      let idx = 0, prevMidi = null;
+      let idx = 0, prevV1 = null;
 
       const scheduleNext = () => {
         if(!isTest && (!pendingGradeJob || pendingGradeJob.ready)){ stopGradingJingle(); return; }
-        const [midi, beats, bassMidi] = piece.notes[idx % piece.notes.length];
-        const durMs = Math.max(120, Math.round(beats * beatMs));
+        const [beats, chord] = piece.steps[idx % piece.steps.length];
+        const durMs = Math.max(140, Math.round(beats * beatMs));
         const vol = masterVolume * sfxVolume;
-        playClassicalViolinNote(midi, durMs / 1000, prevMidi, vol);
-        if(bassMidi) playPizzicatoCello(bassMidi, vol);
-        prevMidi = midi;
+        chord.forEach(n => {
+          playQuartetStringVoice(n.m, durMs / 1000, n.v, n.v === 'v1' ? prevV1 : null, vol);
+          if(n.v === 'v1') prevV1 = n.m;
+        });
         idx++;
         jingleTimerId = setTimeout(scheduleNext, durMs);
       };
       scheduleNext();
       if(isTest){
-        violinTestStopTimer = setTimeout(() => stopGradingJingle(), 4800);
+        violinTestStopTimer = setTimeout(() => stopGradingJingle(), 5500);
       }
     }
     function stopGradingJingle(){
@@ -4529,8 +4699,8 @@
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;},3400);}
     function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/(level*100))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
     function getAllItemsFlat(){const l=[];containers.forEach(c=>{if(c.owned)c.items.forEach((it,idx)=>l.push({item:it,containerId:c.id,index:idx}));});return l;}
-    function openTab(tab){if(tab!=='map')stopGlobeMap();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
-    function closeModal(){stopGlobeMap();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
+    function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
+    function closeModal(){stopGlobeMap();disposeForge3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
     function renderWearableCard(w,btn){const r=rarityMeta(w.rarity),sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div><div class="${r.cls}" style="font-size:0.84rem;">${w.name}</div></div></div><div class="wear-stats">${sh}</div>${btn}</div>`;}
     function sortStorageContainers(mode){storageSortMode=mode;containers.forEach(c=>{if(!c.owned)return;c.items.sort((a,b)=>{if(mode==='value')return(b.finalValue||0)-(a.finalValue||0);if(mode==='name')return(a.name||'').localeCompare(b.name||'');return(RARITY_RANK[b.rarity]||0)-(RARITY_RANK[a.rarity]||0)||(b.finalValue||0)-(a.finalValue||0);});});saveGame();renderActiveTab();showToast(`Sorted by ${mode}!`);}
     function sendToHomeFromStorage(cId,idx){if(homeStash.length>=HOME_STASH_CAP){showToast('Home stash full!');return;}const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);homeStash.push(it);saveGame();renderActiveTab();showToast(`Sent ${it.name} to Home Cabin!`);}
@@ -4615,11 +4785,11 @@
         return;
       }
       if(activeTab==='missions'){title.textContent='DAILY QUESTS';refreshDailyQuests();dailyQuests.forEach(q=>{const p=Math.max(0,getQuestProgress(q.type)-q.startVal),rdy=p>=q.goal&&!q.claimed,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${q.title} (${Math.min(q.goal,p)}/${q.goal})</h4><p>${q.desc} — $${q.rewardCash} + ${q.rewardXP} XP</p></div><button class="action-btn green" ${!rdy?'disabled':''} onclick="claimDailyQuest('${q.id}')">${q.claimed?'Claimed':'Claim'}</button>`;body.appendChild(row);});return;}
-      if(activeTab==='furnace'){title.textContent='SMELTING FURNACE';const bar=document.createElement('div');bar.className='market-bar';bar.innerHTML=`<span>Gold: $${marketPrices.gold}/oz</span><span>Silver: $${marketPrices.silver}/oz</span><span>Copper: $${marketPrices.copper}/oz</span>`;body.appendChild(bar);['gold','silver','copper'].forEach(m=>{const row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${m.toUpperCase()} (${bullion[m]} oz)</h4></div><button class="action-btn green" ${bullion[m]===0?'disabled':''} onclick="sellBullion('${m}')">Sell</button>`;body.appendChild(row);});getAllItemsFlat().filter(x=>x.item.metal&&!x.item.isCache&&!x.item.isLocked).forEach(e=>{const row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${e.item.name}</h4></div><button class="action-btn" onclick="smeltItem('${e.containerId}',${e.index})">Smelt</button>`;body.appendChild(row);});return;}
+      if(activeTab==='furnace'){title.textContent=`3D FORGE ROOM — CRAFTING LV.${craftingLevel}`;renderForgeRoomTab(body);return;}
       if(activeTab==='character'){title.textContent='EQUIPMENT SLOTS';const g=document.createElement('div');g.className='equip-grid';[['hat','Hat'],['eyewear','Eyewear'],['neck','Neck'],['gloves','Gloves'],['boots','Boots']].forEach(([k,l])=>{const w=ownedWearables.find(x=>x.uid===equippedWearables[k]);const el=document.createElement('div');el.className='equip-slot'+(w?' filled':'');el.innerHTML=`<div><div class="slot-lbl">${l}</div><div class="slot-val">${w?`${w.icon} ${w.name}`:'Empty'}</div></div><button class="tiny-btn" onclick="openTab('wearables')">${w?'Swap':'Equip'}</button>`;g.appendChild(el);});body.appendChild(g);return;}
       if(activeTab==='settings'){
         title.textContent='SETTINGS — ACCOUNT, TALO, AUDIO & SENSITIVITY';
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="startGradingJingle(true)">🎻 Test Violin</button><button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div></div>`;
+        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="startGradingJingle(true)">🎻 Test Quartet</button><button class="action-btn blue" type="button" onclick="triggerImportMidiFile()">🎼 Load .MID</button>${customMidiTrack?`<button class="action-btn" type="button" onclick="clearCustomMidi()">Reset MIDI</button>`:""}<button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Cross-Device Cloud Save (Mobile ⇄ PC)</h4><p>Account: <b>${playerProfile.name}</b> (${accountEmail || 'No email'}) · Status: <b>${cloudSyncStatus}</b></p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" type="button" onclick="pushSaveToTaloCloud(true)">☁️ Cloud Sync</button><button class="action-btn blue" type="button" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn red" type="button" onclick="logOutToLoginScreen()">🚪 Log Out</button></div></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Connection &amp; Identify Status</h4><p>Board: <b>${taloLeaderboardName}</b> · Alias ID: <b>${taloAliasId || 'None'}</b> · Player ID: <b>${taloPlayerId || 'Not identified yet'}</b></p></div><button class="action-btn blue" type="button" onclick="identifyTaloPlayer(playerProfile.name).then(r=>{showToast(r.ok?'Identified with Talo!':r.message);renderActiveTab();})">Re-Identify</button></div>`;
         body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Username Change (One-Time Free)</h4><p>${freeNameChangesLeft>0?'1 free change available.':'Already used.'} Current: <b>${playerProfile.name}</b></p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="settings-name-input" value="${playerProfile.name}" maxlength="16" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" ${freeNameChangesLeft<=0?'disabled':''} /><button class="action-btn gold" type="button" ${freeNameChangesLeft<=0?'disabled':''} onclick="applyFreeNameChange()">Apply Name</button></div></div></div>`;
@@ -4633,7 +4803,7 @@
       if(activeTab==='controls'){title.textContent='PC CONTROLS & HOTKEYS';[['dig','Dig Plug'],['camera','Toggle Camera'],['menu','Open Menu'],['talk','Talk to NPC'],['turnLeft','Turn Left'],['turnRight','Turn Right']].forEach(([a,l])=>{const isL=rebindingAction===a,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${l}</h4><p>Key: <b>${formatKeyCode(keybinds[a])}</b></p></div><button class="action-btn ${isL?'purple':''}" onclick="startRebind('${a}')">${isL?'Press key…':'Rebind'}</button>`;body.appendChild(row);});return;}
       if(activeTab==='hub'){
         title.textContent=`${playerProfile.name.toUpperCase()} — MENU`;const grid=document.createElement('div');grid.className='hub-grid';
-        [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'💵',label:'Pawn Shop',sub:'Sell all'},{tab:'museum',icon:'🏛️',label:'Museum',sub:'Grade & Seal'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'Furnace',sub:'Smelt'},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
+        [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'💵',label:'Pawn Shop',sub:'Sell all'},{tab:'museum',icon:'🏛️',label:'Museum',sub:'Grade & Seal'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
         const sr=document.createElement('div');sr.className='card-row';sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">☁️ Save</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn purple" onclick="logOutToLoginScreen()">🚪 Log Out</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="resetSave()">Reset</button></div>`;body.appendChild(sr);
       } else if(activeTab==='storage'){
         title.textContent='STORAGE — QUICK-SORT, WASH & LOCKPICK';
@@ -4679,6 +4849,809 @@
       }
     }
 
+
+
+    // --- 3D FORGE ROOM ENGINE (FIXED-ANGLE 3D FURNACE, ANVIL & WORKBENCH + CRAFTING LEVELS) ---
+    let forgeRenderer=null, forgeScene=null, forgeCam=null, forgeAnimId=null;
+    let forgeFireLight=null, forgeEmbers=[], forgeSparks=[], forgeFlare=0;
+    let forgeHitMeshes=[], forgeStationRings={};
+
+    const GEM_CUTS = ['Brilliant', 'Emerald-Cut', 'Cabochon', 'Oval', 'Cushion', 'Marquise'];
+    const ALLOY_PREFIXES = ['Cast', 'Tempered', 'Folded', 'Annealed', 'Burnished', 'Hammered'];
+    const FORGE_ARCHETYPES = [
+      { shape:'ring',         names:['Signet Ring','Band Ring','Crest Ring','Heirloom Ring'],       baseVal:180, hasGem:true },
+      { shape:'medallion',    names:['Medallion','Amulet','Pendant','Talisman'],                    baseVal:210, hasGem:true },
+      { shape:'brooch',       names:['Cloak Brooch','Filigree Pin','Mantle Clasp'],                 baseVal:195, hasGem:true },
+      { shape:'buckle',       names:['Artisan Buckle','Ceremonial Buckle','Guild Clasp'],           baseVal:220, hasGem:false },
+      { shape:'proc_chalice', names:['Goblet','Chalice','Ceremonial Cup'],                          baseVal:290, hasGem:true },
+      { shape:'proc_dagger',  names:['Dirk','Ceremonial Dagger','Stiletto'],                        baseVal:310, hasGem:true },
+      { shape:'proc_lantern', names:['Guild Lantern','Vigil Lamp','Artisan Beacon'],                baseVal:260, hasGem:true },
+      { shape:'proc_seal',    names:['Wax Seal','Signet Stamp','Guild Matrix'],                     baseVal:230, hasGem:true },
+      { shape:'proc_idol',    names:['Sculpted Figurine','Totem','Effigy'],                         baseVal:280, hasGem:true },
+      { shape:'sword',        names:['Short Sword','Ceremonial Blade','Guild Saber'],               baseVal:380, hasGem:false },
+      { shape:'token',        names:['Mint Token','Guild Medallion Token','Assay Piece'],           baseVal:155, hasGem:false }
+    ];
+
+    function getCraftingXpReq(lvl){ return 80 + (lvl - 1) * 65; }
+    function getMythicCraftChancePct(){
+      // Scales smoothly with Crafting Level (base 0.6% -> up to ~18% at high levels)
+      return Math.min(22, Math.round((0.6 + (craftingLevel - 1) * 1.15) * 10) / 10);
+    }
+    function addCraftingXP(amount){
+      craftingXP += Math.max(1, Math.round(amount));
+      let leveled = false;
+      while(craftingXP >= getCraftingXpReq(craftingLevel)){
+        craftingXP -= getCraftingXpReq(craftingLevel);
+        craftingLevel++;
+        leveled = true;
+      }
+      if(leveled){
+        playDigSound(false);
+        showToast(`⚒️ Crafting Level Up! Now Lv.${craftingLevel} (Mythic chance: ${getMythicCraftChancePct()}%)`);
+      }
+    }
+    function rollCraftedRarity(baseIdx, bonusBoost = 0){
+      const craftBonus = (craftingLevel - 1) * 0.085 + bonusBoost;
+      // Direct Mythic crit chance scales with Crafting Level & input rarity
+      const mythicRoll = Math.min(0.28, (getMythicCraftChancePct() / 100) * (0.45 + baseIdx * 0.16));
+      if(Math.random() < mythicRoll) return RARITIES[5]; // Mythic!
+      let idx = Math.max(0, Math.min(5, baseIdx));
+      const upRoll = Math.random();
+      if(upRoll < Math.min(0.45, 0.10 + craftBonus) && idx < 5) idx++;
+      else if(upRoll > 0.92 && idx > 0) idx--;
+      return RARITIES[idx] || RARITIES[0];
+    }
+
+    function playAnvilClangSound(){
+      if(!audioCtx || soundMuted) return;
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      const now = audioCtx.currentTime, vol = masterVolume * sfxVolume;
+      [1180, 1790, 2640].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = i === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.11 * vol / (i + 1), now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + (0.45 - i * 0.08));
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.5);
+      });
+    }
+    function playGemChimeSound(){
+      if(!audioCtx || soundMuted) return;
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      const now = audioCtx.currentTime, vol = masterVolume * sfxVolume;
+      [1046.5, 1318.5, 1567.98, 2093.0].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, now + i * 0.055);
+        g.gain.setValueAtTime(0.08 * vol, now + i * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.35);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.38);
+      });
+    }
+
+    function determineAlloyFromMetals(metalList){
+      const hasG = metalList.includes('gold');
+      const hasS = metalList.includes('silver');
+      const hasC = metalList.includes('copper');
+      let pool;
+      if(hasG && hasS && hasC){
+        pool = [
+          { name:'Corinthian Bronze', key:'corinthian_bronze' },
+          { name:'Imperial Orichalcum', key:'orichalcum' },
+          { name:'Tri-Metal Electrum', key:'electrum' }
+        ];
+      } else if(hasG && hasS){
+        pool = [
+          { name:'Electrum', key:'electrum' },
+          { name:'Pale Electrum', key:'electrum' },
+          { name:'Gilded Sterling', key:'sterling' }
+        ];
+      } else if(hasG && hasC){
+        pool = [
+          { name:'Rose Gold', key:'rose_gold' },
+          { name:'Tumbaga', key:'tumbaga' },
+          { name:'Crown Gold', key:'orichalcum' }
+        ];
+      } else if(hasS && hasC){
+        pool = [
+          { name:'Sterling Alloy', key:'sterling' },
+          { name:'Billon Silver', key:'billon' },
+          { name:'Shibuichi', key:'shibuichi' }
+        ];
+      } else if(hasG){
+        pool = [
+          { name:'Refined Bullion Gold', key:'gold' },
+          { name:'High-Karat Gold', key:'gold' }
+        ];
+      } else if(hasS){
+        pool = [
+          { name:'Fine Sterling', key:'sterling' },
+          { name:'Britannia Silver', key:'silver' }
+        ];
+      } else if(hasC){
+        pool = [
+          { name:'Cast Bronze', key:'cast_bronze' },
+          { name:'Forged Brass', key:'forged_brass' },
+          { name:'Red Bronze', key:'copper' }
+        ];
+      } else {
+        pool = [
+          { name:'Tempered Steel', key:'tempered_steel' },
+          { name:'Wrought Alloy', key:'tempered_steel' }
+        ];
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const pref = ALLOY_PREFIXES[Math.floor(Math.random() * ALLOY_PREFIXES.length)];
+      return { name: `${pref} ${pick.name}`, baseName: pick.name, metalKey: pick.key };
+    }
+
+    function itemHasExtractableGem(it){
+      if(!it || isTrashItem(it) || it.isCache || it.isLocked) return false;
+      if(it.socketedGem) return true;
+      const gemShapes = ['ring','medallion','brooch','fantasy_circlet','fantasy_astrolabe','fantasy_key','fantasy_relic','proc_chalice','proc_idol','proc_lantern','proc_dagger','proc_seal','proc_horn','proc_gemini_prism'];
+      return gemShapes.includes(it.shape) || !!it.isFantasy || !!it.isProcedural;
+    }
+
+    function disposeForge3D(){
+      cancelAnimationFrame(forgeAnimId);
+      forgeAnimId = null;
+      if(forgeRenderer){
+        try{ forgeRenderer.dispose(); forgeRenderer.forceContextLoss(); }catch(e){}
+        if(forgeRenderer.domElement && forgeRenderer.domElement.parentNode){
+          forgeRenderer.domElement.parentNode.removeChild(forgeRenderer.domElement);
+        }
+        forgeRenderer = null;
+      }
+      forgeScene = null; forgeCam = null; forgeFireLight = null;
+      forgeEmbers = []; forgeSparks = []; forgeHitMeshes = []; forgeStationRings = {};
+    }
+
+    function triggerForgeBurst(station){
+      forgeFlare = 1.0;
+      if(!forgeScene) return;
+      const origin = station === 'anvil' ? new THREE.Vector3(-1.95, 0.88, 0.45)
+        : (station === 'workbench' ? new THREE.Vector3(1.95, 0.95, 0.45) : new THREE.Vector3(0, 0.85, -0.25));
+      const col = station === 'workbench' ? 0x38bdf8 : (station === 'anvil' ? 0xfef08a : 0xf97316);
+      for(let i = 0; i < 22; i++){
+        const m = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.035, 0),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        m.position.copy(origin);
+        forgeScene.add(m);
+        forgeSparks.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: 1.2 + Math.random() * 2.2,
+          vz: (Math.random() - 0.5) * 2.0,
+          life: 1.0
+        });
+      }
+    }
+
+    function initForge3D(wrap){
+      disposeForge3D();
+      const W = Math.max(280, wrap.clientWidth || 620);
+      const H = Math.max(195, wrap.clientHeight || 220);
+
+      forgeScene = new THREE.Scene();
+      forgeScene.background = new THREE.Color(0x120d0b);
+      forgeScene.fog = new THREE.FogExp2(0x120d0b, 0.055);
+
+      // Fixed-angle camera (NO 360° orbit control)
+      forgeCam = new THREE.PerspectiveCamera(42, W / H, 0.1, 30);
+      forgeCam.position.set(0, 2.38, 5.15);
+      forgeCam.lookAt(0, 0.92, -0.15);
+
+      forgeRenderer = new THREE.WebGLRenderer({ antialias: true });
+      forgeRenderer.setSize(W, H);
+      forgeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      forgeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      forgeRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      wrap.appendChild(forgeRenderer.domElement);
+
+      forgeScene.add(new THREE.HemisphereLight(0xffe4c4, 0x1c1410, 0.65));
+      const keyL = new THREE.DirectionalLight(0xffedd5, 0.75);
+      keyL.position.set(2.5, 4.5, 4);
+      forgeScene.add(keyL);
+
+      const floorM3 = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x3b332d, roughness: 0.95 });
+      const wallM3 = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x2c2520, roughness: 0.95 });
+      const woodM3 = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x6b4426, roughness: 0.88 });
+      const ironM3 = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.82, roughness: 0.35 });
+      const darkStone = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x57534e, roughness: 0.92 });
+
+      // Stone floor & back forge wall
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), floorM3);
+      floor.rotation.x = -Math.PI / 2;
+      forgeScene.add(floor);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 5, 0.4), wallM3);
+      backWall.position.set(0, 2.5, -2.1);
+      forgeScene.add(backWall);
+
+      forgeHitMeshes = [];
+      forgeStationRings = {};
+      const makeSelRing = (x, z, r, stKey) => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(r, r + 0.11, 28),
+          new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(x, 0.02, z);
+        ring.visible = (forgeStation === stKey);
+        forgeScene.add(ring);
+        forgeStationRings[stKey] = ring;
+      };
+
+      // --- 1. CENTER 3D SMELTING FURNACE ---
+      const furGrp = new THREE.Group();
+      furGrp.position.set(0, 0, -0.65);
+      const furBase = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.55, 1.5), darkStone);
+      furBase.position.y = 0.775; furGrp.add(furBase);
+      const furHood = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 1.05, 1.15, 4), darkStone);
+      furHood.rotation.y = Math.PI / 4; furHood.position.y = 2.05; furGrp.add(furHood);
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.6, 0.75), darkStone);
+      chimney.position.y = 3.1; furGrp.add(chimney);
+      // Glowing hearth chamber & molten crucible
+      const hearth = new THREE.Mesh(
+        new THREE.BoxGeometry(1.12, 0.78, 0.35),
+        new THREE.MeshBasicMaterial({ color: 0xff5500 })
+      );
+      hearth.position.set(0, 0.68, 0.62); furGrp.add(hearth);
+      const coals = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 0.18, 0.42),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      coals.position.set(0, 0.36, 0.66); furGrp.add(coals);
+      // Iron arch grate bars
+      [-0.32, 0, 0.32].forEach(bx => {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.76, 6), ironM3);
+        bar.position.set(bx, 0.68, 0.80); furGrp.add(bar);
+      });
+      const furHit = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.5, 1.7), new THREE.MeshBasicMaterial({ visible: false }));
+      furHit.position.y = 1.25; furHit.userData = { station: 'furnace' }; furGrp.add(furHit);
+      forgeHitMeshes.push(furHit);
+      forgeScene.add(furGrp);
+      makeSelRing(0, -0.35, 1.15, 'furnace');
+
+      forgeFireLight = new THREE.PointLight(0xff6b1a, 3.4, 9);
+      forgeFireLight.position.set(0, 0.85, 0.4);
+      forgeScene.add(forgeFireLight);
+
+      // Rising furnace embers
+      forgeEmbers = [];
+      for(let i = 0; i < 18; i++){
+        const em = new THREE.Mesh(
+          new THREE.SphereGeometry(0.025, 6, 6),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfef08a : 0xf97316 })
+        );
+        em.position.set((Math.random() - 0.5) * 0.85, 0.4 + Math.random() * 1.1, 0.05 + Math.random() * 0.2);
+        forgeScene.add(em);
+        forgeEmbers.push({ mesh: em, spd: 0.35 + Math.random() * 0.5, ph: Math.random() * 6 });
+      }
+
+      // --- 2. LEFT 3D BLACKSMITH ANVIL ---
+      const anvGrp = new THREE.Group();
+      anvGrp.position.set(-1.95, 0, 0.42);
+      const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.68, 12), woodM3);
+      stump.position.y = 0.34; anvGrp.add(stump);
+      const anvFoot = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.38), ironM3);
+      anvFoot.position.y = 0.74; anvGrp.add(anvFoot);
+      const anvWaist = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.28), ironM3);
+      anvWaist.position.y = 0.88; anvGrp.add(anvWaist);
+      const anvTop = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.16, 0.36), ironM3);
+      anvTop.position.y = 1.03; anvGrp.add(anvTop);
+      const anvHorn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 10), ironM3);
+      anvHorn.rotation.z = -Math.PI / 2; anvHorn.position.set(0.58, 1.03, 0); anvGrp.add(anvHorn);
+      // Blacksmith hammer resting on anvil
+      const hamHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.46, 6), woodM3);
+      hamHandle.rotation.z = Math.PI / 2; hamHandle.rotation.y = 0.45; hamHandle.position.set(-0.08, 1.15, 0.05); anvGrp.add(hamHandle);
+      const hamHead = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.22), ironM3);
+      hamHead.rotation.y = 0.45; hamHead.position.set(0.14, 1.16, -0.04); anvGrp.add(hamHead);
+      const anvHit = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, 0.9), new THREE.MeshBasicMaterial({ visible: false }));
+      anvHit.position.y = 0.7; anvHit.userData = { station: 'anvil' }; anvGrp.add(anvHit);
+      forgeHitMeshes.push(anvHit);
+      forgeScene.add(anvGrp);
+      makeSelRing(-1.95, 0.42, 0.72, 'anvil');
+
+      // --- 3. RIGHT 3D JEWELER'S WORKBENCH ---
+      const wbGrp = new THREE.Group();
+      wbGrp.position.set(1.95, 0, 0.42);
+      const wbTop = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.12, 0.82), woodM3);
+      wbTop.position.y = 0.88; wbGrp.add(wbTop);
+      [[-0.62,-0.32],[0.62,-0.32],[-0.62,0.32],[0.62,0.32]].forEach(([lx,lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.88, 0.11), woodM3);
+        leg.position.set(lx, 0.44, lz); wbGrp.add(leg);
+      });
+      // Velvet jewel mat + tiny sparkling gems + vise
+      const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.03, 0.38), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.9 }));
+      matMesh.position.set(-0.1, 0.955, 0.04); wbGrp.add(matMesh);
+      [[-0.22,0x38bdf8],[-0.08,0xf43f5e],[0.06,0x10b981]].forEach(([gx,gc]) => {
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), new THREE.MeshStandardMaterial({ color: gc, emissive: gc, emissiveIntensity: 0.45, roughness: 0.1 }));
+        gem.position.set(gx, 1.0, 0.05); wbGrp.add(gem);
+      });
+      const vise = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), ironM3);
+      vise.position.set(0.52, 0.98, 0.22); wbGrp.add(vise);
+      const wbLamp = new THREE.PointLight(0x93c5fd, 1.1, 4.5);
+      wbLamp.position.set(0, 1.45, 0.2); wbGrp.add(wbLamp);
+      const wbHit = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 1.0), new THREE.MeshBasicMaterial({ visible: false }));
+      wbHit.position.y = 0.7; wbHit.userData = { station: 'workbench' }; wbGrp.add(wbHit);
+      forgeHitMeshes.push(wbHit);
+      forgeScene.add(wbGrp);
+      makeSelRing(1.95, 0.42, 0.84, 'workbench');
+
+      // --- 4. FORGE STORAGE CHEST (FRONT-LEFT BY FURNACE) ---
+      const chGrp = new THREE.Group();
+      chGrp.position.set(-1.12, 0, -0.58);
+      chGrp.rotation.y = 0.32;
+      const chBox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.50), woodM3);
+      chBox.position.y = 0.24; chGrp.add(chBox);
+      const chBand = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.08, 0.52), ironM3);
+      chBand.position.y = 0.34; chGrp.add(chBand);
+      const chLock = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.06), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85 }));
+      chLock.position.set(0, 0.31, 0.26); chGrp.add(chLock);
+      const chHit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.7), new THREE.MeshBasicMaterial({ visible: false }));
+      chHit.position.y = 0.35; chHit.userData = { station: 'chest' }; chGrp.add(chHit);
+      forgeHitMeshes.push(chHit);
+      forgeScene.add(chGrp);
+      makeSelRing(-1.12, -0.58, 0.54, 'chest');
+
+      // Click/Tap a 3D station directly to switch (no 360° camera drag)
+      const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();
+      forgeRenderer.domElement.onclick = e => {
+        const rect = forgeRenderer.domElement.getBoundingClientRect();
+        ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ptr, forgeCam);
+        const hits = raycaster.intersectObjects(forgeHitMeshes, false);
+        if(hits.length && hits[0].object.userData.station){
+          setForgeStation(hits[0].object.userData.station);
+        }
+      };
+
+      let t = 0;
+      function loopForge(){
+        forgeAnimId = requestAnimationFrame(loopForge);
+        if(!forgeRenderer || !forgeScene || !forgeCam) return;
+        t += 0.04;
+        if(forgeFlare > 0) forgeFlare = Math.max(0, forgeFlare - 0.035);
+        if(forgeFireLight){
+          forgeFireLight.intensity = 3.1 + Math.sin(t * 2.7) * 0.45 + Math.cos(t * 5.1) * 0.25 + forgeFlare * 4.5;
+        }
+        forgeEmbers.forEach(em => {
+          em.mesh.position.y += 0.012 * em.spd * (1 + forgeFlare * 2);
+          em.mesh.position.x += Math.sin(t + em.ph) * 0.003;
+          if(em.mesh.position.y > 1.75){
+            em.mesh.position.y = 0.38;
+            em.mesh.position.x = (Math.random() - 0.5) * 0.8;
+          }
+        });
+        for(let i = forgeSparks.length - 1; i >= 0; i--){
+          const sp = forgeSparks[i];
+          sp.mesh.position.x += sp.vx * 0.025;
+          sp.mesh.position.y += sp.vy * 0.025;
+          sp.mesh.position.z += sp.vz * 0.025;
+          sp.vy -= 0.09;
+          sp.life -= 0.032;
+          if(sp.life <= 0){
+            forgeScene.remove(sp.mesh);
+            forgeSparks.splice(i, 1);
+          }
+        }
+        Object.entries(forgeStationRings).forEach(([k, ring]) => {
+          ring.visible = (forgeStation === k);
+          if(ring.visible){
+            const sc = 1.0 + Math.sin(t * 1.8) * 0.04;
+            ring.scale.set(sc, sc, 1);
+          }
+        });
+        forgeRenderer.render(forgeScene, forgeCam);
+      }
+      loopForge();
+    }
+
+    function setForgeStation(st){
+      forgeStation = st;
+      renderForgeStationBody();
+      document.querySelectorAll('.forge-st-btn').forEach(b => b.classList.toggle('active', b.dataset.st === st));
+    }
+
+    function toggleFurnaceSlot(cId, idx){
+      const c = containers.find(x => x.id === cId), it = c && c.items[idx];
+      if(!it) return;
+      const uid = it.uid || `${cId}_${idx}`;
+      const existing = furnaceSlots.findIndex(s => s.uid === uid);
+      if(existing >= 0){
+        furnaceSlots.splice(existing, 1);
+      } else {
+        if(furnaceSlots.length >= 4){ showToast('Furnace holds up to 4 items at once!'); return; }
+        furnaceSlots.push({ containerId: cId, uid, name: it.name, metal: it.metal, rarity: it.rarity, hasGem: itemHasExtractableGem(it) });
+      }
+      renderForgeStationBody();
+    }
+
+    function smeltFurnaceBatch(){
+      if(!furnaceSlots.length){ showToast('Add 1 to 4 items to the furnace first!'); return; }
+      const smeltedItems = [];
+      // Remove chosen items safely by UID
+      furnaceSlots.forEach(slot => {
+        for(const c of containers){
+          if(!c.owned) continue;
+          const idx = c.items.findIndex(x => x.uid === slot.uid);
+          if(idx >= 0){
+            smeltedItems.push(c.items.splice(idx, 1)[0]);
+            break;
+          }
+        }
+      });
+      furnaceSlots = [];
+      if(!smeltedItems.length){ renderForgeStationBody(); return; }
+
+      const metals = smeltedItems.map(it => it.metal || 'iron');
+      const alloyInfo = determineAlloyFromMetals(metals);
+      const rarIndices = smeltedItems.map(it => Math.max(0, RARITIES.findIndex(r => r.id === (it.rarity || 'common'))));
+      const maxRarIdx = Math.max(...rarIndices);
+      const avgRarIdx = rarIndices.reduce((a, b) => a + b, 0) / rarIndices.length;
+      const baseAlloyIdx = Math.round(avgRarIdx * 0.65 + maxRarIdx * 0.35);
+      const alloyRar = rollCraftedRarity(baseAlloyIdx, (smeltedItems.length - 1) * 0.04);
+      const totalBaseVal = smeltedItems.reduce((s, it) => s + Math.max(12, Math.round((it.finalValue || 25) * 0.55)), 0);
+      const alloyVal = Math.max(30, Math.round(totalBaseVal * (0.85 + alloyRar.mult * 0.25)));
+
+      const newAlloy = {
+        id: 'al_' + Math.random().toString(36).slice(2, 9),
+        name: alloyInfo.name,
+        baseName: alloyInfo.baseName,
+        metalKey: alloyInfo.metalKey,
+        palette: getMetalPalette(alloyInfo.metalKey),
+        rarity: alloyRar.id,
+        weight: smeltedItems.reduce((s, it) => s + Math.max(1, it.weight || 1), 0),
+        value: alloyVal,
+        sources: smeltedItems.length
+      };
+      forgeChest.alloys.unshift(newAlloy);
+
+      // Extract gemstones from any smelted items that have them (rarity scales from source item!)
+      let extractedGems = 0;
+      smeltedItems.forEach(it => {
+        if(!itemHasExtractableGem(it)) return;
+        const srcIdx = Math.max(0, RARITIES.findIndex(r => r.id === (it.rarity || 'common')));
+        const gemRar = rollCraftedRarity(srcIdx, 0.03);
+        const srcGem = (it.traits && it.traits.gem) ? it.traits.gem : GEMS[Math.floor(Math.random() * GEMS.length)];
+        const cut = GEM_CUTS[Math.floor(Math.random() * GEM_CUTS.length)];
+        const gemVal = Math.max(25, Math.round((45 + srcIdx * 55) * gemRar.mult));
+        forgeChest.gems.unshift({
+          id: 'gm_' + Math.random().toString(36).slice(2, 9),
+          name: `${cut} ${srcGem.name}`,
+          gemName: srcGem.name,
+          col: srcGem.col,
+          cut,
+          rarity: gemRar.id,
+          value: gemVal
+        });
+        extractedGems++;
+      });
+
+      smeltedCount += smeltedItems.length;
+      const xpGain = smeltedItems.length * 18 + maxRarIdx * 12;
+      addCraftingXP(xpGain);
+      addXP(smeltedItems.length * 10);
+      playSoilCrunch(false);
+      triggerForgeBurst('furnace');
+      saveGame();
+      updateHudStats();
+      renderForgeHeaderAndBody();
+      showToast(`🔥 Smelted [${alloyRar.label}] ${newAlloy.name}${extractedGems ? ` + ${extractedGems} gem(s) to Forge Chest!` : ' into Forge Chest!'}`);
+    }
+
+    function forgeItemFromAlloy(alloyId){
+      const idx = forgeChest.alloys.findIndex(a => a.id === alloyId);
+      if(idx < 0) return;
+      const alloy = forgeChest.alloys[idx];
+      const hasSpace = containers.some(c => c.owned && c.items.length < c.capacity);
+      if(!hasSpace){ showToast('Inventory full! Free 1 slot to forge this item.'); return; }
+
+      forgeChest.alloys.splice(idx, 1);
+      const arch = FORGE_ARCHETYPES[Math.floor(Math.random() * FORGE_ARCHETYPES.length)];
+      const noun = arch.names[Math.floor(Math.random() * arch.names.length)];
+      const alloyRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (alloy.rarity || 'common')));
+      const finalRar = rollCraftedRarity(alloyRarIdx, 0.06);
+      const craftTitle = finalRar.id === 'mythic' ? 'Mythic Masterwork' : (finalRar.id === 'legendary' ? 'Mastercrafted' : 'Forged');
+      const itemName = `${craftTitle} ${alloy.baseName} ${noun}`;
+
+      const uid = generateUniqueItemId();
+      const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
+      const baseVal = Math.round((arch.baseVal + alloy.value * 0.85) * (0.9 + Math.random() * 0.35));
+      const finalVal = Math.round(baseVal * finalRar.mult * (1 + (craftingLevel - 1) * 0.04));
+      const traits = generateVisualTraits({ name: itemName, shape: arch.shape, metal: alloy.metalKey, isRelic: true });
+      traits.country = 'FORGE';
+      traits.year = `Craft Lv.${craftingLevel}`;
+
+      const forgedItem = {
+        uid,
+        name: itemName,
+        finalValue: finalVal,
+        baseValue: baseVal,
+        rarity: finalRar.id,
+        cleaned: true,
+        isRelic: true,
+        isCrafted: true,
+        alloyName: alloy.name,
+        shape: arch.shape,
+        metal: alloy.metalKey,
+        weight: Math.max(1, alloy.weight || 2),
+        depth: 0,
+        region: `3D Forge (Craft Lv.${craftingLevel})`,
+        foundAt: nowStr,
+        traits,
+        desc: `Catalog ID ${uid} [FORGED ALLOY · ${alloy.name.toUpperCase()}] — Hand-forged on the Anvil by ${playerProfile.name} at Crafting Lv.${craftingLevel} on ${nowStr}. Crafted from [${rarityMeta(alloy.rarity).label}] ${alloy.name}. Ready for gemstone setting, Museum grading, or sale.${buildDetailSuffix({ shape: arch.shape, metal: alloy.metalKey }, traits)}`
+      };
+
+      addItemToInventory(forgedItem);
+      addCraftingXP(32 + RARITIES.findIndex(r => r.id === finalRar.id) * 18);
+      addXP(22);
+      playAnvilClangSound();
+      triggerForgeBurst('anvil');
+      saveGame();
+      updateHudStats();
+      renderForgeHeaderAndBody();
+      showToast(`⚒️ Forged [${finalRar.label}] ${itemName} ($${finalVal})!`);
+    }
+
+    function socketGemIntoItem(){
+      if(!wbSelectedItemUid || !wbSelectedGemId){ showToast('Select both an item and a gemstone!'); return; }
+      const gemIdx = forgeChest.gems.findIndex(g => g.id === wbSelectedGemId);
+      if(gemIdx < 0){ showToast('Gemstone not found.'); return; }
+      let targetItem = null;
+      for(const c of containers){
+        if(!c.owned) continue;
+        const found = c.items.find(x => x.uid === wbSelectedItemUid);
+        if(found){ targetItem = found; break; }
+      }
+      if(!targetItem){ showToast('Selected item not found in inventory.'); return; }
+      if(targetItem.sealed){ showToast('Cannot modify a sealed slab item!'); return; }
+
+      const [gem] = forgeChest.gems.splice(gemIdx, 1);
+      if(!targetItem.traits) targetItem.traits = generateVisualTraits(targetItem);
+      targetItem.traits.gem = { name: gem.gemName, col: gem.col };
+      targetItem.socketedGem = { name: gem.name, rarity: gem.rarity, col: gem.col, value: gem.value };
+
+      // Value & Rarity upgrade protocol
+      const curRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (targetItem.rarity || 'common')));
+      const gemRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (gem.rarity || 'common')));
+      let newRarIdx = curRarIdx;
+      if(gemRarIdx > curRarIdx){
+        newRarIdx = Math.min(5, Math.round((curRarIdx + gemRarIdx) / 2) + (Math.random() < (0.25 + craftingLevel * 0.03) ? 1 : 0));
+      } else if(Math.random() < (getMythicCraftChancePct() / 100) && curRarIdx < 5){
+        newRarIdx = curRarIdx + 1;
+      }
+      const newRar = RARITIES[Math.min(5, newRarIdx)];
+      const upgraded = newRarIdx > curRarIdx;
+      targetItem.rarity = newRar.id;
+      const gemBonusVal = Math.round(gem.value * (1.25 + craftingLevel * 0.06));
+      targetItem.finalValue = Math.round((targetItem.finalValue || 20) + gemBonusVal);
+      targetItem.desc = (targetItem.desc || '') + ` Socketed at the Workbench with a [${rarityMeta(gem.rarity).label}] ${gem.name} (+$${gemBonusVal}).`;
+
+      wbSelectedGemId = null;
+      addCraftingXP(28 + gemRarIdx * 16);
+      addXP(18);
+      playGemChimeSound();
+      triggerForgeBurst('workbench');
+      saveGame();
+      updateHudStats();
+      renderForgeHeaderAndBody();
+      showToast(`💎 Set ${gem.name} into ${targetItem.name}!${upgraded ? ` Upgraded to [${newRar.label}]!` : ` +$${gemBonusVal}`}`);
+    }
+
+    function sellForgeChestEntry(kind, id, toMuseum = false){
+      const arr = kind === 'alloy' ? forgeChest.alloys : forgeChest.gems;
+      const idx = arr.findIndex(x => x.id === id);
+      if(idx < 0) return;
+      const [entry] = arr.splice(idx, 1);
+      const payout = Math.round(entry.value * (toMuseum ? 1.05 : 0.92));
+      cash += payout;
+      if(toMuseum){
+        reputation += 12 + RARITIES.findIndex(r => r.id === entry.rarity) * 6;
+        museumCount++;
+      }
+      playDigSound(false);
+      saveGame();
+      updateHudStats();
+      renderForgeHeaderAndBody();
+      showToast(toMuseum ? `🏛️ Offered ${entry.name} to Museum (+$${payout} & Rep)!` : `💵 Sold ${entry.name} for $${payout}!`);
+    }
+
+    function renderForgeHeaderAndBody(){
+      const title = document.getElementById('modal-title');
+      if(title && activeTab === 'furnace') title.textContent = `3D FORGE ROOM — CRAFTING LV.${craftingLevel}`;
+      const bar = document.getElementById('craft-lvl-bar-el');
+      if(bar){
+        const req = getCraftingXpReq(craftingLevel);
+        const pct = Math.min(100, Math.round((craftingXP / req) * 100));
+        bar.innerHTML = `
+          <div>
+            <b style="color:#fdba74;font-size:0.86rem;">⚒️ Crafting Lv.${craftingLevel}</b>
+            <span style="font-size:0.72rem;color:#94a3b8;margin-left:6px;">XP: ${craftingXP}/${req}</span>
+            <div class="craft-xp-bg"><div class="craft-xp-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div style="font-size:0.72rem;color:#cbd5e1;text-align:right;">
+            <div>Mythic Craft Chance: <b style="color:#fb7185;">${getMythicCraftChancePct()}%</b></div>
+            <div style="color:#94a3b8;">Forge Chest: <b>${forgeChest.alloys.length}</b> Alloys · <b>${forgeChest.gems.length}</b> Gems</div>
+          </div>`;
+      }
+      renderForgeStationBody();
+    }
+
+    function renderForgeStationBody(){
+      const container = document.getElementById('forge-station-content');
+      if(!container) return;
+      container.innerHTML = '';
+
+      if(forgeStation === 'furnace'){
+        // 4 Smelting Slots
+        const slotsWrap = document.createElement('div');
+        slotsWrap.className = 'furnace-slots-grid';
+        for(let i = 0; i < 4; i++){
+          const sl = furnaceSlots[i];
+          const div = document.createElement('div');
+          div.className = 'furnace-slot' + (sl ? ' filled' : '');
+          if(sl){
+            const r = rarityMeta(sl.rarity);
+            div.onclick = () => { furnaceSlots.splice(i, 1); renderForgeStationBody(); };
+            div.innerHTML = `<span class="${r.cls}" style="font-size:0.68rem;">${sl.name}</span><span style="font-size:0.62rem;color:#fdba74;">${(sl.metal||'metal').toUpperCase()}${sl.hasGem?' · 💎':''}</span><span style="font-size:0.58rem;color:#94a3b8;">Tap to remove</span>`;
+          } else {
+            div.innerHTML = `<span style="color:#78716c;font-size:0.7rem;">Slot ${i+1}</span><span style="color:#57534e;font-size:0.6rem;">Empty</span>`;
+          }
+          slotsWrap.appendChild(div);
+        }
+        container.appendChild(slotsWrap);
+
+        const ctrlRow = document.createElement('div');
+        ctrlRow.className = 'card-row';
+        ctrlRow.innerHTML = `<div><h4>🔥 Smelt Selected Items (${furnaceSlots.length}/4)</h4><p>Mix metals for unique alloys. Higher rarity items yield higher rarity alloys &amp; extracted gemstones!</p></div><button class="action-btn" style="background:#ea580c;color:#fff;" ${furnaceSlots.length===0?'disabled':''} onclick="smeltFurnaceBatch()">🔥 Smelt Batch</button>`;
+        container.appendChild(ctrlRow);
+
+        const eligible = getAllItemsFlat().filter(x => !isTrashItem(x.item) && !x.item.isCache && !x.item.isLocked && x.item.cleaned !== false && !x.item.sealed);
+        if(!eligible.length){
+          container.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:10px;">No clean metallic items in Storage. Clean your finds in Storage first!</p>`;
+        } else {
+          eligible.forEach(e => {
+            const it = e.item, r = rarityMeta(it.rarity), isSel = furnaceSlots.some(s => s.uid === it.uid);
+            const row = document.createElement('div');
+            row.className = 'inv-item' + getAmbienceCardClass(it);
+            row.onclick = () => toggleFurnaceSlot(e.containerId, e.index);
+            row.innerHTML = `<div><span class="${r.cls}">[${r.label}] ${it.name}</span><span style="display:block;font-size:0.64rem;color:#94a3b8;">Metal: ${(it.metal||'iron').toUpperCase()}${itemHasExtractableGem(it)?' · 💎 Has Gem':''} · $${Math.round(it.finalValue||0)}</span></div><button class="tiny-btn ${isSel?'red':'gold'}" type="button">${isSel?'Remove':'+ Add'}</button>`;
+            container.appendChild(row);
+          });
+        }
+      } else if(forgeStation === 'anvil'){
+        container.innerHTML += `<div class="card-row"><div><h4>⚒️ Anvil — Forge Randomized Unique Items</h4><p>Turn your smelted alloys into one-of-a-kind items. Higher Crafting Level increases Mythic odds!</p></div></div>`;
+        if(!forgeChest.alloys.length){
+          container.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:12px;">No alloys in your Forge Chest yet. Smelt items in the Furnace first!</p>`;
+        } else {
+          forgeChest.alloys.forEach(a => {
+            const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
+            const row = document.createElement('div');
+            row.className = 'card-row';
+            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${pal.base};"></span><span class="${r.cls}">[${r.label}] ${a.name}</span></h4><p>Weight: ${a.weight} oz · Est. Value: $${a.value}</p></div><button class="action-btn gold" type="button" onclick="forgeItemFromAlloy('${a.id}')">⚒️ Forge Item</button>`;
+            container.appendChild(row);
+          });
+        }
+      } else if(forgeStation === 'workbench'){
+        container.innerHTML += `<div class="card-row"><div><h4>💎 Jeweler's Workbench — Socket Gemstones</h4><p>Insert extracted gemstones into your forged or relic items to boost value &amp; potentially upgrade rarity!</p></div><button class="action-btn blue" type="button" ${(!wbSelectedItemUid||!wbSelectedGemId)?'disabled':''} onclick="socketGemIntoItem()">💎 Set Gemstone</button></div>`;
+
+        const items = getAllItemsFlat()
+          .filter(x => !isTrashItem(x.item) && !x.item.isCache && !x.item.isLocked && x.item.cleaned !== false && !x.item.sealed)
+          .sort((a, b) => (b.item.isCrafted ? 1 : 0) - (a.item.isCrafted ? 1 : 0));
+        container.innerHTML += `<div class="section-hdr">1. Choose Item (${items.length})</div>`;
+        if(!items.length){
+          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">Forge an item on the Anvil or clean a relic in Storage first.</p>`;
+        } else {
+          items.forEach(e => {
+            const it = e.item, r = rarityMeta(it.rarity), sel = wbSelectedItemUid === it.uid;
+            const row = document.createElement('div');
+            row.className = 'inv-item' + (sel ? ' amb-legendary' : getAmbienceCardClass(it));
+            row.onclick = () => { wbSelectedItemUid = it.uid; renderForgeStationBody(); };
+            row.innerHTML = `<div><span class="${r.cls}">[${r.label}] ${it.name}</span>${it.socketedGem?` <span class="slab-badge">💎 ${it.socketedGem.name}</span>`:''}<span style="display:block;font-size:0.64rem;color:#94a3b8;">$${Math.round(it.finalValue||0)} · ${it.isCrafted?'Crafted':'Relic'}</span></div><button class="tiny-btn ${sel?'green':'blue'}" type="button">${sel?'Selected':'Select'}</button>`;
+            container.appendChild(row);
+          });
+        }
+
+        container.innerHTML += `<div class="section-hdr">2. Choose Gemstone from Forge Chest (${forgeChest.gems.length})</div>`;
+        if(!forgeChest.gems.length){
+          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No gemstones yet — smelt gemstone relics in the Furnace to extract them!</p>`;
+        } else {
+          forgeChest.gems.forEach(gm => {
+            const r = rarityMeta(gm.rarity), sel = wbSelectedGemId === gm.id;
+            const row = document.createElement('div');
+            row.className = 'inv-item' + (sel ? ' amb-rare' : '');
+            row.onclick = () => { wbSelectedGemId = gm.id; renderForgeStationBody(); };
+            row.innerHTML = `<div><span class="alloy-swatch" style="background:${gm.col};"></span><span class="${r.cls}">[${r.label}] ${gm.name}</span><span style="display:block;font-size:0.64rem;color:#94a3b8;">Gem Value: $${gm.value}</span></div><button class="tiny-btn ${sel?'green':'blue'}" type="button">${sel?'Selected':'Select'}</button>`;
+            container.appendChild(row);
+          });
+        }
+      } else if(forgeStation === 'chest'){
+        container.innerHTML += `<div class="section-hdr">Smelted Alloys (${forgeChest.alloys.length})</div>`;
+        if(!forgeChest.alloys.length){
+          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No alloys stored.</p>`;
+        } else {
+          forgeChest.alloys.forEach(a => {
+            const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
+            const row = document.createElement('div');
+            row.className = 'card-row';
+            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${pal.base};"></span><span class="${r.cls}">[${r.label}] ${a.name}</span></h4><p>${a.weight} oz · Worth $${a.value}</p></div><div style="display:flex;gap:5px;"><button class="tiny-btn gold" onclick="sellForgeChestEntry('alloy','${a.id}',false)">Sell $${Math.round(a.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('alloy','${a.id}',true)">🏛️ Museum</button></div>`;
+            container.appendChild(row);
+          });
+        }
+        container.innerHTML += `<div class="section-hdr">Extracted Gemstones (${forgeChest.gems.length})</div>`;
+        if(!forgeChest.gems.length){
+          container.innerHTML += `<p style="font-size:0.75rem;color:#64748b;">No gemstones stored.</p>`;
+        } else {
+          forgeChest.gems.forEach(gm => {
+            const r = rarityMeta(gm.rarity);
+            const row = document.createElement('div');
+            row.className = 'card-row';
+            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${gm.col};"></span><span class="${r.cls}">[${r.label}] ${gm.name}</span></h4><p>Worth $${gm.value}</p></div><div style="display:flex;gap:5px;"><button class="tiny-btn gold" onclick="sellForgeChestEntry('gem','${gm.id}',false)">Sell $${Math.round(gm.value*0.92)}</button><button class="tiny-btn blue" onclick="sellForgeChestEntry('gem','${gm.id}',true)">🏛️ Museum</button></div>`;
+            container.appendChild(row);
+          });
+        }
+        // Legacy bullion cash-out if player has any left from v2.8
+        const legacyTotal = (bullion.gold||0) + (bullion.silver||0) + (bullion.copper||0);
+        if(legacyTotal > 0){
+          container.innerHTML += `<div class="section-hdr">Legacy Bullion Reserve</div>`;
+          ['gold','silver','copper'].forEach(m => {
+            if(!bullion[m]) return;
+            const row = document.createElement('div');
+            row.className = 'card-row';
+            row.innerHTML = `<div><h4>${m.toUpperCase()} (${bullion[m]} oz)</h4><p>Market: $${marketPrices[m]}/oz</p></div><button class="action-btn green" onclick="sellBullion('${m}')">Sell</button>`;
+            container.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function renderForgeRoomTab(body){
+      // 1. Fixed-Angle 3D Forge Room Diorama
+      const wrap = document.createElement('div');
+      wrap.id = 'forge-3d-wrap';
+      wrap.innerHTML = `<div id="forge-3d-hint"><span>⚒️ Anvil · 🔥 Furnace · 💎 Workbench</span><span>Tap a station in 3D or below</span></div>`;
+      body.appendChild(wrap);
+
+      // 2. Crafting Level & Mythic Odds Bar
+      const lvlBar = document.createElement('div');
+      lvlBar.id = 'craft-lvl-bar-el';
+      lvlBar.className = 'craft-lvl-bar';
+      body.appendChild(lvlBar);
+
+      // 3. Station Switcher Buttons
+      const stBar = document.createElement('div');
+      stBar.className = 'forge-station-bar';
+      [
+        ['furnace', '🔥 Furnace'],
+        ['anvil', '⚒️ Anvil'],
+        ['workbench', '💎 Bench'],
+        ['chest', '📦 Chest']
+      ].forEach(([st, lbl]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'forge-st-btn' + (forgeStation === st ? ' active' : '');
+        b.dataset.st = st;
+        b.textContent = lbl;
+        b.onclick = () => setForgeStation(st);
+        stBar.appendChild(b);
+      });
+      body.appendChild(stBar);
+
+      // 4. Station Content Body
+      const content = document.createElement('div');
+      content.id = 'forge-station-content';
+      content.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+      body.appendChild(content);
+
+      renderForgeHeaderAndBody();
+      requestAnimationFrame(() => initForge3D(wrap));
+    }
 
     // --- INTERACTIVE 3D WORLD GLOBE (AUTO-PLOTS ALL `regions` BY ACCURATE LAT/LON) ---
     let globeRenderer=null, globeScene=null, globeCam=null, globeGroup=null, globeAnimId=null;
