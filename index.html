@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.8.15</title>
+  <title>Relic Hunter — v2.8.16</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -63,13 +63,21 @@
 
     #joystick-zone { position: absolute; bottom: 20px; left: 18px; width: 104px; height: 104px; background: rgba(15, 23, 18, 0.5); border: 2px solid rgba(212, 175, 55, 0.45); border-radius: 50%; pointer-events: auto; touch-action: none; z-index: 60; }
     #joystick-knob { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(212, 175, 55, 0.85); top: 29px; left: 29px; pointer-events: none; }
+    #sweep-joystick-zone { position: absolute; bottom: 20px; right: 18px; width: 104px; height: 104px; background: rgba(15, 23, 28, 0.52); border: 2px solid rgba(56, 189, 248, 0.55); border-radius: 50%; pointer-events: auto; touch-action: none; z-index: 60; }
+    #sweep-joystick-knob { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(56, 189, 248, 0.85); top: 29px; left: 29px; pointer-events: none; box-shadow: 0 0 10px rgba(56,189,248,0.45); }
+    .joy-lbl { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.8px; color: rgba(255,255,255,0.65); pointer-events: none; text-transform: uppercase; }
     #turn-pad { position: absolute; bottom: 132px; left: 18px; display: flex; gap: 8px; z-index: 60; pointer-events: auto; }
+    #globe-wrap { position: relative; width: 100%; height: min(340px, 46vh); background: radial-gradient(circle at 50% 45%, #0c192c, #030712); border-radius: 12px; border: 1.5px solid #334155; overflow: hidden; touch-action: none; cursor: grab; }
+    #globe-wrap:active { cursor: grabbing; }
+    #globe-overlay-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; z-index: 10; }
+    #globe-legend { position: absolute; bottom: 8px; left: 10px; font-size: 0.65rem; color: #cbd5e1; background: rgba(9,13,20,0.72); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 10; }
+    #globe-pin-tag { position: absolute; pointer-events: none; z-index: 9; background: rgba(15,23,18,0.92); border: 1px solid #d4af37; color: #fef08a; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -135%); display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
     .turn-btn { width: 46px; height: 34px; border-radius: 8px; border: 1px solid #d4af37; background: rgba(15, 23, 18, 0.82); color: #fef08a; font-size: 1rem; font-weight: 800; cursor: pointer; }
 
     #npc-prompt, #home-prompt { position: absolute; bottom: 138px; left: 50%; transform: translateX(-50%); display: none; z-index: 75; align-items: center; gap: 10px; }
     #npc-prompt { border: 1.5px solid #60a5fa; background: rgba(15, 23, 35, 0.94); }
     #home-prompt { border: 1.5px solid #d4af37; background: rgba(18, 22, 18, 0.94); }
-    #detector-hud { position: absolute; bottom: 14px; right: 14px; z-index: 60; width: min(280px, 56vw); text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 9px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    #detector-hud { position: absolute; bottom: 132px; right: 14px; z-index: 60; width: min(236px, 52vw); text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
     #vdi-screen { background: #8fa382; color: #162216; border-radius: 6px; padding: 6px; font-family: 'Courier New', monospace; border: 2px inset #5c6b53; margin-bottom: 6px; }
     #vdi-top { display: flex; justify-content: space-between; font-size: 0.65rem; font-weight: 700; }
     #vdi-number { font-size: 1.9rem; font-weight: 900; line-height: 1.05; }
@@ -208,7 +216,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.8 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.15 · Hardcore electric guitar death metal grading riffs, ring-free radiating light + grade sparkles, flush die-stamped purity marks &amp; bespoke 2D/3D artisanal item designs.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.8.16 · 3D Interactive World Globe with 5 new international maps, mobile pinch-to-zoom, right-side Sweep Joystick &amp; direct Pawn/Museum actions in Storage.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" onclick="openCharacterCreator()">New Game — Create Character</button>
@@ -287,7 +295,8 @@
       <button class="turn-btn" id="turn-left-btn" type="button">⟲</button>
       <button class="turn-btn" id="turn-right-btn" type="button">⟳</button>
     </div>
-    <div id="joystick-zone"><div id="joystick-knob"></div></div>
+    <div id="joystick-zone"><div id="joystick-knob"></div><div class="joy-lbl">Move</div></div>
+    <div id="sweep-joystick-zone"><div id="sweep-joystick-knob"></div><div class="joy-lbl">Sweep</div></div>
 
     <div id="npc-prompt" class="panel">
       <span id="npc-prompt-text" style="font-size:0.8rem;font-weight:700;color:#93c5fd;">Nearby NPC</span>
@@ -472,7 +481,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.8.15';
+    const GAME_VERSION = '2.8.16';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -628,7 +637,12 @@
       va_colonial: { eras:['1745','1776','1792'],    adj:['Colonial','Williamsburg','Tidewater','Patriot','Plantation','Continental'], motifs:['thirteen colonial stars','a liberty bell motif','floral Georgian filigree'], country:'USA' },
       fl_beach:    { eras:['1715','1733','1810'],    adj:['Galleon','Coral','Navigator','Armada','Sunken','Tradewind'], motifs:['a mariner compass rose','scrolled ocean waves','a Spanish crown stamp'], country:'ESP' },
       tx_ranch:    { eras:['1875','1886','1894'],    adj:['Frontier','Lone Star','Vaquero','Trailboss','Rio Grande','Marshal'], motifs:['a five-point Lone Star','tooled saddle scroll','spurred border notches'], country:'USA' },
-      ca_gold:     { eras:['1849','1852','1858'],    adj:['Forty-Niner','Sierra','Mother Lode','Sluice','Assayer','Canyon'], motifs:['a grizzly bear emblem','pine-cone tooling','stamped assay marks'], country:'USA' }
+      ca_gold:     { eras:['1849','1852','1858'],    adj:['Forty-Niner','Sierra','Mother Lode','Sluice','Assayer','Canyon'], motifs:['a grizzly bear emblem','pine-cone tooling','stamped assay marks'], country:'USA' },
+      mexico:      { eras:['900 AD','1540','1710'],  adj:['Mayan','Cenote','Yucatán','Conquistador','Jungle','Solar'], motifs:['a feathered serpent border','Mayan glyph blocks','a Spanish doubloon crest'], country:'MEX' },
+      italy:       { eras:['120 AD','1485','1560'],  adj:['Tuscan','Medici','Venetian','Etruscan','Roman','Florentine'], motifs:['a Florentine fleur-de-lis','laurel arch scrollwork','a winged lion seal'], country:'ITA' },
+      japan:       { eras:['1603','1720','1840'],    adj:['Kyoto','Edo','Shogun','Samurai','Kansai','Imperial'], motifs:['a chrysanthemum crest','flowing cloud waves','a bamboo leaf band'], country:'JPN' },
+      norway:      { eras:['880 AD','995 AD','1060'],adj:['Lofoten','Viking','Fjord','Norse','Valkyrie','Jarl'], motifs:['interlaced Urnes knotwork','Elder Futhark runes','a dragon-prow crest'], country:'NOR' },
+      peru:        { eras:['1440','1535','1680'],    adj:['Incan','Andean','Cusco','Inti','Sacred Valley','Potosí'], motifs:['stepped Andean chakana','radiant Inti sunbeams','condor wing filigree'], country:'PER' }
     };
     const GEMINI_ARCHETYPES = [
       { shape:'proc_chalice',      noun:['Chalice','Goblet','Cup','Censer'],          vdi:82, baseVal:320, baseDepth:7.2, metals:['gold','silver','copper'] },
@@ -690,7 +704,7 @@
       { name:'Dragonscale Signet Ring', shape:'ring', vdi:54, depth:9.0, value:1600, isRelic:true, isFantasy:true, metal:'gold', weight:2, spawnWeight:1 }
     ];
     const regions = [
-      { id:'park', name:'City Park, KY', country:'USA', reqLvl:1, reqRep:0, groundColor:0x4e6840, skyColor:0x8fb2c9, desc:'Looping walkway, gazebo, duck pond & endless flowing creek with footbridges.', loot:[
+      { id:'park', name:'City Park, KY', country:'USA', lat:36.8656, lon:-87.4886, reqLvl:1, reqRep:0, groundColor:0x4e6840, skyColor:0x8fb2c9, desc:'Looping walkway, gazebo, duck pond & endless flowing creek with footbridges.', loot:[
         { name:'Rusted Nail', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Aluminum Pull Tab', shape:'pulltab', vdi:44, depth:2.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Ornate American Token', shape:'token', vdi:66, depth:4.2, value:28, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
@@ -701,7 +715,7 @@
         { name:'Locked Relic Box', shape:'locked', vdi:98, depth:6.0, value:950, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.2 },
         FANTASY_LOOT[2], FANTASY_LOOT[5]
       ]},
-      { id:'farm', name:'1800s Farmstead, KY', country:'USA', reqLvl:2, reqRep:15, groundColor:0x66583c, skyColor:0xa2b8c7, desc:'Red barn, farmhouse, hay bales & buried bank boxes.', loot:[
+      { id:'farm', name:'1800s Farmstead, KY', country:'USA', lat:37.8393, lon:-84.2700, reqLvl:2, reqRep:15, groundColor:0x66583c, skyColor:0xa2b8c7, desc:'Red barn, farmhouse, hay bales & buried bank boxes.', loot:[
         { name:'Rusted Wire Nail', shape:'nail', vdi:14, depth:3.2, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Copper Wheat Penny', shape:'coin', vdi:79, depth:4.5, value:22, isRelic:true, metal:'copper', weight:1, spawnWeight:12 },
         { name:'Mexican 8 Reales', shape:'coin', vdi:92, depth:7.4, value:165, isRelic:true, metal:'silver', weight:1, spawnWeight:11 },
@@ -712,7 +726,7 @@
         { name:'Lost Treasure Chest', shape:'cache', vdi:96, depth:8.8, value:620, isRelic:false, isCache:true, metal:'gold', weight:4, spawnWeight:2.4 },
         FANTASY_LOOT[1], FANTASY_LOOT[4]
       ]},
-      { id:'battlefield', name:'Civil War Battlefield, KY', country:'USA', reqLvl:3, reqRep:40, groundColor:0x4a543a, skyColor:0x768996, desc:'Stone fortification wall, cannons, camp tents & war relics.', loot:[
+      { id:'battlefield', name:'Civil War Battlefield, KY', country:'USA', lat:37.6512, lon:-84.9547, reqLvl:3, reqRep:40, groundColor:0x4a543a, skyColor:0x768996, desc:'Stone fortification wall, cannons, camp tents & war relics.', loot:[
         { name:'Crushed Pull Tab', shape:'pulltab', vdi:18, depth:3.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Civil War Sutler Token', shape:'token', vdi:67, depth:5.6, value:85, isRelic:true, metal:'copper', weight:1, spawnWeight:12 },
         { name:'Brass Eagle Button', shape:'brooch', vdi:78, depth:6.8, value:115, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
@@ -723,7 +737,7 @@
         { name:'Locked Paymaster Box', shape:'locked', vdi:98, depth:10.4, value:1450, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[3], FANTASY_LOOT[4]
       ]},
-      { id:'uk', name:'Yorkshire, UK', country:'UK', reqLvl:4, reqRep:70, groundColor:0x416141, skyColor:0x97adb8, desc:'Stone cottage, mossy abbey ruins & Roman hoards.', loot:[
+      { id:'uk', name:'Yorkshire, UK', country:'UK', lat:53.9591, lon:-1.0815, reqLvl:4, reqRep:70, groundColor:0x416141, skyColor:0x97adb8, desc:'Stone cottage, mossy abbey ruins & Roman hoards.', loot:[
         { name:'Modern Pull Tab', shape:'pulltab', vdi:22, depth:2.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Roman Silver Denarius', shape:'coin', vdi:94, depth:7.2, value:220, isRelic:true, metal:'silver', weight:1, spawnWeight:15 },
         { name:'18th-C. Conder Trade Token', shape:'token', vdi:69, depth:6.4, value:120, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -733,7 +747,7 @@
         { name:'Locked Royal Coffer', shape:'locked', vdi:99, depth:11.5, value:2200, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'egypt', name:'Luxor Desert, Egypt', country:'EGY', reqLvl:5, reqRep:110, groundColor:0xbda06a, skyColor:0x8bc3e3, desc:'Sandstone temple columns, Great Pyramids & gilded tomb caches.', loot:[
+      { id:'egypt', name:'Luxor Desert, Egypt', country:'EGY', lat:25.6872, lon:32.6396, reqLvl:5, reqRep:110, groundColor:0xbda06a, skyColor:0x8bc3e3, desc:'Sandstone temple columns, Great Pyramids & gilded tomb caches.', loot:[
         { name:'Rusted Tent Stake', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Ptolemaic Bronze Coin', shape:'coin', vdi:82, depth:8.5, value:310, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
         { name:'Gold Scarab Medallion', shape:'medallion', vdi:54, depth:12.2, value:1450, isRelic:true, metal:'gold', weight:3, spawnWeight:7 },
@@ -742,7 +756,7 @@
         { name:'Locked Pharaoh Chest', shape:'locked', vdi:99, depth:14.5, value:3100, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.2 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'australia', name:'Victorian Goldfields, AU', country:'AUS', reqLvl:6, reqRep:150, groundColor:0x8c4732, skyColor:0x9ac6de, desc:'Timber mining shack, mine entrance & red-clay nugget fields.', loot:[
+      { id:'australia', name:'Victorian Goldfields, AU', country:'AUS', lat:-37.5622, lon:143.8503, reqLvl:6, reqRep:150, groundColor:0x8c4732, skyColor:0x9ac6de, desc:'Timber mining shack, mine entrance & red-clay nugget fields.', loot:[
         { name:'Ironstone Hot Rock', shape:'nugget', vdi:10, depth:5.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Gold Sovereign Coin', shape:'coin', vdi:52, depth:10.5, value:580, isRelic:true, metal:'gold', weight:1, spawnWeight:10 },
         { name:'Colonial Mining Token', shape:'token', vdi:68, depth:7.4, value:160, isRelic:true, metal:'copper', weight:1, spawnWeight:9 },
@@ -750,7 +764,7 @@
         { name:'Locked Vault Box', shape:'locked', vdi:98, depth:14.2, value:3800, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'va_colonial', name:'Colonial Plantation, VA', country:'USA', reqLvl:2, reqRep:20, groundColor:0x556b3e, skyColor:0x93b8cf, desc:'Brick manor, white columns, Blue Ridge horizon & 1700s relics.', loot:[
+      { id:'va_colonial', name:'Colonial Plantation, VA', country:'USA', lat:37.2707, lon:-76.7075, reqLvl:2, reqRep:20, groundColor:0x556b3e, skyColor:0x93b8cf, desc:'Brick manor, white columns, Blue Ridge horizon & 1700s relics.', loot:[
         { name:'Hand-Forged Iron Nail', shape:'nail', vdi:13, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1794 Flowing Hair Cent', shape:'coin', vdi:81, depth:6.4, value:195, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
         { name:'Colonial Ferry Token', shape:'token', vdi:66, depth:5.4, value:75, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -760,7 +774,7 @@
         { name:'Locked Estate Strongbox', shape:'locked', vdi:98, depth:8.6, value:1250, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.2 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'fl_beach', name:'Treasure Coast Beach, FL', country:'USA', reqLvl:3, reqRep:35, groundColor:0xd4be8d, skyColor:0x60b6e8, desc:'Endless sandy shoreline, beach houses, seashells & Spanish shipwreck gold.', loot:[
+      { id:'fl_beach', name:'Treasure Coast Beach, FL', country:'USA', lat:27.6386, lon:-80.3973, reqLvl:3, reqRep:35, groundColor:0xd4be8d, skyColor:0x60b6e8, desc:'Endless sandy shoreline, beach houses, seashells & Spanish shipwreck gold.', loot:[
         { name:'Beach Aluminum Pull Tab', shape:'pulltab', vdi:42, depth:2.2, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Lost Gold Gemstone Ring', shape:'ring', vdi:52, depth:5.5, value:275, isRelic:true, metal:'gold', weight:1, spawnWeight:12 },
         { name:'1715 Spanish Silver Cob', shape:'coin', vdi:91, depth:7.8, value:340, isRelic:true, metal:'silver', weight:1, spawnWeight:12 },
@@ -770,7 +784,7 @@
         { name:'Locked Shipwreck Chest', shape:'locked', vdi:99, depth:10.2, value:1650, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'tx_ranch', name:'Old West Ranch, TX', country:'USA', reqLvl:3, reqRep:50, groundColor:0x9c7248, skyColor:0x9ac7e0, desc:'Prairie corral, timber windmill, red mesas & frontier silver.', loot:[
+      { id:'tx_ranch', name:'Old West Ranch, TX', country:'USA', lat:30.3585, lon:-103.6610, reqLvl:3, reqRep:50, groundColor:0x9c7248, skyColor:0x9ac7e0, desc:'Prairie corral, timber windmill, red mesas & frontier silver.', loot:[
         { name:'Rusted Horseshoe Nail', shape:'nail', vdi:15, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1884 Morgan Silver Dollar', shape:'coin', vdi:93, depth:7.0, value:245, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Saloon Trade Token', shape:'token', vdi:67, depth:5.2, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -780,7 +794,7 @@
         { name:'Locked Outlaw Bank Box', shape:'locked', vdi:98, depth:10.8, value:1750, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'ca_gold', name:'Sierra Gold Rush Creek, CA', country:'USA', reqLvl:4, reqRep:85, groundColor:0x7a6542, skyColor:0x85b7d9, desc:'Endless mountain creek, snow-capped peaks, sluice camp & 1849 placer gold.', loot:[
+      { id:'ca_gold', name:'Sierra Gold Rush Creek, CA', country:'USA', lat:38.8005, lon:-120.8927, reqLvl:4, reqRep:85, groundColor:0x7a6542, skyColor:0x85b7d9, desc:'Endless mountain creek, snow-capped peaks, sluice camp & 1849 placer gold.', loot:[
         { name:'Iron Pickaxe Wedge', shape:'nail', vdi:14, depth:3.4, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:16 },
         { name:'Placer Gold Nugget', shape:'nugget', vdi:54, depth:8.2, value:460, isRelic:true, metal:'gold', weight:2, spawnWeight:12 },
         { name:'1849 Assay Gold Coin', shape:'coin', vdi:57, depth:9.8, value:690, isRelic:true, metal:'gold', weight:2, spawnWeight:10 },
@@ -790,7 +804,57 @@
         { name:'Locked Wells Fargo Box', shape:'locked', vdi:99, depth:12.0, value:2450, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[1]
       ]},
-      { id:'home_cabin', name:'Home Cabin (Walkable)', country:'USA', reqLvl:1, reqRep:0, isHome:true, groundColor:0x4a3525, skyColor:0x222629, desc:'Storage Chest, Bed & Door.', loot:[] }
+      { id:'mexico', name:'Yucatán Cenote Ruins, Mexico', country:'MEX', lat:20.6843, lon:-88.5678, reqLvl:2, reqRep:25, groundColor:0x496636, skyColor:0x76b8d8, desc:'Mayan stepped pyramid, turquoise cenote pool, jungle palms & Spanish colonial gold.', loot:[
+        { name:'Rusted Machete Rivet', shape:'nail', vdi:13, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
+        { name:'Colonial Silver 4 Reales', shape:'coin', vdi:91, depth:6.8, value:240, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
+        { name:'Hacienda Copper Token', shape:'token', vdi:67, depth:5.2, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
+        { name:'Mayan Jade & Gold Medallion', shape:'medallion', vdi:56, depth:8.4, value:560, isRelic:true, metal:'gold', weight:2, spawnWeight:8 },
+        { name:'Spanish Gold Doubloon', shape:'coin', vdi:54, depth:9.2, value:790, isRelic:true, metal:'gold', weight:2, spawnWeight:7 },
+        { name:'Ceremonial Obsidian Dagger', shape:'proc_dagger', vdi:39, depth:10.5, value:840, isRelic:true, metal:'silver', weight:3, spawnWeight:4 },
+        { name:'Locked Cenote Relic Chest', shape:'locked', vdi:98, depth:9.6, value:1550, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.1 },
+        FANTASY_LOOT[1], FANTASY_LOOT[5]
+      ]},
+      { id:'italy', name:'Tuscany Olive Estate, Italy', country:'ITA', lat:43.3188, lon:11.3308, reqLvl:3, reqRep:45, groundColor:0x636e3b, skyColor:0x86bce0, desc:'Roman stone aqueduct arches, cypress hills & Renaissance gold florins.', loot:[
+        { name:'Bent Iron Vineyard Wire', shape:'nail', vdi:14, depth:2.4, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
+        { name:'Venetian Silver Ducat', shape:'coin', vdi:93, depth:7.2, value:295, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
+        { name:'Renaissance Gold Florin', shape:'coin', vdi:55, depth:8.6, value:680, isRelic:true, metal:'gold', weight:2, spawnWeight:9 },
+        { name:'Etruscan Gold Fibula Brooch', shape:'brooch', vdi:57, depth:9.0, value:620, isRelic:true, metal:'gold', weight:2, spawnWeight:8 },
+        { name:'Medici Signet Ring', shape:'ring', vdi:52, depth:7.8, value:510, isRelic:true, metal:'gold', weight:1, spawnWeight:8 },
+        { name:'Roman Legionary Gladius', shape:'sword', vdi:35, depth:13.2, value:1650, isRelic:true, metal:'silver', weight:4, spawnWeight:2.5 },
+        { name:'Locked Medici Strongbox', shape:'locked', vdi:98, depth:10.4, value:1950, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
+        FANTASY_LOOT[0], FANTASY_LOOT[3]
+      ]},
+      { id:'japan', name:'Kyoto Bamboo Shrine, Japan', country:'JPN', lat:35.0116, lon:135.7681, reqLvl:4, reqRep:75, groundColor:0x3e5e38, skyColor:0x9cc0d6, desc:'Vermilion Torii gate, mossy stone lanterns, bamboo grove & Edo-period gold.', loot:[
+        { name:'Rusted Shrine Pin', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
+        { name:'Edo Copper Mon Coin', shape:'token', vdi:68, depth:5.4, value:125, isRelic:true, metal:'copper', weight:1, spawnWeight:13 },
+        { name:'Imperial Silver Ichibugin', shape:'coin', vdi:92, depth:7.8, value:390, isRelic:true, metal:'silver', weight:1, spawnWeight:11 },
+        { name:'Edo Oval Gold Koban', shape:'coin', vdi:56, depth:9.8, value:960, isRelic:true, metal:'gold', weight:2, spawnWeight:7 },
+        { name:'Samurai Gilded Tsuba Guard', shape:'medallion', vdi:78, depth:8.6, value:640, isRelic:true, metal:'gold', weight:2, spawnWeight:8 },
+        { name:'Antique Wakizashi Blade', shape:'sword', vdi:37, depth:14.2, value:1980, isRelic:true, metal:'silver', weight:4, spawnWeight:2.2 },
+        { name:'Locked Shogun Lacquer Box', shape:'locked', vdi:99, depth:11.6, value:2550, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
+        FANTASY_LOOT[0], FANTASY_LOOT[2]
+      ]},
+      { id:'norway', name:'Lofoten Fjord, Norway', country:'NOR', lat:68.2086, lon:13.8826, reqLvl:4, reqRep:90, groundColor:0x4b5d47, skyColor:0x7ea2bd, desc:'Viking longhouse, carved Norse runestones, snowy fjord peaks & hack-silver hoards.', loot:[
+        { name:'Forged Longship Rivet', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
+        { name:'Viking Hack-Silver Fragment', shape:'nugget', vdi:90, depth:7.4, value:360, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
+        { name:'Mjölnir Silver Pendant', shape:'medallion', vdi:89, depth:8.8, value:720, isRelic:true, metal:'silver', weight:2, spawnWeight:9 },
+        { name:'Norse Twisted Gold Arm Ring', shape:'ring', vdi:55, depth:9.6, value:940, isRelic:true, metal:'gold', weight:2, spawnWeight:7 },
+        { name:'Valkyrie Silver Cloak Brooch', shape:'brooch', vdi:87, depth:8.2, value:580, isRelic:true, metal:'silver', weight:2, spawnWeight:8 },
+        { name:'Ulfberht Viking Sword', shape:'sword', vdi:36, depth:15.4, value:2250, isRelic:true, metal:'silver', weight:4, spawnWeight:2.0 },
+        { name:'Locked Jarl Sea Chest', shape:'locked', vdi:99, depth:12.4, value:2800, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.9 },
+        FANTASY_LOOT[4], FANTASY_LOOT[5]
+      ]},
+      { id:'peru', name:'Sacred Valley, Peru', country:'PER', lat:-13.3333, lon:-72.0833, reqLvl:5, reqRep:120, groundColor:0x6e6840, skyColor:0x72b0db, desc:'Inca stone terraces, towering Andean peaks & ceremonial Inti gold.', loot:[
+        { name:'Rusted Mule Shoe Nail', shape:'nail', vdi:14, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
+        { name:'Potosí Silver Cob Piece', shape:'coin', vdi:93, depth:8.2, value:440, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
+        { name:'Inca Gold Inti Sun Disc', shape:'medallion', vdi:58, depth:11.2, value:1280, isRelic:true, metal:'gold', weight:3, spawnWeight:7 },
+        { name:'Andean Emerald Gold Ring', shape:'ring', vdi:54, depth:9.4, value:860, isRelic:true, metal:'gold', weight:2, spawnWeight:8 },
+        { name:'Ceremonial Gold Tumi Blade', shape:'proc_dagger', vdi:57, depth:12.8, value:1650, isRelic:true, metal:'gold', weight:3, spawnWeight:4 },
+        { name:'Incan Temple Chalice', shape:'proc_chalice', vdi:59, depth:14.0, value:2150, isRelic:true, metal:'gold', weight:4, spawnWeight:2.5 },
+        { name:'Locked Conquistador Chest', shape:'locked', vdi:99, depth:13.8, value:3350, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
+        FANTASY_LOOT[1], FANTASY_LOOT[3]
+      ]},
+      { id:'home_cabin', name:'Home Cabin (Walkable)', country:'USA', lat:36.55, lon:-87.75, reqLvl:1, reqRep:0, isHome:true, groundColor:0x4a3525, skyColor:0x222629, desc:'Storage Chest, Bed & Door.', loot:[] }
     ];
     let currentRegion = regions[0];
 
@@ -1836,6 +1900,69 @@
         const mine=new THREE.Mesh(new THREE.BoxGeometry(3.8,3.0,2.5),new THREE.MeshStandardMaterial({color:0x1c1917}));mine.position.set(-11,1.5,-13);landmarkGroup.add(mine);
         staticColliders.push({type:'box',minX:6.2,maxX:11.8,minZ:-12.3,maxZ:-7.7});staticColliders.push({type:'box',minX:-13,maxX:-9,minZ:-14.4,maxZ:-11.6});
         addDistantMesas(0x8c3e26,10,82);
+      } else if(rid==='mexico'){
+        // Mayan stepped temple pyramid & turquoise cenote pool
+        const pyrMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x9e9585,roughness:0.95});
+        for(let step=0;step<4;step++){
+          const w=11-step*2.2, h=1.4;
+          const tier=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),pyrMat);
+          tier.position.set(0,h*0.5+step*h,-16); landmarkGroup.add(tier);
+        }
+        staticColliders.push({type:'box',minX:-5.7,maxX:5.7,minZ:-21.7,maxZ:-10.3});
+        const cenote=new THREE.Mesh(new THREE.CircleGeometry(4.8,36),new THREE.MeshStandardMaterial({map:waterTex,color:0x06b6d4,roughness:0.15,transparent:true,opacity:0.9}));
+        cenote.rotation.x=-Math.PI/2; cenote.position.set(14,0.03,10); landmarkGroup.add(cenote);
+        staticColliders.push({type:'circle',x:14,z:10,r:4.6});
+        [[-14,8],[-11,-6],[12,-8],[16,-4]].forEach(([px,pz])=>{landmarkGroup.add(buildPalmTree(px,pz));staticColliders.push({type:'circle',x:px,z:pz,r:0.5});});
+      } else if(rid==='italy'){
+        // Roman stone aqueduct arches & Tuscan cypress trees
+        const aqMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0xc9b597,roughness:0.9});
+        for(let x=-12;x<=12;x+=6){
+          const pil=new THREE.Mesh(new THREE.BoxGeometry(1.4,5.4,1.4),aqMat); pil.position.set(x,2.7,-13); landmarkGroup.add(pil);
+          staticColliders.push({type:'box',minX:x-0.8,maxX:x+0.8,minZ:-13.8,maxZ:-12.2});
+        }
+        const topSpan=new THREE.Mesh(new THREE.BoxGeometry(26,1.1,1.5),aqMat); topSpan.position.set(0,5.6,-13); landmarkGroup.add(topSpan);
+        const cypMat=new THREE.MeshStandardMaterial({color:0x1f4a28,roughness:0.9});
+        [[-14,6],[-12,12],[14,6],[12,12],[-16,-4],[16,-4]].forEach(([cx,cz])=>{
+          const cyp=new THREE.Mesh(new THREE.ConeGeometry(0.65,5.8,7),cypMat); cyp.position.set(cx,2.9,cz); landmarkGroup.add(cyp);
+          staticColliders.push({type:'circle',x:cx,z:cz,r:0.55});
+        });
+        addDistantMountains(0x647a57,false,12,86,8,16);
+      } else if(rid==='japan'){
+        // Vermilion Torii gate, stone lanterns & distant snow-capped peak
+        const toriiMat=new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:0.55});
+        [-2.8,2.8].forEach(px=>{
+          const col=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.28,5.4,12),toriiMat); col.position.set(px,2.7,-10); landmarkGroup.add(col);
+          staticColliders.push({type:'circle',x:px,z:-10,r:0.45});
+        });
+        const topBeam=new THREE.Mesh(new THREE.BoxGeometry(7.6,0.42,0.55),toriiMat); topBeam.position.set(0,5.3,-10); landmarkGroup.add(topBeam);
+        const subBeam=new THREE.Mesh(new THREE.BoxGeometry(6.4,0.28,0.38),toriiMat); subBeam.position.set(0,4.3,-10); landmarkGroup.add(subBeam);
+        const lanMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x9ca3af});
+        [[-5,-6],[5,-6],[-5,6],[5,6]].forEach(([lx,lz])=>{
+          const ped=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.32,1.6,6),lanMat); ped.position.set(lx,0.8,lz); landmarkGroup.add(ped);
+          const cap=new THREE.Mesh(new THREE.ConeGeometry(0.55,0.45,6),lanMat); cap.position.set(lx,1.8,lz); landmarkGroup.add(cap);
+          staticColliders.push({type:'circle',x:lx,z:lz,r:0.45});
+        });
+        addDistantMountains(0x4b5c73,true,10,88,16,32);
+      } else if(rid==='norway'){
+        // Timber Viking longhouse, carved runestones & snowy fjord peaks
+        const lh=new THREE.Mesh(new THREE.BoxGeometry(11,3.2,5.6),woodMat); lh.position.set(0,1.6,-14); landmarkGroup.add(lh);
+        const lhRoof=new THREE.Mesh(new THREE.ConeGeometry(8.2,2.8,4),roofMat); lhRoof.rotation.y=Math.PI/4; lhRoof.scale.set(1.2,1,0.75); lhRoof.position.set(0,4.4,-14); landmarkGroup.add(lhRoof);
+        staticColliders.push({type:'box',minX:-5.6,maxX:5.6,minZ:-16.9,maxZ:-11.1});
+        const runeMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x64748b});
+        [[-10,-5],[10,-4],[-8,8]].forEach(([rx,rz])=>{
+          const rs=new THREE.Mesh(new THREE.BoxGeometry(0.9,2.8,0.45),runeMat); rs.position.set(rx,1.4,rz); landmarkGroup.add(rs);
+          staticColliders.push({type:'circle',x:rx,z:rz,r:0.65});
+        });
+        addDistantMountains(0x475569,true,16,84,18,34);
+      } else if(rid==='peru'){
+        // Inca stone terraces & high Andean snow peaks
+        const incMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x8c8577,roughness:0.95});
+        for(let t=0;t<3;t++){
+          const wall=new THREE.Mesh(new THREE.BoxGeometry(18-t*3,1.5,2.0),incMat);
+          wall.position.set(0,0.75+t*1.3,-11-t*2.4); landmarkGroup.add(wall);
+        }
+        staticColliders.push({type:'box',minX:-9.2,maxX:9.2,minZ:-17.5,maxZ:-9.8});
+        addDistantMountains(0x52606b,true,16,84,20,36);
       }
     }
 
@@ -4073,8 +4200,8 @@
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;},3400);}
     function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/(level*100))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
     function getAllItemsFlat(){const l=[];containers.forEach(c=>{if(c.owned)c.items.forEach((it,idx)=>l.push({item:it,containerId:c.id,index:idx}));});return l;}
-    function openTab(tab){activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
-    function closeModal(){activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
+    function openTab(tab){if(tab!=='map')stopGlobeMap();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
+    function closeModal(){stopGlobeMap();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
     function renderWearableCard(w,btn){const r=rarityMeta(w.rarity),sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div><div class="${r.cls}" style="font-size:0.84rem;">${w.name}</div></div></div><div class="wear-stats">${sh}</div>${btn}</div>`;}
     function sortStorageContainers(mode){storageSortMode=mode;containers.forEach(c=>{if(!c.owned)return;c.items.sort((a,b)=>{if(mode==='value')return(b.finalValue||0)-(a.finalValue||0);if(mode==='name')return(a.name||'').localeCompare(b.name||'');return(RARITY_RANK[b.rarity]||0)-(RARITY_RANK[a.rarity]||0)||(b.finalValue||0)-(a.finalValue||0);});});saveGame();renderActiveTab();showToast(`Sorted by ${mode}!`);}
     function sendToHomeFromStorage(cId,idx){if(homeStash.length>=HOME_STASH_CAP){showToast('Home stash full!');return;}const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);homeStash.push(it);saveGame();renderActiveTab();showToast(`Sent ${it.name} to Home Cabin!`);}
@@ -4082,7 +4209,7 @@
     function applyCameraMode(){const btn=document.getElementById('cam-toggle-btn');if(cameraMode==='first'){pRig.group.visible=false;camera.fov=Math.max(30,Math.min(82,56*gameZoom));camera.updateProjectionMatrix();camera.position.set(0,1.68,-0.05);camera.rotation.set(-0.52,0,0);btn.textContent=`Cam: 1st (${formatKeyCode(keybinds.camera)})`;}else{pRig.group.visible=true;camera.fov=60;camera.updateProjectionMatrix();camera.position.set(0,1.85+0.7*gameZoom,3.6*gameZoom);camera.rotation.set(-0.46,0,0);btn.textContent=`Cam: 3rd (${formatKeyCode(keybinds.camera)})`;}}
     function adjustGameZoom(d){gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
     function toggleCameraMode(){cameraMode=cameraMode==='first'?'third':'first';applyCameraMode();saveGame();}
-    function switchRegion(region){currentRegion=region;targets=[];for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';groundMat.color.setHex(region.groundColor);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
+    function switchRegion(region){currentRegion=region;targets=[];for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';groundMat.color.setHex(region.groundColor);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
     function talkToNearbyNpc(){if(!nearbyNpc)return;activeNpc=nearbyNpc;openTab('npc');}
 
@@ -4183,7 +4310,7 @@
         const tq=getAllItemsFlat().filter(x=>isTrashItem(x.item)).reduce((s,x)=>s+(x.item.count||1),0);
         body.innerHTML+=`<div class="card-row"><div><h4>Trash (${tq}) · Lockpicks: 🔑 ${lockpicks}</h4></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn blue" onclick="sortStorageContainers('rarity')">Sort: Rarity</button><button class="tiny-btn gold" onclick="sortStorageContainers('value')">Sort: Value</button><button class="tiny-btn" onclick="sortStorageContainers('name')">Sort: Name</button><button class="action-btn" ${tq===0?'disabled':''} onclick="recycleAllTrash()">Recycle</button></div></div>`;
         const g=document.createElement('div');g.className='inv-grid';
-        containers.filter(c=>c.owned).forEach(c=>{const rC=rarityMeta(c.rarity||'common');const card=document.createElement('div');card.className='container-card';card.innerHTML=`<h4><span class="${rC.cls}">[${rC.label}] ${c.name}</span><span>${c.items.length}/${c.capacity}</span></h4>${c.bonusPerk?`<div style="font-size:0.66rem;color:#86efac;margin-bottom:5px;">Perk: ${c.bonusPerk}</div>`:''}`;const z=document.createElement('div');z.className='drop-zone';if(!c.items.length)z.innerHTML=`<div style="color:#64748b;font-size:0.72rem;text-align:center;padding:8px;">Empty</div>`;else c.items.forEach((it,idx)=>{const r=rarityMeta(it.rarity),el=document.createElement('div');el.className='inv-item'+getAmbienceCardClass(it);el.onclick=()=>openInspector(it);let act='';if(it.isLocked)act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;else if(it.isCache)act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();openCache('${c.id}',${idx},false)">Open</button>`;else if(it.cleaned===false&&!isTrashItem(it))act+=`<button class="tiny-btn blue" onclick="event.stopPropagation();openWashModal('${c.id}',${idx})">Wash</button>`;else if(isTrashItem(it))act+=`<button class="tiny-btn" onclick="event.stopPropagation();sellSingleTrash('${c.id}',${idx})">Sell</button>`;act+=` <button class="tiny-btn green" onclick="event.stopPropagation();sendToHomeFromStorage('${c.id}',${idx})">→ Home</button>`;el.innerHTML=`<div><span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}<span style="display:block;font-size:0.64rem;color:#94a3b8;">${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}</span></div><div style="display:flex;gap:4px;">${act}</div>`;z.appendChild(el);});card.appendChild(z);g.appendChild(card);});body.appendChild(g);
+        containers.filter(c=>c.owned).forEach(c=>{const rC=rarityMeta(c.rarity||'common');const card=document.createElement('div');card.className='container-card';card.innerHTML=`<h4><span class="${rC.cls}">[${rC.label}] ${c.name}</span><span>${c.items.length}/${c.capacity}</span></h4>${c.bonusPerk?`<div style="font-size:0.66rem;color:#86efac;margin-bottom:5px;">Perk: ${c.bonusPerk}</div>`:''}`;const z=document.createElement('div');z.className='drop-zone';if(!c.items.length)z.innerHTML=`<div style="color:#64748b;font-size:0.72rem;text-align:center;padding:8px;">Empty</div>`;else c.items.forEach((it,idx)=>{const r=rarityMeta(it.rarity),el=document.createElement('div');el.className='inv-item'+getAmbienceCardClass(it);el.onclick=()=>openInspector(it);let act='';if(it.isLocked)act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;else if(it.isCache)act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();openCache('${c.id}',${idx},false)">Open</button>`;else if(it.cleaned===false&&!isTrashItem(it))act+=`<button class="tiny-btn blue" onclick="event.stopPropagation();openWashModal('${c.id}',${idx})">Wash</button>`;else if(isTrashItem(it))act+=`<button class="tiny-btn" onclick="event.stopPropagation();sellSingleTrash('${c.id}',${idx})">Sell</button>`;else{const pOffer=Math.max(1,Math.round((it.finalValue||1)*(it.count||1)*0.92));act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();pawnItem('${c.id}',${idx},${pOffer})">Pawn $${pOffer}</button> <button class="tiny-btn blue" onclick="event.stopPropagation();sellToMuseum('${c.id}',${idx})">🏛️ Museum</button>`;}act+=` <button class="tiny-btn green" onclick="event.stopPropagation();sendToHomeFromStorage('${c.id}',${idx})">→ Home</button>`;el.innerHTML=`<div><span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}<span style="display:block;font-size:0.64rem;color:#94a3b8;">${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}</span></div><div style="display:flex;gap:4px;">${act}</div>`;z.appendChild(el);});card.appendChild(z);g.appendChild(card);});body.appendChild(g);
       } else if(activeTab==='pawn'){
         title.textContent='PAWN SHOP — SELL FINDS, WEARABLES & GEAR';
         getAllItemsFlat().forEach(e=>{const offer=Math.max(1,Math.round(e.item.finalValue*(e.item.count||1)*0.92)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${e.item.name}</h4><p>Offer: $${offer}</p></div><button class="action-btn green" onclick="pawnItem('${e.containerId}',${e.index},${offer})">Sell $${offer}</button>`;body.appendChild(row);});
@@ -4217,8 +4344,402 @@
       } else if(activeTab==='wearables'){
         title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button></div>`);});body.appendChild(g);
       } else if(activeTab==='map'){
-        title.textContent='WORLD MAP';regions.forEach(r=>{const u=level>=r.reqLvl&&reputation>=r.reqRep,a=currentRegion.id===r.id,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${r.name}</h4><p>${r.desc}<br/>Req: Lv.${r.reqLvl} &amp; ${r.reqRep} Rep</p></div><button class="action-btn blue" ${(!u||a)?'disabled':''} onclick="travelTo('${r.id}')">${a?'Here':(u?'Travel':'Locked')}</button>`;body.appendChild(row);});
+        title.textContent='WORLD GLOBE — TAP A PIN TO TRAVEL';
+        renderGlobeMapTab(body);
       }
+    }
+
+
+    // --- INTERACTIVE 3D WORLD GLOBE (AUTO-PLOTS ALL `regions` BY ACCURATE LAT/LON) ---
+    let globeRenderer=null, globeScene=null, globeCam=null, globeGroup=null, globeAnimId=null;
+    let globePins=[], globeSelectedRegion=null, globeZoomDist=3.15, globeTargetZoom=3.15;
+    let globeYaw=0, globePitch=0.35, globeTargetYaw=0, globeTargetPitch=0.35, globeAutoFocus=false;
+    let globeDrag=false, globeMoved=false, globePrev={x:0,y:0}, globePinchDist=0;
+    let cachedEarthTex=null;
+
+    function latLonToVec3(lat, lon, r=1.0){
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      return new THREE.Vector3(
+        -r * Math.sin(phi) * Math.cos(theta),
+         r * Math.cos(phi),
+         r * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+    function buildAccurateEarthTexture(){
+      if(cachedEarthTex) return cachedEarthTex;
+      const W=2048, H=1024;
+      const c=document.createElement('canvas'); c.width=W; c.height=H;
+      const ctx=c.getContext('2d');
+
+      // Deep ocean gradient
+      const og=ctx.createLinearGradient(0,0,0,H);
+      og.addColorStop(0,'#0f2d4a'); og.addColorStop(0.18,'#0c3b66'); og.addColorStop(0.5,'#0a4f82'); og.addColorStop(0.82,'#0c3b66'); og.addColorStop(1,'#143352');
+      ctx.fillStyle=og; ctx.fillRect(0,0,W,H);
+
+      // Subtle lat/lon graticule grid
+      ctx.strokeStyle='rgba(125,211,252,0.11)'; ctx.lineWidth=1.2;
+      for(let lon=-180; lon<=180; lon+=30){
+        const x=((lon+180)/360)*W; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+      }
+      for(let lat=-60; lat<=60; lat+=30){
+        const y=((90-lat)/180)*H; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+      }
+
+      const drawGeoPoly = (coords, fill, stroke='#1e3a28') => {
+        ctx.beginPath();
+        coords.forEach(([lon, lat], i) => {
+          const x=((lon+180)/360)*W, y=((90-lat)/180)*H;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.closePath();
+        ctx.fillStyle=fill; ctx.fill();
+        ctx.strokeStyle=stroke; ctx.lineWidth=2; ctx.stroke();
+      };
+
+      // Accurate real-world continent polygons [lon, lat]
+      // North & Central America
+      drawGeoPoly([[-166,65],[-156,71],[-135,69],[-110,68],[-95,62],[-80,63],[-64,60],[-55,52],[-66,44],[-70,41],[-75,38],[-81,31],[-80,25],[-83,29],[-90,29],[-97,26],[-96,19],[-88,21],[-87,18],[-83,15],[-83,9],[-78,8],[-84,10],[-92,15],[-105,20],[-110,24],[-117,32],[-124,40],[-124,48],[-135,57],[-152,60],[-162,58]], '#3f6e42');
+      // Greenland
+      drawGeoPoly([[-44,60],[-22,70],[-18,81],[-52,82],[-72,77],[-54,67]], '#cbd5e1', '#94a3b8');
+      // South America
+      drawGeoPoly([[-78,9],[-72,12],[-62,10],[-50,0],[-35,-6],[-38,-14],[-42,-23],[-52,-33],[-65,-42],[-68,-55],[-74,-52],[-72,-35],[-70,-18],[-81,-5],[-79,2]], '#3a7340');
+      // Europe (mainland + Iberia + Italy + Greece)
+      drawGeoPoly([[-9,37],[-9,43],[-2,43],[-5,48],[2,51],[8,54],[14,54],[21,55],[28,60],[40,65],[60,68],[60,52],[46,46],[38,45],[28,41],[22,37],[16,40],[18,41],[14,45],[12,41],[15,38],[12,43],[7,44],[3,42],[-5,36]], '#4a7547');
+      // Scandinavia (Norway & Sweden)
+      drawGeoPoly([[5,59],[10,59],[12,56],[18,59],[21,65],[29,70],[20,70],[14,68],[10,64],[5,62]], '#4f7a58');
+      // UK & Ireland
+      drawGeoPoly([[-6,50],[2,51],[1,54],[-2,58],[-6,57],[-5,53]], '#487c4a');
+      drawGeoPoly([[-10,51.5],[-6,52],[-6,55],[-9.5,54.5]], '#487c4a');
+      // Africa
+      drawGeoPoly([[-17,15],[-13,28],[-6,35],[10,37],[12,33],[25,31],[33,31],[43,12],[51,11],[41,-2],[40,-15],[35,-24],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[-8,5],[-16,11]], '#8f8452');
+      // Madagascar
+      drawGeoPoly([[49,-12],[50,-18],[47,-25],[44,-24],[45,-16]], '#5d7c49');
+      // Asia & Middle East
+      drawGeoPoly([[26,41],[36,37],[35,31],[43,13],[56,22],[60,25],[68,24],[77,8],[88,22],[98,16],[102,4],[105,10],[109,21],[121,25],[122,31],[120,39],[129,35],[131,42],[141,53],[160,60],[178,66],[140,72],[100,76],[68,70],[60,68],[60,52],[46,46],[38,45]], '#5c7c4a');
+      // Sahara & Arabian Desert tint
+      drawGeoPoly([[-15,18],[-10,28],[10,33],[32,30],[36,20],[22,15],[0,16]], '#c2a66d', 'rgba(0,0,0,0)');
+      drawGeoPoly([[35,30],[48,30],[56,22],[44,14],[37,22]], '#c9ae74', 'rgba(0,0,0,0)');
+      // Japan
+      drawGeoPoly([[130,31],[135,34],[140,36],[141,41],[145,44],[141,44],[138,38],[132,34]], '#4d8252');
+      // Indonesia / Maritime SE Asia
+      drawGeoPoly([[96,5],[105,-6],[115,-8],[118,-2],[106,-1]], '#3a7a44');
+      drawGeoPoly([[131,-2],[148,-9],[141,-5]], '#3a7a44');
+      // Australia
+      drawGeoPoly([[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[146,-18],[153,-28],[150,-37],[141,-38],[131,-32],[115,-34],[113,-26]], '#a86442');
+      // New Zealand
+      drawGeoPoly([[173,-35],[178,-38],[174,-41],[167,-46],[171,-43]], '#487c4a');
+      // Antarctica
+      drawGeoPoly([[-180,-72],[-120,-74],[-60,-66],[0,-70],[60,-68],[120,-67],[180,-72],[180,-90],[-180,-90]], '#dce7f2', '#94a3b8');
+
+      // Subtle polar ice cap shading at north pole
+      const npg=ctx.createLinearGradient(0,0,0,75);
+      npg.addColorStop(0,'rgba(241,245,249,0.75)'); npg.addColorStop(1,'rgba(241,245,249,0)');
+      ctx.fillStyle=npg; ctx.fillRect(0,0,W,75);
+
+      const tex=new THREE.CanvasTexture(c);
+      tex.colorSpace=THREE.SRGBColorSpace;
+      tex.anisotropy=4;
+      cachedEarthTex=tex;
+      return tex;
+    }
+
+    function stopGlobeMap(){
+      cancelAnimationFrame(globeAnimId);
+      globeAnimId=null;
+      if(globeRenderer){
+        try{ globeRenderer.dispose(); }catch(e){}
+        globeRenderer=null;
+      }
+      globeScene=null; globeCam=null; globeGroup=null; globePins=[];
+    }
+
+    function focusGlobeOnRegion(region, zoomIn=true){
+      if(!region || typeof region.lat !== 'number') return;
+      globeSelectedRegion = region;
+      // Rotate globe so (lat, lon) faces +Z camera:
+      // Local vec = (-sin(phi)cos(theta), cos(phi), sin(phi)sin(theta))
+      // After Ry(yaw): z' = -x*sin(yaw) + z*cos(yaw) => align to +Z with yaw = PI/2 - theta
+      const theta = (region.lon + 180) * (Math.PI / 180);
+      globeTargetYaw = (Math.PI / 2) - theta;
+      globeTargetPitch = Math.max(-1.15, Math.min(1.15, region.lat * (Math.PI / 180)));
+      if(zoomIn) globeTargetZoom = 1.92;
+      globeAutoFocus = true;
+      updateGlobeSelectedCard();
+      updateGlobePinHighlights();
+    }
+
+    function adjustGlobeZoom(delta){
+      globeTargetZoom = Math.max(1.42, Math.min(4.2, globeTargetZoom + delta));
+    }
+    function resetGlobeView(){
+      globeTargetZoom = 3.15;
+      if(currentRegion && typeof currentRegion.lat === 'number') focusGlobeOnRegion(currentRegion, false);
+    }
+    function cycleGlobeRegion(dir){
+      const list = regions.filter(r => typeof r.lat === 'number' && typeof r.lon === 'number');
+      if(!list.length) return;
+      const curIdx = list.findIndex(r => r.id === (globeSelectedRegion ? globeSelectedRegion.id : currentRegion.id));
+      const next = list[(curIdx + dir + list.length) % list.length];
+      focusGlobeOnRegion(next, true);
+    }
+    function updateGlobePinHighlights(){
+      globePins.forEach(p => {
+        const isSel = globeSelectedRegion && p.region.id === globeSelectedRegion.id;
+        const sc = isSel ? 1.55 : 1.0;
+        p.orb.scale.setScalar(sc);
+        p.halo.visible = isSel;
+      });
+    }
+    function updateGlobeSelectedCard(){
+      const card = document.getElementById('globe-selected-card');
+      if(!card) return;
+      const r = globeSelectedRegion || currentRegion;
+      const unlocked = level >= r.reqLvl && reputation >= r.reqRep;
+      const isHere = currentRegion.id === r.id;
+      const coordStr = (typeof r.lat === 'number')
+        ? `${Math.abs(r.lat).toFixed(2)}°${r.lat>=0?'N':'S'}, ${Math.abs(r.lon).toFixed(2)}°${r.lon>=0?'E':'W'}`
+        : '';
+      const badge = isHere
+        ? '<span style="color:#4ade80;font-weight:800;">● CURRENT LOCATION</span>'
+        : (unlocked ? '<span style="color:#fbbf24;font-weight:800;">● UNLOCKED</span>' : `<span style="color:#f87171;font-weight:800;">🔒 LOCKED (Req Lv.${r.reqLvl} &amp; ${r.reqRep} Rep)</span>`);
+      card.innerHTML = `
+        <div style="flex:1;min-width:190px;">
+          <div style="font-size:0.68rem;margin-bottom:2px;">${badge} · <span style="color:#94a3b8;">${r.country || ''} ${coordStr}</span></div>
+          <h4>${r.name}</h4>
+          <p>${r.desc}</p>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button class="tiny-btn" type="button" onclick="cycleGlobeRegion(-1)">◀</button>
+          <button class="tiny-btn" type="button" onclick="cycleGlobeRegion(1)">▶</button>
+          <button class="action-btn ${isHere?'green':(unlocked?'blue':'')}" type="button" ${(!unlocked||isHere)?'disabled':''} onclick="travelTo('${r.id}')">${isHere?'Here':(unlocked?'Travel':'Locked')}</button>
+        </div>
+      `;
+    }
+
+    function renderGlobeMapTab(body){
+      stopGlobeMap();
+      globeSelectedRegion = currentRegion;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'globe-wrap';
+      wrap.innerHTML = `
+        <div id="globe-overlay-controls">
+          <button class="tiny-btn" type="button" onclick="adjustGlobeZoom(0.35)">−</button>
+          <button class="tiny-btn gold" type="button" onclick="resetGlobeView()">Reset</button>
+          <button class="tiny-btn" type="button" onclick="adjustGlobeZoom(-0.35)">+</button>
+        </div>
+        <div id="globe-pin-tag"></div>
+        <div id="globe-legend">🟢 Current · 🟡 Unlocked · 🔴 Locked · Drag 360° &amp; Pinch/Scroll to Zoom</div>
+      `;
+      body.appendChild(wrap);
+
+      const selCard = document.createElement('div');
+      selCard.id = 'globe-selected-card';
+      selCard.className = 'card-row';
+      body.appendChild(selCard);
+      updateGlobeSelectedCard();
+
+      const W = Math.max(280, wrap.clientWidth || 620);
+      const H = Math.max(240, wrap.clientHeight || 320);
+      globeScene = new THREE.Scene();
+      globeCam = new THREE.PerspectiveCamera(40, W / H, 0.1, 40);
+      globeZoomDist = 3.15; globeTargetZoom = 3.15;
+      globeCam.position.set(0, 0, globeZoomDist);
+
+      globeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      globeRenderer.setSize(W, H);
+      globeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      globeRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      wrap.appendChild(globeRenderer.domElement);
+
+      // Starfield backdrop
+      const stGeo = new THREE.BufferGeometry(), stPos = new Float32Array(300 * 3);
+      for(let i=0; i<300; i++){
+        const a=Math.random()*Math.PI*2, b=Math.acos(2*Math.random()-1), r=14+Math.random()*6;
+        stPos[i*3]=r*Math.sin(b)*Math.cos(a); stPos[i*3+1]=r*Math.cos(b); stPos[i*3+2]=r*Math.sin(b)*Math.sin(a);
+      }
+      stGeo.setAttribute('position', new THREE.BufferAttribute(stPos, 3));
+      globeScene.add(new THREE.Points(stGeo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.09, transparent: true, opacity: 0.7 })));
+
+      globeScene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const sunL = new THREE.DirectionalLight(0xfff7ed, 1.05); sunL.position.set(4, 3, 5); globeScene.add(sunL);
+
+      globeGroup = new THREE.Group();
+      globeScene.add(globeGroup);
+
+      // Earth Sphere
+      const earthMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.0, 56, 40),
+        new THREE.MeshStandardMaterial({ map: buildAccurateEarthTexture(), roughness: 0.72, metalness: 0.08 })
+      );
+      globeGroup.add(earthMesh);
+
+      // Subtle Atmospheric Rim Glow
+      const atmo = new THREE.Mesh(
+        new THREE.SphereGeometry(1.045, 40, 32),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.13, side: THREE.BackSide })
+      );
+      globeGroup.add(atmo);
+
+      // Dynamically plot ALL regions with lat/lon onto the 3D globe
+      globePins = [];
+      const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();
+      const hitMeshes = [];
+      regions.forEach(reg => {
+        if(typeof reg.lat !== 'number' || typeof reg.lon !== 'number') return;
+        const unlocked = level >= reg.reqLvl && reputation >= reg.reqRep;
+        const isHere = currentRegion.id === reg.id;
+        const col = isHere ? 0x4ade80 : (unlocked ? 0xfbbf24 : 0xf87171);
+
+        const surfacePos = latLonToVec3(reg.lat, reg.lon, 1.0);
+        const normal = surfacePos.clone().normalize();
+        const pinGrp = new THREE.Group();
+        pinGrp.position.copy(surfacePos);
+        pinGrp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+
+        const stem = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.008, 0.008, 0.065, 6),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+        );
+        stem.position.y = 0.032;
+        pinGrp.add(stem);
+
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.03, 14, 12),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        orb.position.y = 0.072;
+        pinGrp.add(orb);
+
+        const halo = new THREE.Mesh(
+          new THREE.RingGeometry(0.038, 0.056, 20),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        halo.rotation.x = -Math.PI / 2;
+        halo.position.y = 0.012;
+        halo.visible = isHere;
+        pinGrp.add(halo);
+
+        // Generous invisible touch hit-target for effortless mobile selection
+        const hit = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 8, 8),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.position.y = 0.055;
+        hit.userData = { region: reg };
+        pinGrp.add(hit);
+        hitMeshes.push(hit);
+
+        globeGroup.add(pinGrp);
+        globePins.push({ region: reg, pinGrp, orb, halo, hit });
+      });
+
+      // Focus initially on current location (wide overview)
+      focusGlobeOnRegion(currentRegion, false);
+      globeYaw = globeTargetYaw;
+      globePitch = globeTargetPitch;
+
+      const el = globeRenderer.domElement;
+      const pickPinAt = (clientX, clientY) => {
+        const rect = el.getBoundingClientRect();
+        ptr.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        ptr.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ptr, globeCam);
+        const hits = raycaster.intersectObjects(hitMeshes, false);
+        if(hits.length){
+          // Filter out pins on the back side of the globe
+          for(const h of hits){
+            const worldP = new THREE.Vector3();
+            h.object.getWorldPosition(worldP);
+            if(worldP.z > 0.05){
+              focusGlobeOnRegion(h.object.userData.region, true);
+              playDigSound(false);
+              return true;
+            }
+          }
+        }
+        return false;
+      };
+
+      el.onpointerdown = e => {
+        globeDrag = true; globeMoved = false; globeAutoFocus = false;
+        globePrev = { x: e.clientX, y: e.clientY };
+      };
+      el.onpointermove = e => {
+        if(!globeDrag) return;
+        const dx = e.clientX - globePrev.x, dy = e.clientY - globePrev.y;
+        if(Math.hypot(dx, dy) > 4) globeMoved = true;
+        const sens = 0.0055 * (globeZoomDist / 2.8);
+        globeYaw += dx * sens;
+        globePitch = Math.max(-1.35, Math.min(1.35, globePitch + dy * sens));
+        globeTargetYaw = globeYaw; globeTargetPitch = globePitch;
+        globePrev = { x: e.clientX, y: e.clientY };
+      };
+      el.onpointerup = e => {
+        if(globeDrag && !globeMoved) pickPinAt(e.clientX, e.clientY);
+        globeDrag = false;
+      };
+      wrap.onwheel = e => {
+        e.preventDefault();
+        adjustGlobeZoom(e.deltaY > 0 ? 0.28 : -0.28);
+      };
+      wrap.ontouchstart = e => {
+        if(e.touches.length === 2){
+          globeDrag = false;
+          globePinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      };
+      wrap.ontouchmove = e => {
+        if(e.touches.length === 2){
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          adjustGlobeZoom((globePinchDist - d) * 0.012);
+          globePinchDist = d;
+        }
+      };
+
+      const tagEl = document.getElementById('globe-pin-tag');
+      const tmpV = new THREE.Vector3();
+      let tPulse = 0;
+      function loopGlobe(){
+        globeAnimId = requestAnimationFrame(loopGlobe);
+        if(!globeRenderer || !globeScene || !globeCam || !globeGroup) return;
+        tPulse += 0.05;
+        if(globeAutoFocus){
+          // Shortest-angle yaw lerp
+          let diffY = ((globeTargetYaw - globeYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          globeYaw += diffY * 0.12;
+          globePitch += (globeTargetPitch - globePitch) * 0.12;
+          if(Math.abs(diffY) < 0.004 && Math.abs(globeTargetPitch - globePitch) < 0.004) globeAutoFocus = false;
+        }
+        globeZoomDist += (globeTargetZoom - globeZoomDist) * 0.14;
+        globeCam.position.z = globeZoomDist;
+        globeGroup.rotation.order = 'XYZ';
+        globeGroup.rotation.x = globePitch;
+        globeGroup.rotation.y = globeYaw;
+
+        // Pulse selected pin halo & update floating HTML label position
+        const selPin = globePins.find(p => globeSelectedRegion && p.region.id === globeSelectedRegion.id);
+        if(selPin && tagEl){
+          const hs = 1.0 + 0.25 * Math.sin(tPulse);
+          selPin.halo.scale.set(hs, hs, 1);
+          selPin.orb.getWorldPosition(tmpV);
+          if(tmpV.z > 0.05){
+            tmpV.project(globeCam);
+            const sx = (tmpV.x * 0.5 + 0.5) * wrap.clientWidth;
+            const sy = (-tmpV.y * 0.5 + 0.5) * wrap.clientHeight;
+            tagEl.style.display = 'block';
+            tagEl.style.left = `${sx}px`;
+            tagEl.style.top = `${sy}px`;
+            tagEl.textContent = selPin.region.name;
+          } else {
+            tagEl.style.display = 'none';
+          }
+        }
+        globeRenderer.render(globeScene, globeCam);
+      }
+      loopGlobe();
     }
 
     function upgradeSkill(id){if(skillPoints<=0||skills[id]>=10)return;skills[id]++;skillPoints--;updateHudStats();saveGame();renderActiveTab();showToast(`${id} Lv.${skills[id]}!`);}
@@ -4227,7 +4748,7 @@
     function addItemToInventory(it){if(isTrashItem(it)){it.rarity='common';it.cleaned=true;it.count=it.count||1;for(const c of containers){if(!c.owned)continue;const ex=c.items.find(x=>isTrashItem(x)&&x.name===it.name);if(ex){ex.count=(ex.count||1)+it.count;return{container:c,stacked:true};}}}const dest=containers.find(c=>c.owned&&c.items.length<c.capacity);if(!dest)return null;dest.items.push(it);return{container:dest,stacked:false};}
     function openCache(cId,idx,isLockedBox=false){const c=containers.find(x=>x.id===cId),[cache]=c.items.splice(idx,1);cachesOpened++;const minRar=isLockedBox?3:1,bonusCash=Math.round(cache.finalValue*(isLockedBox?0.85:0.5));cash+=bonusCash;const pool=currentRegion.loot.filter(x=>!x.isCache&&!x.isLocked&&(x.isRelic||x.metal));for(let i=0;i<(isLockedBox?3:2);i++){if(!pool.length)break;const tmpl=pool[Math.floor(Math.random()*pool.length)],rar=rollRarity(getEffSkill('luck'),minRar),traits=generateVisualTraits(tmpl);const cUid=generateUniqueItemId(),cWhen=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'}),cDepth=cache.depth||tmpl.depth,cReg=cache.region||currentRegion.name;addItemToInventory({uid:cUid,name:tmpl.name,finalValue:Math.round(tmpl.value*rar.mult),baseValue:tmpl.value,cleaned:true,rarity:rar.id,shape:tmpl.shape||'coin',depth:cDepth,region:cReg,foundAt:cWhen,traits,desc:generateDetailedDescription(tmpl,cReg,cDepth,traits,cWhen,cUid),isRelic:tmpl.isRelic,metal:tmpl.metal,weight:tmpl.weight});}playDigSound(false);addXP(isLockedBox?80:40);saveGame();showToast(`Opened ${cache.name}: +$${bonusCash}!`);renderActiveTab();}
     function sleepUntilMorning(){gameDay++;worldTimeHours=6.5;currentWeather=WEATHERS[Math.floor(Math.random()*WEATHERS.length)];if(gameDay>lastWearableRestockDay)rollShopWearables(false);saveGame();updateHudStats();closeModal();showToast(`Day ${gameDay}!`);}
-    function pawnItem(cId,idx,o){const c=containers.find(x=>x.id===cId);c.items.splice(idx,1);cash+=o;saveGame();updateHudStats();renderActiveTab();}
+    function pawnItem(cId,idx,o){const c=containers.find(x=>x.id===cId);const [it]=c.items.splice(idx,1);cash+=o;playDigSound(false);saveGame();updateHudStats();renderActiveTab();showToast(`Sold ${it?it.name:'item'} to Pawn Shop for $${o}!`);}
     function sellWearable(uid,o){const i=ownedWearables.findIndex(x=>x.uid===uid);if(i<0)return;const w=ownedWearables[i];if(equippedWearables[w.slot]===uid)equippedWearables[w.slot]=null;ownedWearables.splice(i,1);cash+=o;refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();}
     function moveToDisplay(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);displayList.push(it);saveGame();renderActiveTab();}
     function buyWearable(idx){const w=shopWearables[idx];if(!w||cash<w.price)return;cash-=w.price;ownedWearables.push(w);shopWearables.splice(idx,1);equippedWearables[w.slot]=w.uid;refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();}
@@ -4245,23 +4766,116 @@
     function smeltItem(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);bullion[it.metal]+=it.weight;smeltedCount++;addXP(15);renderActiveTab();}
     function sellBullion(m){cash+=Math.round(bullion[m]*marketPrices[m]);bullion[m]=0;addXP(10);renderActiveTab();}
     function travelTo(id){switchRegion(regions.find(x=>x.id===id));updateHudStats();saveGame();closeModal();}
-    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);cash+=it.finalValue;museumCount++;reputation+=22;addXP(28);renderActiveTab();}
+    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.round(it.finalValue||0);cash+=val;museumCount++;reputation+=22;playDigSound(false);addXP(28);renderActiveTab();showToast(`Offered ${it.name} to Museum: +$${val} & +22 Rep!`);}
 
     let lastPinpointLockTime=0;
     function digPlug(){if(currentRegion.isHome)return;if(!currentTarget){showToast('No signal!');return;}if(!(isPinpointing||performance.now()-lastPinpointLockTime<4500)){showToast(`Hold Pinpoint (${formatKeyCode(keybinds.pinpoint)}) first!`);return;}if(currentDist>0.36){showToast(`Sweep closer (${currentDist.toFixed(2)}m).`);return;}openDigMiniGame(currentTarget);}
 
     // --- INPUT & MAIN LOOP ---
     const keys={};let sweepTarget=0,isPinpointing=false,currentTarget=null,currentDist=99,joyX=0,joyY=0,walkAnimTime=0,npcTime=0,turnHoldDir=0;
-    const joyZone=document.getElementById('joystick-zone'),joyKnob=document.getElementById('joystick-knob');let joyActive=false,joyOrigin={x:0,y:0};
-    joyZone.addEventListener('touchstart',e=>{e.preventDefault();joyActive=true;const r=joyZone.getBoundingClientRect();joyOrigin={x:r.left+r.width/2,y:r.top+r.height/2};},{passive:false});
+    const joyZone=document.getElementById('joystick-zone'),joyKnob=document.getElementById('joystick-knob');
+    const sweepZone=document.getElementById('sweep-joystick-zone'),sweepKnob=document.getElementById('sweep-joystick-knob');
+    let joyTouchId=null, joyOrigin={x:0,y:0};
+    let sweepTouchId=null, sweepOrigin={x:0,y:0}, sweepMouseDrag=false;
+    let gamePinchDist=0;
+
+    joyZone.addEventListener('touchstart',e=>{
+      e.preventDefault();
+      const t=e.changedTouches[0]; if(!t)return;
+      joyTouchId=t.identifier;
+      const r=joyZone.getBoundingClientRect();
+      joyOrigin={x:r.left+r.width/2,y:r.top+r.height/2};
+    },{passive:false});
+
+    sweepZone.addEventListener('touchstart',e=>{
+      e.preventDefault();
+      const t=e.changedTouches[0]; if(!t)return;
+      sweepTouchId=t.identifier;
+      const r=sweepZone.getBoundingClientRect();
+      sweepOrigin={x:r.left+r.width/2,y:r.top+r.height/2};
+    },{passive:false});
+
+    // Desktop mouse support on sweep joystick as well
+    sweepZone.addEventListener('mousedown',e=>{
+      e.preventDefault();
+      sweepMouseDrag=true;
+      const r=sweepZone.getBoundingClientRect();
+      sweepOrigin={x:r.left+r.width/2,y:r.top+r.height/2};
+    });
+
     document.getElementById('turn-left-btn').addEventListener('pointerdown',e=>{e.preventDefault();turnHoldDir=1;});document.getElementById('turn-left-btn').addEventListener('pointerup',()=>turnHoldDir=0);
     document.getElementById('turn-right-btn').addEventListener('pointerdown',e=>{e.preventDefault();turnHoldDir=-1;});document.getElementById('turn-right-btn').addEventListener('pointerup',()=>turnHoldDir=0);
-    window.addEventListener('touchmove',e=>{if(!joyActive)return;const t=Array.from(e.touches).find(pt=>pt.clientX<window.innerWidth*0.5);if(!t)return;const dx=t.clientX-joyOrigin.x,dy=t.clientY-joyOrigin.y,dist=Math.min(34,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);joyKnob.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`;joyX=(Math.cos(ang)*dist)/34;joyY=(Math.sin(ang)*dist)/34;},{passive:true});
-    window.addEventListener('touchend',()=>{joyActive=false;joyX=0;joyY=0;joyKnob.style.transform='translate(0px,0px)';});
+
+    window.addEventListener('touchmove',e=>{
+      for(const t of Array.from(e.touches)){
+        if(t.identifier===joyTouchId){
+          const dx=t.clientX-joyOrigin.x, dy=t.clientY-joyOrigin.y, dist=Math.min(34,Math.hypot(dx,dy)), ang=Math.atan2(dy,dx);
+          joyKnob.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`;
+          joyX=(Math.cos(ang)*dist)/34; joyY=(Math.sin(ang)*dist)/34;
+        }
+        if(t.identifier===sweepTouchId){
+          const dx=t.clientX-sweepOrigin.x, dy=t.clientY-sweepOrigin.y, dist=Math.min(34,Math.hypot(dx,dy)), ang=Math.atan2(dy,dx);
+          sweepKnob.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`;
+          const normX=(Math.cos(ang)*dist)/34;
+          sweepTarget=-normX*0.92*touchSens;
+        }
+      }
+    },{passive:true});
+
+    const handleTouchEnd = e => {
+      for(const t of Array.from(e.changedTouches)){
+        if(t.identifier===joyTouchId){
+          joyTouchId=null; joyX=0; joyY=0; joyKnob.style.transform='translate(0px,0px)';
+        }
+        if(t.identifier===sweepTouchId){
+          sweepTouchId=null; sweepTarget=0; sweepKnob.style.transform='translate(0px,0px)';
+        }
+      }
+      if(e.touches.length < 2) gamePinchDist = 0;
+    };
+    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener('touchcancel', handleTouchEnd);
+
     window.addEventListener('keydown',e=>{if(document.getElementById('start-screen').style.display!=='none')return;if(rebindingAction){e.preventDefault();if(e.code!=='Escape'){keybinds[rebindingAction]=e.code;saveKeybinds();saveGame();applyCameraMode();}rebindingAction=null;if(activeTab==='controls')renderActiveTab();return;}keys[e.code]=true;if(e.code===keybinds.pinpoint)isPinpointing=true;if(e.code===keybinds.camera&&!activeTab)toggleCameraMode();if(e.code===keybinds.dig&&!activeTab&&!excavatingTarget)digPlug();if(e.code===keybinds.talk&&!activeTab&&nearbyNpc)talkToNearbyNpc();if(e.code===keybinds.menu){e.preventDefault();activeTab?closeModal():openTab('hub');}if(e.code==='Escape'){closeDiscoveryAnnouncement();closeLockpick();closeWashModal();closeInspector();closeModal();}});
     window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===keybinds.pinpoint)isPinpointing=false;});
-    window.addEventListener('mousemove',e=>{if(!activeTab&&!excavatingTarget)sweepTarget=-((e.clientX/window.innerWidth)*2-1)*0.65*mouseSens;});
-    renderer.domElement.addEventListener('touchmove',e=>{if(activeTab||excavatingTarget||washTargetRef||pendingGradeJob||lpTarget)return;if(e.touches.length===1&&e.touches[0].clientX>window.innerWidth*0.35){sweepTarget=-((e.touches[0].clientX/window.innerWidth)*2-1)*0.85*touchSens;}},{passive:true});
+    window.addEventListener('mousemove',e=>{
+      if(sweepMouseDrag){
+        const dx=e.clientX-sweepOrigin.x, dy=e.clientY-sweepOrigin.y, dist=Math.min(34,Math.hypot(dx,dy)), ang=Math.atan2(dy,dx);
+        sweepKnob.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`;
+        sweepTarget=-((Math.cos(ang)*dist)/34)*0.92*mouseSens;
+      } else if(!activeTab&&!excavatingTarget){
+        sweepTarget=-((e.clientX/window.innerWidth)*2-1)*0.65*mouseSens;
+      }
+    });
+    window.addEventListener('mouseup',()=>{
+      if(sweepMouseDrag){ sweepMouseDrag=false; sweepTarget=0; sweepKnob.style.transform='translate(0px,0px)'; }
+    });
+
+    // Mobile Two-Finger Pinch-to-Zoom & Desktop Scroll Zoom on the 3D Game Canvas
+    renderer.domElement.addEventListener('touchstart',e=>{
+      if(activeTab||excavatingTarget||washTargetRef||pendingGradeJob||lpTarget)return;
+      const freeTouches=Array.from(e.touches).filter(t=>t.identifier!==joyTouchId&&t.identifier!==sweepTouchId);
+      if(freeTouches.length===2){
+        gamePinchDist=Math.hypot(freeTouches[0].clientX-freeTouches[1].clientX,freeTouches[0].clientY-freeTouches[1].clientY);
+      }
+    },{passive:true});
+    renderer.domElement.addEventListener('touchmove',e=>{
+      if(activeTab||excavatingTarget||washTargetRef||pendingGradeJob||lpTarget)return;
+      const freeTouches=Array.from(e.touches).filter(t=>t.identifier!==joyTouchId&&t.identifier!==sweepTouchId);
+      if(freeTouches.length===2){
+        e.preventDefault();
+        const d=Math.hypot(freeTouches[0].clientX-freeTouches[1].clientX,freeTouches[0].clientY-freeTouches[1].clientY);
+        if(gamePinchDist>0){
+          adjustGameZoom((gamePinchDist-d)*0.0055);
+        }
+        gamePinchDist=d;
+      }
+    },{passive:false});
+    renderer.domElement.addEventListener('wheel',e=>{
+      if(activeTab||excavatingTarget||washTargetRef||pendingGradeJob||lpTarget)return;
+      e.preventDefault();
+      adjustGameZoom(e.deltaY>0?0.12:-0.12);
+    },{passive:false});
     const ppBtn=document.getElementById('pinpoint-btn');ppBtn.addEventListener('mousedown',()=>isPinpointing=true);ppBtn.addEventListener('mouseup',()=>isPinpointing=false);ppBtn.addEventListener('touchstart',e=>{e.preventDefault();isPinpointing=true;});ppBtn.addEventListener('touchend',()=>isPinpointing=false);
     document.getElementById('notch-btn').addEventListener('click',()=>{if(!equippedDetector.hasNotch)return;ironNotch=!ironNotch;updateHudStats();});
     document.getElementById('dig-btn').addEventListener('click',digPlug);
