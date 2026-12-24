@@ -1,5 +1,5 @@
 {
-  "version": "2.9.1",
+  "version": "2.9.2",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Fixed Cross-Device Login & Cloud Sync (Mobile to PC) with Talo Game Saves + Player Props fallback, and performed a clean username/account reset."
+  "notes": "Added left/right swipe browsing to all inventory and storage tabs, integrated Museum grading directly into item options (removing the Museum tab), and rebuilt the Pawn Shop as a 3D shop with Sal the Pawnbroker NPC and a player-to-player discounted wearable consignment system."
 }
