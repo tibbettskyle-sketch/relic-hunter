@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.4</title>
+  <title>Relic Hunter — v2.9.5</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -236,6 +236,26 @@
     @keyframes ambEldritch { 0%,100%{box-shadow:0 0 20px rgba(34,211,238,0.6), inset 0 0 10px rgba(6,182,212,0.28);} 50%{box-shadow:0 0 38px rgba(34,211,238,0.95), inset 0 0 22px rgba(168,85,247,0.5);} }
     @keyframes ambCosmicSoup { 0%{filter:hue-rotate(0deg);} 100%{filter:hue-rotate(360deg);} }
     @keyframes ambRealityGlitch { 0%{box-shadow:-3px 0 22px #ff0055, 3px 0 22px #00f0ff;} 50%{box-shadow:3px 0 28px #00ff88, -3px 0 28px #ff00ff;} 100%{box-shadow:-3px 0 22px #ff0055, 3px 0 22px #00f0ff;} }
+    .grade-sparkle-1, .grade-sparkle-2, .grade-sparkle-3, .grade-sparkle-4, .grade-sparkle-5 { position: relative; overflow: hidden; }
+    .grade-sparkle-1::after, .grade-sparkle-2::after, .grade-sparkle-3::after, .grade-sparkle-4::after, .grade-sparkle-5::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background-size: 240% 100%; opacity: 0.24; mix-blend-mode: screen;
+      animation: gradeShimmerSweep 3.2s linear infinite;
+    }
+    .grade-sparkle-1 > *, .grade-sparkle-2 > *, .grade-sparkle-3 > *, .grade-sparkle-4 > *, .grade-sparkle-5 > * { position: relative; z-index: 1; }
+    .grade-sparkle-1::after { background-image: linear-gradient(115deg, transparent 25%, #38bdf8 48%, #ffffff 52%, transparent 72%); opacity: 0.16; }
+    .grade-sparkle-2::after { background-image: linear-gradient(115deg, transparent 20%, #4ade80 42%, #fef08a 52%, #2dd4bf 62%, transparent 80%); opacity: 0.22; animation-duration: 2.7s; }
+    .grade-sparkle-3::after { background-image: linear-gradient(115deg, transparent 15%, #60a5fa 35%, #e879f9 50%, #22d3ee 65%, transparent 85%); opacity: 0.28; animation-duration: 2.3s; }
+    .grade-sparkle-4::after { background-image: linear-gradient(115deg, transparent 10%, #fbbf24 30%, #f43f5e 48%, #c084fc 64%, #22d3ee 78%, transparent 92%); opacity: 0.34; animation-duration: 1.9s; }
+    .grade-sparkle-5::after { background-image: linear-gradient(115deg, #ff007f, #ff8c00, #ffe600, #00ff88, #00e5ff, #a855f7, #ff007f); opacity: 0.38; animation-duration: 1.45s; }
+    @keyframes gradeShimmerSweep { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+    .grade-pill { display: inline-block; font-size: 0.63rem; font-weight: 900; padding: 1px 6px; border-radius: 99px; margin-left: 4px; letter-spacing: 0.3px; vertical-align: middle; }
+    .grade-pill-1 { background: rgba(56,189,248,0.22); color: #bae6fd; border: 1px solid #38bdf8; }
+    .grade-pill-2 { background: rgba(74,222,128,0.22); color: #bbf7d0; border: 1px solid #4ade80; }
+    .grade-pill-3 { background: linear-gradient(90deg, rgba(96,165,250,0.35), rgba(232,121,249,0.35)); color: #f5d0fe; border: 1px solid #e879f9; }
+    .grade-pill-4 { background: linear-gradient(90deg, rgba(251,191,36,0.38), rgba(244,63,94,0.38), rgba(192,132,252,0.38)); color: #fef08a; border: 1px solid #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.45); }
+    .grade-pill-5 { background: linear-gradient(90deg, #ff007f, #ff9900, #00e5ff, #a855f7); color: #ffffff; border: 1px solid #ffffff; text-shadow: 0 1px 2px #000; box-shadow: 0 0 12px rgba(255,0,127,0.65); }
+    #grade-burst-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 270; display: none; }
     .tiny-btn { padding: 4px 7px; font-size: 0.66rem; font-weight: 700; border: none; border-radius: 4px; background: #475569; color: #f8fafc; cursor: pointer; }
     .tiny-btn.gold { background: #d4af37; color: #0f172a; } .tiny-btn.blue { background: #2563eb; color: #fff; } .tiny-btn.red { background: #b91c1c; color: #fff; } .tiny-btn.green { background: #16a34a; color: #fff; }
     .card-row { background: #0d1410; border: 1px solid #334133; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -282,7 +302,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.4 · Fantasy Update! 8 New Off-the-Wall Rarity Tiers (In-Between &amp; Beyond Mythic) with Weird Ambiences + 100 Randomly Generated Fantasy Items across 10 New Categories.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.5 · Prismatic Grading Sparkles Overhaul! Multi-Color 3D &amp; 2D Starbursts, Orbiting Glitter, Rainbow Mint Supernova, Shimmering Graded Cards &amp; Reveal Burst.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -375,6 +395,7 @@
     </div>
 
     <div id="toast"></div>
+    <canvas id="grade-burst-canvas"></canvas>
     <div id="turn-pad">
       <button class="turn-btn" id="turn-left-btn" type="button">⟲</button>
       <button class="turn-btn" id="turn-right-btn" type="button">⟳</button>
@@ -577,7 +598,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.4';
+    const GAME_VERSION = '2.9.5';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -4084,16 +4105,31 @@
       const idx = RARITIES.findIndex(r => r.id === item.rarity);
       return idx > 0 ? idx : 0;
     }
+    const GRADE_SPARKLE_PALETTES = {
+      1: { name:'Fair',           icon:'✨', colors:['#e2e8f0','#38bdf8','#bae6fd','#ffffff'] },
+      2: { name:'Good',           icon:'✨', colors:['#4ade80','#2dd4bf','#fef08a','#ffffff'] },
+      3: { name:'Very Fine',      icon:'💎', colors:['#60a5fa','#e879f9','#22d3ee','#fef08a','#ffffff'] },
+      4: { name:'Extremely Fine', icon:'🌟', colors:['#fbbf24','#f43f5e','#c084fc','#22d3ee','#4ade80','#ffffff'] },
+      5: { name:'Mint',           icon:'🌈', colors:['#ff007f','#ff8c00','#ffe600','#00ff88','#00e5ff','#a855f7','#ffffff'] }
+    };
     function getGradeSparkleLevel(item){
       if(!item || !item.grade || item.cleaned===false) return 0;
-      // Fair=0, Good=1, Very Fine=2, Extremely Fine=3, Mint=4
-      const map={ Fair:0, Good:1, 'Very Fine':2, 'Extremely Fine':3, Mint:4 };
+      const map={ Fair:1, Good:2, 'Very Fine':3, 'Extremely Fine':4, Mint:5 };
       return map[item.grade] || 0;
     }
+    function renderGradeBadge(item){
+      const gLvl = getGradeSparkleLevel(item);
+      if(!gLvl) return '';
+      const p = GRADE_SPARKLE_PALETTES[gLvl];
+      return `<span class="grade-pill grade-pill-${gLvl}">${p.icon} ${item.grade}</span>`;
+    }
     function getAmbienceCardClass(item){
-      const lvl=getItemAmbienceLevel(item);
-      if(!lvl) return '';
-      return ` amb-${item.rarity}`;
+      let cls = '';
+      const lvl = getItemAmbienceLevel(item);
+      if(lvl) cls += ` amb-${item.rarity}`;
+      const gLvl = getGradeSparkleLevel(item);
+      if(gLvl) cls += ` grade-sparkle-${gLvl}`;
+      return cls;
     }
     function createSoftGlowSpriteTex(colorHexStr){
       const c=document.createElement('canvas'); c.width=256; c.height=256;
@@ -4108,36 +4144,59 @@
       tex.colorSpace=THREE.SRGBColorSpace;
       return tex;
     }
-    function createStarSparkleTex(colorHexStr){
+    function createStarSparkleTex(colorHexStr, isEightPoint=false){
       const c=document.createElement('canvas'); c.width=128; c.height=128;
       const ctx=c.getContext('2d');
       ctx.translate(64,64);
-      // Soft halo behind star
-      const hg=ctx.createRadialGradient(0,0,2,0,0,46);
-      hg.addColorStop(0,'#ffffff'); hg.addColorStop(0.35, colorHexStr+'aa'); hg.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,46,0,Math.PI*2); ctx.fill();
-      // Crisp 4-point diamond star glint
+      // Vibrant colored outer halo
+      const hg=ctx.createRadialGradient(0,0,2,0,0,54);
+      hg.addColorStop(0,'#ffffff');
+      hg.addColorStop(0.28, colorHexStr);
+      hg.addColorStop(0.62, colorHexStr+'66');
+      hg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,54,0,Math.PI*2); ctx.fill();
+      // Optional diagonal secondary rays for 8-point prismatic starbursts
+      if(isEightPoint){
+        ctx.save(); ctx.rotate(Math.PI/4);
+        ctx.fillStyle=colorHexStr;
+        ctx.beginPath();
+        ctx.moveTo(0,-42); ctx.quadraticCurveTo(3,-3,42,0);
+        ctx.quadraticCurveTo(3,3,0,42); ctx.quadraticCurveTo(-3,3,-42,0);
+        ctx.quadraticCurveTo(-3,-3,0,-42); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      // Crisp bright 4-point diamond star glint
       ctx.fillStyle='#ffffff';
       ctx.beginPath();
-      ctx.moveTo(0,-58); ctx.quadraticCurveTo(4,-4,58,0);
-      ctx.quadraticCurveTo(4,4,0,58); ctx.quadraticCurveTo(-4,4,-58,0);
-      ctx.quadraticCurveTo(-4,-4,0,-58); ctx.closePath(); ctx.fill();
+      ctx.moveTo(0,-60); ctx.quadraticCurveTo(5,-5,60,0);
+      ctx.quadraticCurveTo(5,5,0,60); ctx.quadraticCurveTo(-5,5,-60,0);
+      ctx.quadraticCurveTo(-5,-5,0,-60); ctx.closePath(); ctx.fill();
       const tex=new THREE.CanvasTexture(c);
       tex.colorSpace=THREE.SRGBColorSpace;
       return tex;
     }
-    function draw4PointSparkle2D(ctx, x, y, size, color, alpha){
+    function draw4PointSparkle2D(ctx, x, y, size, color, alpha, rot=0, isEightPoint=false){
       ctx.save();
       ctx.translate(x, y);
+      if(rot) ctx.rotate(rot);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      const hg=ctx.createRadialGradient(0,0,0.5,0,0,size*1.1);
-      hg.addColorStop(0,'#ffffff'); hg.addColorStop(0.4, color); hg.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,size*1.1,0,Math.PI*2); ctx.fill();
+      const hg=ctx.createRadialGradient(0,0,0.5,0,0,size*1.35);
+      hg.addColorStop(0,'#ffffff'); hg.addColorStop(0.35, color); hg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,size*1.35,0,Math.PI*2); ctx.fill();
+      if(isEightPoint){
+        ctx.save(); ctx.rotate(Math.PI/4);
+        ctx.fillStyle=color;
+        ctx.beginPath();
+        ctx.moveTo(0,-size*0.75); ctx.quadraticCurveTo(size*0.12,-size*0.12,size*0.75,0);
+        ctx.quadraticCurveTo(size*0.12,size*0.12,0,size*0.75); ctx.quadraticCurveTo(-size*0.12,size*0.12,-size*0.75,0);
+        ctx.quadraticCurveTo(-size*0.12,-size*0.12,0,-size*0.75); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
       ctx.fillStyle='#ffffff';
       ctx.beginPath();
-      ctx.moveTo(0,-size); ctx.quadraticCurveTo(size*0.14,-size*0.14,size,0);
-      ctx.quadraticCurveTo(size*0.14,size*0.14,0,size); ctx.quadraticCurveTo(-size*0.14,size*0.14,-size,0);
-      ctx.quadraticCurveTo(-size*0.14,-size*0.14,0,-size); ctx.closePath(); ctx.fill();
+      ctx.moveTo(0,-size); ctx.quadraticCurveTo(size*0.16,-size*0.16,size,0);
+      ctx.quadraticCurveTo(size*0.16,size*0.16,0,size); ctx.quadraticCurveTo(-size*0.16,size*0.16,-size,0);
+      ctx.quadraticCurveTo(-size*0.16,-size*0.16,0,-size); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
     function stopRarityAmbienceAudio(){
@@ -4180,8 +4239,8 @@
 
       const busFilter = audioCtx.createBiquadFilter();
       busFilter.type = 'lowpass';
-      busFilter.frequency.setValueAtTime(900 + lvl * 280, now);
-      busFilter.Q.value = 1.8 + lvl * 0.4;
+      busFilter.frequency.setValueAtTime(900 + Math.min(6, lvl) * 280, now);
+      busFilter.Q.value = 1.8 + Math.min(6, lvl) * 0.4;
 
       const pulseGain = audioCtx.createGain();
       pulseGain.gain.setValueAtTime(0.72, now);
@@ -4196,14 +4255,14 @@
 
       const lfo = audioCtx.createOscillator();
       lfo.type = 'sine';
-      lfo.frequency.setValueAtTime(0.55 + lvl * 0.18, now);
+      lfo.frequency.setValueAtTime(0.55 + Math.min(6, lvl) * 0.18, now);
       const lfoAmp = audioCtx.createGain();
-      lfoAmp.gain.setValueAtTime(0.28 + lvl * 0.05, now);
+      lfoAmp.gain.setValueAtTime(0.28 + Math.min(6, lvl) * 0.05, now);
       lfo.connect(lfoAmp);
       lfoAmp.connect(pulseGain.gain);
 
       const lfoFilt = audioCtx.createGain();
-      lfoFilt.gain.setValueAtTime(420 + lvl * 180, now);
+      lfoFilt.gain.setValueAtTime(420 + Math.min(6, lvl) * 180, now);
       lfo.connect(lfoFilt);
       lfoFilt.connect(busFilter.frequency);
       lfo.start(now);
@@ -4223,53 +4282,91 @@
     }
     function drawItemRarityAmbience2D(ctx, item, cw=260, ch=260, phase=0){
       const lvl=getItemAmbienceLevel(item);
-      const gLvl=getGradeSparkleLevel(item);
-      if(!lvl && !gLvl) return;
+      if(!lvl) return;
       const r=rarityMeta(item.rarity);
       ctx.save(); ctx.translate(cw/2, ch/2);
+      const cLvl = Math.min(5.5, 1 + lvl * 0.36);
+      const pulse1 = 0.84 + 0.20 * Math.sin(phase * (1.7 + cLvl * 0.28));
+      const pulse2 = 0.78 + 0.24 * Math.sin(phase * (1.1 + cLvl * 0.22) + 1.4);
+      const outerR = cw * (0.34 + cLvl * 0.026) * pulse1;
+      const g1 = ctx.createRadialGradient(0, 0, 6, 0, 0, outerR);
+      g1.addColorStop(0, r.color + (cLvl>=4?'b0':(cLvl>=2?'72':'44')));
+      g1.addColorStop(0.45, r.color + (cLvl>=4?'3c':'20'));
+      g1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g1;
+      ctx.beginPath(); ctx.arc(0, 0, outerR, 0, Math.PI * 2); ctx.fill();
 
-      // Ring-free radiating colored light shining off the item
-      if(lvl > 0){
-        const pulse1 = 0.84 + 0.20 * Math.sin(phase * (1.7 + lvl * 0.3));
-        const pulse2 = 0.78 + 0.24 * Math.sin(phase * (1.1 + lvl * 0.22) + 1.4);
-        const cLvl = Math.min(6, 1 + lvl * 0.42); const outerR = cw * (0.34 + cLvl * 0.028) * pulse1;
-        const g1 = ctx.createRadialGradient(0, 0, 6, 0, 0, outerR);
-        g1.addColorStop(0, r.color + (lvl>=4?'b8':(lvl>=2?'78':'48')));
-        g1.addColorStop(0.45, r.color + (lvl>=4?'44':'22'));
-        g1.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g1;
-        ctx.beginPath(); ctx.arc(0, 0, outerR, 0, Math.PI * 2); ctx.fill();
+      const rayCount = Math.min(18, 6 + Math.round(cLvl * 2.2));
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i=0; i<rayCount; i++){
+        const a = (i / rayCount) * Math.PI * 2 + phase * 0.14;
+        const len = cw * (0.32 + cLvl * 0.032) * (i % 2 === 0 ? pulse1 : pulse2);
+        const rg = ctx.createLinearGradient(0, 0, Math.cos(a)*len, Math.sin(a)*len);
+        rg.addColorStop(0, r.color + (cLvl>=4?'4c':'28'));
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.strokeStyle = rg;
+        ctx.lineWidth = 5 + cLvl * 1.8;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*len, Math.sin(a)*len); ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.restore();
+    }
+    // FOREGROUND Colorful Prismatic Grading Sparkles (drawn OVER the item in 2D!)
+    function drawGradeSparkles2D(ctx, item, cw=260, ch=260, phase=0){
+      const gLvl = getGradeSparkleLevel(item);
+      if(!gLvl) return;
+      const pal = GRADE_SPARKLE_PALETTES[gLvl].colors;
+      const spCounts = [0, 7, 13, 20, 28, 38];
+      const cnt = spCounts[gLvl] || 10;
+      ctx.save(); ctx.translate(cw/2, ch/2);
+      ctx.globalCompositeOperation = 'lighter';
 
-        // Soft radiating volumetric light rays (no rings!)
-        const rayCount = Math.min(20, 6 + Math.round(cLvl * 2.2));
-        ctx.globalCompositeOperation = 'lighter';
-        for(let i=0; i<rayCount; i++){
-          const a = (i / rayCount) * Math.PI * 2 + phase * 0.14;
-          const len = cw * (0.32 + lvl * 0.036) * (i % 2 === 0 ? pulse1 : pulse2);
-          const rg = ctx.createLinearGradient(0, 0, Math.cos(a)*len, Math.sin(a)*len);
-          rg.addColorStop(0, r.color + (lvl>=4?'55':'2c'));
-          rg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.strokeStyle = rg;
-          ctx.lineWidth = 6 + lvl * 2.2;
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*len, Math.sin(a)*len); ctx.stroke();
-        }
-        ctx.globalCompositeOperation = 'source-over';
+      // Prismatic diagonal sheen sweep for Very Fine / Extremely Fine / Mint
+      if(gLvl >= 3){
+        const sweepX = ((phase * 95) % (cw * 1.8)) - cw * 0.9;
+        const sg = ctx.createLinearGradient(sweepX - 38, -ch/2, sweepX + 38, ch/2);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.35, pal[0] + '44');
+        sg.addColorStop(0.5, '#ffffff66');
+        sg.addColorStop(0.65, pal[2 % pal.length] + '44');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(-cw/2, -ch/2, cw, ch);
       }
 
-      // Grade-dependent diamond sparkles around the item
-      if(gLvl > 0){
-        const spCounts = [0, 4, 8, 13, 20];
-        const cnt = spCounts[gLvl] || 0;
-        const spCol = gLvl >= 4 ? '#fef08a' : (lvl > 0 ? r.color : '#e2e8f0');
-        for(let i=0; i<cnt; i++){
-          const baseA = (i / cnt) * Math.PI * 2 + (i % 3) * 0.35;
-          const dist = 46 + ((i * 29) % 44);
-          const tw = Math.pow(Math.max(0, Math.sin(phase * (2.6 + (i % 4) * 0.7) + i * 1.7)), 2);
-          if(tw < 0.08) continue;
-          const sz = (5 + gLvl * 2.2) * (0.55 + 0.65 * tw);
-          draw4PointSparkle2D(ctx, Math.cos(baseA)*dist, Math.sin(baseA)*dist, sz, spCol, tw * 0.95);
+      // Multi-colored 4-point & 8-point starbursts twinkling across & around the item
+      for(let i=0; i<cnt; i++){
+        const orbitSpd = (gLvl >= 4 ? 0.35 : 0.14) * (i % 2 === 0 ? 1 : -1);
+        const baseA = (i / cnt) * Math.PI * 2 + phase * orbitSpd + (i % 5) * 0.4;
+        const dist = (i % 4 === 0) ? (14 + ((i * 19) % 34)) : (42 + ((i * 29) % 68));
+        const rawWave = 0.5 + 0.5 * Math.sin(phase * (2.8 + (i % 5) * 0.65) + i * 1.9);
+        const tw = Math.pow(rawWave, 1.8);
+        if(tw < 0.12) continue;
+        const col = gLvl >= 5
+          ? `hsl(${Math.round((phase * 110 + i * 37) % 360)}, 100%, 65%)`
+          : pal[i % pal.length];
+        const sz = (7 + gLvl * 3.0) * (0.45 + 0.85 * tw);
+        const is8 = gLvl >= 3 && (i % 3 === 0);
+        draw4PointSparkle2D(ctx, Math.cos(baseA)*dist, Math.sin(baseA)*dist, sz, col, tw * 0.98, phase * 0.9 * (i%2?1:-1), is8);
+      }
+
+      // Shooting rainbow comet-sparks for Extremely Fine & Mint!
+      if(gLvl >= 4){
+        const streakCnt = gLvl === 5 ? 4 : 2;
+        for(let s=0; s<streakCnt; s++){
+          const prog = (phase * (0.75 + s * 0.2) + s * 0.37) % 1.0;
+          const sx = -110 + prog * 220;
+          const sy = -85 + s * 52 + Math.sin(prog * Math.PI * 2) * 18;
+          const sCol = gLvl === 5 ? `hsl(${Math.round((phase * 160 + s * 90) % 360)}, 100%, 68%)` : pal[s % pal.length];
+          const lg = ctx.createLinearGradient(sx - 36, sy - 10, sx, sy);
+          lg.addColorStop(0, 'rgba(255,255,255,0)');
+          lg.addColorStop(1, sCol);
+          ctx.strokeStyle = lg; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(sx - 36, sy - 10); ctx.lineTo(sx, sy); ctx.stroke();
+          draw4PointSparkle2D(ctx, sx, sy, 9 + gLvl, sCol, 0.95, phase * 2, true);
         }
       }
+      ctx.globalCompositeOperation = 'source-over';
       ctx.restore();
     }
     function attachRarityAmbience3D(sceneRef, item, meshRef){
@@ -4281,35 +4378,33 @@
       inspectAmbGroup=new THREE.Group();
       sceneRef.add(inspectAmbGroup);
 
-      // Collect item materials so we can pulse subtle colored light sheen directly off the item
+      // Clamped cLvl so high weird rarities never blow out or wash out the grading sparkles
+      const cLvl = Math.min(5.2, 1 + lvl * 0.35);
+
       if(lvl > 0 && meshRef){
         meshRef.traverse(obj => {
           if(obj.isMesh && obj.material && obj.material.isMeshStandardMaterial){
             obj.material.emissive = new THREE.Color(r.hex);
-            obj.material.emissiveIntensity = 0.04 + lvl * 0.025;
+            obj.material.emissiveIntensity = 0.04 + cLvl * 0.022;
             inspectItemMats.push(obj.material);
           }
         });
       }
 
-      // Ring-free radiating colored light (layered volumetric glow sprites + pulsing colored point lights)
       if(lvl > 0){
-        const pLight1 = new THREE.PointLight(r.hex, 1.0 + lvl * 0.65, 9);
+        const pLight1 = new THREE.PointLight(r.hex, 0.9 + cLvl * 0.45, 9);
         pLight1.position.set(0, 0.35, 1.5);
-        inspectAmbGroup.add(pLight1); inspectAmbLights.push({ light: pLight1, base: 1.0 + lvl * 0.65, spd: 2.0 + lvl * 0.25, off: 0 });
+        inspectAmbGroup.add(pLight1); inspectAmbLights.push({ light: pLight1, base: 0.9 + cLvl * 0.45, spd: 2.0 + cLvl * 0.2, off: 0 });
 
-        const pLight2 = new THREE.PointLight(lvl >= 5 ? 0xfbbf24 : r.hex, 0.8 + lvl * 0.45, 8);
+        const pLight2 = new THREE.PointLight(cLvl >= 4 ? 0xfbbf24 : r.hex, 0.7 + cLvl * 0.35, 8);
         pLight2.position.set(-1.1, -0.5, -0.8);
-        inspectAmbGroup.add(pLight2); inspectAmbLights.push({ light: pLight2, base: 0.8 + lvl * 0.45, spd: 1.5 + lvl * 0.2, off: 1.6 });
+        inspectAmbGroup.add(pLight2); inspectAmbLights.push({ light: pLight2, base: 0.7 + cLvl * 0.35, spd: 1.5 + cLvl * 0.18, off: 1.6 });
 
         const glowTex = createSoftGlowSpriteTex(r.color);
         const layers = [
-          { scale: 1.85 + lvl * 0.22, op: 0.28 + lvl * 0.06, spd: 1.8 + lvl * 0.25, off: 0, z: -0.35 },
-          { scale: 2.55 + lvl * 0.32, op: 0.16 + lvl * 0.045, spd: 1.25 + lvl * 0.18, off: 1.5, z: -0.45 }
+          { scale: 1.65 + cLvl * 0.18, op: 0.22 + cLvl * 0.04, spd: 1.8 + cLvl * 0.2, off: 0, z: -0.45 },
+          { scale: 2.25 + cLvl * 0.24, op: 0.12 + cLvl * 0.03, spd: 1.25 + cLvl * 0.15, off: 1.5, z: -0.55 }
         ];
-        if(lvl >= 4){
-          layers.push({ scale: 1.35, op: 0.32, spd: 2.6, off: 2.8, z: -0.22 });
-        }
         layers.forEach(ly => {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map: glowTex, transparent: true, opacity: ly.op,
@@ -4322,38 +4417,103 @@
         });
       }
 
-      // Grade-dependent 3D diamond sparkles twinkling around the item
+      // OVER-THE-TOP COLORFUL 3D GRADING SPARKLES (Multi-Color 4-Point & 8-Point Starbursts + Orbiting Prismatic Glitter!)
       if(gLvl > 0){
-        const spCounts = [0, 5, 10, 17, 26];
-        const cnt = spCounts[gLvl] || 0;
-        const spTexMain = createStarSparkleTex(gLvl >= 4 ? '#fef08a' : (lvl > 0 ? r.color : '#f8fafc'));
-        const spTexWhite = createStarSparkleTex('#ffffff');
+        const pal = GRADE_SPARKLE_PALETTES[gLvl].colors;
+        const spCounts = [0, 12, 22, 34, 48, 66];
+        const cnt = spCounts[gLvl] || 16;
+        const texPool4 = pal.map(col => createStarSparkleTex(col, false));
+        const texPool8 = pal.map(col => createStarSparkleTex(col, true));
+
+        // Add a pulsing prismatic point light for high-grade items
+        if(gLvl >= 3){
+          const gLight = new THREE.PointLight(new THREE.Color(pal[0]), 0.8 + gLvl * 0.25, 7);
+          gLight.position.set(0.9, 0.7, 1.3);
+          inspectAmbGroup.add(gLight);
+          inspectAmbLights.push({ light: gLight, base: 0.8 + gLvl * 0.25, spd: 3.2, off: 0.7, rainbow: gLvl >= 4 });
+        }
+
         for(let i=0; i<cnt; i++){
-          const theta = Math.random() * Math.PI * 2;
+          const theta = (i / cnt) * Math.PI * 2 + Math.random() * 0.5;
           const phi = Math.acos(2 * Math.random() - 1);
-          const rad = 0.62 + Math.random() * 0.58;
+          const rad = 0.55 + Math.random() * 0.78;
+          const use8 = gLvl >= 3 && (i % 3 === 0);
+          const tex = use8 ? texPool8[i % texPool8.length] : texPool4[i % texPool4.length];
           const mat = new THREE.SpriteMaterial({
-            map: i % 3 === 0 ? spTexWhite : spTexMain,
-            transparent: true, opacity: 0,
+            map: tex,
+            color: new THREE.Color(pal[i % pal.length]),
+            transparent: true, opacity: 0.85,
             blending: THREE.AdditiveBlending, depthWrite: false
           });
           const sp = new THREE.Sprite(mat);
+          sp.renderOrder = 10;
           sp.position.set(
             rad * Math.sin(phi) * Math.cos(theta),
-            rad * Math.cos(phi) * 0.9,
+            rad * Math.cos(phi) * 0.92,
             rad * Math.sin(phi) * Math.sin(theta)
           );
-          const maxSz = (0.12 + gLvl * 0.045) * (0.65 + Math.random() * 0.7);
+          const maxSz = (0.16 + gLvl * 0.055) * (0.65 + Math.random() * 0.85);
           inspectAmbGroup.add(sp);
           inspectSparkles.push({
             sprite: sp, mat, maxSz,
-            spd: 2.2 + Math.random() * 2.8,
+            spd: 2.4 + Math.random() * 3.4,
             off: Math.random() * Math.PI * 2,
-            driftY: 0.06 + Math.random() * 0.1,
-            basePos: sp.position.clone()
+            orbitRad: rad,
+            orbitAngle: theta,
+            orbitSpd: (0.28 + gLvl * 0.14) * (i % 2 === 0 ? 1 : -1) * (0.5 + Math.random() * 0.8),
+            baseY: sp.position.y,
+            driftY: 0.08 + Math.random() * 0.14,
+            rainbow: gLvl >= 5 || (gLvl === 4 && i % 2 === 0),
+            hueOff: (i * 37) % 360
           });
         }
       }
+    }
+    // Screen-center celebratory colorful sparkle burst whenever ANY item finishes grading!
+    let gradeBurstAnimId = null;
+    function triggerGradeRevealBurst(gradeLabel){
+      const gLvl = { Fair:1, Good:2, 'Very Fine':3, 'Extremely Fine':4, Mint:5 }[gradeLabel] || 1;
+      const cvs = document.getElementById('grade-burst-canvas');
+      if(!cvs) return;
+      const ctx = cvs.getContext('2d');
+      cvs.width = window.innerWidth; cvs.height = window.innerHeight;
+      cvs.style.display = 'block';
+      const pal = GRADE_SPARKLE_PALETTES[gLvl].colors;
+      const cx = cvs.width / 2, cy = cvs.height / 2;
+      const count = 28 + gLvl * 18;
+      const parts = [];
+      for(let i=0; i<count; i++){
+        const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const spd = 2.6 + Math.random() * (4.5 + gLvl * 1.4);
+        parts.push({
+          x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.2,
+          size: 8 + Math.random() * (8 + gLvl * 3),
+          color: pal[i % pal.length],
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.2,
+          life: 1.0,
+          decay: 0.016 + Math.random() * 0.012,
+          is8: gLvl >= 3 && i % 2 === 0
+        });
+      }
+      cancelAnimationFrame(gradeBurstAnimId);
+      function loopBurst(){
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        let alive = 0;
+        for(const p of parts){
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.965; p.vy = p.vy * 0.965 + 0.09;
+          p.rot += p.vrot; p.life -= p.decay;
+          if(p.life <= 0) continue;
+          alive++;
+          draw4PointSparkle2D(ctx, p.x, p.y, p.size * (0.4 + 0.6 * p.life), p.color, p.life, p.rot, p.is8);
+        }
+        if(alive > 0){
+          gradeBurstAnimId = requestAnimationFrame(loopBurst);
+        } else {
+          cvs.style.display = 'none';
+        }
+      }
+      gradeBurstAnimId = requestAnimationFrame(loopBurst);
     }
     function adjustInspectZoom(d){inspectZoomZ=Math.max(0.75,Math.min(4.8,inspectZoomZ+d));if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}}
     function resetInspectZoom(){inspectZoomZ=2.6;if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}if(inspectMesh)inspectMesh.rotation.set(0,0,0);}
@@ -4433,6 +4593,7 @@
       i2Ctx.clearRect(0,0,260,260);
       drawItemRarityAmbience2D(i2Ctx,item,260,260,0);
       drawAuthenticItem(i2Ctx,item,130,130,!!item.scratched,false,false,false,260,260,true);
+      drawGradeSparkles2D(i2Ctx,item,260,260,0);
       const iBox=document.getElementById('inspect-box');
       RARITIES.forEach(rx => iBox.classList.remove('amb-' + rx.id));
       const ambLvl=getItemAmbienceLevel(item), gLvl=getGradeSparkleLevel(item);
@@ -4468,23 +4629,33 @@
         });
         inspectAmbLights.forEach(ltObj=>{
           ltObj.light.intensity = ltObj.base * (0.78 + 0.34 * Math.sin(inspectAmbTime * ltObj.spd + ltObj.off));
+          if(ltObj.rainbow) ltObj.light.color.setHSL((inspectAmbTime * 0.25) % 1, 1.0, 0.58);
         });
         if(ambLvl > 0 && inspectItemMats.length){
-          const em = (0.04 + ambLvl * 0.024) * (0.65 + 0.55 * Math.sin(inspectAmbTime * (1.8 + ambLvl * 0.3)));
+          const cAmb = Math.min(5.2, 1 + ambLvl * 0.35);
+          const em = (0.04 + cAmb * 0.02) * (0.65 + 0.55 * Math.sin(inspectAmbTime * (1.8 + cAmb * 0.25)));
           inspectItemMats.forEach(m => { m.emissiveIntensity = em; });
         }
-        // Grade-dependent twinkling star sparkles
+        // Colorful orbiting & twinkling 3D grading starbursts
         inspectSparkles.forEach(spObj=>{
-          const tw = Math.pow(Math.max(0, Math.sin(inspectAmbTime * spObj.spd + spObj.off)), 3);
-          spObj.mat.opacity = tw * 0.96;
-          const sz = spObj.maxSz * (0.35 + 0.85 * tw);
+          const wave = 0.5 + 0.5 * Math.sin(inspectAmbTime * spObj.spd + spObj.off);
+          const tw = Math.pow(wave, 1.7);
+          spObj.mat.opacity = 0.15 + tw * 0.85;
+          if(spObj.rainbow){
+            spObj.mat.color.setHSL(((inspectAmbTime * 0.32 + spObj.hueOff / 360) % 1), 1.0, 0.65);
+          }
+          const sz = spObj.maxSz * (0.35 + 0.95 * tw);
           spObj.sprite.scale.set(sz, sz, 1);
-          spObj.sprite.position.y = spObj.basePos.y + Math.sin(inspectAmbTime * 1.2 + spObj.off) * spObj.driftY;
+          const ang = spObj.orbitAngle + inspectAmbTime * spObj.orbitSpd;
+          spObj.sprite.position.x = Math.cos(ang) * spObj.orbitRad;
+          spObj.sprite.position.z = Math.sin(ang) * spObj.orbitRad;
+          spObj.sprite.position.y = spObj.baseY + Math.sin(inspectAmbTime * 1.5 + spObj.off) * spObj.driftY;
         });
         if((ambLvl > 0 || gLvl > 0) && inspectCurrentItem && (++frame2d % 2 === 0)){
           i2Ctx.clearRect(0,0,260,260);
           drawItemRarityAmbience2D(i2Ctx,inspectCurrentItem,260,260,inspectAmbTime);
           drawAuthenticItem(i2Ctx,inspectCurrentItem,130,130,!!inspectCurrentItem.scratched,false,false,false,260,260,true);
+          drawGradeSparkles2D(i2Ctx,inspectCurrentItem,260,260,inspectAmbTime);
         }
         inspectRenderer.render(inspectScene,inspectCamera);
       })();
@@ -5037,8 +5208,9 @@
       document.getElementById('announce-award-box').innerHTML = `<b>📬 Bonus Award Sent to Your Mailbox!</b><br/>${awardMail.subject}`;
       const aCtx=document.getElementById('announce-item-canvas').getContext('2d');
       aCtx.clearRect(0,0,260,260);
-      drawItemRarityAmbience2D(aCtx,item,260,260);
+      drawItemRarityAmbience2D(aCtx,item,260,260,0.4);
       drawAuthenticItem(aCtx,item,130,130,!!item.scratched,false,false,false,260,260,true);
+      drawGradeSparkles2D(aCtx,item,260,260,0.4);
       document.getElementById('discovery-announce-backdrop').style.display='flex';
       playCelebrationFanfare();
       startFireworksLoop();
@@ -5067,6 +5239,8 @@
         openDiscoveryAnnouncement(it, awardMail);
         return;
       }
+      triggerGradeRevealBurst(it.grade);
+      showToast(`✨ Graded ${it.name}: ${it.grade}! Worth $${Math.round(it.finalValue).toLocaleString()}`);
       saveGame();updateHudStats();renderActiveTab();
     }
     function sealExistingItem(cId,idx){const c=containers.find(x=>x.id===cId),it=c&&c.items[idx];if(!it||!it.grade||it.sealed)return;if(cash<12){showToast('Need $12.');return;}cash-=12;it.sealed=true;it.finalValue=Math.round(it.finalValue*1.1);saveGame();updateHudStats();renderActiveTab();}
@@ -5308,7 +5482,7 @@
               act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();pawnItem('${c.id}',${idx},${pOffer})">Pawn $${pOffer}</button> <button class="tiny-btn blue" onclick="event.stopPropagation();sellToMuseum('${c.id}',${idx})">🏛️ Offer</button>`;
             }
             act+=` <button class="tiny-btn green" onclick="event.stopPropagation();sendToHomeFromStorage('${c.id}',${idx})">→ Home</button>`;
-            el.innerHTML=`<div><span class="${r.cls}">[${r.label}] ${it.name}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${it.grade?` <span style="font-size:0.65rem;color:#fef08a;">(${it.grade})</span>`:''}<span style="display:block;font-size:0.64rem;color:#94a3b8;">${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;">${act}</div>`;
+            el.innerHTML=`<div><span class="${r.cls}">[${r.label}] ${it.name}${renderGradeBadge(it)}</span>${it.sealed?'<span class="slab-badge">SEALED</span>':''}${renderGradeBadge(it)}<span style="display:block;font-size:0.64rem;color:#94a3b8;">${it.uid||''}${it.depth?` · ${Number(it.depth).toFixed(1)}"`:''}${it.region?` · ${it.region}`:''}</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;">${act}</div>`;
             z.appendChild(el);
           });
           card.appendChild(z);g.appendChild(card);
@@ -5330,7 +5504,7 @@
         containers.filter(c=>c.price>0).forEach(c=>{const r=rarityMeta(c.rarity||'common'),rrCost=Math.max(1,Math.round(c.price*0.5)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4 class="${c.owned?r.cls:''}">${c.owned?`[${r.label}] `:''}${c.name} (${c.capacity} slots)</h4><p>${c.bonusPerk||'Rolls random extra slots & speed/luck/rarity perk on purchase!'}</p></div><div style="display:flex;gap:5px;">${c.owned?`<button class="action-btn purple" onclick="rerollContainer('${c.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn" ${c.owned?'disabled':''} onclick="buyContainer('${c.id}')">${c.owned?'Owned':`Buy $${c.price}`}</button></div>`;body.appendChild(row);});
       } else if(activeTab==='display'){
         title.textContent=`DISPLAY LIST (${displayList.length})`;
-        displayList.forEach((it,i)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='card-row'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it,displayList,i);row.innerHTML=`<div><h4 class="${r.cls}">[${r.label}] ${it.name}</h4><p>$${Math.round(it.finalValue)}</p></div><button class="tiny-btn gold" onclick="event.stopPropagation();openInspector(displayList[${i}],displayList,${i})">360°</button>`;body.appendChild(row);});
+        displayList.forEach((it,i)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='card-row'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it,displayList,i);row.innerHTML=`<div><h4 class="${r.cls}">[${r.label}] ${it.name}${renderGradeBadge(it)}</h4><p>$${Math.round(it.finalValue)}</p></div><button class="tiny-btn gold" onclick="event.stopPropagation();openInspector(displayList[${i}],displayList,${i})">360°</button>`;body.appendChild(row);});
         getAllItemsFlat().filter(x=>!isTrashItem(x.item)&&!x.item.isCache&&!x.item.isLocked&&x.item.cleaned!==false).forEach(e=>{const row=document.createElement('div');row.className='inv-item';row.innerHTML=`<span>${e.item.name}</span><button class="tiny-btn blue" onclick="moveToDisplay('${e.containerId}',${e.index})">Add</button>`;body.appendChild(row);});
       } else if(activeTab==='home'){
         title.textContent=`HOME CABIN STASH (${homeStash.length}/${HOME_STASH_CAP})`;
