@@ -1,5 +1,5 @@
 {
-  "version": "2.8.17",
+  "version": "2.8.18",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Fixed digging, combined target VDI with automatic color-coded pinpointing (no pinpoint button), and added a dedicated Shovel Dig button above the movement joystick."
+  "notes": "Fixed white-screen WebGL glitch, added Cross-Device Login & Cloud Sync (Mobile to PC) with Portable Sync Codes, and upgraded grading music to realistic Classical Violin."
 }
