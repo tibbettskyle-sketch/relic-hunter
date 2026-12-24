@@ -1,5 +1,5 @@
 {
-  "version": "2.9.5",
+  "version": "2.9.6",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Restored and supercharged the Grading Sparkle system with colorful multi-tier 3D orbiting starbursts, foreground 2D glints and shooting comet-sparks, animated prismatic shimmers and badges on Storage/Display/Home cards, and a colorful starburst explosion when revealing any returned grade."
+  "notes": "Stylized faceted high-detail graphics overhaul (tactical explorer avatar, multi-compartment rucksack, layered pine forests, faceted vertex-colored terrain & crisp follow-shadows), location-specific procedural landmarks in every generated chunk across all 15 regions, and fixed universal Gem Socketing allowing up to 3 gems in any item, detector, coil, wearable, or bag."
 }
