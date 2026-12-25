@@ -1,5 +1,5 @@
 {
-  "version": "3.0.1",
+  "version": "3.0.2",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.0.1 Hotfix: Fixed Character & Hub menu tabs, stopped detector movement when gathering foliage, itemized Tailor Storage Box, and routed crafted wearables into Character Inventory."
+  "notes": "v3.0.2: Realistic 2D/3D tailored clothing, wearable grading mini-game + string quartet audio + exact stat boost readout, fixed Forge 3D viewport flex clipping, realistic 3D Tailor Workshop, and restored biome environment soundscape."
 }
