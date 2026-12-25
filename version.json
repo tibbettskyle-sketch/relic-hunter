@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "3.0.1",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Major v3.0.0 Update: Full username/email/leaderboard reset, 3D Tailor Workshop & collectible foliage fibers, 3D Character Sheet with integrated Skills & visible wearable ambience, Forge fixes & Anvil eyewear/medallion crafting, rebalanced economy, 5 new detectors, 5 new coils, and 5 new world map regions."
+  "notes": "v3.0.1 Hotfix: Fixed Character & Hub menu tabs, stopped detector movement when gathering foliage, itemized Tailor Storage Box, and routed crafted wearables into Character Inventory."
 }
