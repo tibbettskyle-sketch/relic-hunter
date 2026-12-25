@@ -1,5 +1,5 @@
 {
-  "version": "3.4.0",
+  "version": "3.4.1",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.4.0: Unified tactical slate-steel UI composition, external email feedback (hunterrelic123@gmail.com), fixed Forge socketing list layout, flush embedded gems in 2D & 360° 3D, removed floating ring elements and tacky rarity/grade overlays on items, and added randomly generated recessed engravings."
+  "notes": "v3.4.1: Replaced floating decals with surface-baked 3D bump-mapped etching, intricate vines/knotwork/filigree/runes, and recessed heraldic stamp emblems; restored eerie radiating rarity pulse and toned-down multi-colored grade sparkles."
 }
