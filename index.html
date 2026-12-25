@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v2.9.7</title>
+  <title>Relic Hunter — v3.0.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -52,16 +52,17 @@
 
     #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 40; }
     .panel { background: rgba(15, 23, 18, 0.9); border: 1px solid #334133; border-radius: 8px; padding: 8px 12px; backdrop-filter: blur(4px); pointer-events: auto; }
-    #player-hud { position: absolute; top: 12px; left: 12px; z-index: 80; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1.5px solid #d4af37; pointer-events: auto; }
-    .mini-avatar { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #d4af37; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2a3c2d; position: relative; flex-shrink: 0; }
+    #player-hud { position: absolute; top: 10px; left: 10px; z-index: 80; display: flex; align-items: center; gap: 8px; cursor: pointer; border: 1.5px solid #d4af37; pointer-events: auto; width: clamp(168px, 44vw, 236px); height: 64px; overflow: hidden; padding: 6px 10px; }
+    .mini-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #d4af37; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2a3c2d; position: relative; flex-shrink: 0; }
     .mini-hair { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
-    #player-hud-info { font-size: 0.78rem; line-height: 1.35; }
-    #player-hud-info b { color: #d4af37; font-size: 0.86rem; }
-    .xp-bar { width: 120px; height: 5px; background: #0f172a; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+    #player-hud-info { font-size: 0.74rem; line-height: 1.3; min-width: 0; flex: 1; overflow: hidden; }
+    #player-hud-info > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #player-hud-info b { color: #d4af37; font-size: 0.82rem; }
+    .xp-bar { width: 100%; max-width: 130px; height: 5px; background: #0f172a; border-radius: 3px; overflow: hidden; margin-top: 3px; }
     .xp-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.25s; }
-    .sp-badge { display: inline-block; background: #eab308; color: #0f172a; font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 10px; margin-left: 4px; }
-    #top-right-wrap { position: absolute; top: 12px; right: 12px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
-    #stats-pill { display: flex; gap: 10px; font-size: 0.8rem; font-weight: 700; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .sp-badge { display: inline-block; background: #eab308; color: #0f172a; font-size: 0.62rem; font-weight: 800; padding: 1px 4px; border-radius: 10px; margin-left: 3px; }
+    #top-right-wrap { position: absolute; top: 10px; right: 10px; z-index: 80; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: auto; width: clamp(168px, 46vw, 272px); }
+    #stats-pill { display: flex; gap: 6px 9px; font-size: 0.74rem; font-weight: 700; align-items: center; flex-wrap: wrap; justify-content: flex-end; width: 100%; min-height: 36px; padding: 6px 9px; }
     .stat-cash { color: #4ade80; } .stat-rep { color: #60a5fa; } .stat-time { color: #fef08a; font-size: 0.75rem; } .stat-pick { color: #f59e0b; font-size: 0.74rem; } .stat-weather { color: #cbd5e1; font-size: 0.72rem; }
     .cam-row { display: flex; gap: 5px; align-items: center; }
     .cam-btn { padding: 6px 10px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; border: 1px solid #d4af37; background: rgba(15, 23, 18, 0.9); color: #fef08a; cursor: pointer; }
@@ -116,10 +117,22 @@
     .pawn-tab-btn.active { background: linear-gradient(135deg, #b45309, #d4af37); border-color: #fef08a; color: #0f172a; }
     .turn-btn { width: 46px; height: 34px; border-radius: 8px; border: 1px solid #d4af37; background: rgba(15, 23, 18, 0.82); color: #fef08a; font-size: 1rem; font-weight: 800; cursor: pointer; }
 
-    #npc-prompt, #home-prompt { position: absolute; bottom: 138px; left: 50%; transform: translateX(-50%); display: none; z-index: 75; align-items: center; gap: 10px; }
+    #npc-prompt, #home-prompt, #gather-prompt { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); display: none; z-index: 85; align-items: center; justify-content: space-between; gap: 10px; width: clamp(210px, 66vw, 310px); min-height: 44px; padding: 7px 12px; }
     #npc-prompt { border: 1.5px solid #60a5fa; background: rgba(15, 23, 35, 0.94); }
     #home-prompt { border: 1.5px solid #d4af37; background: rgba(18, 22, 18, 0.94); }
-    #detector-hud { position: absolute; bottom: 132px; right: 14px; z-index: 60; width: min(236px, 52vw); text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    #gather-prompt { border: 1.5px solid #4ade80; background: rgba(12, 28, 18, 0.95); top: 134px; }
+    #detector-hud { position: absolute; bottom: 132px; right: 12px; z-index: 60; width: clamp(168px, 44vw, 222px); height: 144px; text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 7px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: space-between; }
+    #tailor-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); background: radial-gradient(circle at 50% 48%, #261b2e, #0c0910); border-radius: 12px; border: 1.5px solid #a855f7; overflow: hidden; cursor: pointer; }
+    #tailor-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #f3e8ff; background: rgba(12,9,16,0.74); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
+    .char-sheet-layout { display: grid; grid-template-columns: 1fr minmax(180px, 220px) 1fr; gap: 10px; align-items: stretch; }
+    @media (max-width: 620px) { .char-sheet-layout { grid-template-columns: 1fr 1fr; } #char-3d-stage { grid-column: 1 / -1; order: -1; height: 240px !important; } }
+    #char-3d-stage { position: relative; width: 100%; height: 290px; background: radial-gradient(circle at 50% 42%, #243629, #0b110d); border: 1.5px solid #d4af37; border-radius: 12px; overflow: hidden; cursor: grab; touch-action: none; }
+    .char-slot-col { display: flex; flex-direction: column; gap: 7px; justify-content: space-between; }
+    .char-equip-box { background: #0d1410; border: 1.5px dashed #3d5242; border-radius: 9px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 64px; justify-content: center; transition: border-color 0.15s, background 0.15s; }
+    .char-equip-box.filled { border-style: solid; border-color: #d4af37; background: #162219; }
+    .char-equip-box:hover { border-color: #fef08a; }
+    .char-slot-title { font-size: 0.6rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
+    .char-slot-item { font-size: 0.74rem; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #vdi-screen { background: #8fa382; color: #162216; border-radius: 6px; padding: 6px; font-family: 'Courier New', monospace; border: 2px inset #5c6b53; margin-bottom: 6px; transition: background 0.14s, border-color 0.14s, box-shadow 0.14s; }
     #vdi-screen.pp-far { background: #82a7ba; border-color: #38bdf8; color: #0c1f2e; }
     #vdi-screen.pp-warm { background: #facc15; border-color: #fef08a; color: #2b1d02; box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
@@ -290,7 +303,7 @@
     #update-box h3 { color: #38bdf8; font-size: 1.08rem; letter-spacing: 0.8px; margin-bottom: 6px; }
     #update-ver-pill { display: inline-block; background: rgba(56,189,248,0.16); border: 1px solid #38bdf8; color: #bae6fd; font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 10px; }
     #update-notes { background: #0d1410; border: 1px solid #2b3a2e; border-radius: 8px; padding: 10px; font-size: 0.8rem; color: #e2e8f0; line-height: 1.45; margin-bottom: 14px; text-align: left; }
-    #toast { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 18, 0.94); border: 1px solid #d4af37; color: #fef08a; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 220; text-align: center; max-width: 90vw; }
+    #toast { position: absolute; top: 188px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 18, 0.94); border: 1px solid #d4af37; color: #fef08a; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 220; text-align: center; max-width: 90vw; }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 </head>
@@ -301,8 +314,8 @@
 
   <!-- Start Screen -->
   <div id="start-screen">
-    <h1>RELIC HUNTER v2.9 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v2.9.7 · Major Land-Generation Performance Fix! Instanced Grass, Shared Material/Geometry Caching, Throttled Chunk Streaming &amp; Memory Cleanup (Zero-Lag Faceted Graphics).</p>
+    <h1>RELIC HUNTER v3.0 + TALO</h1>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.0.0 · Major Update! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -419,6 +432,11 @@
     <div id="home-prompt" class="panel">
       <span id="home-prompt-text" style="font-size:0.82rem;font-weight:700;color:#fef08a;">Interact</span>
       <button class="action-btn green" type="button" id="home-prompt-btn" onclick="interactHomeObject()">Use</button>
+    </div>
+
+    <div id="gather-prompt" class="panel">
+      <span id="gather-prompt-text" style="font-size:0.78rem;font-weight:700;color:#86efac;">Wild Fiber</span>
+      <button class="action-btn green" type="button" id="gather-prompt-btn" onclick="gatherNearbyFoliage()">🌿 Gather</button>
     </div>
 
     <div id="detector-hud">
@@ -577,6 +595,20 @@
   </div>
 
   <script>
+    // --- ONE-TIME FORCED FULL WIPE FOR v3.0.0 (USERNAME, EMAIL, SAVES & LEADERBOARD) ---
+    const WIPE_V30_FLAG = 'rh_wipe_v30_0_full_reset_done';
+    if (!localStorage.getItem(WIPE_V30_FLAG)) {
+      [
+        'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'relic_hunter_talo_lb_cache',
+        'rh_talo_player_session', 'rh_talo_player_id', 'rh_talo_alias_id', 'rh_talo_save_id',
+        'rh_account_email', 'rh_submitted_uids', 'rh_talo_lb_name',
+        'rh_pawn_consignment_v29', 'rh_pawn_commissions_v29'
+      ].forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('rh_locked_username_') || k.startsWith('rh_save_user_')) localStorage.removeItem(k);
+      });
+      localStorage.setItem(WIPE_V30_FLAG, '1');
+    }
     // --- ONE-TIME FORCED USERNAME & ACCOUNT RESET (v2.9.1) ---
     const WIPE_V29_FLAG = 'rh_wipe_v29_1_account_reset_done';
     if (!localStorage.getItem(WIPE_V29_FLAG)) {
@@ -598,7 +630,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '2.9.7';
+    const GAME_VERSION = '3.0.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -619,28 +651,28 @@
     const DEFAULT_KEYBINDS = { pinpoint:'KeyP', dig:'KeyF', camera:'KeyV', menu:'Tab', talk:'KeyT', turnLeft:'KeyQ', turnRight:'KeyE' };
     const RARITIES = [
       { id:'common',          label:'Common',          mult:1.0,  weight:50.0, gradeSec:3,  gearBonus:0,  cls:'rarity-common',          color:'#cbd5e1', hex:0xcbd5e1, weird:'none' },
-      { id:'peculiar',        label:'Peculiar',        mult:1.18, weight:14.0, gradeSec:4,  gearBonus:1,  cls:'rarity-peculiar',        color:'#a3e635', hex:0xa3e635, weird:'wobble_lime' },
-      { id:'uncommon',        label:'Uncommon',        mult:1.4,  weight:16.0, gradeSec:5,  gearBonus:1,  cls:'rarity-uncommon',        color:'#4ade80', hex:0x4ade80, weird:'none' },
-      { id:'cursed_chic',     label:'Cursed-Chic',     mult:1.68, weight:7.0,  gradeSec:6,  gearBonus:2,  cls:'rarity-cursed_chic',     color:'#2dd4bf', hex:0x2dd4bf, weird:'ghost_teal' },
-      { id:'rare',            label:'Rare',            mult:2.0,  weight:6.2,  gradeSec:8,  gearBonus:2,  cls:'rarity-rare',            color:'#60a5fa', hex:0x60a5fa, weird:'none' },
-      { id:'bizarre',         label:'Bizarre',         mult:2.45, weight:2.8,  gradeSec:9,  gearBonus:3,  cls:'rarity-bizarre',         color:'#e879f9', hex:0xe879f9, weird:'theremin_neon' },
-      { id:'epic',            label:'Epic',            mult:3.0,  weight:2.1,  gradeSec:11, gearBonus:3,  cls:'rarity-epic',            color:'#c084fc', hex:0xc084fc, weird:'none' },
-      { id:'fever_dream',     label:'Fever-Dream',     mult:3.75, weight:1.1,  gradeSec:13, gearBonus:4,  cls:'rarity-fever_dream',     color:'#fb923c', hex:0xfb923c, weird:'psychedelic_ripple' },
-      { id:'legendary',       label:'Legendary',       mult:4.6,  weight:0.75, gradeSec:15, gearBonus:5,  cls:'rarity-legendary',       color:'#fbbf24', hex:0xfbbf24, weird:'none' },
-      { id:'unhinged',        label:'Unhinged',        mult:5.8,  weight:0.42, gradeSec:17, gearBonus:6,  cls:'rarity-unhinged',        color:'#fde047', hex:0xfde047, weird:'glitch_strobe' },
-      { id:'mythic',          label:'Mythic',          mult:7.4,  weight:0.24, gradeSec:20, gearBonus:7,  cls:'rarity-mythic',          color:'#fb7185', hex:0xf43f5e, weird:'none' },
-      { id:'eldritch_absurd', label:'Eldritch-Absurd', mult:9.8,  weight:0.12, gradeSec:22, gearBonus:9,  cls:'rarity-eldritch_absurd', color:'#22d3ee', hex:0x22d3ee, weird:'void_vortex' },
-      { id:'cosmic_soup',     label:'Cosmic Soup',     mult:13.5, weight:0.06, gradeSec:24, gearBonus:11, cls:'rarity-cosmic_soup',     color:'#f472b6', hex:0xf472b6, weird:'prismatic_nebula' },
-      { id:'reality_glitch',  label:'Reality Glitch',  mult:19.0, weight:0.03, gradeSec:26, gearBonus:14, cls:'rarity-reality_glitch',  color:'#ffffff', hex:0xffffff, weird:'quantum_glitch' }
+      { id:'peculiar',        label:'Peculiar',        mult:1.12, weight:14.0, gradeSec:4,  gearBonus:1,  cls:'rarity-peculiar',        color:'#a3e635', hex:0xa3e635, weird:'wobble_lime' },
+      { id:'uncommon',        label:'Uncommon',        mult:1.25, weight:16.0, gradeSec:5,  gearBonus:1,  cls:'rarity-uncommon',        color:'#4ade80', hex:0x4ade80, weird:'none' },
+      { id:'cursed_chic',     label:'Cursed-Chic',     mult:1.4,  weight:7.0,  gradeSec:6,  gearBonus:2,  cls:'rarity-cursed_chic',     color:'#2dd4bf', hex:0x2dd4bf, weird:'ghost_teal' },
+      { id:'rare',            label:'Rare',            mult:1.6,  weight:6.2,  gradeSec:8,  gearBonus:2,  cls:'rarity-rare',            color:'#60a5fa', hex:0x60a5fa, weird:'none' },
+      { id:'bizarre',         label:'Bizarre',         mult:1.85, weight:2.8,  gradeSec:9,  gearBonus:3,  cls:'rarity-bizarre',         color:'#e879f9', hex:0xe879f9, weird:'theremin_neon' },
+      { id:'epic',            label:'Epic',            mult:2.15, weight:2.1,  gradeSec:11, gearBonus:3,  cls:'rarity-epic',            color:'#c084fc', hex:0xc084fc, weird:'none' },
+      { id:'fever_dream',     label:'Fever-Dream',     mult:2.5,  weight:1.1,  gradeSec:13, gearBonus:4,  cls:'rarity-fever_dream',     color:'#fb923c', hex:0xfb923c, weird:'psychedelic_ripple' },
+      { id:'legendary',       label:'Legendary',       mult:2.95, weight:0.75, gradeSec:15, gearBonus:5,  cls:'rarity-legendary',       color:'#fbbf24', hex:0xfbbf24, weird:'none' },
+      { id:'unhinged',        label:'Unhinged',        mult:3.45, weight:0.42, gradeSec:17, gearBonus:6,  cls:'rarity-unhinged',        color:'#fde047', hex:0xfde047, weird:'glitch_strobe' },
+      { id:'mythic',          label:'Mythic',          mult:4.0,  weight:0.24, gradeSec:20, gearBonus:7,  cls:'rarity-mythic',          color:'#fb7185', hex:0xf43f5e, weird:'none' },
+      { id:'eldritch_absurd', label:'Eldritch-Absurd', mult:4.7,  weight:0.12, gradeSec:22, gearBonus:9,  cls:'rarity-eldritch_absurd', color:'#22d3ee', hex:0x22d3ee, weird:'void_vortex' },
+      { id:'cosmic_soup',     label:'Cosmic Soup',     mult:5.5,  weight:0.06, gradeSec:24, gearBonus:11, cls:'rarity-cosmic_soup',     color:'#f472b6', hex:0xf472b6, weird:'prismatic_nebula' },
+      { id:'reality_glitch',  label:'Reality Glitch',  mult:6.5,  weight:0.03, gradeSec:26, gearBonus:14, cls:'rarity-reality_glitch',  color:'#ffffff', hex:0xffffff, weird:'quantum_glitch' }
     ];
     const RARITY_RANK = Object.fromEntries(RARITIES.map((r, i) => [r.id, i + 1]));
     const GRADE_RANK = { Fair:1, Good:2, 'Very Fine':3, 'Extremely Fine':4, Mint:5 };
     const GRADES = [
       { label:'Fair', mult:0.9, bumpChance:0.0, weight:20 },
-      { label:'Good', mult:1.1, bumpChance:0.14, weight:28 },
-      { label:'Very Fine', mult:1.35, bumpChance:0.30, weight:26 },
-      { label:'Extremely Fine', mult:1.65, bumpChance:0.48, weight:17 },
-      { label:'Mint', mult:2.1, bumpChance:0.75, weight:9 }
+      { label:'Good', mult:1.05, bumpChance:0.14, weight:28 },
+      { label:'Very Fine', mult:1.2, bumpChance:0.30, weight:26 },
+      { label:'Extremely Fine', mult:1.38, bumpChance:0.48, weight:17 },
+      { label:'Mint', mult:1.6, bumpChance:0.75, weight:9 }
     ];
     const GEAR_BONUS_POOL = [
       { key:'speedPct', label:'Move Speed' },
@@ -684,7 +716,7 @@
     // --- MUTABLE GAME STATE ---
     let keybinds = { ...DEFAULT_KEYBINDS }, rebindingAction = null;
     let accountEmail = localStorage.getItem(EMAIL_KEY) || '';
-    let taloLeaderboardName = localStorage.getItem(TALO_LB_NAME_KEY) || 'relic-hunter';
+    let taloLeaderboardName = localStorage.getItem(TALO_LB_NAME_KEY) || 'relic-hunter-v3';
     let taloPlayerId = localStorage.getItem(TALO_PLAYER_ID_KEY) || '';
     let taloAliasId = localStorage.getItem(TALO_ALIAS_ID_KEY) || '';
     let taloSaveId = localStorage.getItem(TALO_SAVE_ID_KEY) || '';
@@ -708,6 +740,9 @@
     let forgeChest = { alloys: [], gems: [] };
     let furnaceSlots = [];
     let forgeStation = 'furnace';
+    let tailorLevel = 1, tailorXP = 0, tailorStation = 'loom';
+    let tailorChest = { fibers: [], threads: [], cloths: [] };
+    let chunkFoliage = [], nearbyFoliage = null, gatheredFoliageKeys = new Set();
     let wbSelectedItemUid = null, wbSelectedGemId = null;
     const CUSTOM_MIDI_KEY = 'rh_custom_midi_v29';
     let customMidiTrack = null;
@@ -742,15 +777,25 @@
       { id:'aquapulse', name:'AquaPulse S1', price:680, maxDepth:13.0, jitter:2, hasNotch:true, owned:false, rarity:'rare', desc:'Waterproof Pulse Induction.' },
       { id:'chronos', name:'Chronos Multi-Freq', price:1150, maxDepth:15.5, jitter:1, hasNotch:true, owned:false, rarity:'rare', desc:'Simultaneous Multi-Frequency.' },
       { id:'vanguard', name:'Vanguard GTX 900', price:1750, maxDepth:18.5, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'Precision digital lock.' },
+      { id:'pulsewave', name:'PulseWave M3', price:520, maxDepth:11.6, jitter:2, hasNotch:true, owned:false, rarity:'uncommon', desc:'Dual-pulse ground balancer.' },
+      { id:'relicseeker', name:'RelicSeeker Pro', price:920, maxDepth:14.2, jitter:1, hasNotch:true, owned:false, rarity:'rare', desc:'High-gain relic tone separator.' },
       { id:'deepcore', name:'DeepCore Prospector', price:2600, maxDepth:22.0, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'High-end PI for deep gold.' },
-      { id:'titan', name:'Titan GPR-X', price:4200, maxDepth:26.0, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Expert Ground Radar.' }
+      { id:'aetherscan', name:'AetherScan X-7', price:3400, maxDepth:24.2, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'Spectral harmonic deep scanner.' },
+      { id:'titan', name:'Titan GPR-X', price:4200, maxDepth:26.5, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Expert Ground Radar.' },
+      { id:'quantumcore', name:'QuantumCore 9000', price:5800, maxDepth:29.5, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Sub-surface phase-array locator.' },
+      { id:'chronos_apex', name:'Chronos Apex GPR', price:8500, maxDepth:34.0, jitter:0, hasNotch:true, owned:false, rarity:'mythic', desc:'Ultimate deep-earth tomography rig.' }
     ];
     let equippedDetector = detectors[0];
 
     const coils = [
       { id:'std', name:'9" Standard DD', price:0, scale:1.0, radiusBonus:0, depthBonus:0, jitterMod:0, owned:true, rarity:'common', desc:'Balanced search head.' },
       { id:'sniper', name:'6" Sniper Coil', price:160, scale:0.68, radiusBonus:-0.12, depthBonus:-0.4, jitterMod:-3, owned:false, rarity:'uncommon', desc:'Tight VDI in trashy spots.' },
-      { id:'deep', name:'15" Deep Field Coil', price:420, scale:1.5, radiusBonus:0.32, depthBonus:2.8, jitterMod:0, owned:false, rarity:'rare', desc:'Extra depth and coverage.' }
+      { id:'elliptical', name:'11" Elliptical Mono', price:280, scale:1.15, radiusBonus:0.14, depthBonus:1.2, jitterMod:-1, owned:false, rarity:'uncommon', desc:'Agile mono-loop for rocky ground.' },
+      { id:'deep', name:'15" Deep Field Coil', price:420, scale:1.5, radiusBonus:0.32, depthBonus:2.8, jitterMod:0, owned:false, rarity:'rare', desc:'Extra depth and coverage.' },
+      { id:'butterfly', name:'13" Butterfly DD', price:640, scale:1.35, radiusBonus:0.26, depthBonus:2.4, jitterMod:-2, owned:false, rarity:'rare', desc:'Razor-sharp separation & stability.' },
+      { id:'concentric', name:'18" Relic-Hunter Concentric', price:1050, scale:1.62, radiusBonus:0.38, depthBonus:3.8, jitterMod:-1, owned:false, rarity:'epic', desc:'Deep symmetrical field cone.' },
+      { id:'deepvortex', name:'20" Deep-Vortex PI', price:1750, scale:1.75, radiusBonus:0.46, depthBonus:5.4, jitterMod:-2, owned:false, rarity:'legendary', desc:'Heavy-duty pulse induction ring.' },
+      { id:'aetherweave', name:'Aether-Weave Quantum Coil', price:2950, scale:1.82, radiusBonus:0.55, depthBonus:7.2, jitterMod:-3, owned:false, rarity:'mythic', desc:'Zero-drift harmonic search head.' }
     ];
     let equippedCoil = coils[0];
 
@@ -783,7 +828,12 @@
       italy:       { eras:['120 AD','1485','1560'],  adj:['Tuscan','Medici','Venetian','Etruscan','Roman','Florentine'], motifs:['a Florentine fleur-de-lis','laurel arch scrollwork','a winged lion seal'], country:'ITA' },
       japan:       { eras:['1603','1720','1840'],    adj:['Kyoto','Edo','Shogun','Samurai','Kansai','Imperial'], motifs:['a chrysanthemum crest','flowing cloud waves','a bamboo leaf band'], country:'JPN' },
       norway:      { eras:['880 AD','995 AD','1060'],adj:['Lofoten','Viking','Fjord','Norse','Valkyrie','Jarl'], motifs:['interlaced Urnes knotwork','Elder Futhark runes','a dragon-prow crest'], country:'NOR' },
-      peru:        { eras:['1440','1535','1680'],    adj:['Incan','Andean','Cusco','Inti','Sacred Valley','Potosí'], motifs:['stepped Andean chakana','radiant Inti sunbeams','condor wing filigree'], country:'PER' }
+      peru:        { eras:['1440','1535','1680'],    adj:['Incan','Andean','Cusco','Inti','Sacred Valley','Potosí'], motifs:['stepped Andean chakana','radiant Inti sunbeams','condor wing filigree'], country:'PER' },
+      scotland:    { eras:['1314','1603','1745'],    adj:['Highland','Clan','Thistle','Jacobite','Caledonian','Lochside'], motifs:['braided Celtic knotwork','a Scottish thistle crest','a rampant lion seal'], country:'UK' },
+      transylvania:{ eras:['1456','1590','1712'],    adj:['Carpathian','Gothic','Dacian','Moonlit','Voivode','Citadel'], motifs:['ornate gothic tracery','a winged bat crest','bloodstone filigree'], country:'ROU' },
+      easter_island:{ eras:['1250','1420','1680'],   adj:['Rapa Nui','Moai','Volcanic','Polynesian','Orongo','Tide-Carved'], motifs:['birdman petroglyphs','carved basalt spirals','sun-wave inlays'], country:'CHL' },
+      morocco:     { eras:['1180','1520','1760'],    adj:['Kasbah','Berber','Atlas','Caravan','Moorish','Oasis'], motifs:['eight-point Zellige stars','arabesque scrollwork','crescent filigree'], country:'MAR' },
+      iceland:     { eras:['930 AD','1120','1262'],  adj:['Volcanic','Saga','Geyser','Basalt','Valhalla','Glacier'], motifs:['Icelandic Vegvisir compass','braided serpent knots','runic fire-bands'], country:'ISL' }
     };
     const GEMINI_ARCHETYPES = [
       { shape:'proc_chalice',      noun:['Chalice','Goblet','Cup','Censer'],          vdi:82, baseVal:320, baseDepth:7.2, metals:['gold','silver','copper'] },
@@ -815,7 +865,7 @@
         shape: arch.shape,
         vdi: Math.max(18, Math.min(97, arch.vdi + Math.floor((rand() - 0.5) * 8))),
         depth: Math.round((arch.baseDepth + (rand() - 0.5) * 3.0) * 10) / 10,
-        value: Math.round(arch.baseVal * (0.85 + rand() * 0.45)),
+        value: Math.max(20, Math.round(arch.baseVal * 0.36 * (0.85 + rand() * 0.35))),
         isRelic: true,
         isProcedural: true,
         isFantasy: isTwinStar,
@@ -960,7 +1010,7 @@
         ['Quantum Glitch-Glass','Enchanted Timepiece','fant_hourglass','#e879f9','chromatic-magenta','silver',95,11.2,910,'silver hourglass flickering with hyper-bright magenta sand']
       ];
       return specs.map(([name, category, shape, accentCol, accentName, metal, vdi, depth, value, flavor], i) => ({
-        name, category, shape, accentCol, accentName, metal, vdi, depth, value, flavor,
+        name, category, shape, accentCol, accentName, metal, vdi, depth, value: Math.max(18, Math.round(value * 0.34)), flavor,
         isRelic: true, isFantasy: true, isFantasy100: true, weight: 2, catalogIdx: i + 1
       }));
     })();
@@ -1123,6 +1173,52 @@
         { name:'Incan Temple Chalice', shape:'proc_chalice', vdi:59, depth:14.0, value:2150, isRelic:true, metal:'gold', weight:4, spawnWeight:2.5 },
         { name:'Locked Conquistador Chest', shape:'locked', vdi:99, depth:13.8, value:3350, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
+      ]},
+      { id:'scotland', name:'Scottish Highlands, UK', country:'UK', lat:57.4778, lon:-4.2247, reqLvl:3, reqRep:45, groundColor:0x3f5e42, skyColor:0x869fb0, desc:'Misty Highland castle tower, heather moors, standing cairns & Jacobite silver.', loot:[
+        { name:'Rusted Iron Tartan Pin', shape:'nail', vdi:14, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
+        { name:'1745 Jacobite Silver Crown', shape:'coin', vdi:92, depth:7.2, value:260, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
+        { name:'Clan Thistle Brass Token', shape:'token', vdi:67, depth:5.4, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:11 },
+        { name:'Highland Cairngorm Brooch', shape:'brooch', vdi:57, depth:8.6, value:480, isRelic:true, metal:'gold', weight:2, spawnWeight:8 },
+        { name:'Celtic Knot Silver Medallion', shape:'medallion', vdi:88, depth:8.2, value:410, isRelic:true, metal:'silver', weight:2, spawnWeight:8 },
+        { name:'Scottish Basket-Hilt Claymore', shape:'sword', vdi:36, depth:14.2, value:1250, isRelic:true, metal:'silver', weight:4, spawnWeight:2.5 },
+        { name:'Locked Clan Strongbox', shape:'locked', vdi:98, depth:10.6, value:1400, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.0 },
+        FANTASY_LOOT[0], FANTASY_LOOT[4]
+      ]},
+      { id:'transylvania', name:'Transylvania Forest, Romania', country:'ROU', lat:45.5152, lon:25.3672, reqLvl:4, reqRep:80, groundColor:0x384d3b, skyColor:0x6e7f91, desc:'Gothic castle spires, iron gates, dark Carpathian pines & Dacian gold.', loot:[
+        { name:'Bent Iron Gate Nail', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
+        { name:'Dacian Gold Koson Coin', shape:'coin', vdi:55, depth:8.8, value:520, isRelic:true, metal:'gold', weight:1, spawnWeight:12 },
+        { name:'Carpathian Silver Cross', shape:'medallion', vdi:91, depth:8.0, value:460, isRelic:true, metal:'silver', weight:2, spawnWeight:10 },
+        { name:'Gothic Garnet Signet Ring', shape:'ring', vdi:53, depth:7.6, value:420, isRelic:true, metal:'gold', weight:1, spawnWeight:9 },
+        { name:'Voivode Silver Dagger', shape:'proc_dagger', vdi:38, depth:11.4, value:780, isRelic:true, metal:'silver', weight:3, spawnWeight:4 },
+        { name:'Locked Crypt Reliquary', shape:'locked', vdi:99, depth:11.8, value:1850, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
+        FANTASY_LOOT[1], FANTASY_LOOT[2]
+      ]},
+      { id:'easter_island', name:'Easter Island, Chile', country:'CHL', lat:-27.1127, lon:-109.3497, reqLvl:5, reqRep:115, groundColor:0x5e6e3e, skyColor:0x74b7db, desc:'Towering faceted Moai stone statues, volcanic slopes & ancient Polynesian relics.', loot:[
+        { name:'Rusted Whaler Iron Spike', shape:'nail', vdi:14, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
+        { name:'Chilean Colonial Silver Peso', shape:'coin', vdi:92, depth:7.6, value:360, isRelic:true, metal:'silver', weight:1, spawnWeight:13 },
+        { name:'Birdman Carved Medallion', shape:'medallion', vdi:78, depth:9.2, value:580, isRelic:true, metal:'gold', weight:2, spawnWeight:9 },
+        { name:'Volcanic Obsidian Ceremonial Blade', shape:'proc_dagger', vdi:41, depth:11.8, value:840, isRelic:true, metal:'silver', weight:3, spawnWeight:4 },
+        { name:'Pacific Navigator Gold Ring', shape:'ring', vdi:54, depth:9.6, value:620, isRelic:true, metal:'gold', weight:2, spawnWeight:8 },
+        { name:'Locked Expedition Chest', shape:'locked', vdi:99, depth:13.2, value:2200, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
+        FANTASY_LOOT[3], FANTASY_LOOT[5]
+      ]},
+      { id:'morocco', name:'Sahara Oasis, Morocco', country:'MAR', lat:31.1000, lon:-4.0000, reqLvl:4, reqRep:95, groundColor:0xc29863, skyColor:0x82bfe0, desc:'Adobe Kasbah arches, turquoise oasis palms, desert dunes & Moorish gold dinars.', loot:[
+        { name:'Rusted Caravan Tent Pin', shape:'nail', vdi:12, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
+        { name:'Moorish Gold Dinar', shape:'coin', vdi:56, depth:8.8, value:540, isRelic:true, metal:'gold', weight:1, spawnWeight:13 },
+        { name:'Berber Silver Fibula Brooch', shape:'brooch', vdi:89, depth:7.4, value:390, isRelic:true, metal:'silver', weight:2, spawnWeight:10 },
+        { name:'Atlas Turquoise Gold Ring', shape:'ring', vdi:53, depth:8.2, value:470, isRelic:true, metal:'gold', weight:1, spawnWeight:9 },
+        { name:'Engraved Brass Caravan Lamp', shape:'proc_lantern', vdi:72, depth:9.8, value:620, isRelic:true, metal:'copper', weight:3, spawnWeight:5 },
+        { name:'Locked Silk-Road Coffer', shape:'locked', vdi:99, depth:12.0, value:1950, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
+        FANTASY_LOOT[1], FANTASY_LOOT[4]
+      ]},
+      { id:'iceland', name:'Reykjavik Lava Fields, Iceland', country:'ISL', lat:64.1466, lon:-21.9426, reqLvl:6, reqRep:140, groundColor:0x4b4f54, skyColor:0x7ea2bd, desc:'Hexagonal basalt columns, steaming geysers, volcanic moss & Viking silver hoards.', loot:[
+        { name:'Forged Iron Drift Spike', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:16 },
+        { name:'Icelandic Viking Hack-Silver', shape:'nugget', vdi:91, depth:8.4, value:480, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
+        { name:'Vegvisir Runic Medallion', shape:'medallion', vdi:89, depth:9.8, value:720, isRelic:true, metal:'silver', weight:2, spawnWeight:9 },
+        { name:'Volcanic Gold Arm Ring', shape:'ring', vdi:56, depth:11.2, value:840, isRelic:true, metal:'gold', weight:2, spawnWeight:7 },
+        { name:'Saga Chieftain Broadsword', shape:'sword', vdi:37, depth:16.0, value:1680, isRelic:true, metal:'silver', weight:4, spawnWeight:2.2 },
+        { name:'Locked Chieftain Sea-Chest', shape:'locked', vdi:99, depth:14.0, value:2600, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
+        FANTASY_LOOT[0], FANTASY_LOOT[5]
       ]},
       { id:'home_cabin', name:'Home Cabin (Walkable)', country:'USA', lat:36.55, lon:-87.75, reqLvl:1, reqRep:0, isHome:true, groundColor:0x4a3525, skyColor:0x222629, desc:'Storage Chest, Bed & Door.', loot:[] }
     ];
@@ -1928,7 +2024,7 @@
 
     // --- SAVE / LOAD ---
     function getExistingSaveRaw(){return localStorage.getItem(SAVE_KEY)||localStorage.getItem('relic_hunter_v28_save');}
-    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,mailbox,lastWeeklyPrizeWeek};}
+    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,tailorLevel,tailorXP,tailorChest,mailbox,lastWeeklyPrizeWeek};}
     function applySaveObject(d){
       if(!d||typeof d!=='object')return false;
       if(d.playerProfile)Object.assign(playerProfile,d.playerProfile);
@@ -1965,6 +2061,13 @@
       if(d.forgeChest&&typeof d.forgeChest==='object'){
         forgeChest.alloys=Array.isArray(d.forgeChest.alloys)?d.forgeChest.alloys:[];
         forgeChest.gems=Array.isArray(d.forgeChest.gems)?d.forgeChest.gems:[];
+      }
+      if(typeof d.tailorLevel==='number')tailorLevel=Math.max(1,d.tailorLevel);
+      if(typeof d.tailorXP==='number')tailorXP=Math.max(0,d.tailorXP);
+      if(d.tailorChest&&typeof d.tailorChest==='object'){
+        tailorChest.fibers=Array.isArray(d.tailorChest.fibers)?d.tailorChest.fibers:[];
+        tailorChest.threads=Array.isArray(d.tailorChest.threads)?d.tailorChest.threads:[];
+        tailorChest.cloths=Array.isArray(d.tailorChest.cloths)?d.tailorChest.cloths:[];
       }
       if(Array.isArray(d.mailbox))mailbox=d.mailbox;
       if(typeof d.lastWeeklyPrizeWeek==='string')lastWeeklyPrizeWeek=d.lastWeeklyPrizeWeek;
@@ -2534,6 +2637,46 @@
         }
         staticColliders.push({type:'box',minX:-9.2,maxX:9.2,minZ:-17.5,maxZ:-9.8});
         addDistantMountains(0x52606b,true,16,84,20,36);
+      } else if(rid==='scotland'){
+        const stM=new THREE.MeshStandardMaterial({map:stoneTex,color:0x787d80,flatShading:true});
+        const tower=new THREE.Mesh(new THREE.CylinderGeometry(2.8,3.2,8.5,8),stM); tower.position.set(0,4.25,-14); landmarkGroup.add(tower);
+        const cap=new THREE.Mesh(new THREE.ConeGeometry(3.4,2.8,8),roofMat); cap.position.set(0,9.8,-14); landmarkGroup.add(cap);
+        staticColliders.push({type:'circle',x:0,z:-14,r:3.4});
+        const loch=new THREE.Mesh(new THREE.CircleGeometry(6.0,32),waterMat); loch.rotation.x=-Math.PI/2; loch.position.set(14,0.03,10); landmarkGroup.add(loch);
+        staticColliders.push({type:'circle',x:14,z:10,r:5.8});
+        addDistantMountains(0x4a5e54,false,14,84,14,24);
+      } else if(rid==='transylvania'){
+        const gMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x525760,flatShading:true});
+        const keep=new THREE.Mesh(new THREE.BoxGeometry(9.5,6.5,6.5),gMat); keep.position.set(0,3.25,-15); landmarkGroup.add(keep);
+        [-4.2,4.2].forEach(tx=>{const sp=new THREE.Mesh(new THREE.ConeGeometry(1.6,5.2,6),new THREE.MeshStandardMaterial({color:0x1e2229,flatShading:true}));sp.position.set(tx,8.8,-15);landmarkGroup.add(sp);});
+        staticColliders.push({type:'box',minX:-5,maxX:5,minZ:-18.5,maxZ:-11.5});
+        addDistantMountains(0x36404a,true,14,84,16,28);
+      } else if(rid==='easter_island'){
+        const moaiMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x6b6760,flatShading:true});
+        [-6,0,6].forEach(mx=>{
+          const mG=new THREE.Group(); mG.position.set(mx,0,-13);
+          const head=new THREE.Mesh(new THREE.BoxGeometry(1.8,4.6,1.4),moaiMat); head.position.y=2.3; mG.add(head);
+          const brow=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.45,1.65),moaiMat); brow.position.set(0,3.8,0.2); mG.add(brow);
+          const nose=new THREE.Mesh(new THREE.BoxGeometry(0.45,1.8,0.65),moaiMat); nose.position.set(0,2.8,0.8); mG.add(nose);
+          landmarkGroup.add(mG); staticColliders.push({type:'circle',x:mx,z:-13,r:1.5});
+        });
+        addDistantMountains(0x4f6343,false,10,86,10,18);
+      } else if(rid==='morocco'){
+        const adM=new THREE.MeshStandardMaterial({color:0xc28552,roughness:0.9,flatShading:true});
+        const kasbah=new THREE.Mesh(new THREE.BoxGeometry(10,5.2,6.5),adM); kasbah.position.set(0,2.6,-15); landmarkGroup.add(kasbah);
+        [-4.5,4.5].forEach(kx=>{const tw=new THREE.Mesh(new THREE.BoxGeometry(2.2,7.2,2.2),adM);tw.position.set(kx,3.6,-12.5);landmarkGroup.add(tw);});
+        staticColliders.push({type:'box',minX:-5.8,maxX:5.8,minZ:-18.5,maxZ:-11.2});
+        const oasis=new THREE.Mesh(new THREE.CircleGeometry(5.2,32),waterMat); oasis.rotation.x=-Math.PI/2; oasis.position.set(-13,0.03,9); landmarkGroup.add(oasis);
+        staticColliders.push({type:'circle',x:-13,z:9,r:5.0});
+        [[-18,9],[-9,13],[-14,3]].forEach(([px,pz])=>{landmarkGroup.add(buildPalmTree(px,pz));staticColliders.push({type:'circle',x:px,z:pz,r:0.5});});
+      } else if(rid==='iceland'){
+        const basM=new THREE.MeshStandardMaterial({color:0x2b3036,roughness:0.85,flatShading:true});
+        for(let i=-3;i<=3;i++){const col=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,3.2+Math.abs(i)*0.7,6),basM);col.position.set(i*1.65,1.6+Math.abs(i)*0.35,-13);landmarkGroup.add(col);}
+        staticColliders.push({type:'box',minX:-6.2,maxX:6.2,minZ:-14.4,maxZ:-11.6});
+        const pool=new THREE.Mesh(new THREE.CircleGeometry(4.2,28),new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.45,transparent:true,opacity:0.85}));
+        pool.rotation.x=-Math.PI/2; pool.position.set(12,0.04,8); landmarkGroup.add(pool);
+        staticColliders.push({type:'circle',x:12,z:8,r:4.0});
+        addDistantMountains(0x3a434d,true,16,84,18,34);
       }
     }
 
@@ -2556,7 +2699,12 @@
       italy:       { g1:0x68783e, g2:0x84914a, dirt:0x9c7b54, rock:0xb5a68e },
       japan:       { g1:0x396338, g2:0x4d7d44, dirt:0x6b5642, rock:0x7d8280 },
       norway:      { g1:0x475e48, g2:0x637360, dirt:0x5e5850, rock:0x7e8a94 },
-      peru:        { g1:0x726e40, g2:0x8c824c, dirt:0x856a49, rock:0x857f75 }
+      peru:        { g1:0x726e40, g2:0x8c824c, dirt:0x856a49, rock:0x857f75 },
+      scotland:    { g1:0x3f6140, g2:0x5e6e48, dirt:0x6b5848, rock:0x777c80 },
+      transylvania:{ g1:0x344a38, g2:0x4a5e44, dirt:0x5c4b3c, rock:0x61666e },
+      easter_island:{ g1:0x5f733a, g2:0x7d8a46, dirt:0x7d5e42, rock:0x6e6a64 },
+      morocco:     { g1:0xc99c63, g2:0xdcb178, dirt:0xb07d48, rock:0x9e6c45 },
+      iceland:     { g1:0x4b524d, g2:0x646e5a, dirt:0x3b3d42, rock:0x2c3036 }
     };
 
     // Global shared material & geometry caches (eliminates shader recompilation & GC lag!)
@@ -2848,6 +2996,39 @@
           const wall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 0.65), getFlatMat(0xa68966, 0.92)); wall.position.y = 0.95; wall.castShadow = true; lm.add(wall);
           colR = 1.8;
         }
+      } else if(rid === 'scotland'){
+        if(variant === 0){
+          const c = new THREE.Mesh(SHARED_GEOS.rock, stoneM); c.scale.set(1.1, 1.3, 1.1); c.position.y = 0.7; c.castShadow = true; lm.add(c);
+          colR = 1.2;
+        } else {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.1, 0.6), mossStoneM); wall.position.y = 0.55; wall.castShadow = true; lm.add(wall);
+          colR = 1.9;
+        }
+      } else if(rid === 'transylvania'){
+        if(variant === 0){
+          [-1.1,1.1].forEach(px=>{const p=new THREE.Mesh(new THREE.BoxGeometry(0.5,3.2,0.5),stoneM);p.position.set(px,1.6,0);p.castShadow=true;lm.add(p);});
+          const arch=new THREE.Mesh(new THREE.BoxGeometry(2.8,0.4,0.5),ironM); arch.position.y=3.2; lm.add(arch);
+          colR = 1.5;
+        } else {
+          const cr = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.4, 0.35), stoneM); cr.position.y = 1.2; cr.castShadow = true; lm.add(cr);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.35, 0.35), stoneM); arm.position.y = 1.7; lm.add(arm);
+          colR = 0.9;
+        }
+      } else if(rid === 'easter_island'){
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.25, 3.2, 1.0), stoneM); head.position.y = 1.6; head.castShadow = true; lm.add(head);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.2, 0.45), stoneM); nose.position.set(0, 1.9, 0.55); lm.add(nose);
+        colR = 1.2;
+      } else if(rid === 'morocco'){
+        const adM = getFlatMat(0xc28552, 0.9);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.8, 0.65), adM); wall.position.y = 0.9; wall.castShadow = true; lm.add(wall);
+        colR = 1.8;
+      } else if(rid === 'iceland'){
+        const basM = getFlatMat(0x2b3036, 0.85);
+        [-0.7, 0, 0.7].forEach((bx, bi) => {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 1.6 + bi * 0.7, 6), basM);
+          col.position.set(bx, (1.6 + bi * 0.7) * 0.5, 0); col.castShadow = true; lm.add(col);
+        });
+        colR = 1.4;
       }
 
       g.add(lm);
@@ -2976,7 +3157,40 @@
         if(rSz>0.42) cols.push({type:'circle',x:rx0,z:rz0,r:rSz*0.95});
       }
 
-      for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.06)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.28)?FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i)*FANTASY_100_CATALOG.length)]:((uRoll<0.40)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i))));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
+      for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.06)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.28)?FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i)*FANTASY_100_CATALOG.length)]:((uRoll<0.40)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i))));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*(baseLoot.isFantasy100||baseLoot.isProcedural?1.0:0.45)*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
+      // Collectible Foliage Fiber Plants (1-2 per chunk)
+      const FIBER_NAMES = {
+        park:'Wild Flax Tuft', farm:'Golden Hemp Stalk', battlefield:'Briar Cotton Bush', uk:'Highland Wool-Grass',
+        egypt:'Nile Papyrus Reed', australia:'Outback Spinifex', va_colonial:'Colonial Flax Bloom', fl_beach:'Sea-Silk Palmetto',
+        tx_ranch:'Yucca Fiber Agave', ca_gold:'Sierra Milkweed', mexico:'Yucatán Sisal Agave', italy:'Tuscan Mulberry Bush',
+        japan:'Kyoto Silk-Bamboo', norway:'Fjord Nettle Fern', peru:'Andean Alpaca-Grass', scotland:'Highland Heather Bush',
+        transylvania:'Carpathian Silver-Fern', easter_island:'Rapa Nui Tapa Bark', morocco:'Oasis Palm-Fiber', iceland:'Volcanic Moss-Flax'
+      };
+      for(let fi=0; fi<2; fi++){
+        const fKey = `${key}:f${fi}`;
+        if(gatheredFoliageKeys.has(fKey)) continue;
+        const fx = ox + hash2D(cx, cz, 610 + fi) * CHUNK_SIZE;
+        const fz = oz + hash2D(cx, cz, 630 + fi) * CHUNK_SIZE;
+        if(Math.hypot(fx, fz) < 9) continue;
+        if((rid==='park'&&Math.abs(fx+19)<3.2)||(rid==='ca_gold'&&Math.abs(fx+16)<3.6)||(rid==='fl_beach'&&fz<-9)) continue;
+        const fRar = rollRarity(getEffSkill('luck') * 0.6);
+        const fGroup = new THREE.Group();
+        fGroup.position.set(fx, terrainY(fx, fz), fz);
+        const stemM = getFlatMat(0x2f7d32, 0.85);
+        const bloomM = getFlatMat(fRar.hex, 0.45, 0.1, fRar.id==='common'?0x000000:fRar.hex, fRar.id==='common'?0:0.45);
+        for(let b=0; b<5; b++){
+          const ba = (b/5)*Math.PI*2;
+          const blade = new THREE.Mesh(SHARED_GEOS.grassBlade, stemM);
+          blade.scale.set(1.6, 1.8, 1.6);
+          blade.position.set(Math.cos(ba)*0.16, 0.32, Math.sin(ba)*0.16);
+          blade.rotation.set(Math.sin(ba)*0.35, ba, Math.cos(ba)*0.35);
+          fGroup.add(blade);
+        }
+        const bud = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), bloomM);
+        bud.position.y = 0.52; fGroup.add(bud);
+        g.add(fGroup);
+        chunkFoliage.push({ key:fKey, chunkKey:key, x:fx, z:fz, name:FIBER_NAMES[rid]||'Wild Fiber Plant', rarity:fRar.id, mesh:fGroup, gathered:false });
+      }
       chunkGroup.add(g);loadedChunks.set(key,g);chunkColliders.set(key,cols);
     }
 
@@ -3022,7 +3236,7 @@
           disposeChunkGroup(grp);
           loadedChunks.delete(k);
           chunkColliders.delete(k);
-          targets = targets.filter(t => t.chunkKey !== k);
+          targets = targets.filter(t => t.chunkKey !== k); chunkFoliage = chunkFoliage.filter(f => f.chunkKey !== k);
         }
       }
     }
@@ -3383,7 +3597,57 @@
     ];
     npcs.forEach(n=>{n.rig.group.position.set(n.x,0,n.z);scene.add(n.rig.group);});
 
-    function refreshAvatarAppearance(){player.remove(pRig.group);pRig=buildLifelikeAvatar({...playerProfile,isFem:playerProfile.gender==='Female'});pRig.group.add(backpackMesh);const hO=ownedWearables.find(w=>w.uid===equippedWearables.hat);pRig.hatMesh.visible=!!hO;if(hO)pRig.crownMat.color.setHex(rarityMeta(hO.rarity).hex);pRig.shadesMesh.visible=!!equippedWearables.eyewear;pRig.medalMesh.visible=!!equippedWearables.neck;player.add(pRig.group);}
+    function applyWearablesToRig(rig){
+      const hO = ownedWearables.find(w => w.uid === equippedWearables.hat);
+      const eO = ownedWearables.find(w => w.uid === equippedWearables.eyewear);
+      const nO = ownedWearables.find(w => w.uid === equippedWearables.neck);
+      const gO = ownedWearables.find(w => w.uid === equippedWearables.gloves);
+      const bO = ownedWearables.find(w => w.uid === equippedWearables.boots);
+      rig.hatMesh.visible = !!hO;
+      if(hO) rig.crownMat.color.setHex(hO.colorHex || rarityMeta(hO.rarity).hex);
+      rig.shadesMesh.visible = !!eO;
+      if(eO && rig.shadesMesh.material) rig.shadesMesh.material.color.setHex(eO.colorHex || rarityMeta(eO.rarity).hex);
+      rig.medalMesh.visible = !!nO;
+      if(nO && rig.medalMesh.material) rig.medalMesh.material.color.setHex(nO.colorHex || rarityMeta(nO.rarity).hex);
+      if(rig.gMat) rig.gMat.color.set(gO ? (gO.colorHex || rarityMeta(gO.rarity).hex) : playerProfile.skin);
+      if(rig.bMat) rig.bMat.color.setHex(bO ? (bO.colorHex || rarityMeta(bO.rarity).hex) : 0x3b2a1e);
+
+      const eqList = [hO, eO, nO, gO, bO].filter(Boolean);
+      let topIdx = 0, topRar = null;
+      eqList.forEach(w => {
+        const idx = Math.max(0, RARITIES.findIndex(r => r.id === w.rarity));
+        if(idx > topIdx){ topIdx = idx; topRar = RARITIES[idx]; }
+      });
+      if(topRar && topIdx > 0){
+        const auraGrp = new THREE.Group();
+        const glowRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.38, 0.56, 24),
+          new THREE.MeshBasicMaterial({ color: topRar.hex, transparent: true, opacity: Math.min(0.65, 0.22 + topIdx * 0.04), side: THREE.DoubleSide })
+        );
+        glowRing.rotation.x = -Math.PI / 2; glowRing.position.y = 0.04;
+        auraGrp.add(glowRing);
+        const auraLight = new THREE.PointLight(topRar.hex, Math.min(2.2, 0.5 + topIdx * 0.16), 3.6);
+        auraLight.position.set(0, 1.1, 0);
+        auraGrp.add(auraLight);
+        const spCnt = Math.min(10, 3 + Math.floor(topIdx * 0.6));
+        const spMat = new THREE.MeshBasicMaterial({ color: topRar.hex });
+        for(let i = 0; i < spCnt; i++){
+          const a = (i / spCnt) * Math.PI * 2;
+          const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.032, 0), spMat);
+          sp.position.set(Math.cos(a) * 0.44, 0.35 + (i % 4) * 0.35, Math.sin(a) * 0.44);
+          auraGrp.add(sp);
+        }
+        rig.group.add(auraGrp);
+      }
+    }
+    function refreshAvatarAppearance(){
+      player.remove(pRig.group);
+      pRig = buildLifelikeAvatar({...playerProfile, isFem:playerProfile.gender==='Female'});
+      pRig.group.add(backpackMesh);
+      applyWearablesToRig(pRig);
+      player.add(pRig.group);
+      if(activeTab === 'character') syncCharSheet3D();
+    }
     const detectorPivot=new THREE.Group();detectorPivot.position.set(0.24,0.92,-0.18);player.add(detectorPivot);
     const detDark = new THREE.MeshStandardMaterial({color:0x1e2226,roughness:0.5,metalness:0.5,flatShading:true});
     const detGold = new THREE.MeshStandardMaterial({color:0xd4af37,roughness:0.35,metalness:0.65,flatShading:true});
@@ -5834,8 +6098,8 @@
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;},3400);}
     function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/(level*100))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
     function getAllItemsFlat(){const l=[];containers.forEach(c=>{if(c.owned)c.items.forEach((it,idx)=>l.push({item:it,containerId:c.id,index:idx}));});return l;}
-    function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();if(tab!=='pawn')disposePawn3D();if(tab==='pawn'||tab==='mailbox')deliverPendingPawnCommissions();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
-    function closeModal(){stopGlobeMap();disposeForge3D();disposePawn3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
+    function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();if(tab!=='pawn')disposePawn3D();if(tab!=='tailor')disposeTailor3D();if(tab!=='character')disposeCharSheet3D();if(tab==='pawn'||tab==='mailbox')deliverPendingPawnCommissions();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
+    function closeModal(){stopGlobeMap();disposeForge3D();disposePawn3D();disposeTailor3D();disposeCharSheet3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
     function renderWearableCard(w,btn){const r=rarityMeta(w.rarity),sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div><div class="${r.cls}" style="font-size:0.84rem;">${w.name}</div></div></div><div class="wear-stats">${sh}</div>${btn}</div>`;}
     function sortStorageContainers(mode){storageSortMode=mode;containers.forEach(c=>{if(!c.owned)return;c.items.sort((a,b)=>{if(mode==='value')return(b.finalValue||0)-(a.finalValue||0);if(mode==='name')return(a.name||'').localeCompare(b.name||'');return(RARITY_RANK[b.rarity]||0)-(RARITY_RANK[a.rarity]||0)||(b.finalValue||0)-(a.finalValue||0);});});saveGame();renderActiveTab();showToast(`Sorted by ${mode}!`);}
     function sendToHomeFromStorage(cId,idx){if(homeStash.length>=HOME_STASH_CAP){showToast('Home stash full!');return;}const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);homeStash.push(it);saveGame();renderActiveTab();showToast(`Sent ${it.name} to Home Cabin!`);}
@@ -5843,7 +6107,7 @@
     function applyCameraMode(){const btn=document.getElementById('cam-toggle-btn');if(cameraMode==='first'){pRig.group.visible=false;camera.fov=Math.max(30,Math.min(82,56*gameZoom));camera.updateProjectionMatrix();camera.position.set(0,1.68,-0.05);camera.rotation.set(-0.52,0,0);btn.textContent=`Cam: 1st (${formatKeyCode(keybinds.camera)})`;}else{pRig.group.visible=true;camera.fov=60;camera.updateProjectionMatrix();camera.position.set(0,1.85+0.7*gameZoom,3.6*gameZoom);camera.rotation.set(-0.46,0,0);btn.textContent=`Cam: 3rd (${formatKeyCode(keybinds.camera)})`;}}
     function adjustGameZoom(d){if(!Number.isFinite(d))return;if(!Number.isFinite(gameZoom))gameZoom=1.0;gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
     function toggleCameraMode(){cameraMode=cameraMode==='first'?'third':'first';applyCameraMode();saveGame();}
-    function switchRegion(region){currentRegion=region;targets=[];for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
+    function switchRegion(region){currentRegion=region;targets=[];chunkFoliage=[];nearbyFoliage=null;for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
     function talkToNearbyNpc(){if(!nearbyNpc)return;activeNpc=nearbyNpc;openTab('npc');}
 
@@ -5921,25 +6185,12 @@
       }
       if(activeTab==='missions'){title.textContent='DAILY QUESTS';refreshDailyQuests();dailyQuests.forEach(q=>{const p=Math.max(0,getQuestProgress(q.type)-q.startVal),rdy=p>=q.goal&&!q.claimed,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${q.title} (${Math.min(q.goal,p)}/${q.goal})</h4><p>${q.desc} — $${q.rewardCash} + ${q.rewardXP} XP</p></div><button class="action-btn green" ${!rdy?'disabled':''} onclick="claimDailyQuest('${q.id}')">${q.claimed?'Claimed':'Claim'}</button>`;body.appendChild(row);});return;}
       if(activeTab==='furnace'){title.textContent=`3D FORGE ROOM — CRAFTING LV.${craftingLevel}`;renderForgeRoomTab(body);return;}
-      if(activeTab==='character'){title.textContent='EQUIPMENT SLOTS';const g=document.createElement('div');g.className='equip-grid';[['hat','Hat'],['eyewear','Eyewear'],['neck','Neck'],['gloves','Gloves'],['boots','Boots']].forEach(([k,l])=>{const w=ownedWearables.find(x=>x.uid===equippedWearables[k]);const el=document.createElement('div');el.className='equip-slot'+(w?' filled':'');el.innerHTML=`<div><div class="slot-lbl">${l}</div><div class="slot-val">${w?`${w.icon} ${w.name}`:'Empty'}</div></div><button class="tiny-btn" onclick="openTab('wearables')">${w?'Swap':'Equip'}</button>`;g.appendChild(el);});body.appendChild(g);return;}
-      if(activeTab==='settings'){
-        title.textContent='SETTINGS — ACCOUNT, TALO, AUDIO & SENSITIVITY';
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Game Version &amp; Updates</h4><p>Installed: <b>v${GAME_VERSION}</b> · Source: GitHub Pages</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="startGradingJingle(true)">🎻 Test Quartet</button><button class="action-btn blue" type="button" onclick="triggerImportMidiFile()">🎼 Load .MID</button>${customMidiTrack?`<button class="action-btn" type="button" onclick="clearCustomMidi()">Reset MIDI</button>`:""}<button class="action-btn green" type="button" onclick="checkForGameUpdate(true)">Check Updates</button></div></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Cross-Device Cloud Save (Mobile ⇄ PC)</h4><p>Account: <b>${playerProfile.name}</b> (${accountEmail || 'No email'}) · Status: <b>${cloudSyncStatus}</b></p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" type="button" onclick="pushSaveToTaloCloud(true)">☁️ Cloud Sync</button><button class="action-btn blue" type="button" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn red" type="button" onclick="logOutToLoginScreen()">🚪 Log Out</button></div></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Connection &amp; Identify Status</h4><p>Board: <b>${taloLeaderboardName}</b> · Alias ID: <b>${taloAliasId || 'None'}</b> · Player ID: <b>${taloPlayerId || 'Not identified yet'}</b></p></div><button class="action-btn blue" type="button" onclick="identifyTaloPlayer(playerProfile.name).then(r=>{showToast(r.ok?'Identified with Talo!':r.message);renderActiveTab();})">Re-Identify</button></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Username Change (One-Time Free)</h4><p>${freeNameChangesLeft>0?'1 free change available.':'Already used.'} Current: <b>${playerProfile.name}</b></p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="settings-name-input" value="${playerProfile.name}" maxlength="16" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" ${freeNameChangesLeft<=0?'disabled':''} /><button class="action-btn gold" type="button" ${freeNameChangesLeft<=0?'disabled':''} onclick="applyFreeNameChange()">Apply Name</button></div></div></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Talo Leaderboard Internal Name</h4><p>Matches the internal name/slug in your Talo dashboard.</p><div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="talo-board-input" value="${taloLeaderboardName}" placeholder="relic-hunter" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" /><button class="action-btn blue" type="button" onclick="saveTaloBoardName()">Save Board</button></div></div></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Email Link</h4><div style="display:flex;gap:6px;margin-top:6px;"><input type="email" id="acct-email-input" value="${accountEmail}" placeholder="you@example.com" style="flex:1;padding:6px 9px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;" /><button class="action-btn blue" type="button" onclick="linkAccountEmail()">Save Email</button></div></div></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Reset Username, Email &amp; Local Leaderboard</h4><p>Clears saved profile, email lock, Talo session &amp; local leaderboard cache.</p></div><button class="action-btn red" type="button" onclick="resetAccountAndLeaderboard()">Reset All</button></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Volume Mixer <button class="tiny-btn" style="margin-left:8px;" onclick="soundMuted=!soundMuted;updateAmbientVolume();saveGame();renderActiveTab();">${soundMuted?'Unmute':'Mute'}</button></h4><div class="audio-row"><span>Master</span><input type="range" min="0" max="1" step="0.05" value="${masterVolume}" oninput="masterVolume=parseFloat(this.value);updateAmbientVolume();saveGame();" /></div><div class="audio-row"><span>Detector</span><input type="range" min="0" max="1" step="0.05" value="${detectorVolume}" oninput="detectorVolume=parseFloat(this.value);saveGame();" /></div><div class="audio-row"><span>Ambient</span><input type="range" min="0" max="1" step="0.05" value="${ambientVolume}" oninput="ambientVolume=parseFloat(this.value);updateAmbientVolume();saveGame();" /></div><div class="audio-row"><span>SFX / Wash</span><input type="range" min="0" max="1" step="0.05" value="${sfxVolume}" oninput="sfxVolume=parseFloat(this.value);saveGame();" /></div></div></div>`;
-        body.innerHTML+=`<div class="card-row"><div style="flex:1;"><h4>Sensitivity</h4><div class="audio-row"><span>Mouse Swing</span><input type="range" min="0.4" max="2.2" step="0.1" value="${mouseSens}" oninput="mouseSens=parseFloat(this.value);saveGame();" /></div><div class="audio-row"><span>Touch Swing</span><input type="range" min="0.4" max="2.2" step="0.1" value="${touchSens}" oninput="touchSens=parseFloat(this.value);saveGame();" /></div></div></div>`;
-        return;
-      }
-      if(activeTab==='controls'){title.textContent='PC CONTROLS & HOTKEYS';[['dig','Dig Plug'],['camera','Toggle Camera'],['menu','Open Menu'],['talk','Talk to NPC'],['turnLeft','Turn Left'],['turnRight','Turn Right']].forEach(([a,l])=>{const isL=rebindingAction===a,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${l}</h4><p>Key: <b>${formatKeyCode(keybinds[a])}</b></p></div><button class="action-btn ${isL?'purple':''}" onclick="startRebind('${a}')">${isL?'Press key…':'Rebind'}</button>`;body.appendChild(row);});return;}
-      if(activeTab==='hub'){
-        title.textContent=`${playerProfile.name.toUpperCase()} — MENU`;const grid=document.createElement('div');grid.className='hub-grid';
-        [{tab:'character',icon:'🧍',label:'Character',sub:'Equip slots'},{tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},{tab:'skills',icon:'⚡',label:'Skills',sub:`${skillPoints} SP`},{tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},{tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},{tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},{tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},{tab:'pawn',icon:'🏪',label:'3D Pawn Shop',sub:'Discount & Sell'},{tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},{tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},{tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},{tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},{tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},{tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},{tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}].forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='hub-tile';btn.onclick=()=>openTab(it.tab);btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;grid.appendChild(btn);});body.appendChild(grid);
-        const sr=document.createElement('div');sr.className='card-row';sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">☁️ Save</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn purple" onclick="logOutToLoginScreen()">🚪 Log Out</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="resetSave()">Reset</button></div>`;body.appendChild(sr);
+      if(activeTab==='character'){
+        title.textContent = `${playerProfile.name.toUpperCase()} — CHARACTER & SKILLS`;
+        renderCharacterSheetTab(body);
+      } else if(activeTab==='tailor'){
+        title.textContent = '3D TAILOR WORKSHOP — LOOM, WEAVING & SEWING';
+        renderTailorRoomTab(body);
       } else if(activeTab==='storage'){
         title.textContent='STORAGE — WASH, GRADE, SEAL & SELL';
         const tq=getAllItemsFlat().filter(x=>isTrashItem(x.item)).reduce((s,x)=>s+(x.item.count||1),0);
@@ -5998,7 +6249,7 @@
         body.innerHTML+=`<div class="card-row"><div><h4>Walkable Cabin / Sleep</h4></div><div style="display:flex;gap:6px;"><button class="action-btn gold" onclick="travelTo('home_cabin')">Enter</button><button class="action-btn blue" onclick="sleepUntilMorning()">Sleep → Day ${gameDay+1}</button></div></div>`;
         homeStash.forEach((it,idx)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='inv-item'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it,homeStash,idx);row.innerHTML=`<span class="${r.cls}">[${r.label}] ${it.name}</span><button class="tiny-btn gold" onclick="event.stopPropagation();const added=addItemToInventory({...homeStash[${idx}]});if(added){homeStash.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Take</button>`;body.appendChild(row);});
       } else if(activeTab==='wearables'){
-        title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5)),upfront=Math.max(15,Math.round((w.price||120)*0.45));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button><button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn $${upfront}</button></div>`);});body.appendChild(g);
+        title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5)),upfront=Math.max(15,Math.round((w.price||120)*0.45));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button>${!w.grade?`<button class="action-btn" style="background:#0ea5e9;color:#fff;" onclick="gradeWearable('${w.uid}')">✨ Grade $${Math.max(15,Math.round((w.price||100)*0.18))}</button>`:`<span class="grade-pill grade-pill-${GRADE_RANK[w.grade]||1}">${w.grade}</span>`}<button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn $${upfront}</button></div>`);});body.appendChild(g);
       } else if(activeTab==='map'){
         title.textContent='WORLD GLOBE — TAP A PIN TO TRAVEL';
         renderGlobeMapTab(body);
@@ -6007,6 +6258,403 @@
 
 
 
+
+
+    // =========================================================================
+    // v3.0.0 — FOLIAGE GATHERING, 3D TAILOR WORKSHOP, WEARABLE GRADING & 3D CHARACTER SHEET
+    // =========================================================================
+    function gatherNearbyFoliage(){
+      if(!nearbyFoliage || nearbyFoliage.gathered) return;
+      const f = nearbyFoliage;
+      f.gathered = true;
+      gatheredFoliageKeys.add(f.key);
+      if(f.mesh && f.mesh.parent) f.mesh.parent.remove(f.mesh);
+      const amt = 1 + Math.floor(Math.random() * 3);
+      const rObj = rarityMeta(f.rarity);
+      for(let i = 0; i < amt; i++){
+        tailorChest.fibers.unshift({
+          id: 'fb_' + Math.random().toString(36).slice(2, 9),
+          name: `${rObj.label} ${f.name.replace(/ Bush| Tuft| Stalk| Plant/g,'')} Fiber`,
+          rarity: f.rarity,
+          colorHex: rObj.hex,
+          region: currentRegion.name
+        });
+      }
+      playSoilCrunch(true);
+      addXP(12);
+      saveGame();
+      updateHudStats();
+      showToast(`🌿 Gathered ${amt}× [${rObj.label}] Fiber from ${f.name}!`);
+      nearbyFoliage = null;
+      const ge = document.getElementById('gather-prompt');
+      if(ge) ge.style.display = 'none';
+    }
+
+    function addTailorXP(amount){
+      tailorXP += amount;
+      let needed = tailorLevel * 120;
+      while(tailorXP >= needed){
+        tailorXP -= needed;
+        tailorLevel++;
+        needed = tailorLevel * 120;
+        showToast(`🧵 Tailor Level Up! Now Tailor Lv.${tailorLevel}!`);
+      }
+    }
+
+    function gradeWearable(uid){
+      const w = ownedWearables.find(x => x.uid === uid);
+      if(!w) return;
+      if(w.grade){ showToast(`${w.name} is already graded (${w.grade})!`); return; }
+      const fee = Math.max(15, Math.round((w.price || 100) * 0.18));
+      if(cash < fee){ showToast(`Need $${fee} to grade this wearable.`); return; }
+      cash -= fee;
+      const gObj = rollGrade();
+      w.grade = gObj.label;
+      const gBoost = GRADE_RANK[gObj.label] || 1;
+      Object.keys(w.bonuses || {}).forEach(k => {
+        w.bonuses[k] = (w.bonuses[k] || 1) + Math.max(1, Math.floor(gBoost * 0.55));
+      });
+      w.price = Math.round((w.price || 100) * gObj.mult);
+      playDigSound(false);
+      triggerGradeRevealBurst(gObj.label);
+      updateHudStats();
+      saveGame();
+      renderActiveTab();
+      showToast(`✨ Graded ${w.name}: ${gObj.label}! Stats boosted & worth $${w.price}!`);
+    }
+
+    let tailorRenderer=null, tailorScene=null, tailorCam=null, tailorAnimId=null, tailorRigParts={};
+    function disposeTailor3D(){
+      cancelAnimationFrame(tailorAnimId); tailorAnimId = null;
+      if(tailorRenderer){
+        try{ tailorRenderer.dispose(); tailorRenderer.forceContextLoss(); }catch(e){}
+        if(tailorRenderer.domElement && tailorRenderer.domElement.parentNode) tailorRenderer.domElement.parentNode.removeChild(tailorRenderer.domElement);
+        tailorRenderer = null;
+      }
+      tailorScene = null; tailorCam = null; tailorRigParts = {};
+    }
+    function initTailor3D(){
+      const wrap = document.getElementById('tailor-3d-wrap');
+      if(!wrap) return;
+      disposeTailor3D();
+      const w = Math.max(260, wrap.clientWidth || 320), h = Math.max(180, wrap.clientHeight || 220);
+      tailorScene = new THREE.Scene();
+      tailorScene.background = new THREE.Color(0x16101c);
+      tailorCam = new THREE.PerspectiveCamera(44, w / h, 0.1, 40);
+      tailorCam.position.set(0, 2.3, 5.2);
+      tailorCam.lookAt(0, 0.85, 0);
+
+      tailorRenderer = new THREE.WebGLRenderer({ antialias: true });
+      tailorRenderer.setSize(w, h);
+      tailorRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      tailorRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      wrap.querySelectorAll('canvas').forEach(c => c.remove());
+      wrap.appendChild(tailorRenderer.domElement);
+
+      tailorScene.add(new THREE.HemisphereLight(0xf3e8ff, 0x261a14, 1.1));
+      const key = new THREE.DirectionalLight(0xfff1d6, 1.3); key.position.set(3, 5, 4); tailorScene.add(key);
+      const glow = new THREE.PointLight(0xa855f7, 1.4, 9); glow.position.set(0, 2.2, 1.5); tailorScene.add(glow);
+
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 5), getFlatMat(0x4a3525, 0.9)); floor.position.y = -0.1; tailorScene.add(floor);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 0.2), getFlatMat(0x281e30, 0.92)); wall.position.set(0, 1.9, -2.2); tailorScene.add(wall);
+
+      const woodM = getFlatMat(0x7c4a21, 0.85), clothM = getFlatMat(0xc084fc, 0.75), metalM = getFlatMat(0x94a3b8, 0.35, 0.7);
+      const loom = new THREE.Group(); loom.position.set(-2.1, 0, -0.3);
+      const lBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.8), woodM); lBase.position.y = 0.09; loom.add(lBase);
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 8, 18), woodM); wheel.position.set(0, 0.85, 0); loom.add(wheel);
+      tailorScene.add(loom); tailorRigParts.wheel = wheel;
+
+      const rack = new THREE.Group(); rack.position.set(0, 0, -0.7);
+      [-0.65, 0.65].forEach(rx => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.12), woodM); p.position.set(rx, 0.9, 0); rack.add(p); });
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.14), woodM); topBar.position.y = 1.75; rack.add(topBar);
+      const tapestry = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.15, 0.05), clothM); tapestry.position.y = 1.05; rack.add(tapestry);
+      tailorScene.add(rack); tailorRigParts.tapestry = tapestry;
+
+      const sew = new THREE.Group(); sew.position.set(2.0, 0, -0.2);
+      const tbl = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.75, 0.8), woodM); tbl.position.y = 0.375; sew.add(tbl);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.38, 0.3), getFlatMat(0x1e293b, 0.4, 0.6)); body.position.set(0, 0.94, 0); sew.add(body);
+      const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.01, 0.28, 6), metalM); needle.position.set(-0.22, 0.86, 0); sew.add(needle);
+      tailorScene.add(sew); tailorRigParts.needle = needle;
+
+      let tClock = 0;
+      (function loopTailor(){
+        tailorAnimId = requestAnimationFrame(loopTailor);
+        tClock += 0.03;
+        if(tailorRigParts.wheel) tailorRigParts.wheel.rotation.z += tailorStation === 'loom' ? 0.09 : 0.015;
+        if(tailorRigParts.needle) tailorRigParts.needle.position.y = 0.86 + Math.sin(tClock * (tailorStation === 'sew' ? 8 : 1.5)) * 0.06;
+        const targetX = tailorStation === 'loom' ? -1.4 : (tailorStation === 'sew' ? 1.4 : 0);
+        tailorCam.position.x += (targetX - tailorCam.position.x) * 0.08;
+        tailorCam.lookAt(targetX * 0.55, 0.85, -0.3);
+        tailorRenderer.render(tailorScene, tailorCam);
+      })();
+    }
+
+    function setTailorStation(st){
+      tailorStation = st;
+      renderTailorStationBody();
+    }
+
+    function spinFiberToThread(rarityId){
+      const matching = tailorChest.fibers.filter(f => f.rarity === rarityId);
+      if(matching.length < 3){ showToast('Need 3 fibers of the same rarity to spin 1 Thread!'); return; }
+      let removed = 0;
+      for(let i = tailorChest.fibers.length - 1; i >= 0 && removed < 3; i--){
+        if(tailorChest.fibers[i].rarity === rarityId){ tailorChest.fibers.splice(i, 1); removed++; }
+      }
+      const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === rarityId));
+      const outRar = rollCraftedRarity(rIdx, 0.03);
+      tailorChest.threads.unshift({
+        id: 'th_' + Math.random().toString(36).slice(2, 9),
+        name: `${outRar.label} Spun Thread`,
+        rarity: outRar.id,
+        colorHex: outRar.hex
+      });
+      addTailorXP(18 + rIdx * 6);
+      playSoilCrunch(true);
+      saveGame();
+      renderTailorRoomTab(document.getElementById('modal-body'));
+      showToast(`🧵 Spun [${outRar.label}] Thread on the Loom!`);
+    }
+
+    function weaveThreadToCloth(rarityId){
+      const matching = tailorChest.threads.filter(t => t.rarity === rarityId);
+      if(matching.length < 3){ showToast('Need 3 threads of the same rarity to weave 1 Cloth!'); return; }
+      let removed = 0;
+      for(let i = tailorChest.threads.length - 1; i >= 0 && removed < 3; i--){
+        if(tailorChest.threads[i].rarity === rarityId){ tailorChest.threads.splice(i, 1); removed++; }
+      }
+      const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === rarityId));
+      const outRar = rollCraftedRarity(rIdx, 0.04);
+      const fabrics = ['Canvas','Linen','Tweed','Velvet','Silk','Brocatelle','Aetherweave'];
+      const fab = fabrics[Math.min(fabrics.length - 1, Math.floor(rIdx / 2))];
+      tailorChest.cloths.unshift({
+        id: 'cl_' + Math.random().toString(36).slice(2, 9),
+        name: `${outRar.label} ${fab} Cloth`,
+        fabric: fab,
+        rarity: outRar.id,
+        colorHex: outRar.hex
+      });
+      addTailorXP(30 + rIdx * 10);
+      playSoilCrunch(true);
+      saveGame();
+      renderTailorRoomTab(document.getElementById('modal-body'));
+      showToast(`🧶 Wove [${outRar.label}] ${fab} Cloth!`);
+    }
+
+    const TAILOR_PATTERNS = {
+      hat:     [{ name:'Explorer Boonie Hat', icon:'👒' }, { name:'Field Fedora', icon:'🎩' }, { name:'Canvas Trail Cap', icon:'🧢' }, { name:'Highland Tam', icon:'🧢' }],
+      gloves:  [{ name:'Reinforced Digging Gloves', icon:'🧤' }, { name:'Artisan Suede Gloves', icon:'🧤' }, { name:'Fine Relic-Handler Gloves', icon:'🧤' }],
+      boots:   [{ name:'Stitched Trail Boots', icon:'🥾' }, { name:'All-Weather Field Boots', icon:'🥾' }, { name:'Expedition Trekker Boots', icon:'🥾' }],
+      storage: [{ name:'Tailored Finds Satchel', icon:'🎒' }, { name:'Quilted Relic Pouch', icon:'👜' }, { name:'Expedition Field Pack', icon:'🎒' }]
+    };
+
+    function sewWearableFromCloth(clothId, category){
+      const idx = tailorChest.cloths.findIndex(c => c.id === clothId);
+      if(idx < 0) return;
+      const cloth = tailorChest.cloths.splice(idx, 1)[0];
+      const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === cloth.rarity));
+      const finalRar = rollCraftedRarity(rIdx, 0.05);
+      const pool = TAILOR_PATTERNS[category] || TAILOR_PATTERNS.hat;
+      const pat = pool[Math.floor(Math.random() * pool.length)];
+
+      if(category === 'storage'){
+        const cap = 5 + Math.floor(rIdx * 0.9) + Math.floor(tailorLevel / 3);
+        const cId = 'tbag_' + Math.random().toString(36).slice(2, 8);
+        containers.push({
+          id: cId,
+          name: `${finalRar.label} ${cloth.fabric || ''} ${pat.name}`.replace(/\s+/g,' '),
+          type: 'Tailored',
+          capacity: cap,
+          baseCapacity: cap,
+          items: [],
+          owned: true,
+          price: Math.max(55, Math.round(70 * finalRar.mult)),
+          rarity: finalRar.id,
+          isCrafted: true
+        });
+        addTailorXP(45 + rIdx * 12);
+        addXP(25);
+        playDigSound(false);
+        saveGame();
+        updateHudStats();
+        renderTailorRoomTab(document.getElementById('modal-body'));
+        showToast(`🎒 Sewed [${finalRar.label}] ${pat.name} (+${cap} Storage Slots)!`);
+        return;
+      }
+
+      const bonuses = calcWearableStatsForRarityAndGrade(finalRar.id, null);
+      const price = Math.max(50, Math.round((85 + rIdx * 24) * finalRar.mult));
+      const wearable = {
+        uid: 'w_tl_' + Math.random().toString(36).slice(2, 9),
+        slot: category,
+        name: `${finalRar.label} ${cloth.fabric || ''} ${pat.name}`.replace(/\s+/g,' '),
+        icon: pat.icon,
+        rarity: finalRar.id,
+        colorHex: finalRar.hex,
+        bonuses,
+        price,
+        isCrafted: true,
+        craftedBy: 'Tailor'
+      };
+      ownedWearables.push(wearable);
+      addTailorXP(45 + rIdx * 12);
+      addXP(25);
+      playDigSound(false);
+      saveGame();
+      updateHudStats();
+      renderTailorRoomTab(document.getElementById('modal-body'));
+      showToast(`🪡 Sewed [${finalRar.label}] ${wearable.name}! Equip in Character or Wearables.`);
+    }
+
+    function renderTailorRoomTab(body){
+      body.innerHTML = `
+        <div id="tailor-3d-wrap"><div id="tailor-3d-hint"><span>🧵 3D Tailor Workshop</span><span>Gather foliage fibers outdoors!</span></div></div>
+        <div class="craft-lvl-bar">
+          <div><b style="color:#d8b4fe;font-size:0.84rem;">Tailor Level ${tailorLevel}</b><div style="font-size:0.68rem;color:#94a3b8;">Fibers: ${tailorChest.fibers.length} · Threads: ${tailorChest.threads.length} · Cloths: ${tailorChest.cloths.length}</div></div>
+          <div><div style="font-size:0.66rem;color:#cbd5e1;">XP: ${tailorXP} / ${tailorLevel * 120}</div><div class="craft-xp-bg"><div class="craft-xp-fill" style="width:${Math.min(100,(tailorXP/(tailorLevel*120))*100)}%;background:linear-gradient(90deg,#9333ea,#f472b6);"></div></div></div>
+        </div>
+        <div class="forge-station-bar">
+          <button class="forge-st-btn ${tailorStation==='loom'?'active':''}" type="button" onclick="setTailorStation('loom')">🎡 Loom<br><span style="font-size:0.6rem;font-weight:600;">3 Fiber → Thread</span></button>
+          <button class="forge-st-btn ${tailorStation==='weave'?'active':''}" type="button" onclick="setTailorStation('weave')">🧶 Weaving Rack<br><span style="font-size:0.6rem;font-weight:600;">3 Thread → Cloth</span></button>
+          <button class="forge-st-btn ${tailorStation==='sew'?'active':''}" type="button" onclick="setTailorStation('sew')">🪡 Sewing<br><span style="font-size:0.6rem;font-weight:600;">Craft Wearables</span></button>
+          <button class="forge-st-btn ${tailorStation==='chest'?'active':''}" type="button" onclick="setTailorStation('chest')">📦 Materials<br><span style="font-size:0.6rem;font-weight:600;">${tailorChest.fibers.length+tailorChest.threads.length+tailorChest.cloths.length}</span></button>
+        </div>
+        <div id="tailor-station-content" style="display:flex;flex-direction:column;gap:8px;"></div>`;
+      requestAnimationFrame(() => initTailor3D());
+      renderTailorStationBody();
+    }
+
+    function renderTailorStationBody(){
+      const el = document.getElementById('tailor-station-content');
+      if(!el) return;
+      el.innerHTML = '';
+      if(tailorStation === 'loom'){
+        const counts = {};
+        tailorChest.fibers.forEach(f => { counts[f.rarity] = (counts[f.rarity] || 0) + 1; });
+        const keys = Object.keys(counts);
+        if(!keys.length){ el.innerHTML = `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:12px;">No fibers yet. Walk up to glowing wild plants outdoors and tap <b>🌿 Gather</b>!</p>`; return; }
+        keys.forEach(rk => {
+          const r = rarityMeta(rk), cnt = counts[rk];
+          el.innerHTML += `<div class="card-row"><div><h4 class="${r.cls}">[${r.label}] Wild Fibers (${cnt})</h4><p>Requires 3 matching fibers to spin 1 Thread.</p></div><button class="action-btn purple" ${cnt<3?'disabled':''} onclick="spinFiberToThread('${rk}')">🎡 Spin Thread (3)</button></div>`;
+        });
+      } else if(tailorStation === 'weave'){
+        const counts = {};
+        tailorChest.threads.forEach(t => { counts[t.rarity] = (counts[t.rarity] || 0) + 1; });
+        const keys = Object.keys(counts);
+        if(!keys.length){ el.innerHTML = `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:12px;">No threads yet. Spin fibers on the Loom first!</p>`; return; }
+        keys.forEach(rk => {
+          const r = rarityMeta(rk), cnt = counts[rk];
+          el.innerHTML += `<div class="card-row"><div><h4 class="${r.cls}">[${r.label}] Spun Threads (${cnt})</h4><p>Requires 3 matching threads to weave 1 Cloth.</p></div><button class="action-btn blue" ${cnt<3?'disabled':''} onclick="weaveThreadToCloth('${rk}')">🧶 Weave Cloth (3)</button></div>`;
+        });
+      } else if(tailorStation === 'sew'){
+        if(!tailorChest.cloths.length){ el.innerHTML = `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:12px;">No cloths ready. Weave 3 threads on the Weaving Rack first!</p>`; return; }
+        tailorChest.cloths.forEach(c => {
+          const r = rarityMeta(c.rarity);
+          el.innerHTML += `<div class="card-row"><div><h4 class="${r.cls}">[${r.label}] ${c.name}</h4><p>Sew into a randomized Hat, Gloves, Boots, or Storage Pack!</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn gold" onclick="sewWearableFromCloth('${c.id}','hat')">👒 Hat</button><button class="tiny-btn blue" onclick="sewWearableFromCloth('${c.id}','gloves')">🧤 Gloves</button><button class="tiny-btn green" onclick="sewWearableFromCloth('${c.id}','boots')">🥾 Boots</button><button class="tiny-btn" style="background:#9333ea;" onclick="sewWearableFromCloth('${c.id}','storage')">🎒 Storage</button></div></div>`;
+        });
+      } else {
+        el.innerHTML = `<div class="card-row"><div><h4>📦 Tailor Materials Summary</h4><p>Fibers: ${tailorChest.fibers.length} · Threads: ${tailorChest.threads.length} · Woven Cloths: ${tailorChest.cloths.length}</p></div></div>`;
+      }
+    }
+
+    let charSheetRenderer=null, charSheetScene=null, charSheetCam=null, charSheetRig=null, charSheetAnimId=null, charSheetDrag=false, charSheetPrevX=0;
+    function disposeCharSheet3D(){
+      cancelAnimationFrame(charSheetAnimId); charSheetAnimId = null;
+      if(charSheetRenderer){
+        try{ charSheetRenderer.dispose(); charSheetRenderer.forceContextLoss(); }catch(e){}
+        if(charSheetRenderer.domElement && charSheetRenderer.domElement.parentNode) charSheetRenderer.domElement.parentNode.removeChild(charSheetRenderer.domElement);
+        charSheetRenderer = null;
+      }
+      charSheetScene = null; charSheetCam = null; charSheetRig = null;
+    }
+    function syncCharSheet3D(){
+      if(!charSheetScene || !charSheetRenderer || !charSheetCam) return;
+      const rotY = charSheetRig ? charSheetRig.group.rotation.y : Math.PI;
+      if(charSheetRig) charSheetScene.remove(charSheetRig.group);
+      charSheetRig = buildLifelikeAvatar({...playerProfile, isFem:playerProfile.gender==='Female'});
+      const bpClone = buildTacticalBackpack();
+      charSheetRig.group.add(bpClone);
+      applyWearablesToRig(charSheetRig);
+      charSheetRig.group.rotation.y = rotY;
+      charSheetScene.add(charSheetRig.group);
+      charSheetRenderer.render(charSheetScene, charSheetCam);
+    }
+    function initCharSheet3D(){
+      const wrap = document.getElementById('char-3d-stage');
+      if(!wrap) return;
+      disposeCharSheet3D();
+      const w = Math.max(180, wrap.clientWidth || 210), h = Math.max(220, wrap.clientHeight || 290);
+      charSheetScene = new THREE.Scene();
+      charSheetCam = new THREE.PerspectiveCamera(36, w / h, 0.1, 20);
+      charSheetCam.position.set(0, 1.05, 3.55);
+      charSheetCam.lookAt(0, 0.94, 0);
+
+      charSheetRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      charSheetRenderer.setSize(w, h);
+      charSheetRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      charSheetRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      wrap.querySelectorAll('canvas').forEach(c => c.remove());
+      wrap.appendChild(charSheetRenderer.domElement);
+
+      charSheetScene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334133, 1.3));
+      const dl = new THREE.DirectionalLight(0xfff4d6, 1.5); dl.position.set(2.5, 4, 3); charSheetScene.add(dl);
+      syncCharSheet3D();
+
+      const el = charSheetRenderer.domElement;
+      el.onpointerdown = e => { charSheetDrag = true; charSheetPrevX = e.clientX; };
+      el.onpointermove = e => { if(charSheetDrag && charSheetRig){ charSheetRig.group.rotation.y += (e.clientX - charSheetPrevX) * 0.02; charSheetPrevX = e.clientX; } };
+      window.addEventListener('pointerup', () => { charSheetDrag = false; });
+
+      (function loopCS(){
+        charSheetAnimId = requestAnimationFrame(loopCS);
+        if(charSheetRig && !charSheetDrag) charSheetRig.group.rotation.y += 0.008;
+        charSheetRenderer.render(charSheetScene, charSheetCam);
+      })();
+    }
+
+    function renderCharSlotBox(slotKey, label, icon){
+      const w = ownedWearables.find(x => x.uid === equippedWearables[slotKey]);
+      if(w){
+        const r = rarityMeta(w.rarity);
+        return `<div class="char-equip-box filled" onclick="openTab('wearables')"><span class="char-slot-title">${icon} ${label}</span><span class="char-slot-item ${r.cls}">${w.name}</span><span style="font-size:0.6rem;color:#86efac;">${w.grade ? w.grade + ' · ' : ''}Tap to swap</span></div>`;
+      }
+      return `<div class="char-equip-box" onclick="openTab('wearables')"><span class="char-slot-title">${icon} ${label}</span><span class="char-slot-item" style="color:#64748b;">Empty Slot</span><span style="font-size:0.6rem;color:#94a3b8;">Tap to equip</span></div>`;
+    }
+
+    function renderCharacterSheetTab(body){
+      const ownedBags = containers.filter(c => c.owned);
+      const totalCap = ownedBags.reduce((s, c) => s + c.capacity, 0);
+      const bag1 = ownedBags[0], bag2 = ownedBags[1], bag3 = ownedBags[2];
+      body.innerHTML = `
+        <div class="char-sheet-layout">
+          <div class="char-slot-col">
+            ${renderCharSlotBox('hat', 'Head / Hat', '👒')}
+            ${renderCharSlotBox('eyewear', 'Eyewear', '🕶️')}
+            ${renderCharSlotBox('neck', 'Medallion', '🏅')}
+            ${renderCharSlotBox('gloves', 'Gloves', '🧤')}
+          </div>
+          <div id="char-3d-stage"><div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:0.62rem;color:#cbd5e1;pointer-events:none;z-index:5;">Drag to rotate 360°</div></div>
+          <div class="char-slot-col">
+            ${renderCharSlotBox('boots', 'Shoes / Boots', '🥾')}
+            <div class="char-equip-box ${bag1?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">🎒 Primary Pack</span><span class="char-slot-item">${bag1?bag1.name:'Empty'}</span><span style="font-size:0.6rem;color:#94a3b8;">${bag1?bag1.items.length+'/'+bag1.capacity+' slots':'--'}</span></div>
+            <div class="char-equip-box ${bag2?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">👜 Secondary Bag</span><span class="char-slot-item">${bag2?bag2.name:'Empty'}</span><span style="font-size:0.6rem;color:#94a3b8;">${bag2?bag2.items.length+'/'+bag2.capacity+' slots':'--'}</span></div>
+            <div class="char-equip-box ${bag3?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">🧥 Extra Storage (${ownedBags.length})</span><span class="char-slot-item">${bag3?bag3.name:'Tailor / Shop'}</span><span style="font-size:0.6rem;color:#4ade80;">Total: ${totalCap} slots</span></div>
+          </div>
+        </div>
+        <div class="card-row">
+          <div><h4>⚡ Stats &amp; Skills — Lv.${level} · ${skillPoints} SP Available</h4><p>Detector: ${equippedDetector.name} · Coil: ${equippedCoil.name} · Max Depth: ${(equippedDetector.maxDepth + equippedCoil.depthBonus).toFixed(1)}"</p></div>
+          <button class="action-btn blue" type="button" onclick="openTab('wearables')">Manage Wearables</button>
+        </div>`;
+
+      skillDefs.forEach(s => {
+        const base = skills[s.id] || 0, bonus = getWearableSkillBonus(s.id), eff = base + bonus;
+        const row = document.createElement('div');
+        row.className = 'card-row';
+        row.innerHTML = `<div><h4>${s.name} — Lv.${eff}${bonus ? ` <span style="color:#4ade80;font-size:0.74rem;">(+${bonus} gear)</span>` : ''}</h4><p>${s.desc}</p></div><button class="action-btn green" ${skillPoints <= 0 ? 'disabled' : ''} onclick="upgradeSkill('${s.id}')">+ Upgrade (1 SP)</button>`;
+        body.appendChild(row);
+      });
+      requestAnimationFrame(() => initCharSheet3D());
+    }
 
     // --- UNIVERSAL SWIPE CAROUSEL FOR ALL INVENTORY & STORAGE VIEWS ---
     function renderSwipeBrowser(parent, key, list, mapFn, emptyMsg){
@@ -6725,9 +7373,9 @@
 
     function itemHasExtractableGem(it){
       if(!it || isTrashItem(it) || it.isCache || it.isLocked) return false;
-      if(it.socketedGem) return true;
-      const gemShapes = ['ring','medallion','brooch','fantasy_circlet','fantasy_astrolabe','fantasy_key','fantasy_relic','proc_chalice','proc_idol','proc_lantern','proc_dagger','proc_seal','proc_horn','proc_gemini_prism'];
-      return gemShapes.includes(it.shape) || !!it.isFantasy || !!it.isProcedural;
+      if(it.socketedGem || (Array.isArray(it.socketedGems) && it.socketedGems.length > 0)) return true;
+      const trueGemShapes = ['ring','medallion','brooch','fantasy_circlet','fantasy_astrolabe','fantasy_key','fantasy_relic','fant_fang','fant_orb','proc_gemini_prism'];
+      return trueGemShapes.includes(it.shape);
     }
 
     function disposeForge3D(){
@@ -6997,6 +7645,7 @@
     function toggleFurnaceSlot(cId, idx){
       const c = containers.find(x => x.id === cId), it = c && c.items[idx];
       if(!it) return;
+      if(it.isCrafted){ showToast('Crafted items cannot be re-smelted!'); return; }
       const uid = it.uid || `${cId}_${idx}`;
       const existing = furnaceSlots.findIndex(s => s.uid === uid);
       if(existing >= 0){
@@ -7033,7 +7682,7 @@
       const baseAlloyIdx = Math.round(avgRarIdx * 0.65 + maxRarIdx * 0.35);
       const alloyRar = rollCraftedRarity(baseAlloyIdx, (smeltedItems.length - 1) * 0.04);
       const totalBaseVal = smeltedItems.reduce((s, it) => s + Math.max(12, Math.round((it.finalValue || 25) * 0.55)), 0);
-      const alloyVal = Math.max(30, Math.round(totalBaseVal * (0.85 + alloyRar.mult * 0.25)));
+      const alloyVal = Math.max(18, Math.round(totalBaseVal * (0.55 + alloyRar.mult * 0.14)));
 
       const newAlloy = {
         id: 'al_' + Math.random().toString(36).slice(2, 9),
@@ -7098,8 +7747,8 @@
 
       const uid = generateUniqueItemId();
       const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
-      const baseVal = Math.round((arch.baseVal + alloy.value * 0.85) * (0.9 + Math.random() * 0.35));
-      const finalVal = Math.round(baseVal * finalRar.mult * (1 + (craftingLevel - 1) * 0.04));
+      const baseVal = Math.max(25, Math.round((arch.baseVal * 0.38 + alloy.value * 0.65) * (0.9 + Math.random() * 0.25)));
+      const finalVal = Math.round(baseVal * finalRar.mult * (1 + Math.min(0.4, (craftingLevel - 1) * 0.03)));
       const traits = generateVisualTraits({ name: itemName, shape: arch.shape, metal: alloy.metalKey, isRelic: true });
       traits.country = 'FORGE';
       traits.year = `Craft Lv.${craftingLevel}`;
@@ -7133,6 +7782,72 @@
       updateHudStats();
       renderForgeHeaderAndBody();
       showToast(`⚒️ Forged [${finalRar.label}] ${itemName} ($${finalVal})!`);
+    }
+
+
+    const FORGE_EYEWEAR_STYLES = [
+      { name:'Brass Aviator Shades', icon:'🕶️', style:'aviator', basePrice:135 },
+      { name:'Jeweler Magnifying Loupe', icon:'🧐', style:'monocle', basePrice:150 },
+      { name:'Clockwork Aether Goggles', icon:'🥽', style:'goggles', basePrice:165 },
+      { name:'Polarized Relic Visor', icon:'🕶️', style:'visor', basePrice:175 },
+      { name:'Starlight Spectacles', icon:'👓', style:'round', basePrice:155 }
+    ];
+    const FORGE_MEDALLION_STYLES = [
+      { name:'Forged Compass Pendant', icon:'🧭', style:'compass', basePrice:170 },
+      { name:'Runed Relic Amulet', icon:'📿', style:'amulet', basePrice:185 },
+      { name:'Sovereign Coin Medallion', icon:'🏅', style:'medallion', basePrice:195 },
+      { name:'Aether-Core Talisman', icon:'🔮', style:'talisman', basePrice:210 },
+      { name:'Crested Guild Gorget', icon:'🛡️', style:'crest', basePrice:200 }
+    ];
+
+    function calcWearableStatsForRarityAndGrade(rarityId, gradeLabel){
+      const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === rarityId));
+      const gIdx = gradeLabel ? (GRADE_RANK[gradeLabel] || 0) : 0;
+      const statCount = rIdx >= 9 ? 3 : (rIdx >= 4 ? 2 : 1);
+      const basePts = 1 + Math.floor(rIdx * 0.55) + Math.floor(gIdx * 0.6);
+      const bonuses = {};
+      const shuffled = [...STAT_KEYS].sort(() => Math.random() - 0.5);
+      for(let i = 0; i < statCount; i++){
+        bonuses[shuffled[i]] = Math.max(1, basePts - (i === 2 ? 1 : 0));
+      }
+      return bonuses;
+    }
+
+    function forgeWearableFromAlloy(alloyId, slotType){
+      const idx = forgeChest.alloys.findIndex(a => a.id === alloyId);
+      if(idx < 0) return;
+      const alloy = forgeChest.alloys[idx];
+      forgeChest.alloys.splice(idx, 1);
+
+      const pool = slotType === 'eyewear' ? FORGE_EYEWEAR_STYLES : FORGE_MEDALLION_STYLES;
+      const tmpl = pool[Math.floor(Math.random() * pool.length)];
+      const alloyRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (alloy.rarity || 'common')));
+      const finalRar = rollCraftedRarity(alloyRarIdx, 0.05);
+      const bonuses = calcWearableStatsForRarityAndGrade(finalRar.id, null);
+      const price = Math.max(60, Math.round((tmpl.basePrice * 0.7 + alloy.value * 0.45) * finalRar.mult));
+
+      const wearable = {
+        uid: 'w_fg_' + Math.random().toString(36).slice(2, 9),
+        slot: slotType,
+        style: tmpl.style,
+        colorHex: (alloy.palette && alloy.palette.hex) || finalRar.hex,
+        name: `${finalRar.label} ${alloy.baseName} ${tmpl.name}`,
+        icon: tmpl.icon,
+        rarity: finalRar.id,
+        bonuses,
+        price,
+        isCrafted: true,
+        craftedBy: 'Forge'
+      };
+      ownedWearables.push(wearable);
+      addCraftingXP(32 + alloyRarIdx * 14);
+      addXP(22);
+      playAnvilClangSound();
+      triggerForgeBurst('anvil');
+      saveGame();
+      updateHudStats();
+      renderForgeHeaderAndBody();
+      showToast(`⚒️ Forged Wearable: [${finalRar.label}] ${wearable.name}! Check Wearables tab.`);
     }
 
     function getAllSocketableTargets(){
@@ -7230,12 +7945,15 @@
       const curRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (targetItem.rarity || 'common')));
       const gemRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (gem.rarity || 'common')));
       let newRarIdx = curRarIdx;
+      // Rarity can NEVER fall; only a strictly higher-rarity gem has a chance to upgrade the item's rarity!
       if(gemRarIdx > curRarIdx){
-        newRarIdx = Math.min(maxRarIdx, Math.round((curRarIdx + gemRarIdx) / 2) + (Math.random() < (0.28 + craftingLevel * 0.03) ? 1 : 0));
-      } else if(Math.random() < (getMythicCraftChancePct() / 100) && curRarIdx < maxRarIdx){
-        newRarIdx = curRarIdx + 1;
+        const upChance = Math.min(0.75, 0.32 + (gemRarIdx - curRarIdx) * 0.08 + craftingLevel * 0.025);
+        if(Math.random() < upChance){
+          newRarIdx = Math.min(maxRarIdx, Math.max(curRarIdx + 1, Math.min(gemRarIdx, curRarIdx + 1 + (Math.random() < 0.2 ? 1 : 0))));
+        }
       }
-      const newRar = RARITIES[Math.min(maxRarIdx, newRarIdx)];
+      newRarIdx = Math.max(curRarIdx, Math.min(maxRarIdx, newRarIdx));
+      const newRar = RARITIES[newRarIdx];
       const upgraded = newRarIdx > curRarIdx;
       targetItem.rarity = newRar.id;
 
@@ -7262,7 +7980,7 @@
       } else {
         if(!targetItem.traits) targetItem.traits = generateVisualTraits(targetItem);
         targetItem.traits.gem = { name: gem.gemName || gem.name, col: gem.col };
-        const gemBonusVal = Math.round(gem.value * (1.25 + craftingLevel * 0.06));
+        const gemBonusVal = Math.max(10, Math.round(gem.value * (0.65 + Math.min(0.35, craftingLevel * 0.03))));
         targetItem.finalValue = Math.round((targetItem.finalValue || 20) + gemBonusVal);
         targetItem.desc = (targetItem.desc || '') + ` Socketed at the Workbench with a [${rarityMeta(gem.rarity).label}] ${gem.name} (+$${gemBonusVal}).`;
         perkMsg = `+$${gemBonusVal}`;
@@ -7347,7 +8065,7 @@
         ctrlRow.innerHTML = `<div><h4>🔥 Smelt Selected Items (${furnaceSlots.length}/4)</h4><p>Mix metals for unique alloys. Higher rarity items yield higher rarity alloys &amp; extracted gemstones!</p></div><button class="action-btn" style="background:#ea580c;color:#fff;" ${furnaceSlots.length===0?'disabled':''} onclick="smeltFurnaceBatch()">🔥 Smelt Batch</button>`;
         container.appendChild(ctrlRow);
 
-        const eligible = getAllItemsFlat().filter(x => !isTrashItem(x.item) && !x.item.isCache && !x.item.isLocked && x.item.cleaned !== false && !x.item.sealed);
+        const eligible = getAllItemsFlat().filter(x => !isTrashItem(x.item) && !x.item.isCache && !x.item.isLocked && x.item.cleaned !== false && !x.item.sealed && !x.item.isCrafted);
         if(!eligible.length){
           container.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:10px;">No clean metallic items in Storage. Clean your finds in Storage first!</p>`;
         } else {
@@ -7369,7 +8087,7 @@
             const r = rarityMeta(a.rarity), pal = getMetalPalette(a.metalKey);
             const row = document.createElement('div');
             row.className = 'card-row';
-            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${pal.base};"></span><span class="${r.cls}">[${r.label}] ${a.name}</span></h4><p>Weight: ${a.weight} oz · Est. Value: $${a.value}</p></div><button class="action-btn gold" type="button" onclick="forgeItemFromAlloy('${a.id}')">⚒️ Forge Item</button>`;
+            row.innerHTML = `<div><h4><span class="alloy-swatch" style="background:${pal.base};"></span><span class="${r.cls}">[${r.label}] ${a.name}</span></h4><p>Weight: ${a.weight} oz · Est. Value: $${a.value}</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="action-btn gold" type="button" onclick="forgeItemFromAlloy('${a.id}')">⚒️ Relic</button><button class="action-btn blue" type="button" onclick="forgeWearableFromAlloy('${a.id}','eyewear')">🕶️ Eyewear</button><button class="action-btn purple" type="button" onclick="forgeWearableFromAlloy('${a.id}','neck')">🏅 Medallion</button></div>`;
             container.appendChild(row);
           });
         }
@@ -8105,6 +8823,23 @@
         updateChunksAroundPlayer();nearbyNpc=null;
         npcs.forEach(n=>{const nx=n.x+Math.cos(npcTime*0.3+n.phase)*2,nz=n.z+Math.sin(npcTime*0.3+n.phase)*2;n.rig.group.position.set(nx,terrainY(nx,nz),nz);if(Math.hypot(player.position.x-nx,player.position.z-nz)<3.2)nearbyNpc=n;});
         const ne=document.getElementById('npc-prompt');if(nearbyNpc&&!activeTab){ne.style.display='flex';document.getElementById('npc-prompt-text').textContent=`${nearbyNpc.name} (${nearbyNpc.role})`;}else ne.style.display='none';
+        nearbyFoliage = null;
+        let minFDist = 2.7;
+        for(const f of chunkFoliage){
+          if(f.gathered) continue;
+          const fd = Math.hypot(player.position.x - f.x, player.position.z - f.z);
+          if(fd < minFDist){ minFDist = fd; nearbyFoliage = f; }
+        }
+        const ge = document.getElementById('gather-prompt');
+        if(ge){
+          if(nearbyFoliage && !activeTab && !currentRegion.isHome){
+            const fr = rarityMeta(nearbyFoliage.rarity);
+            ge.style.display = 'flex';
+            document.getElementById('gather-prompt-text').innerHTML = `<span class="${fr.cls}">[${fr.label}] ${nearbyFoliage.name}</span>`;
+          } else {
+            ge.style.display = 'none';
+          }
+        }
       }
       player.position.y=terrainY(player.position.x,player.position.z);
       detectorPivot.rotation.y+=(sweepTarget-detectorPivot.rotation.y)*10*dt;
