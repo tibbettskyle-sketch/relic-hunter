@@ -1,5 +1,5 @@
 {
-  "version": "3.3.1",
+  "version": "3.3.2",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.3.1: Added the Community Suggestions & Issues tab linked to sdnaeseht@gmail.com with category tags, auto-attached diagnostics, direct in-game submission, and email app fallback."
+  "notes": "v3.3.2: Switched the Community Suggestions & Issues tab from FormSubmit to Talo's built-in Feedback API (with automatic Talo Events fallback and offline email backup)."
 }
