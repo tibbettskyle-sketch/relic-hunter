@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.2.0</title>
+  <title>Relic Hunter — v3.2.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -183,15 +183,20 @@
     #detector-hud { position: absolute; bottom: 132px; right: 12px; z-index: 60; width: clamp(168px, 44vw, 222px); height: 144px; text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 7px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: space-between; }
     #tailor-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); min-height: 205px; flex-shrink: 0; z-index: 2; background: radial-gradient(circle at 50% 48%, #261b2e, #0c0910); border-radius: 12px; border: 1.5px solid #a855f7; overflow: hidden; cursor: pointer; }
     #tailor-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #f3e8ff; background: rgba(12,9,16,0.74); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
-    .char-sheet-layout { display: grid; grid-template-columns: 1fr minmax(180px, 220px) 1fr; gap: 10px; align-items: stretch; }
-    @media (max-width: 620px) { .char-sheet-layout { grid-template-columns: 1fr 1fr; } #char-3d-stage { grid-column: 1 / -1; order: -1; height: 240px !important; } }
-    #char-3d-stage { position: relative; width: 100%; height: 290px; background: radial-gradient(circle at 50% 42%, #243629, #0b110d); border: 1.5px solid #d4af37; border-radius: 12px; overflow: hidden; cursor: grab; touch-action: none; }
-    .char-slot-col { display: flex; flex-direction: column; gap: 7px; justify-content: space-between; }
-    .char-equip-box { background: #0d1410; border: 1.5px dashed #3d5242; border-radius: 9px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 64px; justify-content: center; transition: border-color 0.15s, background 0.15s; }
+    .char-sheet-layout { display: grid; grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr); gap: 10px; align-items: stretch; flex-shrink: 0; width: 100%; }
+    @media (max-width: 620px) { .char-sheet-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #char-3d-stage { grid-column: 1 / -1; order: -1; height: 248px !important; min-height: 248px !important; max-height: 248px !important; } }
+    #char-3d-stage { position: relative; width: 100%; height: 294px; min-height: 294px; max-height: 294px; flex-shrink: 0; background: radial-gradient(circle at 50% 42%, #243629, #0b110d); border: 1.5px solid #d4af37; border-radius: 12px; overflow: hidden; cursor: grab; touch-action: none; }
+    .char-3d-controls { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; z-index: 10; }
+    .char-slot-col { display: flex; flex-direction: column; gap: 7px; justify-content: space-between; min-width: 0; overflow: hidden; }
+    .char-equip-box { background: #0d1410; border: 1.5px dashed #3d5242; border-radius: 9px; padding: 6px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; height: 68px; min-height: 68px; max-height: 68px; min-width: 0; width: 100%; overflow: hidden; justify-content: center; transition: border-color 0.15s, background 0.15s; }
     .char-equip-box.filled { border-style: solid; border-color: #d4af37; background: #162219; }
+    .char-equip-box.selected-slot { border-style: solid; border-color: #38bdf8; background: #13252c; box-shadow: 0 0 10px rgba(56,189,248,0.32); }
     .char-equip-box:hover { border-color: #fef08a; }
-    .char-slot-title { font-size: 0.6rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
-    .char-slot-item { font-size: 0.74rem; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-slot-title { font-size: 0.59rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+    .char-slot-item { font-size: 0.72rem; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+    .char-slot-sub { font-size: 0.58rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+    #char-wearable-drawer { background: #0d1410; border: 1.5px solid #354e63; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .char-drawer-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 7px; max-height: 210px; overflow-y: auto; padding-right: 2px; }
     #vdi-screen { background: #8fa382; color: #162216; border-radius: 6px; padding: 6px; font-family: 'Courier New', monospace; border: 2px inset #5c6b53; margin-bottom: 6px; transition: background 0.14s, border-color 0.14s, box-shadow 0.14s; }
     #vdi-screen.pp-far { background: #82a7ba; border-color: #38bdf8; color: #0c1f2e; }
     #vdi-screen.pp-warm { background: #facc15; border-color: #fef08a; color: #2b1d02; box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
@@ -881,7 +886,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.2.0';
+    const GAME_VERSION = '3.2.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -7822,6 +7827,12 @@
     }
 
     let charSheetRenderer=null, charSheetScene=null, charSheetCam=null, charSheetRig=null, charSheetAnimId=null, charSheetDrag=false, charSheetPrevX=0;
+    let charSheetSelectedSlot = 'all';
+    let charSheetZoomZ = 3.45, charSheetTargetZ = 3.45;
+    let charSheetCamY = 1.06, charSheetTargetY = 1.06;
+    let charSheetLookY = 0.96, charSheetTargetLookY = 0.96;
+    let charSheetPinchDist = 0;
+
     function disposeCharSheet3D(){
       cancelAnimationFrame(charSheetAnimId); charSheetAnimId = null;
       if(charSheetRenderer){
@@ -7830,6 +7841,24 @@
         charSheetRenderer = null;
       }
       charSheetScene = null; charSheetCam = null; charSheetRig = null;
+    }
+    function adjustCharSheetZoom(delta){
+      charSheetTargetZ = Math.max(1.15, Math.min(5.2, charSheetTargetZ + delta));
+    }
+    function focusCharSheetSlotCam(slotKey){
+      if(slotKey === 'hat' || slotKey === 'eyewear'){
+        charSheetTargetZ = 1.45; charSheetTargetY = 1.66; charSheetTargetLookY = 1.62;
+      } else if(slotKey === 'neck' || slotKey === 'gloves'){
+        charSheetTargetZ = 2.15; charSheetTargetY = 1.24; charSheetTargetLookY = 1.18;
+      } else if(slotKey === 'boots'){
+        charSheetTargetZ = 2.35; charSheetTargetY = 0.65; charSheetTargetLookY = 0.36;
+      } else {
+        charSheetTargetZ = 3.45; charSheetTargetY = 1.06; charSheetTargetLookY = 0.96;
+      }
+    }
+    function resetCharSheetView(){
+      focusCharSheetSlotCam('all');
+      if(charSheetRig) charSheetRig.group.rotation.y = Math.PI;
     }
     function syncCharSheet3D(){
       if(!charSheetScene || !charSheetRenderer || !charSheetCam) return;
@@ -7847,11 +7876,15 @@
       const wrap = document.getElementById('char-3d-stage');
       if(!wrap) return;
       disposeCharSheet3D();
-      const w = Math.max(180, wrap.clientWidth || 210), h = Math.max(220, wrap.clientHeight || 290);
+      const w = Math.max(180, wrap.clientWidth || 210), h = Math.max(220, wrap.clientHeight || 294);
+      charSheetZoomZ = charSheetTargetZ = 3.45;
+      charSheetCamY = charSheetTargetY = 1.06;
+      charSheetLookY = charSheetTargetLookY = 0.96;
+
       charSheetScene = new THREE.Scene();
-      charSheetCam = new THREE.PerspectiveCamera(36, w / h, 0.1, 20);
-      charSheetCam.position.set(0, 1.05, 3.55);
-      charSheetCam.lookAt(0, 0.94, 0);
+      charSheetCam = new THREE.PerspectiveCamera(36, w / h, 0.1, 25);
+      charSheetCam.position.set(0, charSheetCamY, charSheetZoomZ);
+      charSheetCam.lookAt(0, charSheetLookY, 0);
 
       charSheetRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       charSheetRenderer.setSize(w, h);
@@ -7860,64 +7893,209 @@
       wrap.querySelectorAll('canvas').forEach(c => c.remove());
       wrap.appendChild(charSheetRenderer.domElement);
 
-      charSheetScene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334133, 1.3));
-      const dl = new THREE.DirectionalLight(0xfff4d6, 1.5); dl.position.set(2.5, 4, 3); charSheetScene.add(dl);
+      charSheetScene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334133, 1.35));
+      const dl = new THREE.DirectionalLight(0xfff4d6, 1.55); dl.position.set(2.5, 4, 3); charSheetScene.add(dl);
       syncCharSheet3D();
 
       const el = charSheetRenderer.domElement;
-      el.onpointerdown = e => { charSheetDrag = true; charSheetPrevX = e.clientX; };
-      el.onpointermove = e => { if(charSheetDrag && charSheetRig){ charSheetRig.group.rotation.y += (e.clientX - charSheetPrevX) * 0.02; charSheetPrevX = e.clientX; } };
-      el.onwheel = e => { e.preventDefault(); if(charSheetCam) charSheetCam.position.z = Math.max(1.8, Math.min(5.0, charSheetCam.position.z + (e.deltaY > 0 ? 0.25 : -0.25))); };
+      el.onpointerdown = e => { if(e.isPrimary){ charSheetDrag = true; charSheetPrevX = e.clientX; } };
+      el.onpointermove = e => {
+        if(charSheetDrag && charSheetRig && charSheetPinchDist === 0){
+          charSheetRig.group.rotation.y += (e.clientX - charSheetPrevX) * 0.018;
+          charSheetPrevX = e.clientX;
+        }
+      };
+      el.onwheel = e => {
+        e.preventDefault();
+        adjustCharSheetZoom(e.deltaY > 0 ? 0.25 : -0.25);
+      };
+      el.addEventListener('touchstart', e => {
+        if(e.touches.length === 2){
+          charSheetDrag = false;
+          charSheetPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      el.addEventListener('touchmove', e => {
+        if(e.touches.length === 2){
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if(charSheetPinchDist > 0) adjustCharSheetZoom((charSheetPinchDist - d) * 0.014);
+          charSheetPinchDist = d;
+        }
+      }, { passive: false });
+      el.addEventListener('touchend', e => {
+        if(e.touches.length < 2) charSheetPinchDist = 0;
+      }, { passive: true });
       window.addEventListener('pointerup', () => { charSheetDrag = false; });
 
       (function loopCS(){
         charSheetAnimId = requestAnimationFrame(loopCS);
+        charSheetZoomZ += (charSheetTargetZ - charSheetZoomZ) * 0.14;
+        charSheetCamY += (charSheetTargetY - charSheetCamY) * 0.14;
+        charSheetLookY += (charSheetTargetLookY - charSheetLookY) * 0.14;
+        if(charSheetCam){
+          charSheetCam.position.set(0, charSheetCamY, charSheetZoomZ);
+          charSheetCam.lookAt(0, charSheetLookY, 0);
+        }
         // Manual swipe/zoom only (no auto-rotate)
-        charSheetRenderer.render(charSheetScene, charSheetCam);
+        if(charSheetRenderer && charSheetScene && charSheetCam) charSheetRenderer.render(charSheetScene, charSheetCam);
       })();
+    }
+
+    function getAllAccessibleWearables(slotFilter='all'){
+      const list = [];
+      ownedWearables.forEach(w => {
+        if(slotFilter === 'all' || w.slot === slotFilter){
+          list.push({ source: 'owned', w, uid: w.uid });
+        }
+      });
+      containers.forEach(c => {
+        if(!c.owned) return;
+        (c.items || []).forEach((it, idx) => {
+          if(it && it.isWearable && (slotFilter === 'all' || it.slot === slotFilter)){
+            list.push({ source: 'storage', cId: c.id, idx, w: it, uid: it.uid });
+          }
+        });
+      });
+      return list;
+    }
+
+    function selectCharSheetSlot(slotKey){
+      charSheetSelectedSlot = slotKey;
+      focusCharSheetSlotCam(slotKey);
+      updateCharSheetDynamicPanels();
+    }
+
+    function equipOrToggleWearableInCharTab(source, uid, cId, idx){
+      if(source === 'storage'){
+        const c = containers.find(x => x.id === cId);
+        if(!c || !c.items[idx]) return;
+        const it = c.items.splice(idx, 1)[0];
+        if(!ownedWearables.some(w => w.uid === it.uid)) ownedWearables.push(it);
+        equippedWearables[it.slot] = it.uid;
+        showToast(`Equipped ${it.name}!`);
+      } else {
+        const w = ownedWearables.find(x => x.uid === uid);
+        if(!w) return;
+        const wasEq = equippedWearables[w.slot] === uid;
+        equippedWearables[w.slot] = wasEq ? null : uid;
+        showToast(wasEq ? `Unequipped ${w.name}.` : `Equipped ${w.name}!`);
+      }
+      refreshAvatarAppearance();
+      updateHudStats();
+      saveGame();
+      // Update slot cards, drawer & skills IN PLACE — never resizes the modal or resets 3D camera!
+      updateCharSheetDynamicPanels();
     }
 
     function renderCharSlotBox(slotKey, label, icon){
       const w = ownedWearables.find(x => x.uid === equippedWearables[slotKey]);
+      const isSel = charSheetSelectedSlot === slotKey;
       if(w){
         const r = rarityMeta(w.rarity);
-        return `<div class="char-equip-box filled" onclick="openTab('wearables')"><span class="char-slot-title">${icon} ${label}</span><span class="char-slot-item ${r.cls}">${w.name}</span><span style="font-size:0.6rem;color:#86efac;">${w.grade ? w.grade + ' · ' : ''}Tap to swap</span></div>`;
+        return `<div class="char-equip-box filled ${isSel?'selected-slot':''}" onclick="selectCharSheetSlot('${slotKey}')"><span class="char-slot-title">${icon} ${label}</span><span class="char-slot-item ${r.cls}">${w.name}</span><span class="char-slot-sub" style="color:#86efac;">${w.grade ? w.grade + ' · ' : ''}Tap to swap</span></div>`;
       }
-      return `<div class="char-equip-box" onclick="openTab('wearables')"><span class="char-slot-title">${icon} ${label}</span><span class="char-slot-item" style="color:#64748b;">Empty Slot</span><span style="font-size:0.6rem;color:#94a3b8;">Tap to equip</span></div>`;
+      const availCnt = getAllAccessibleWearables(slotKey).length;
+      return `<div class="char-equip-box ${isSel?'selected-slot':''}" onclick="selectCharSheetSlot('${slotKey}')"><span class="char-slot-title">${icon} ${label}</span><span class="char-slot-item" style="color:#64748b;">Empty Slot</span><span class="char-slot-sub">${availCnt ? availCnt + ' available · Tap' : 'Tap to browse'}</span></div>`;
     }
 
-    function renderCharacterSheetTab(body){
+    function updateCharSheetDynamicPanels(){
+      const leftCol = document.getElementById('char-slot-col-left');
+      const rightCol = document.getElementById('char-slot-col-right');
+      const drawer = document.getElementById('char-wearable-drawer');
+      const skillsWrap = document.getElementById('char-skills-wrap');
+      if(!leftCol || !rightCol || !drawer) return;
+
       const ownedBags = containers.filter(c => c.owned);
       const totalCap = ownedBags.reduce((s, c) => s + c.capacity, 0);
       const bag1 = ownedBags[0], bag2 = ownedBags[1], bag3 = ownedBags[2];
-      body.innerHTML = `
-        <div class="char-sheet-layout">
-          <div class="char-slot-col">
-            ${renderCharSlotBox('hat', 'Head / Hat', '👒')}
-            ${renderCharSlotBox('eyewear', 'Eyewear', '🕶️')}
-            ${renderCharSlotBox('neck', 'Medallion', '🏅')}
-            ${renderCharSlotBox('gloves', 'Gloves', '🧤')}
+
+      leftCol.innerHTML = `
+        ${renderCharSlotBox('hat', 'Head / Hat', '👒')}
+        ${renderCharSlotBox('eyewear', 'Eyewear', '🕶️')}
+        ${renderCharSlotBox('neck', 'Medallion', '🏅')}
+        ${renderCharSlotBox('gloves', 'Gloves', '🧤')}`;
+
+      rightCol.innerHTML = `
+        ${renderCharSlotBox('boots', 'Shoes / Boots', '🥾')}
+        <div class="char-equip-box ${bag1?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">🎒 Primary Pack</span><span class="char-slot-item">${bag1?bag1.name:'Empty'}</span><span class="char-slot-sub">${bag1?bag1.items.length+'/'+bag1.capacity+' slots':'--'}</span></div>
+        <div class="char-equip-box ${bag2?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">👜 Secondary Bag</span><span class="char-slot-item">${bag2?bag2.name:'Empty'}</span><span class="char-slot-sub">${bag2?bag2.items.length+'/'+bag2.capacity+' slots':'--'}</span></div>
+        <div class="char-equip-box ${bag3?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">🧥 Extra Storage (${ownedBags.length})</span><span class="char-slot-item">${bag3?bag3.name:'Tailor / Shop'}</span><span class="char-slot-sub" style="color:#4ade80;">Total: ${totalCap} slots</span></div>`;
+
+      const slotMeta = [
+        ['all', 'All'], ['hat', '👒 Hat'], ['eyewear', '🕶️ Eyewear'],
+        ['neck', '🏅 Medallion'], ['gloves', '🧤 Gloves'], ['boots', '🥾 Boots']
+      ];
+      const items = getAllAccessibleWearables(charSheetSelectedSlot);
+      let drawerHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b style="font-size:0.78rem;color:#fef08a;">🧢 EQUIP &amp; SWAP WEARABLES (${items.length})</b>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${slotMeta.map(([k, lbl]) => `<button type="button" class="bag-pill ${charSheetSelectedSlot===k?'active':''}" onclick="selectCharSheetSlot('${k}')">${lbl}</button>`).join('')}
           </div>
-          <div id="char-3d-stage"><div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:0.62rem;color:#cbd5e1;pointer-events:none;z-index:5;">Drag to rotate 360°</div></div>
-          <div class="char-slot-col">
-            ${renderCharSlotBox('boots', 'Shoes / Boots', '🥾')}
-            <div class="char-equip-box ${bag1?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">🎒 Primary Pack</span><span class="char-slot-item">${bag1?bag1.name:'Empty'}</span><span style="font-size:0.6rem;color:#94a3b8;">${bag1?bag1.items.length+'/'+bag1.capacity+' slots':'--'}</span></div>
-            <div class="char-equip-box ${bag2?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">👜 Secondary Bag</span><span class="char-slot-item">${bag2?bag2.name:'Empty'}</span><span style="font-size:0.6rem;color:#94a3b8;">${bag2?bag2.items.length+'/'+bag2.capacity+' slots':'--'}</span></div>
-            <div class="char-equip-box ${bag3?'filled':''}" onclick="openTab('storage')"><span class="char-slot-title">🧥 Extra Storage (${ownedBags.length})</span><span class="char-slot-item">${bag3?bag3.name:'Tailor / Shop'}</span><span style="font-size:0.6rem;color:#4ade80;">Total: ${totalCap} slots</span></div>
-          </div>
-        </div>
-        <div class="card-row">
-          <div><h4>⚡ Stats &amp; Skills — Lv.${level} · ${skillPoints} SP Available</h4><p>Detector: ${equippedDetector.name} · Coil: ${equippedCoil.name} · Max Depth: ${(equippedDetector.maxDepth + equippedCoil.depthBonus).toFixed(1)}"</p></div>
-          <button class="action-btn blue" type="button" onclick="openTab('wearables')">Manage Wearables</button>
         </div>`;
 
-      skillDefs.forEach(s => {
-        const base = skills[s.id] || 0, bonus = getWearableSkillBonus(s.id), eff = base + bonus;
-        const row = document.createElement('div');
-        row.className = 'card-row';
-        row.innerHTML = `<div><h4>${s.name} — Lv.${eff}${bonus ? ` <span style="color:#4ade80;font-size:0.74rem;">(+${bonus} gear)</span>` : ''}</h4><p>${s.desc}</p></div><button class="action-btn green" ${skillPoints <= 0 ? 'disabled' : ''} onclick="upgradeSkill('${s.id}')">+ Upgrade (1 SP)</button>`;
-        body.appendChild(row);
-      });
+      if(!items.length){
+        drawerHtml += `<p style="font-size:0.74rem;color:#94a3b8;text-align:center;padding:8px 0;">No wearables for this slot yet. Craft them at the 3D Tailor / Forge or buy them in the Gear Shop!</p>`;
+      } else {
+        drawerHtml += `<div class="char-drawer-list">`;
+        items.forEach(entry => {
+          const w = entry.w, r = rarityMeta(w.rarity);
+          const isEq = entry.source === 'owned' && equippedWearables[w.slot] === w.uid;
+          const statsStr = Object.entries(w.bonuses || {}).map(([k, v]) => `${k.slice(0,4).toUpperCase()} +${v}`).join(' · ');
+          const gFee = Math.max(15, Math.round((w.price || w.finalValue || 100) * 0.18));
+          const gradeCall = entry.source === 'storage' ? `gradeWearableFromInventory('${entry.cId}',${entry.idx})` : `gradeWearable('${w.uid}')`;
+          drawerHtml += `
+            <div class="wear-card rar-${w.rarity||'common'}" style="padding:7px 9px;gap:4px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="${r.cls}" style="font-size:0.73rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w.icon||'🧢'} ${w.name}</span>
+                ${w.grade ? `<span class="grade-pill grade-pill-${GRADE_RANK[w.grade]||1}">${w.grade}</span>` : ''}
+              </div>
+              <div style="font-size:0.62rem;color:#86efac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${statsStr || 'Cosmetic'}${entry.source==='storage' ? ' · 🎒 In Bag' : ''}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+                <button type="button" class="tiny-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="equipOrToggleWearableInCharTab('${entry.source}','${w.uid}','${entry.cId||''}',${entry.idx||0})">${isEq?'Equipped (Unequip)':'Equip'}</button>
+                ${!w.grade ? `<button type="button" class="tiny-btn gold" onclick="${gradeCall}">✨ Grade $${gFee}</button>` : ''}
+              </div>
+            </div>`;
+        });
+        drawerHtml += `</div>`;
+      }
+      drawer.innerHTML = drawerHtml;
+
+      if(skillsWrap){
+        skillsWrap.innerHTML = `
+          <div class="card-row">
+            <div><h4>⚡ Stats &amp; Skills — Lv.${level} · ${skillPoints} SP Available</h4><p>Detector: ${equippedDetector.name} · Coil: ${equippedCoil.name} · Max Depth: ${(equippedDetector.maxDepth + equippedCoil.depthBonus).toFixed(1)}"</p></div>
+            <button class="action-btn blue" type="button" onclick="openTab('wearables')">Full Wardrobe</button>
+          </div>`;
+        skillDefs.forEach(s => {
+          const base = skills[s.id] || 0, bonus = getWearableSkillBonus(s.id), eff = base + bonus;
+          const row = document.createElement('div');
+          row.className = 'card-row';
+          row.innerHTML = `<div><h4>${s.name} — Lv.${eff}${bonus ? ` <span style="color:#4ade80;font-size:0.74rem;">(+${bonus} gear)</span>` : ''}</h4><p>${s.desc}</p></div><button class="action-btn green" ${skillPoints <= 0 ? 'disabled' : ''} onclick="upgradeSkill('${s.id}')">+ Upgrade (1 SP)</button>`;
+          skillsWrap.appendChild(row);
+        });
+      }
+    }
+
+    function renderCharacterSheetTab(body){
+      body.innerHTML = `
+        <div class="char-sheet-layout">
+          <div class="char-slot-col" id="char-slot-col-left"></div>
+          <div id="char-3d-stage">
+            <div class="char-3d-controls">
+              <button class="tiny-btn" type="button" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();adjustCharSheetZoom(0.35)">−</button>
+              <button class="tiny-btn gold" type="button" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();resetCharSheetView()">Reset</button>
+              <button class="tiny-btn" type="button" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();adjustCharSheetZoom(-0.35)">+</button>
+            </div>
+            <div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:0.6rem;color:#cbd5e1;pointer-events:none;z-index:5;">Swipe 360° · Pinch / Scroll / ± to Zoom</div>
+          </div>
+          <div class="char-slot-col" id="char-slot-col-right"></div>
+        </div>
+        <div id="char-wearable-drawer"></div>
+        <div id="char-skills-wrap" style="display:flex;flex-direction:column;gap:8px;"></div>`;
+
+      updateCharSheetDynamicPanels();
       requestAnimationFrame(() => initCharSheet3D());
     }
 
