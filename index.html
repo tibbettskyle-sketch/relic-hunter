@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.0.0</title>
+  <title>Relic Hunter — v3.0.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -315,7 +315,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.0.0 · Major Update! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.0.1 · Fixed Character/Hub Menu, Detector Freeze on Foliage Gather, Tailor Storage Box & Crafted Wearables in Inventory! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -436,7 +436,7 @@
 
     <div id="gather-prompt" class="panel">
       <span id="gather-prompt-text" style="font-size:0.78rem;font-weight:700;color:#86efac;">Wild Fiber</span>
-      <button class="action-btn green" type="button" id="gather-prompt-btn" onclick="gatherNearbyFoliage()">🌿 Gather</button>
+      <button class="action-btn green" type="button" id="gather-prompt-btn" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation();gatherNearbyFoliage();">🌿 Gather</button>
     </div>
 
     <div id="detector-hud">
@@ -630,7 +630,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.0.0';
+    const GAME_VERSION = '3.0.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -6185,6 +6185,66 @@
       }
       if(activeTab==='missions'){title.textContent='DAILY QUESTS';refreshDailyQuests();dailyQuests.forEach(q=>{const p=Math.max(0,getQuestProgress(q.type)-q.startVal),rdy=p>=q.goal&&!q.claimed,row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4>${q.title} (${Math.min(q.goal,p)}/${q.goal})</h4><p>${q.desc} — $${q.rewardCash} + ${q.rewardXP} XP</p></div><button class="action-btn green" ${!rdy?'disabled':''} onclick="claimDailyQuest('${q.id}')">${q.claimed?'Claimed':'Claim'}</button>`;body.appendChild(row);});return;}
       if(activeTab==='furnace'){title.textContent=`3D FORGE ROOM — CRAFTING LV.${craftingLevel}`;renderForgeRoomTab(body);return;}
+      if(activeTab==='hub'){
+        title.textContent=`${playerProfile.name.toUpperCase()} — MENU`;
+        const grid=document.createElement('div'); grid.className='hub-grid';
+        [
+          {tab:'character',icon:'🧍',label:'Character',sub:`Gear & ${skillPoints} SP`},
+          {tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},
+          {tab:'tailor',icon:'🧵',label:'3D Tailor',sub:`Tailor Lv.${tailorLevel}`},
+          {tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},
+          {tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},
+          {tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},
+          {tab:'home',icon:'🏠',label:'Home Cabin',sub:`Stash: ${homeStash.length}/${HOME_STASH_CAP}`},
+          {tab:'pawn',icon:'🏪',label:'3D Pawn Shop',sub:'Discount & Sell'},
+          {tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},
+          {tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},
+          {tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},
+          {tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},
+          {tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},
+          {tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},
+          {tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}
+        ].forEach(it=>{
+          const btn=document.createElement('button'); btn.type='button'; btn.className='hub-tile';
+          btn.onclick=()=>openTab(it.tab);
+          btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;
+          grid.appendChild(btn);
+        });
+        body.appendChild(grid);
+        const sr=document.createElement('div'); sr.className='card-row';
+        sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">Save &amp; Sync</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="logOutToLoginScreen()">Log Out</button></div>`;
+        body.appendChild(sr);
+        return;
+      }
+      if(activeTab==='settings'){
+        title.textContent='SETTINGS — ACCOUNT, AUDIO & CONTROLS';
+        body.innerHTML=`
+          <div class="card-row"><div><h4>Username (${playerProfile.name})</h4><p>${freeNameChangesLeft>0?'1 free name change left.':'Free name change used.'}</p></div><div style="display:flex;gap:6px;"><input type="text" id="settings-name-input" maxlength="16" value="${playerProfile.name}" style="padding:6px 8px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;width:130px;" /><button class="action-btn gold" ${freeNameChangesLeft<=0?'disabled':''} onclick="applyFreeNameChange()">Update</button></div></div>
+          <div class="card-row"><div><h4>Account Email</h4><p>${accountEmail||'Not linked yet'}</p></div><div style="display:flex;gap:6px;"><input type="email" id="acct-email-input" value="${accountEmail}" placeholder="you@example.com" style="padding:6px 8px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;width:155px;" /><button class="action-btn blue" onclick="linkAccountEmail()">Link</button></div></div>
+          <div class="card-row"><div><h4>Talo Leaderboard Board</h4><p>Current: <b>${taloLeaderboardName}</b></p></div><div style="display:flex;gap:6px;"><input type="text" id="talo-board-input" value="${taloLeaderboardName}" style="padding:6px 8px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;width:140px;" /><button class="action-btn blue" onclick="saveTaloBoardName()">Set</button></div></div>
+          <div class="card-row" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><h4>🔊 Audio &amp; Sensitivity</h4><button class="tiny-btn ${soundMuted?'red':'green'}" onclick="soundMuted=!soundMuted;updateAmbientVolume();saveGame();renderActiveTab();">${soundMuted?'Muted':'Sound: ON'}</button></div>
+            <div class="audio-row"><span>Master</span><input type="range" min="0" max="1" step="0.05" value="${masterVolume}" oninput="masterVolume=parseFloat(this.value);updateAmbientVolume();" /></div>
+            <div class="audio-row"><span>Detector</span><input type="range" min="0" max="1" step="0.05" value="${detectorVolume}" oninput="detectorVolume=parseFloat(this.value);" /></div>
+            <div class="audio-row"><span>Ambient</span><input type="range" min="0" max="1" step="0.05" value="${ambientVolume}" oninput="ambientVolume=parseFloat(this.value);updateAmbientVolume();" /></div>
+            <div class="audio-row"><span>SFX</span><input type="range" min="0" max="1" step="0.05" value="${sfxVolume}" oninput="sfxVolume=parseFloat(this.value);" /></div>
+            <div class="audio-row"><span>Mouse Sens</span><input type="range" min="0.4" max="2" step="0.1" value="${mouseSens}" oninput="mouseSens=parseFloat(this.value);" /></div>
+            <div class="audio-row"><span>Touch Sens</span><input type="range" min="0.4" max="2" step="0.1" value="${touchSens}" oninput="touchSens=parseFloat(this.value);" /></div>
+          </div>
+          <div class="card-row"><div><h4>Updates &amp; Reset (v${GAME_VERSION})</h4><p>Check GitHub for newer versions or wipe local save.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn blue" onclick="checkForGameUpdate(true)">Check Updates</button><button class="action-btn red" onclick="if(confirm('Reset all local save data?'))resetAccountAndLeaderboard();">Reset Save</button></div></div>`;
+        return;
+      }
+      if(activeTab==='controls'){
+        title.textContent='PC HOTKEYS (CLICK TO REBIND)';
+        const labels={pinpoint:'Pinpoint Mode',dig:'Dig Plug',camera:'Toggle Camera',menu:'Open Menu',talk:'Talk to NPC',turnLeft:'Turn Left',turnRight:'Turn Right'};
+        Object.keys(labels).forEach(a=>{
+          const row=document.createElement('div'); row.className='card-row';
+          row.innerHTML=`<div><h4>${labels[a]}</h4></div><button class="action-btn ${rebindingAction===a?'purple':'blue'}" onclick="startRebind('${a}')">${rebindingAction===a?'Press any key…':formatKeyCode(keybinds[a])}</button>`;
+          body.appendChild(row);
+        });
+        body.innerHTML+=`<div class="card-row"><div><h4>Restore Default Hotkeys</h4></div><button class="action-btn red" onclick="resetKeybinds()">Reset Defaults</button></div>`;
+        return;
+      }
       if(activeTab==='character'){
         title.textContent = `${playerProfile.name.toUpperCase()} — CHARACTER & SKILLS`;
         renderCharacterSheetTab(body);
@@ -6209,7 +6269,12 @@
             el.onclick=()=>openInspector(it, c.items, idx);
             const fee=calcGradeFee(it)+(sealOnGrade?12:0);
             let act='';
-            if(it.isLocked) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;
+            if(it.isWearable){
+              const gFee = Math.max(15, Math.round((it.price || it.finalValue || 100) * 0.18));
+              act += `<button class="tiny-btn green" onclick="event.stopPropagation();equipWearableFromInventory('${c.id}',${idx})">Equip</button>`;
+              if(!it.grade) act += `<button class="tiny-btn blue" onclick="event.stopPropagation();gradeWearableFromInventory('${c.id}',${idx})">Grade $${gFee}</button>`;
+              act += `<button class="tiny-btn gold" onclick="event.stopPropagation();pawnWearableFromInventory('${c.id}',${idx})">Pawn</button>`;
+            } else if(it.isLocked) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;
             else if(it.isCache) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();openCache('${c.id}',${idx},false)">Open</button>`;
             else if(it.cleaned===false&&!isTrashItem(it)) act+=`<button class="tiny-btn blue" onclick="event.stopPropagation();openWashModal('${c.id}',${idx})">Wash</button>`;
             else if(isTrashItem(it)) act+=`<button class="tiny-btn" onclick="event.stopPropagation();sellSingleTrash('${c.id}',${idx})">Sell</button>`;
@@ -6299,6 +6364,45 @@
         needed = tailorLevel * 120;
         showToast(`🧵 Tailor Level Up! Now Tailor Lv.${tailorLevel}!`);
       }
+    }
+
+    function equipWearableFromInventory(cId, idx){
+      const c = containers.find(x => x.id === cId);
+      if(!c || !c.items[idx]) return;
+      const it = c.items.splice(idx, 1)[0];
+      if(!ownedWearables.some(w => w.uid === it.uid)) ownedWearables.push(it);
+      equippedWearables[it.slot] = it.uid;
+      refreshAvatarAppearance();
+      updateHudStats();
+      saveGame();
+      renderActiveTab();
+      showToast(`Equipped ${it.name}!`);
+    }
+    function gradeWearableFromInventory(cId, idx){
+      const c = containers.find(x => x.id === cId), w = c && c.items[idx];
+      if(!w || w.grade) return;
+      const fee = Math.max(15, Math.round((w.price || w.finalValue || 100) * 0.18));
+      if(cash < fee){ showToast(`Need $${fee} to grade this wearable.`); return; }
+      cash -= fee;
+      const gObj = rollGrade();
+      w.grade = gObj.label;
+      const gBoost = GRADE_RANK[gObj.label] || 1;
+      Object.keys(w.bonuses || {}).forEach(k => { w.bonuses[k] = (w.bonuses[k] || 1) + Math.max(1, Math.floor(gBoost * 0.55)); });
+      w.price = Math.round((w.price || w.finalValue || 100) * gObj.mult);
+      w.finalValue = w.price;
+      playDigSound(false);
+      triggerGradeRevealBurst(gObj.label);
+      updateHudStats();
+      saveGame();
+      renderActiveTab();
+      showToast(`✨ Graded ${w.name}: ${gObj.label}!`);
+    }
+    function pawnWearableFromInventory(cId, idx){
+      const c = containers.find(x => x.id === cId);
+      if(!c || !c.items[idx]) return;
+      const it = c.items.splice(idx, 1)[0];
+      ownedWearables.push(it);
+      pawnWearableConsignment(it.uid);
     }
 
     function gradeWearable(uid){
@@ -6496,14 +6600,32 @@
         isCrafted: true,
         craftedBy: 'Tailor'
       };
-      ownedWearables.push(wearable);
+      const invWearable = {
+        ...wearable,
+        isWearable: true,
+        isRelic: true,
+        cleaned: true,
+        finalValue: price,
+        baseValue: price,
+        shape: 'brooch',
+        metal: 'gold',
+        depth: 0,
+        region: '3D Tailor Workshop',
+        foundAt: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }),
+        desc: `Sewed at the 3D Tailor Workshop. Equip from Storage to wear on your character and gain stat bonuses.`
+      };
+      if(!addItemToInventory(invWearable)){
+        tailorChest.cloths.splice(idx, 0, cloth);
+        showToast('Character Inventory full! Free 1 slot to sew this wearable.');
+        return;
+      }
       addTailorXP(45 + rIdx * 12);
       addXP(25);
       playDigSound(false);
       saveGame();
       updateHudStats();
       renderTailorRoomTab(document.getElementById('modal-body'));
-      showToast(`🪡 Sewed [${finalRar.label}] ${wearable.name}! Equip in Character or Wearables.`);
+      showToast(`🪡 Sewed [${finalRar.label}] ${wearable.name} → Added to Character Inventory!`);
     }
 
     function renderTailorRoomTab(body){
@@ -6553,7 +6675,23 @@
           el.innerHTML += `<div class="card-row"><div><h4 class="${r.cls}">[${r.label}] ${c.name}</h4><p>Sew into a randomized Hat, Gloves, Boots, or Storage Pack!</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn gold" onclick="sewWearableFromCloth('${c.id}','hat')">👒 Hat</button><button class="tiny-btn blue" onclick="sewWearableFromCloth('${c.id}','gloves')">🧤 Gloves</button><button class="tiny-btn green" onclick="sewWearableFromCloth('${c.id}','boots')">🥾 Boots</button><button class="tiny-btn" style="background:#9333ea;" onclick="sewWearableFromCloth('${c.id}','storage')">🎒 Storage</button></div></div>`;
         });
       } else {
-        el.innerHTML = `<div class="card-row"><div><h4>📦 Tailor Materials Summary</h4><p>Fibers: ${tailorChest.fibers.length} · Threads: ${tailorChest.threads.length} · Woven Cloths: ${tailorChest.cloths.length}</p></div></div>`;
+        el.innerHTML = `<div class="card-row"><div><h4>📦 Tailor Storage Box</h4><p>All gathered foliage fibers, spun threads &amp; woven cloths are stored here (separate from Character Inventory).</p></div></div>`;
+        const renderMatGroup = (label, arr) => {
+          if(!arr.length) return;
+          const counts = {};
+          arr.forEach(x => { const k = `${x.rarity}|${x.name}`; counts[k] = (counts[k] || 0) + 1; });
+          el.innerHTML += `<div class="section-hdr">${label} (${arr.length})</div>`;
+          Object.entries(counts).forEach(([k, cnt]) => {
+            const [rar, nm] = k.split('|'), r = rarityMeta(rar);
+            el.innerHTML += `<div class="inv-item"><span class="${r.cls}">[${r.label}] ${nm}</span><span style="color:#94a3b8;font-weight:700;">×${cnt}</span></div>`;
+          });
+        };
+        renderMatGroup('🌿 Gathered Foliage Fibers', tailorChest.fibers);
+        renderMatGroup('🧵 Spun Threads', tailorChest.threads);
+        renderMatGroup('🧶 Woven Cloths', tailorChest.cloths);
+        if(!tailorChest.fibers.length && !tailorChest.threads.length && !tailorChest.cloths.length){
+          el.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:10px;">Tailor Storage Box is empty. Gather foliage outdoors!</p>`;
+        }
       }
     }
 
@@ -7839,7 +7977,25 @@
         isCrafted: true,
         craftedBy: 'Forge'
       };
-      ownedWearables.push(wearable);
+      const invWearable = {
+        ...wearable,
+        isWearable: true,
+        isRelic: true,
+        cleaned: true,
+        finalValue: price,
+        baseValue: price,
+        shape: slotType === 'eyewear' ? 'brooch' : 'medallion',
+        metal: alloy.metalKey || 'gold',
+        depth: 0,
+        region: '3D Forge Anvil',
+        foundAt: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }),
+        desc: `Crafted at the 3D Forge Anvil. Equip from Storage to wear on your character and gain stat bonuses.`
+      };
+      if(!addItemToInventory(invWearable)){
+        forgeChest.alloys.splice(idx, 0, alloy);
+        showToast('Character Inventory full! Free 1 slot to forge this wearable.');
+        return;
+      }
       addCraftingXP(32 + alloyRarIdx * 14);
       addXP(22);
       playAnvilClangSound();
@@ -7847,7 +8003,7 @@
       saveGame();
       updateHudStats();
       renderForgeHeaderAndBody();
-      showToast(`⚒️ Forged Wearable: [${finalRar.label}] ${wearable.name}! Check Wearables tab.`);
+      showToast(`⚒️ Forged [${finalRar.label}] ${wearable.name} → Added to Character Inventory!`);
     }
 
     function getAllSocketableTargets(){
@@ -8735,12 +8891,16 @@
 
     window.addEventListener('keydown',e=>{if(document.getElementById('start-screen').style.display!=='none')return;if(rebindingAction){e.preventDefault();if(e.code!=='Escape'){keybinds[rebindingAction]=e.code;saveKeybinds();saveGame();applyCameraMode();}rebindingAction=null;if(activeTab==='controls')renderActiveTab();return;}keys[e.code]=true;if(e.code===keybinds.pinpoint)isPinpointing=true;if(e.code===keybinds.camera&&!activeTab)toggleCameraMode();if(e.code===keybinds.dig&&!activeTab&&!excavatingTarget)digPlug();if(e.code===keybinds.talk&&!activeTab&&nearbyNpc)talkToNearbyNpc();if(e.code===keybinds.menu){e.preventDefault();activeTab?closeModal():openTab('hub');}if(e.code==='Escape'){closeDiscoveryAnnouncement();closeLockpick();closeWashModal();closeInspector();closeModal();}});
     window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===keybinds.pinpoint)isPinpointing=false;});
+    let lastTouchMs = 0;
+    window.addEventListener('touchstart', () => { lastTouchMs = performance.now(); }, { passive: true });
     window.addEventListener('mousemove',e=>{
       if(sweepMouseDrag){
         const dx=e.clientX-sweepOrigin.x, dy=e.clientY-sweepOrigin.y, dist=Math.min(34,Math.hypot(dx,dy)), ang=Math.atan2(dy,dx);
         sweepKnob.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px)`;
         sweepTarget=-((Math.cos(ang)*dist)/34)*0.92*mouseSens;
       } else if(!activeTab&&!excavatingTarget){
+        if(performance.now() - lastTouchMs < 650) return;
+        if(e.target && e.target.closest && e.target.closest('.panel, button, #gather-prompt, #npc-prompt, #home-prompt, #detector-hud, #player-hud, #top-right-wrap')) return;
         sweepTarget=-((e.clientX/window.innerWidth)*2-1)*0.65*mouseSens;
       }
     });
