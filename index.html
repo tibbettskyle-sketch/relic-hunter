@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.1.0</title>
+  <title>Relic Hunter — v3.2.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -25,36 +25,73 @@
     .btn.blue { background: #2563eb; color: #fff; }
     .btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
 
-    #creator-panel { display: none; flex-direction: column; align-items: center; width: min(1040px, 98vw); max-height: 94vh; }
-    .creator-studio { display: grid; grid-template-columns: minmax(290px, 1.28fr) minmax(240px, 0.92fr); gap: 12px; width: 100%; background: #121a15; border: 1.5px solid #35473a; border-radius: 14px; padding: 12px; margin: 6px 0; height: min(560px, 76vh); overflow: hidden; }
-    @media (max-width: 720px) { .creator-studio { grid-template-columns: 1fr 0.88fr; height: min(520px, 76vh); gap: 8px; padding: 8px; } }
-    @media (max-width: 540px) { .creator-studio { grid-template-columns: 1fr; height: auto; max-height: 78vh; overflow-y: auto; } #creator-3d-wrap { height: 240px !important; } }
-    .creator-left { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
-    .creator-tabs { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
-    .cr-tab-btn { flex: 1; min-width: 68px; padding: 6px 5px; border-radius: 7px; border: 1px solid #334133; background: #0c120e; color: #94a3b8; font-size: 0.68rem; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
-    .cr-tab-btn.active { background: linear-gradient(135deg, #b45309, #d4af37); color: #0f172a; border-color: #fef08a; }
-    .creator-pane { flex: 1; overflow-y: auto; display: none; grid-template-columns: 1fr 1fr; gap: 7px 10px; align-content: start; padding-right: 4px; }
-    .creator-pane.active { display: grid; }
-    .creator-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-    .cr-stage-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
-    .cr-slider-row { display: flex; flex-direction: column; gap: 2px; }
-    .cr-slider-row label { display: flex; justify-content: space-between; font-size: 0.63rem; color: #94a3b8; text-transform: uppercase; }
-    .cr-slider-row input[type="range"] { width: 100%; accent-color: #d4af37; height: 14px; }
-    .hue-bar-wrap { display: flex; align-items: center; gap: 6px; }
-    .hue-range { flex: 1; -webkit-appearance: none; appearance: none; height: 11px; border-radius: 99px; background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff3b30); outline: none; cursor: pointer; }
-    .hue-color-input { width: 26px; height: 22px; border: 1px solid #475569; border-radius: 5px; background: transparent; cursor: pointer; padding: 0; }
-    .outfit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; grid-column: 1 / -1; }
-    .outfit-card { background: #0d1410; border: 1.5px solid #334133; border-radius: 8px; padding: 7px; cursor: pointer; text-align: left; color: #e2e8f0; }
-    .outfit-card.selected { border-color: #d4af37; background: #1a261d; box-shadow: 0 0 10px rgba(212,175,55,0.28); }
-    .outfit-card b { display: block; font-size: 0.72rem; color: #fef08a; margin-bottom: 2px; }
-    .outfit-card span { font-size: 0.61rem; color: #94a3b8; }
+    #creator-panel { display: none; position: fixed; inset: 0; background: radial-gradient(circle at 72% 45%, #1d2730 0%, #0d1319 60%, #070a0e 100%); flex-direction: column; z-index: 210; color: #dbe7f3; overflow: hidden; }
+    .cc-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: rgba(11, 17, 23, 0.92); border-bottom: 1px solid #2b3f52; flex-shrink: 0; flex-wrap: wrap; }
+    .cc-title-wrap { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 240px; }
+    .cc-title { font-size: clamp(1rem, 2.2vw, 1.35rem); font-weight: 800; letter-spacing: 2px; color: #f1f5f9; text-transform: uppercase; }
+    .cc-nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .cc-nav-btn { background: transparent; border: none; color: #7f9bb3; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px; padding: 3px 6px; cursor: pointer; text-transform: uppercase; border-left: 1px solid #2b3f52; border-right: 1px solid #2b3f52; transition: all 0.15s; }
+    .cc-nav-btn.active { color: #f8fafc; background: rgba(56, 189, 248, 0.14); border-color: #7dd3fc; box-shadow: inset 0 0 8px rgba(56,189,248,0.25); }
+    .cc-top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cc-sex-btn { padding: 5px 12px; font-size: 0.74rem; font-weight: 800; letter-spacing: 1px; background: rgba(15,23,32,0.85); color: #94a3b8; border: 1.5px solid #354b5e; border-radius: 4px; cursor: pointer; text-transform: uppercase; }
+    .cc-sex-btn.selected { color: #ffffff; border-color: #bae6fd; background: rgba(56,189,248,0.2); box-shadow: 0 0 10px rgba(56,189,248,0.28); }
+    .cc-pill-btn { padding: 5px 10px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.6px; background: rgba(17,26,35,0.9); color: #cbd5e1; border: 1px solid #3b5368; border-radius: 4px; cursor: pointer; text-transform: uppercase; }
+    .cc-pill-btn.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
+
+    .cc-main { flex: 1; display: grid; grid-template-columns: minmax(220px, 0.92fr) minmax(240px, 1.02fr) minmax(280px, 1.25fr); gap: 10px; padding: 10px 14px; min-height: 0; overflow: hidden; }
+    @media (max-width: 960px) { .cc-main { grid-template-columns: 1fr 1fr; overflow-y: auto; } .cc-stage-col { grid-column: 1 / -1; order: -1; min-height: 300px; } }
+    @media (max-width: 600px) { .cc-main { grid-template-columns: 1fr; padding: 8px; } .cc-stage-col { min-height: 260px; } }
+    .cc-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; padding-right: 3px; }
+    .cc-panel { background: rgba(16, 24, 33, 0.88); border: 1px solid #2e4356; border-radius: 6px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; backdrop-filter: blur(6px); }
+    .cc-panel-hdr { font-size: 0.72rem; font-weight: 800; letter-spacing: 1px; color: #e2e8f0; text-transform: uppercase; border-bottom: 1px solid #243647; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .cc-subhdr { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.8px; color: #7dd3fc; text-transform: uppercase; margin-top: 2px; }
+    .cc-slider-row { display: grid; grid-template-columns: 96px 1fr 34px; align-items: center; gap: 6px; font-size: 0.66rem; color: #cbd5e1; }
+    .cc-slider-row input[type="range"] { width: 100%; -webkit-appearance: none; appearance: none; height: 4px; background: #263849; border-radius: 3px; outline: none; }
+    .cc-slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 14px; border-radius: 2px; background: #e2e8f0; border: 1px solid #38bdf8; cursor: pointer; }
+    .cc-slider-val { text-align: right; font-family: monospace; font-size: 0.65rem; color: #94a3b8; }
+
+    .cc-hue-row { display: flex; align-items: center; gap: 8px; }
+    .cc-hue-bar { flex: 1; -webkit-appearance: none; appearance: none; height: 14px; border-radius: 3px; background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55); border: 1px solid #3b5368; outline: none; cursor: pointer; }
+    .cc-hue-bar::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 8px; height: 18px; background: #fff; border: 1.5px solid #0f172a; border-radius: 2px; cursor: pointer; }
+    .hue-color-input { width: 24px; height: 20px; border: 1px solid #475569; border-radius: 4px; background: transparent; cursor: pointer; padding: 0; }
+    .cc-swatch-mini { display: flex; gap: 4px; flex-wrap: wrap; max-width: 118px; }
+    .cc-swatch-mini .swatch { width: 14px; height: 14px; border-width: 1.5px; }
+
+    .cc-card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .cc-mini-card { background: #141e29; border: 1px solid #2e4356; border-radius: 5px; padding: 5px 4px; text-align: center; cursor: pointer; color: #cbd5e1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.6rem; font-weight: 700; transition: all 0.14s; }
+    .cc-mini-card:hover { border-color: #7dd3fc; }
+    .cc-mini-card.selected { background: rgba(56,189,248,0.18); border-color: #7dd3fc; color: #fff; box-shadow: 0 0 8px rgba(56,189,248,0.28); }
+    .cc-mini-card .cc-ic { font-size: 1.05rem; line-height: 1.1; }
+
+    .cc-emo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .cc-outfit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .cc-outfit-card { background: #131d27; border: 1.5px solid #2e4356; border-radius: 6px; padding: 6px; cursor: pointer; text-align: center; color: #dbe7f3; display: flex; flex-direction: column; gap: 3px; }
+    .cc-outfit-card.selected { border-color: #7dd3fc; background: rgba(56,189,248,0.16); }
+    .cc-outfit-card b { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.4px; color: #f8fafc; }
+    .cc-outfit-card span { font-size: 0.56rem; color: #94a3b8; }
+
+    .cc-amb-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .cc-blend-bar { width: 100%; height: 7px; background: #0b1118; border: 1px solid #2e4356; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+    .cc-blend-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #f59e0b, #fbbf24); transition: width 0.25s; }
+
+    .cc-stage-col { position: relative; display: flex; flex-direction: column; min-height: 0; border-radius: 8px; overflow: hidden; border: 1.5px solid #354e63; background: radial-gradient(circle at 50% 42%, #24303a, #0a0f14); }
+    #creator-3d-wrap { width: 100%; flex: 1; min-height: 260px; position: relative; overflow: hidden; cursor: grab; touch-action: none; }
+    .cc-focus-bar { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; flex-wrap: wrap; z-index: 8; }
+    .cc-stage-badge { position: absolute; top: 8px; right: 8px; background: rgba(11,17,23,0.82); border: 1px solid #354e63; color: #cbd5e1; font-size: 0.6rem; font-weight: 700; padding: 4px 7px; border-radius: 4px; pointer-events: none; z-index: 8; text-align: right; line-height: 1.3; }
+    #creator-3d-hint { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.62rem; color: #cbd5e1; pointer-events: none; z-index: 8; text-shadow: 0 1px 4px #000; }
+
+    .cc-bottombar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(11, 17, 23, 0.95); border-top: 1px solid #2b3f52; flex-shrink: 0; flex-wrap: wrap; }
+    .cc-btn-enter { padding: 9px 22px; font-size: 0.82rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; border-radius: 5px; border: 1.5px solid #4ade80; background: linear-gradient(180deg, #16a34a, #15803d); color: #ffffff; cursor: pointer; box-shadow: 0 0 16px rgba(34,197,94,0.38); }
+    .cc-btn-enter:disabled { opacity: 0.5; cursor: not-allowed; }
+    #creator-panel.photo-mode .cc-col, #creator-panel.photo-mode .cc-nav-tabs, #creator-panel.photo-mode .cc-bottombar { display: none !important; }
+    #creator-panel.photo-mode .cc-main { grid-template-columns: 1fr !important; padding: 0 !important; }
     #login-panel { display: none; flex-direction: column; align-items: center; width: min(440px, 94vw); background: #141e16; border: 1.5px solid #3d5242; border-radius: 12px; padding: 18px; gap: 11px; margin: 10px 0; }
     #login-panel h2 { font-size: 1.05rem; color: #d4af37; letter-spacing: 0.8px; }
     #login-panel .field-row { width: 100%; }
     #login-panel textarea { width: 100%; min-height: 62px; padding: 7px 9px; border-radius: 6px; border: 1px solid #3f4f3f; background: #0d1410; color: #e2e8f0; font-size: 0.72rem; font-family: monospace; resize: vertical; }
     #login-status { font-size: 0.76rem; min-height: 18px; text-align: center; }
     .creator-wrap { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: stretch; background: #141e16; border: 1px solid #334133; border-radius: 12px; padding: 14px; width: 100%; margin: 8px 0; max-height: 76vh; overflow-y: auto; }
-    #creator-3d-wrap { width: 100%; flex: 1; min-height: 260px; background: radial-gradient(circle at 50% 38%, #2b3c31, #0c120e); border-radius: 11px; border: 1.5px solid #d4af37; position: relative; overflow: hidden; cursor: grab; touch-action: none; }
+    
     #creator-3d-hint { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 0.65rem; color: #cbd5e1; pointer-events: none; text-shadow: 0 1px 3px #000; z-index: 5; }
 
     .creator-fields { flex: 1; min-width: 260px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-content: start; }
@@ -337,7 +374,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.1.0 · Christmas Voxel-Humanistic Overhaul: Side-by-Side Tabbed Character Studio with Hue Pickers, Sliders, Tattoos, Emotions & Clothing Sets, Fitted Wearables with Blended Ambient Walking Circle, 360° Photo-Op Orbit Camera, Faceted Wildlife & Manual-Only 360° Views! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.2.0 · Full Wipe + Tactical Bunker Character Creation Overhaul: Full Two-Column Studio Layout matching Reference Mockup, Overhauled SurrounDead-Style Voxel-Humanistic 3D Character + 3D Bunker Hangar Pedestal + Layered Golden/Cyan Ambient Walking Circle, Auto-Zoom Camera to Modified Body Area, Photo Mode & Presets! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -364,182 +401,220 @@
     </div>
 
     <div id="creator-panel">
-      <div class="creator-studio">
-        <div class="creator-left">
-          <div class="creator-tabs">
-            <button class="cr-tab-btn active" type="button" id="crtab-identity" onclick="setCreatorTab('identity')">Identity</button>
-            <button class="cr-tab-btn" type="button" id="crtab-face" onclick="setCreatorTab('face')">Face</button>
-            <button class="cr-tab-btn" type="button" id="crtab-hair" onclick="setCreatorTab('hair')">Hair</button>
-            <button class="cr-tab-btn" type="button" id="crtab-mood" onclick="setCreatorTab('mood')">Mood &amp; Ink</button>
-            <button class="cr-tab-btn" type="button" id="crtab-outfit" onclick="setCreatorTab('outfit')">Clothing</button>
+      <!-- TOP HEADER BAR -->
+      <div class="cc-topbar">
+        <div class="cc-title-wrap">
+          <div class="cc-title">CHARACTER CREATION</div>
+          <div class="cc-nav-tabs">
+            <button class="cc-nav-btn active" type="button" id="ccnav-genetics" onclick="focusCreatorSection('genetics')">GENETICS</button>
+            <button class="cc-nav-btn" type="button" id="ccnav-face" onclick="focusCreatorSection('face')">FACE &amp; EXPRESSION</button>
+            <button class="cc-nav-btn" type="button" id="ccnav-hair" onclick="focusCreatorSection('hair')">HAIR &amp; BEARD</button>
+            <button class="cc-nav-btn" type="button" id="ccnav-body" onclick="focusCreatorSection('body')">BODY &amp; TATTOOS</button>
+            <button class="cc-nav-btn" type="button" id="ccnav-clothing" onclick="focusCreatorSection('clothing')">CLOTHING SETS</button>
+            <button class="cc-nav-btn" type="button" id="ccnav-ambience" onclick="focusCreatorSection('ambience')">AMBIENCE WEARABLES</button>
           </div>
+        </div>
+        <div class="cc-top-right">
+          <button class="cc-sex-btn selected" type="button" id="btn-male" onclick="setGender('Male')">MALE</button>
+          <button class="cc-sex-btn" type="button" id="btn-female" onclick="setGender('Female')">FEMALE</button>
+          <button class="cc-pill-btn" type="button" id="cc-photo-btn" onclick="toggleCreatorPhotoMode()">📷 PHOTO MODE</button>
+          <button class="cc-pill-btn" type="button" onclick="resetCreatorView()">🔄 360° RESET</button>
+        </div>
+      </div>
 
-          <!-- TAB 1: IDENTITY & BODY -->
-          <div class="creator-pane active" id="crpane-identity">
-            <div class="field-row full">
-              <label>Unique Username (Locked to Email &amp; Talo)</label>
-              <div class="name-row">
-                <input type="text" id="char-name-input" value="" maxlength="16" placeholder="3–16 letters/digits/_" />
-                <button class="opt-btn" type="button" style="flex:0 0 auto;padding:0 9px;" onclick="rollRandomName()">🎲</button>
-                <button class="opt-btn" type="button" style="flex:0 0 auto;padding:0 9px;" onclick="checkNameAvailability()">Check</button>
-              </div>
-              <div id="name-lock-status"></div>
+      <!-- MAIN 3-COLUMN STUDIO (2 CONTROL COLUMNS + FULL 3D BUNKER VIEWPORT) -->
+      <div class="cc-main">
+        <!-- LEFT COLUMN: ACCOUNT + FACIAL FEATURES & SLIDERS + HAIR & BEARD -->
+        <div class="cc-col" id="cc-col-left">
+          <div class="cc-panel" id="cc-sec-genetics">
+            <div class="cc-panel-hdr"><span>ACCOUNT &amp; GENETICS</span><span style="font-size:0.58rem;color:#7dd3fc;">LOCKED TO TALO</span></div>
+            <div class="name-row">
+              <input type="text" id="char-name-input" value="" maxlength="16" placeholder="Username (3-16 chars)" style="padding:5px 8px;border-radius:4px;border:1px solid #354e63;background:#0b1118;color:#fff;font-size:0.78rem;flex:1;" />
+              <button class="cc-pill-btn" type="button" onclick="rollRandomName()">🎲</button>
+              <button class="cc-pill-btn" type="button" onclick="checkNameAvailability()">Check</button>
             </div>
-            <div class="field-row full"><label>Email</label><input type="email" id="creator-email-input" placeholder="you@example.com" /></div>
-            <div class="field-row"><label>Frame / Sex</label><div class="toggle-group"><button class="opt-btn selected" id="btn-male" onclick="setGender('Male')">Male</button><button class="opt-btn" id="btn-female" onclick="setGender('Female')">Female</button></div></div>
-            <div class="field-row"><label>Body Type</label><div class="toggle-group"><button class="opt-btn" id="btn-build-slim" onclick="setBuild('slim')">Slim</button><button class="opt-btn selected" id="btn-build-avg" onclick="setBuild('avg')">Avg</button><button class="opt-btn" id="btn-build-ath" onclick="setBuild('ath')">Ath</button><button class="opt-btn" id="btn-build-heavy" onclick="setBuild('heavy')">Heavy</button></div></div>
-            <div class="cr-slider-row full"><label><span>Height</span><span id="height-val">1.00×</span></label><input type="range" id="height-slider" min="0.82" max="1.18" step="0.02" value="1.0" oninput="setHeight(this.value)" /></div>
-            <div class="field-row full">
-              <label>Skin Tone (Swatches + Custom Hue)</label>
-              <div class="swatch-row" id="skin-swatches" style="margin-bottom:5px;"></div>
-              <div class="hue-bar-wrap"><input type="color" class="hue-color-input" id="skin-color-picker" value="#f1c27d" oninput="setProfileColor('skin', this.value)" /><span style="font-size:0.65rem;color:#94a3b8;">Fine-tune skin tint</span></div>
-            </div>
-          </div>
-
-          <!-- TAB 2: FACE & SLIDERS -->
-          <div class="creator-pane" id="crpane-face">
-            <div class="cr-slider-row"><label><span>Eye Size</span><span id="val-eyeSize">1.00</span></label><input type="range" id="sl-eyeSize" min="0.7" max="1.35" step="0.05" value="1.0" oninput="setFaceSlider('eyeSize',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Eye Width</span><span id="val-eyeWidth">1.00</span></label><input type="range" id="sl-eyeWidth" min="0.75" max="1.3" step="0.05" value="1.0" oninput="setFaceSlider('eyeWidth',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Eye Tilt</span><span id="val-eyeTilt">0.00</span></label><input type="range" id="sl-eyeTilt" min="-0.28" max="0.28" step="0.02" value="0" oninput="setFaceSlider('eyeTilt',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Brow Prominence</span><span id="val-browThick">1.00</span></label><input type="range" id="sl-browThick" min="0.6" max="1.6" step="0.05" value="1.0" oninput="setFaceSlider('browThick',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Brow Height</span><span id="val-browHeight">0.00</span></label><input type="range" id="sl-browHeight" min="-0.015" max="0.018" step="0.002" value="0" oninput="setFaceSlider('browHeight',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Ear Size</span><span id="val-earScale">1.00</span></label><input type="range" id="sl-earScale" min="0.65" max="1.45" step="0.05" value="1.0" oninput="setFaceSlider('earScale',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Ear Angle</span><span id="val-earAngle">0.00</span></label><input type="range" id="sl-earAngle" min="-0.3" max="0.35" step="0.03" value="0" oninput="setFaceSlider('earAngle',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Nose Length</span><span id="val-noseLen">1.00</span></label><input type="range" id="sl-noseLen" min="0.7" max="1.45" step="0.05" value="1.0" oninput="setFaceSlider('noseLen',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Nose Width</span><span id="val-noseWidth">1.00</span></label><input type="range" id="sl-noseWidth" min="0.7" max="1.4" step="0.05" value="1.0" oninput="setFaceSlider('noseWidth',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Mouth Width</span><span id="val-mouthWidth">1.00</span></label><input type="range" id="sl-mouthWidth" min="0.7" max="1.4" step="0.05" value="1.0" oninput="setFaceSlider('mouthWidth',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Lip Fullness</span><span id="val-lipFull">1.00</span></label><input type="range" id="sl-lipFull" min="0.65" max="1.55" step="0.05" value="1.0" oninput="setFaceSlider('lipFull',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Jaw Width</span><span id="val-jawWidth">1.00</span></label><input type="range" id="sl-jawWidth" min="0.75" max="1.3" step="0.05" value="1.0" oninput="setFaceSlider('jawWidth',this.value)" /></div>
-            <div class="cr-slider-row"><label><span>Chin Prominence</span><span id="val-chinProm">1.00</span></label><input type="range" id="sl-chinProm" min="0.75" max="1.35" step="0.05" value="1.0" oninput="setFaceSlider('chinProm',this.value)" /></div>
-            <div class="field-row"><label>Jaw Style</label><div class="toggle-group"><button class="opt-btn selected" id="btn-jaw-chiseled" onclick="setJawline('chiseled')">Chiseled</button><button class="opt-btn" id="btn-jaw-square" onclick="setJawline('square')">Square</button><button class="opt-btn" id="btn-jaw-pointed" onclick="setJawline('pointed')">Pointed</button></div></div>
-            <div class="field-row full">
-              <label>Eye Color Hue</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="215" oninput="setHueColor('eyeColor', this.value, 68, 42)" /><input type="color" class="hue-color-input" id="eye-color-picker" value="#1d4ed8" oninput="setProfileColor('eyeColor', this.value)" /></div>
-              <div class="swatch-row" id="eye-swatches" style="margin-top:4px;"></div>
+            <input type="email" id="creator-email-input" placeholder="Email (you@example.com)" style="width:100%;padding:5px 8px;border-radius:4px;border:1px solid #354e63;background:#0b1118;color:#fff;font-size:0.78rem;" />
+            <div id="name-lock-status"></div>
+            <div class="cc-slider-row"><span>Height</span><input type="range" id="height-slider" min="0.82" max="1.18" step="0.02" value="1.0" oninput="setHeight(this.value)" /><span class="cc-slider-val" id="height-val">100%</span></div>
+            <div style="display:flex;gap:4px;">
+              <button class="cc-mini-card" style="flex:1;" id="btn-build-slim" onclick="setBuild('slim')">Slim</button>
+              <button class="cc-mini-card selected" style="flex:1;" id="btn-build-avg" onclick="setBuild('avg')">Avg</button>
+              <button class="cc-mini-card" style="flex:1;" id="btn-build-ath" onclick="setBuild('ath')">Athletic</button>
+              <button class="cc-mini-card" style="flex:1;" id="btn-build-heavy" onclick="setBuild('heavy')">Heavy</button>
             </div>
           </div>
 
-          <!-- TAB 3: HAIR & BEARD -->
-          <div class="creator-pane" id="crpane-hair">
-            <div class="field-row full">
-              <label>Hairstyle (Male, Female &amp; Unisex)</label>
-              <div class="toggle-group" id="hair-style-btns">
-                <button class="opt-btn selected" id="btn-hair-short" onclick="setHairStyle('short')">Tactical Crop</button>
-                <button class="opt-btn" id="btn-hair-undercut" onclick="setHairStyle('undercut')">Undercut</button>
-                <button class="opt-btn" id="btn-hair-pompadour" onclick="setHairStyle('pompadour')">Pompadour</button>
-                <button class="opt-btn" id="btn-hair-spiky" onclick="setHairStyle('spiky')">Spiky</button>
-                <button class="opt-btn" id="btn-hair-parted" onclick="setHairStyle('parted')">Parted</button>
-                <button class="opt-btn" id="btn-hair-buzz" onclick="setHairStyle('buzz')">Buzz</button>
-                <button class="opt-btn" id="btn-hair-shaved" onclick="setHairStyle('shaved')">Shaved</button>
-                <button class="opt-btn" id="btn-hair-bun" onclick="setHairStyle('bun')">Messy Bun</button>
-                <button class="opt-btn" id="btn-hair-braids" onclick="setHairStyle('braids')">Twin Braids</button>
-                <button class="opt-btn" id="btn-hair-ponytail" onclick="setHairStyle('ponytail')">Ponytail</button>
-                <button class="opt-btn" id="btn-hair-bob" onclick="setHairStyle('bob')">Layered Bob</button>
-                <button class="opt-btn" id="btn-hair-long" onclick="setHairStyle('long')">Long Flowing</button>
-              </div>
-            </div>
-            <div class="field-row full">
-              <label>Hair Primary Hue</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="28" oninput="setHueColor('hair', this.value, 65, 38)" /><input type="color" class="hue-color-input" id="hair-color-picker" value="#2b1d14" oninput="setProfileColor('hair', this.value)" /></div>
-              <div class="swatch-row" id="hair-swatches" style="margin-top:4px;"></div>
-            </div>
-            <div class="field-row full">
-              <label>Facial Hair / Beard</label>
-              <div class="toggle-group">
-                <button class="opt-btn selected" id="btn-beard-none" onclick="setBeard('none')">None</button>
-                <button class="opt-btn" id="btn-beard-stubble" onclick="setBeard('stubble')">Stubble</button>
-                <button class="opt-btn" id="btn-beard-mustache" onclick="setBeard('mustache')">Mustache</button>
-                <button class="opt-btn" id="btn-beard-goatee" onclick="setBeard('goatee')">Goatee</button>
-                <button class="opt-btn" id="btn-beard-full" onclick="setBeard('full')">Full Voxel</button>
-                <button class="opt-btn" id="btn-beard-handlebar" onclick="setBeard('handlebar')">Handlebar</button>
-              </div>
-            </div>
-            <div class="field-row full">
-              <label>Beard &amp; Hair Highlight Hue</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="280" oninput="setHueColor('beardColor', this.value, 65, 36)" /><input type="color" class="hue-color-input" id="beard-color-picker" value="#2b1d14" oninput="setProfileColor('beardColor', this.value)" /><button class="opt-btn" type="button" style="flex:0 0 auto;" onclick="setProfileColor('beardColor', playerProfile.hair)">Match Hair</button></div>
+          <div class="cc-panel" id="cc-sec-face">
+            <div class="cc-panel-hdr"><span>FACIAL FEATURES &amp; SLIDERS</span><span style="font-size:0.58rem;color:#7dd3fc;">AUTO-ZOOM</span></div>
+            <div class="cc-subhdr">EYES</div>
+            <div class="cc-slider-row"><span>Eye Size</span><input type="range" id="sl-eyeSize" min="0.7" max="1.35" step="0.05" value="1.0" oninput="setFaceSlider('eyeSize',this.value,'face')" /><span class="cc-slider-val" id="val-eyeSize">50%</span></div>
+            <div class="cc-slider-row"><span>Eye Width</span><input type="range" id="sl-eyeWidth" min="0.75" max="1.3" step="0.05" value="1.0" oninput="setFaceSlider('eyeWidth',this.value,'face')" /><span class="cc-slider-val" id="val-eyeWidth">50%</span></div>
+            <div class="cc-slider-row"><span>Eye Tilt</span><input type="range" id="sl-eyeTilt" min="-0.28" max="0.28" step="0.02" value="0" oninput="setFaceSlider('eyeTilt',this.value,'face')" /><span class="cc-slider-val" id="val-eyeTilt">50%</span></div>
+
+            <div class="cc-subhdr">EYEBROWS</div>
+            <div class="cc-slider-row"><span>Brow Prominence</span><input type="range" id="sl-browThick" min="0.6" max="1.6" step="0.05" value="1.0" oninput="setFaceSlider('browThick',this.value,'face')" /><span class="cc-slider-val" id="val-browThick">40%</span></div>
+            <div class="cc-slider-row"><span>Brow Height</span><input type="range" id="sl-browHeight" min="-0.015" max="0.018" step="0.002" value="0" oninput="setFaceSlider('browHeight',this.value,'face')" /><span class="cc-slider-val" id="val-browHeight">45%</span></div>
+
+            <div class="cc-subhdr">EARS</div>
+            <div class="cc-slider-row"><span>Ear Size</span><input type="range" id="sl-earScale" min="0.65" max="1.45" step="0.05" value="1.0" oninput="setFaceSlider('earScale',this.value,'face')" /><span class="cc-slider-val" id="val-earScale">50%</span></div>
+            <div class="cc-slider-row"><span>Ear Angle</span><input type="range" id="sl-earAngle" min="-0.3" max="0.35" step="0.03" value="0" oninput="setFaceSlider('earAngle',this.value,'face')" /><span class="cc-slider-val" id="val-earAngle">45%</span></div>
+
+            <div class="cc-subhdr">NOSE &amp; MOUTH</div>
+            <div class="cc-slider-row"><span>Nose Length</span><input type="range" id="sl-noseLen" min="0.7" max="1.45" step="0.05" value="1.0" oninput="setFaceSlider('noseLen',this.value,'face')" /><span class="cc-slider-val" id="val-noseLen">45%</span></div>
+            <div class="cc-slider-row"><span>Bridge Width</span><input type="range" id="sl-noseWidth" min="0.7" max="1.4" step="0.05" value="1.0" oninput="setFaceSlider('noseWidth',this.value,'face')" /><span class="cc-slider-val" id="val-noseWidth">50%</span></div>
+            <div class="cc-slider-row"><span>Mouth Width</span><input type="range" id="sl-mouthWidth" min="0.7" max="1.4" step="0.05" value="1.0" oninput="setFaceSlider('mouthWidth',this.value,'face')" /><span class="cc-slider-val" id="val-mouthWidth">48%</span></div>
+            <div class="cc-slider-row"><span>Lip Fullness</span><input type="range" id="sl-lipFull" min="0.65" max="1.55" step="0.05" value="1.0" oninput="setFaceSlider('lipFull',this.value,'face')" /><span class="cc-slider-val" id="val-lipFull">45%</span></div>
+
+            <div class="cc-subhdr">JAW &amp; CHIN</div>
+            <div class="cc-slider-row"><span>Jaw Width</span><input type="range" id="sl-jawWidth" min="0.75" max="1.3" step="0.05" value="1.0" oninput="setFaceSlider('jawWidth',this.value,'face')" /><span class="cc-slider-val" id="val-jawWidth">55%</span></div>
+            <div class="cc-slider-row"><span>Chin Prominence</span><input type="range" id="sl-chinProm" min="0.75" max="1.35" step="0.05" value="1.0" oninput="setFaceSlider('chinProm',this.value,'face')" /><span class="cc-slider-val" id="val-chinProm">50%</span></div>
+            <div style="display:flex;gap:4px;margin-top:2px;">
+              <button class="cc-mini-card selected" style="flex:1;" id="btn-jaw-chiseled" onclick="setJawline('chiseled')">Chiseled</button>
+              <button class="cc-mini-card" style="flex:1;" id="btn-jaw-square" onclick="setJawline('square')">Square</button>
+              <button class="cc-mini-card" style="flex:1;" id="btn-jaw-pointed" onclick="setJawline('pointed')">Pointed</button>
             </div>
           </div>
 
-          <!-- TAB 4: MOOD & MARKINGS / TATTOOS -->
-          <div class="creator-pane" id="crpane-mood">
-            <div class="field-row full">
-              <label>Reflective Emotion (Updates 3D Face)</label>
-              <div class="toggle-group">
-                <button class="opt-btn selected" id="btn-emo-neutral" onclick="setEmotion('neutral')">😐 Neutral</button>
-                <button class="opt-btn" id="btn-emo-determined" onclick="setEmotion('determined')">🤨 Determined</button>
-                <button class="opt-btn" id="btn-emo-grin" onclick="setEmotion('grin')">😁 Grin</button>
-                <button class="opt-btn" id="btn-emo-fierce" onclick="setEmotion('fierce')">😠 Fierce</button>
-                <button class="opt-btn" id="btn-emo-alert" onclick="setEmotion('alert')">😮 Alert</button>
-              </div>
+          <div class="cc-panel" id="cc-sec-hair">
+            <div class="cc-panel-hdr"><span>HAIR &amp; BEARD (MALE &amp; FEMALE)</span></div>
+            <div class="cc-card-grid">
+              <button type="button" class="cc-mini-card selected" id="btn-hair-short" onclick="setHairStyle('short')"><span class="cc-ic">💇‍♂️</span>Tactical Crop</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-undercut" onclick="setHairStyle('undercut')"><span class="cc-ic">✂️</span>Undercut</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-bun" onclick="setHairStyle('bun')"><span class="cc-ic">👱‍♀️</span>Messy Bun</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-braids" onclick="setHairStyle('braids')"><span class="cc-ic">👧</span>Braids</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-pompadour" onclick="setHairStyle('pompadour')"><span class="cc-ic">🧔</span>Pompadour</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-shaved" onclick="setHairStyle('shaved')"><span class="cc-ic">🧑‍🦲</span>Shaved</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-ponytail" onclick="setHairStyle('ponytail')"><span class="cc-ic">👩</span>Ponytail</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-long" onclick="setHairStyle('long')"><span class="cc-ic">👩‍🦰</span>Long Flow</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-spiky" onclick="setHairStyle('spiky')"><span class="cc-ic">⚡</span>Spiky</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-parted" onclick="setHairStyle('parted')"><span class="cc-ic">🧑</span>Parted</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-buzz" onclick="setHairStyle('buzz')"><span class="cc-ic">🪖</span>Buzz</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-bob" onclick="setHairStyle('bob')"><span class="cc-ic">💁‍♀️</span>Layered Bob</button>
             </div>
-            <div class="field-row full">
-              <label>Special Markings &amp; Tattoos</label>
-              <div class="toggle-group">
-                <button class="opt-btn selected" id="btn-detail-none" onclick="setFaceDetail('none')">None</button>
-                <button class="opt-btn" id="btn-detail-scar" onclick="setFaceDetail('scar')">Eye Scar</button>
-                <button class="opt-btn" id="btn-detail-freckles" onclick="setFaceDetail('freckles')">Freckles</button>
-                <button class="opt-btn" id="btn-detail-tribal" onclick="setFaceDetail('tribal')">Tribal Cheek</button>
-                <button class="opt-btn" id="btn-detail-rune" onclick="setFaceDetail('rune')">Forehead Rune</button>
-                <button class="opt-btn" id="btn-detail-warpaint" onclick="setFaceDetail('warpaint')">War Paint</button>
-                <button class="opt-btn" id="btn-detail-sleeve" onclick="setFaceDetail('sleeve')">Arm Tattoos</button>
-              </div>
-            </div>
-            <div class="field-row full">
-              <label>Tattoo / Marking Ink Hue</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="195" oninput="setHueColor('tattooColor', this.value, 75, 42)" /><input type="color" class="hue-color-input" id="tattoo-color-picker" value="#0ea5e9" oninput="setProfileColor('tattooColor', this.value)" /></div>
-            </div>
-            <div class="field-row full">
-              <label>Cheekbones</label>
-              <div class="toggle-group"><button class="opt-btn selected" id="btn-cheek-defined" onclick="setCheekbones('defined')">Defined</button><button class="opt-btn" id="btn-cheek-high" onclick="setCheekbones('high')">High</button><button class="opt-btn" id="btn-cheek-soft" onclick="setCheekbones('soft')">Soft</button></div>
-            </div>
-          </div>
-
-          <!-- TAB 5: STARTING CLOTHING SETS -->
-          <div class="creator-pane" id="crpane-outfit">
-            <div class="outfit-grid">
-              <button type="button" class="outfit-card selected" id="btn-outfit-recon" onclick="setOutfitSet('recon')"><b>Bunker Recon</b><span>Tactical plate rig, pouches &amp; knee guards</span></button>
-              <button type="button" class="outfit-card" id="btn-outfit-ranger" onclick="setOutfitSet('ranger')"><b>Wilderness Ranger</b><span>Collared field jacket &amp; utility cargo</span></button>
-              <button type="button" class="outfit-card" id="btn-outfit-scavenger" onclick="setOutfitSet('scavenger')"><b>Scavenger Tactical</b><span>Armored pauldrons &amp; strapped harness</span></button>
-              <button type="button" class="outfit-card" id="btn-outfit-explorer" onclick="setOutfitSet('explorer')"><b>Classic Explorer</b><span>Field tunic, suspenders &amp; trail boots</span></button>
-              <button type="button" class="outfit-card" id="btn-outfit-nomad" onclick="setOutfitSet('nomad')"><b>Highland Nomad</b><span>Mantle collar wrap &amp; belted coat</span></button>
-            </div>
-            <div class="field-row full">
-              <label>Primary Outfit Color (Top / Jacket)</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="210" oninput="setHueColor('shirt', this.value, 45, 34)" /><input type="color" class="hue-color-input" id="shirt-color-picker" value="#374151" oninput="setProfileColor('shirt', this.value)" /></div>
-              <div class="swatch-row" id="shirt-swatches" style="margin-top:4px;"></div>
-            </div>
-            <div class="field-row full">
-              <label>Secondary Outfit Color (Pants / Trousers)</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="32" oninput="setHueColor('pants', this.value, 36, 30)" /><input type="color" class="hue-color-input" id="pants-color-picker" value="#334155" oninput="setProfileColor('pants', this.value)" /></div>
-              <div class="swatch-row" id="pants-swatches" style="margin-top:4px;"></div>
-            </div>
-            <div class="field-row full">
-              <label>Accent / Gear Trim Color (Vest, Straps &amp; Trim)</label>
-              <div class="hue-bar-wrap"><input type="range" class="hue-range" min="0" max="360" value="28" oninput="setHueColor('accentColor', this.value, 72, 46)" /><input type="color" class="hue-color-input" id="accent-color-picker" value="#d97706" oninput="setProfileColor('accentColor', this.value)" /></div>
+            <div class="cc-subhdr">FACIAL HAIR</div>
+            <div class="cc-card-grid">
+              <button type="button" class="cc-mini-card selected" id="btn-beard-full" onclick="setBeard('full')"><span class="cc-ic">🧔</span>Full Voxel</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-stubble" onclick="setBeard('stubble')"><span class="cc-ic">👨</span>Stubble</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-goatee" onclick="setBeard('goatee')"><span class="cc-ic">🧔‍♂️</span>Goatee</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-none" onclick="setBeard('none')"><span class="cc-ic">🚫</span>None</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-mustache" onclick="setBeard('mustache')"><span class="cc-ic">🥸</span>Mustache</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-handlebar" onclick="setBeard('handlebar')"><span class="cc-ic">🤠</span>Handlebar</button>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT SIDE: 3D CHARACTER VIEWPORT (MANUAL 360° ONLY) -->
-        <div class="creator-right">
-          <div class="cr-stage-top">
-            <span style="font-size:0.7rem;font-weight:800;color:#d4af37;letter-spacing:0.6px;">360° STUDIO PREVIEW</span>
-            <div style="display:flex;gap:4px;">
-              <button class="tiny-btn" type="button" onclick="adjustCreatorZoom(0.35)">−</button>
-              <button class="tiny-btn gold" type="button" onclick="resetCreatorView()">Reset</button>
-              <button class="tiny-btn" type="button" onclick="adjustCreatorZoom(-0.35)">+</button>
+        <!-- MIDDLE COLUMN: HUE SELECTION + EMOTIONS + TATTOOS + STARTING CLOTHING + AMBIENCE BLENDING -->
+        <div class="cc-col" id="cc-col-mid">
+          <div class="cc-panel" id="cc-sec-hue">
+            <div class="cc-panel-hdr"><span>HUE SELECTION</span><span style="font-size:0.58rem;color:#7dd3fc;">FULL SPECTRUM</span></div>
+            <div class="cc-subhdr">SKIN TONE HUE</div>
+            <div class="cc-hue-row">
+              <input type="range" class="cc-hue-bar" min="15" max="42" value="28" oninput="setHueColor('skin', this.value, 58, 68, 'face')" />
+              <input type="color" class="hue-color-input" id="skin-color-picker" value="#f1c27d" oninput="setProfileColor('skin', this.value, 'face')" />
+              <div class="cc-swatch-mini" id="skin-swatches"></div>
+            </div>
+            <div class="cc-subhdr">EYE COLOR HUE</div>
+            <div class="cc-hue-row">
+              <input type="range" class="cc-hue-bar" min="0" max="360" value="210" oninput="setHueColor('eyeColor', this.value, 72, 46, 'face')" />
+              <input type="color" class="hue-color-input" id="eye-color-picker" value="#1d4ed8" oninput="setProfileColor('eyeColor', this.value, 'face')" />
+              <div class="cc-swatch-mini" id="eye-swatches"></div>
+            </div>
+            <div class="cc-subhdr">HAIR PRIMARY &amp; BEARD / ACCENT HUE</div>
+            <div class="cc-hue-row">
+              <span style="font-size:0.6rem;width:44px;color:#94a3b8;">Primary</span>
+              <input type="range" class="cc-hue-bar" min="0" max="360" value="212" oninput="setHueColor('hair', this.value, 78, 48, 'face')" />
+              <input type="color" class="hue-color-input" id="hair-color-picker" value="#2563eb" oninput="setProfileColor('hair', this.value, 'face')" />
+            </div>
+            <div class="cc-hue-row">
+              <span style="font-size:0.6rem;width:44px;color:#94a3b8;">Beard</span>
+              <input type="range" class="cc-hue-bar" min="0" max="360" value="278" oninput="setHueColor('beardColor', this.value, 62, 40, 'face')" />
+              <input type="color" class="hue-color-input" id="beard-color-picker" value="#6b21a8" oninput="setProfileColor('beardColor', this.value, 'face')" />
+              <button class="cc-pill-btn" type="button" style="padding:3px 6px;font-size:0.58rem;" onclick="setProfileColor('beardColor', playerProfile.hair, 'face')">Match</button>
+            </div>
+            <div class="swatch-row" id="hair-swatches"></div>
+          </div>
+
+          <div class="cc-panel" id="cc-sec-body">
+            <div class="cc-panel-hdr"><span>EMOTIONS (REFLECTIVE) &amp; TATTOOS</span></div>
+            <div class="cc-emo-grid">
+              <button type="button" class="cc-mini-card selected" id="btn-emo-neutral" onclick="setEmotion('neutral')"><span class="cc-ic">😐</span>NEUTRAL</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-determined" onclick="setEmotion('determined')"><span class="cc-ic">🤨</span>DETERM.</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-grin" onclick="setEmotion('grin')"><span class="cc-ic">😁</span>GRIN</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-fierce" onclick="setEmotion('fierce')"><span class="cc-ic">😠</span>FIERCE</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-alert" onclick="setEmotion('alert')"><span class="cc-ic">😮</span>ALERT</button>
+            </div>
+            <div class="cc-subhdr">SPECIAL MARKINGS &amp; TATTOOS</div>
+            <div class="cc-card-grid">
+              <button type="button" class="cc-mini-card selected" id="btn-detail-none" onclick="setFaceDetail('none')">None</button>
+              <button type="button" class="cc-mini-card" id="btn-detail-scar" onclick="setFaceDetail('scar')">Eye Scar</button>
+              <button type="button" class="cc-mini-card" id="btn-detail-freckles" onclick="setFaceDetail('freckles')">Freckles</button>
+              <button type="button" class="cc-mini-card" id="btn-detail-tribal" onclick="setFaceDetail('tribal')">Tribal</button>
+              <button type="button" class="cc-mini-card" id="btn-detail-rune" onclick="setFaceDetail('rune')">Rune</button>
+              <button type="button" class="cc-mini-card" id="btn-detail-warpaint" onclick="setFaceDetail('warpaint')">War Paint</button>
+              <button type="button" class="cc-mini-card" id="btn-detail-sleeve" onclick="setFaceDetail('sleeve')">Arm Ink</button>
+              <div style="display:flex;align-items:center;justify-content:center;gap:3px;font-size:0.58rem;color:#94a3b8;">Ink<input type="color" class="hue-color-input" id="tattoo-color-picker" value="#0ea5e9" oninput="setProfileColor('tattooColor', this.value, 'face')" /></div>
             </div>
           </div>
-          <div id="creator-3d-wrap"><div id="creator-3d-hint">Swipe to rotate 360° (Manual) · Scroll/Pinch to Zoom</div></div>
-          <div style="display:flex;gap:6px;">
-            <button class="opt-btn" type="button" onclick="randomizeCharacterLook()">🎲 Randomize Look</button>
-            <button class="opt-btn" type="button" onclick="resetCharacterDefaults()">↺ Defaults</button>
+
+          <div class="cc-panel" id="cc-sec-clothing">
+            <div class="cc-panel-hdr"><span>STARTING CLOTHING</span><span style="font-size:0.56rem;color:#4ade80;">PERFECT MESH FIT</span></div>
+            <div class="cc-outfit-grid">
+              <button type="button" class="cc-outfit-card selected" id="btn-outfit-recon" onclick="setOutfitSet('recon')"><b>BUNKER RECON</b><span>Plate rig &amp; pouches</span></button>
+              <button type="button" class="cc-outfit-card" id="btn-outfit-ranger" onclick="setOutfitSet('ranger')"><b>WILDERNESS RANGER</b><span>Field jacket &amp; cargo</span></button>
+              <button type="button" class="cc-outfit-card" id="btn-outfit-scavenger" onclick="setOutfitSet('scavenger')"><b>SCAVENGER TACTICAL</b><span>Armored harness</span></button>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="cc-mini-card" style="flex:1;" id="btn-outfit-explorer" onclick="setOutfitSet('explorer')">Classic Explorer</button>
+              <button type="button" class="cc-mini-card" style="flex:1;" id="btn-outfit-nomad" onclick="setOutfitSet('nomad')">Highland Nomad</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:2px;">
+              <label style="display:flex;align-items:center;gap:4px;font-size:0.6rem;color:#cbd5e1;"><input type="color" class="hue-color-input" id="shirt-color-picker" value="#243b4a" oninput="setProfileColor('shirt', this.value, 'torso')" />Primary</label>
+              <label style="display:flex;align-items:center;gap:4px;font-size:0.6rem;color:#cbd5e1;"><input type="color" class="hue-color-input" id="pants-color-picker" value="#6b563c" oninput="setProfileColor('pants', this.value, 'full')" />Secondary</label>
+              <label style="display:flex;align-items:center;gap:4px;font-size:0.6rem;color:#cbd5e1;"><input type="color" class="hue-color-input" id="accent-color-picker" value="#d97706" oninput="setProfileColor('accentColor', this.value, 'torso')" />Accent</label>
+            </div>
+            <div class="swatch-row" id="shirt-swatches" style="display:none;"></div>
+            <div class="swatch-row" id="pants-swatches" style="display:none;"></div>
+          </div>
+
+          <div class="cc-panel" id="cc-sec-ambience">
+            <div class="cc-panel-hdr"><span>AMBIENCE WEARABLE BLENDING</span><span id="cc-amb-tier" style="font-size:0.58rem;color:#fbbf24;">PREVIEW: 3 LAYERS</span></div>
+            <div class="cc-amb-row">
+              <button type="button" class="cc-mini-card selected" id="cc-amb-shades" onclick="toggleCreatorPreviewGear('shades')"><span class="cc-ic">🕶️</span>Tactical Shades</button>
+              <button type="button" class="cc-mini-card selected" id="cc-amb-belt" onclick="toggleCreatorPreviewGear('belt')"><span class="cc-ic">✨</span>Pulse Aura</button>
+              <button type="button" class="cc-mini-card selected" id="cc-amb-boots" onclick="toggleCreatorPreviewGear('boots')"><span class="cc-ic">🥾</span>Kinetic Boots</button>
+            </div>
+            <div class="cc-blend-bar"><div class="cc-blend-fill" id="cc-amb-fill" style="width:75%;"></div></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: FULL 3D BUNKER HANGAR VIEWPORT -->
+        <div class="cc-stage-col">
+          <div class="cc-focus-bar">
+            <button class="cc-pill-btn active" type="button" id="cczoom-full" onclick="setCreatorCameraFocus('full')">Full Body</button>
+            <button class="cc-pill-btn" type="button" id="cczoom-face" onclick="setCreatorCameraFocus('face')">Face / Head</button>
+            <button class="cc-pill-btn" type="button" id="cczoom-torso" onclick="setCreatorCameraFocus('torso')">Torso / Gear</button>
+            <button class="cc-pill-btn" type="button" id="cczoom-feet" onclick="setCreatorCameraFocus('feet')">Boots / Aura</button>
+          </div>
+          <div class="cc-stage-badge">🔄 MANUAL SWIPE ONLY<br/>(NO AUTO-ROTATE)</div>
+          <div id="creator-3d-wrap">
+            <div id="creator-3d-hint">
+              <span>◀ Swipe to Rotate 360° ▶</span>
+              <span>Pinch / Scroll to Zoom · Auto-Focus Active</span>
+            </div>
           </div>
         </div>
       </div>
-      <div style="display:flex;gap:10px;margin-top:4px;">
-        <button class="btn secondary" type="button" onclick="backToTitleMenu()">← Back</button>
-        <button class="btn blue" type="button" id="confirm-create-btn" onclick="confirmCreateAndStart()">Lock Name &amp; Start</button>
+
+      <!-- BOTTOM ACTION BAR -->
+      <div class="cc-bottombar">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="cc-pill-btn" type="button" onclick="backToTitleMenu()">← BACK</button>
+          <button class="cc-pill-btn" type="button" onclick="randomizeCharacterLook()">RANDOMIZE</button>
+          <button class="cc-pill-btn" type="button" onclick="resetCharacterDefaults()">RESET TO DEFAULT</button>
+          <button class="cc-pill-btn" type="button" onclick="applyCharacterPreset('bunker')">PRESET: RECON</button>
+          <button class="cc-pill-btn" type="button" onclick="applyCharacterPreset('ranger_f')">PRESET: RANGER</button>
+        </div>
+        <button class="cc-btn-enter" type="button" id="confirm-create-btn" onclick="confirmCreateAndStart()">SAVE &amp; ENTER GAME</button>
       </div>
     </div>
   </div>
@@ -757,6 +832,20 @@
   </div>
 
   <script>
+    // --- ONE-TIME FORCED FULL WIPE FOR v3.2.0 (SAVES, ACCOUNT, PAWN & LEADERBOARD CACHE) ---
+    const WIPE_V32_FLAG = 'rh_wipe_v32_0_full_reset_done';
+    if (!localStorage.getItem(WIPE_V32_FLAG)) {
+      [
+        'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'relic_hunter_talo_lb_cache',
+        'rh_talo_player_session', 'rh_talo_player_id', 'rh_talo_alias_id', 'rh_talo_save_id',
+        'rh_account_email', 'rh_submitted_uids', 'rh_talo_lb_name',
+        'rh_pawn_consignment_v29', 'rh_pawn_commissions_v29', 'rh_keybinds'
+      ].forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('rh_locked_username_') || k.startsWith('rh_save_user_')) localStorage.removeItem(k);
+      });
+      localStorage.setItem(WIPE_V32_FLAG, '1');
+    }
     // --- ONE-TIME FORCED FULL WIPE FOR v3.0.0 (USERNAME, EMAIL, SAVES & LEADERBOARD) ---
     const WIPE_V30_FLAG = 'rh_wipe_v30_0_full_reset_done';
     if (!localStorage.getItem(WIPE_V30_FLAG)) {
@@ -792,7 +881,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.1.0';
+    const GAME_VERSION = '3.2.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -928,8 +1017,8 @@
       name:'Hunter', gender:'Male', build:'avg', height:1.0, hairStyle:'short',
       jawline:'chiseled', cheekbones:'defined', browStyle:'thick', faceDetail:'none',
       eyeShape:'round', eyeColor:eyeColors[0], earSize:'normal', noseShape:'medium',
-      mouthShape:'neutral', beard:'none', beardColor:hairColors[1],
-      skin:skinTones[2], hair:hairColors[1], shirt:shirtColors[0], pants:pantsColors[0],
+      mouthShape:'neutral',
+      skin:'#f1c27d', hair:'#2563eb', beard:'full', beardColor:'#6b21a8', shirt:'#243b4a', pants:'#6b563c',
       accentColor:'#d97706', tattooColor:'#0ea5e9', emotion:'neutral', outfitSet:'recon',
       eyeSize:1.0, eyeWidth:1.0, eyeTilt:0, browThick:1.0, browHeight:0,
       earScale:1.0, earAngle:0, noseLen:1.0, noseWidth:1.0,
@@ -3460,352 +3549,327 @@
     function buildLifelikeAvatar(opts){
       const g = new THREE.Group();
       const isFem = !!(opts.isFem || opts.gender === 'Female');
-      const sMat = new THREE.MeshStandardMaterial({ color: opts.skin || '#f1c27d', roughness: 0.56, flatShading: true });
-      const hMat = new THREE.MeshStandardMaterial({ color: opts.hair || '#2b1d14', roughness: 0.72, flatShading: true });
-      const bdMat = new THREE.MeshStandardMaterial({ color: opts.beardColor || opts.hair || '#2b1d14', roughness: 0.75, flatShading: true });
-      const tMat = new THREE.MeshStandardMaterial({ color: opts.shirt || '#374151', roughness: 0.78, flatShading: true });
-      const pMat = new THREE.MeshStandardMaterial({ color: opts.pants || '#334155', roughness: 0.84, flatShading: true });
-      const accMat = new THREE.MeshStandardMaterial({ color: opts.accentColor || '#d97706', roughness: 0.5, metalness: 0.28, flatShading: true });
+      const sMat = new THREE.MeshStandardMaterial({ color: opts.skin || '#f1c27d', roughness: 0.52, flatShading: true });
+      const hMat = new THREE.MeshStandardMaterial({ color: opts.hair || '#2563eb', roughness: 0.62, flatShading: true });
+      const bdMat = new THREE.MeshStandardMaterial({ color: opts.beardColor || opts.hair || '#6b21a8', roughness: 0.68, flatShading: true });
+      const tMat = new THREE.MeshStandardMaterial({ color: opts.shirt || '#243b4a', roughness: 0.78, flatShading: true });
+      const pMat = new THREE.MeshStandardMaterial({ color: opts.pants || '#6b563c', roughness: 0.84, flatShading: true });
+      const accMat = new THREE.MeshStandardMaterial({ color: opts.accentColor || '#d97706', roughness: 0.48, metalness: 0.28, flatShading: true });
       const tatMat = new THREE.MeshStandardMaterial({ color: opts.tattooColor || '#0ea5e9', roughness: 0.65, flatShading: true });
-      const bMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.65, flatShading: true });
-      const gMat = new THREE.MeshStandardMaterial({ color: opts.skin || '#f1c27d', roughness: 0.55, flatShading: true });
-      const rigMat = new THREE.MeshStandardMaterial({ color: 0x1e2329, roughness: 0.72, flatShading: true });
-      const plateMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.54, metalness: 0.35, flatShading: true });
+      const bMat = new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.68, flatShading: true });
+      const gMat = new THREE.MeshStandardMaterial({ color: 0x262b30, roughness: 0.7, flatShading: true });
+      const rigMat = new THREE.MeshStandardMaterial({ color: 0x252a30, roughness: 0.74, flatShading: true });
+      const plateMat = new THREE.MeshStandardMaterial({ color: 0x3b424a, roughness: 0.56, metalness: 0.32, flatShading: true });
+      const strapMat = new THREE.MeshStandardMaterial({ color: 0x161a1f, roughness: 0.8, flatShading: true });
+      const redTrimMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.6, flatShading: true });
       const bM = opts.build==='slim'?0.86:(opts.build==='ath'?1.12:(opts.build==='heavy'?1.26:1.0));
 
-      // Sliders with safe defaults
       const eyeSize = opts.eyeSize || 1.0, eyeWidth = opts.eyeWidth || 1.0, eyeTilt = opts.eyeTilt || 0;
       const browThick = opts.browThick || 1.0, browHeight = opts.browHeight || 0;
-      const earScale = opts.earScale || (opts.earSize==='small'?0.72:(opts.earSize==='large'?1.35:1.0));
-      const earAngle = opts.earAngle || 0;
-      const noseLen = opts.noseLen || (opts.noseShape==='small'?0.76:(opts.noseShape==='long'?1.32:1.0));
-      const noseWidth = opts.noseWidth || 1.0;
+      const earScale = opts.earScale || 1.0, earAngle = opts.earAngle || 0;
+      const noseLen = opts.noseLen || 1.0, noseWidth = opts.noseWidth || 1.0;
       const mouthWidth = opts.mouthWidth || 1.0, lipFull = opts.lipFull || 1.0;
       const jawWidth = opts.jawWidth || 1.0, chinProm = opts.chinProm || 1.0;
       const emo = opts.emotion || 'neutral';
       const outfit = opts.outfitSet || 'recon';
 
-      // VOXEL-HUMANISTIC MALE / FEMALE ANATOMICAL TORSO
-      const shoulderW = (isFem ? 0.215 : 0.278) * bM;
-      const waistW = (isFem ? 0.148 : 0.205) * bM;
-      const hipW = (isFem ? 0.228 : 0.212) * bM;
-      const chest = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW, waistW, 0.42, 8), tMat);
-      chest.scale.set(1.08, 1, isFem ? 0.66 : 0.70); chest.position.y = 1.19; g.add(chest);
+      // --- ANATOMICAL FACETED TORSO & PELVIS (Matching 3889.jpg proportions) ---
+      const shoulderW = (isFem ? 0.215 : 0.285) * bM;
+      const waistW = (isFem ? 0.148 : 0.21) * bM;
+      const hipW = (isFem ? 0.232 : 0.222) * bM;
 
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW, waistW, 0.44, 8), tMat);
+      torso.scale.set(1.12, 1, isFem ? 0.66 : 0.72); torso.position.y = 1.22; g.add(torso);
       if(isFem){
-        // Sculpted low-poly feminine bust & contoured hourglass waist
         const bustL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.088 * bM, 0), tMat);
-        bustL.scale.set(1.05, 0.92, 0.85); bustL.position.set(-0.082 * bM, 1.21, -0.135 * bM); g.add(bustL);
+        bustL.scale.set(1.05, 0.9, 0.85); bustL.position.set(-0.082 * bM, 1.24, -0.14 * bM); g.add(bustL);
         const bustR = bustL.clone(); bustR.position.x *= -1; g.add(bustR);
-      } else {
-        // Broad chiseled pectoral planes for Male
-        const pecs = new THREE.Mesh(new THREE.BoxGeometry(0.36 * bM, 0.15, 0.12), tMat);
-        pecs.position.set(0, 1.25, -0.11 * bM); g.add(pecs);
       }
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.145, 0.07, 8), strapMat); collar.position.y = 1.44; g.add(collar);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(isFem?0.052:0.064, isFem?0.066:0.078, 0.14, 8), sMat); neck.position.y = 1.49; g.add(neck);
 
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.132, 0.065, 8), tMat); collar.position.y = 1.40; g.add(collar);
-      const waist = new THREE.Mesh(new THREE.CylinderGeometry(waistW * 1.02, hipW, 0.24, 8), pMat);
-      waist.scale.set(1.05, 1, 0.74); waist.position.y = 0.88; g.add(waist);
-      const belt = new THREE.Mesh(new THREE.CylinderGeometry(waistW * 1.08, waistW * 1.1, 0.055, 8), bMat);
-      belt.scale.set(1.06, 1, 0.76); belt.position.y = 0.99; g.add(belt);
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.06, 0.04), accMat);
-      buckle.position.set(0, 0.99, -(waistW * 0.78)); g.add(buckle);
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(isFem ? 0.05 : 0.06, isFem ? 0.062 : 0.074, 0.14, 8), sMat);
-      neck.position.y = 1.45; g.add(neck);
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(waistW * 1.04, hipW, 0.24, 8), pMat);
+      pelvis.scale.set(1.08, 1, 0.74); pelvis.position.y = 0.90; g.add(pelvis);
 
-      // SCULPTED VOXEL-HUMANISTIC HEAD (SurrounDead-inspired beveled planes)
-      const head = new THREE.Group(); head.position.y = 1.63; g.add(head);
-      const cranium = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.144, 0.185, 8), sMat);
-      cranium.scale.set(0.94, 1, 1.03); cranium.position.y = 0.04; head.add(cranium);
-      const browRidge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.052, 0.16), sMat);
-      browRidge.position.set(0, 0.072, -0.055); head.add(browRidge);
-      const skullCap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.138, 0.078, 8), sMat);
-      skullCap.scale.set(0.94, 1, 1.02); skullCap.position.y = 0.162; head.add(skullCap);
+      // Heavy Tactical Belt + Metal Buckle + Side Holster
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(waistW * 1.12, waistW * 1.14, 0.075, 8), strapMat);
+      belt.scale.set(1.08, 1, 0.78); belt.position.y = 1.00; g.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.082, 0.045), plateMat);
+      buckle.position.set(0, 1.00, -(waistW * 0.86)); g.add(buckle);
+      const buckleIn = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.052), strapMat);
+      buckleIn.position.set(0, 1.00, -(waistW * 0.86)); g.add(buckleIn);
 
-      // Jawline & Chin Prominence
-      const jawTop = (opts.jawline==='square'?0.138:(opts.jawline==='pointed'?0.122:0.132)) * jawWidth;
-      const jawBot = (opts.jawline==='square'?0.108:(opts.jawline==='pointed'?0.058:0.082)) * jawWidth * (isFem ? 0.88 : 1.02);
-      const jaw = new THREE.Mesh(new THREE.CylinderGeometry(jawTop, jawBot, 0.118, 8), sMat);
-      jaw.scale.set(0.94, 1, 0.96 * chinProm); jaw.position.set(0, -0.092, -0.008 * chinProm); head.add(jaw);
-      const chin = new THREE.Mesh(new THREE.BoxGeometry(0.095 * jawWidth, 0.055, 0.075 * chinProm), sMat);
-      chin.position.set(0, -0.128, -0.088 * chinProm); head.add(chin);
+      // --- SCULPTED VOXEL-HUMANISTIC HEAD (Matching 3889.jpg faceted face) ---
+      const head = new THREE.Group(); head.position.y = 1.67; g.add(head);
+      const cranium = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.148, 0.19, 8), sMat);
+      cranium.scale.set(0.95, 1, 1.04); cranium.position.y = 0.045; head.add(cranium);
+      const browRidge = new THREE.Mesh(new THREE.BoxGeometry(0.248, 0.054, 0.165), sMat);
+      browRidge.position.set(0, 0.076, -0.058); head.add(browRidge);
+      const skullCap = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.142, 0.08, 8), sMat);
+      skullCap.scale.set(0.95, 1, 1.03); skullCap.position.y = 0.168; head.add(skullCap);
 
-      // Cheekbones
-      const ckScale = opts.cheekbones==='high'?1.18:(opts.cheekbones==='soft'?0.72:1.0);
-      const ckY = opts.cheekbones==='high'?0.012:-0.008;
-      [-0.09, 0.09].forEach(cx => {
-        const ck = new THREE.Mesh(new THREE.OctahedronGeometry(0.034 * ckScale, 0), sMat);
-        ck.scale.set(0.75, 0.65, 0.88); ck.position.set(cx, ckY, -0.098); head.add(ck);
-      });
+      const jawTop = (opts.jawline==='square'?0.14:(opts.jawline==='pointed'?0.124:0.134)) * jawWidth;
+      const jawBot = (opts.jawline==='square'?0.11:(opts.jawline==='pointed'?0.06:0.086)) * jawWidth * (isFem ? 0.86 : 1.04);
+      const jaw = new THREE.Mesh(new THREE.CylinderGeometry(jawTop, jawBot, 0.122, 8), sMat);
+      jaw.scale.set(0.95, 1, 0.98 * chinProm); jaw.position.set(0, -0.092, -0.01 * chinProm); head.add(jaw);
+      const chin = new THREE.Mesh(new THREE.BoxGeometry(0.10 * jawWidth, 0.056, 0.08 * chinProm), sMat);
+      chin.position.set(0, -0.13, -0.092 * chinProm); head.add(chin);
 
-      // Ears (Size & Angle sliders)
+      // Ears
       [-1, 1].forEach(side => {
-        const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.024 * earScale, 0.018 * earScale, 0.078 * earScale, 6), sMat);
-        ear.scale.set(0.55, 1, 0.9);
-        ear.position.set(side * 0.144, 0.005, 0.006);
-        ear.rotation.y = side * (-0.18 + earAngle);
-        ear.rotation.z = side * (-0.08 - earAngle * 0.4);
+        const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * earScale, 0.019 * earScale, 0.082 * earScale, 6), sMat);
+        ear.scale.set(0.55, 1, 0.92); ear.position.set(side * 0.148, 0.008, 0.006);
+        ear.rotation.y = side * (-0.18 + earAngle); ear.rotation.z = side * (-0.08 - earAngle * 0.4);
         head.add(ear);
       });
 
-      // Nose (Length & Bridge Width sliders)
-      const nL = 0.054 * noseLen, nW = 0.024 * noseWidth;
+      // Nose
+      const nL = 0.056 * noseLen, nW = 0.025 * noseWidth;
       const nose = new THREE.Mesh(new THREE.ConeGeometry(nW, nL, 6), sMat);
-      nose.rotation.x = -Math.PI / 2.25;
-      nose.position.set(0, -0.006, -0.136 - (nL * 0.24)); head.add(nose);
+      nose.rotation.x = -Math.PI / 2.25; nose.position.set(0, -0.004, -0.14 - (nL * 0.24)); head.add(nose);
 
-      // Eyes & Eyebrows (Sliders + Reflective Emotions!)
+      // Eyes & Eyebrows + Reflective Emotions
       const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
       const irisMat = new THREE.MeshBasicMaterial({ color: opts.eyeColor || 0x1d4ed8 });
       const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d12 });
-      const emoBrowTilt = emo==='fierce' ? -0.32 : (emo==='determined' ? -0.16 : (emo==='alert' ? 0.22 : (emo==='grin' ? 0.12 : 0.03)));
+      const emoBrowTilt = emo==='fierce' ? -0.34 : (emo==='determined' ? -0.18 : (emo==='alert' ? 0.22 : (emo==='grin' ? 0.12 : 0.03)));
       const emoBrowLift = emo==='alert' ? 0.014 : (emo==='fierce' ? -0.01 : 0);
       const emoEyeH = emo==='alert' ? 1.24 : (emo==='fierce' ? 0.78 : (emo==='determined' ? 0.85 : 1.0));
-      const bH = 0.015 * browThick;
+      const bH = 0.016 * browThick;
 
-      [-0.052, 0.052].forEach(ex => {
+      [-0.054, 0.054].forEach(ex => {
         const sign = ex < 0 ? -1 : 1;
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.058 * eyeWidth, bH, 0.022), hMat);
-        brow.position.set(ex, 0.062 + browHeight + emoBrowLift, -0.132);
-        brow.rotation.z = -sign * (emoBrowTilt + eyeTilt * 0.5);
-        head.add(brow);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.06 * eyeWidth, bH, 0.024), hMat);
+        brow.position.set(ex, 0.065 + browHeight + emoBrowLift, -0.136);
+        brow.rotation.z = -sign * (emoBrowTilt + eyeTilt * 0.5); head.add(brow);
 
-        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * eyeSize, 0.022 * eyeSize, 0.01, 8), scleraMat);
-        s.rotation.x = Math.PI / 2;
-        s.scale.set(1.16 * eyeWidth, 1, 0.88 * emoEyeH);
-        s.rotation.z = sign * eyeTilt;
-        s.position.set(ex, 0.028, -0.133); head.add(s);
+        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.023 * eyeSize, 0.023 * eyeSize, 0.01, 8), scleraMat);
+        s.rotation.x = Math.PI / 2; s.scale.set(1.16 * eyeWidth, 1, 0.88 * emoEyeH);
+        s.rotation.z = sign * eyeTilt; s.position.set(ex, 0.03, -0.137); head.add(s);
 
-        const ir = new THREE.Mesh(new THREE.CylinderGeometry(0.013 * eyeSize, 0.013 * eyeSize, 0.012, 8), irisMat);
-        ir.rotation.x = Math.PI / 2; ir.position.set(ex, 0.028, -0.137); head.add(ir);
+        const ir = new THREE.Mesh(new THREE.CylinderGeometry(0.0135 * eyeSize, 0.0135 * eyeSize, 0.012, 8), irisMat);
+        ir.rotation.x = Math.PI / 2; ir.position.set(ex, 0.03, -0.141); head.add(ir);
 
-        const pu = new THREE.Mesh(new THREE.CylinderGeometry(0.0065 * eyeSize, 0.0065 * eyeSize, 0.014, 8), pupilMat);
-        pu.rotation.x = Math.PI / 2; pu.position.set(ex, 0.028, -0.139); head.add(pu);
+        const pu = new THREE.Mesh(new THREE.CylinderGeometry(0.0068 * eyeSize, 0.0068 * eyeSize, 0.014, 8), pupilMat);
+        pu.rotation.x = Math.PI / 2; pu.position.set(ex, 0.03, -0.143); head.add(pu);
 
         if(isFem){
-          const lash = new THREE.Mesh(new THREE.BoxGeometry(0.048 * eyeWidth, 0.006, 0.008), pupilMat);
-          lash.position.set(ex, 0.044, -0.137); lash.rotation.z = sign * (eyeTilt - 0.1); head.add(lash);
+          const lash = new THREE.Mesh(new THREE.BoxGeometry(0.05 * eyeWidth, 0.006, 0.008), pupilMat);
+          lash.position.set(ex, 0.046, -0.141); lash.rotation.z = sign * (eyeTilt - 0.1); head.add(lash);
         }
       });
 
-      // Mouth / Reflective Emotion Expressions
-      const lipCol = isFem ? 0xb84a55 : 0x733a30;
-      const lipMat = new THREE.MeshBasicMaterial({ color: lipCol });
-      const mW = 0.056 * mouthWidth, mH = 0.013 * lipFull;
+      // Mouth / Reflective Expressions
+      const lipMat = new THREE.MeshBasicMaterial({ color: isFem ? 0xb84a55 : 0x733a30 });
+      const mW = 0.058 * mouthWidth, mH = 0.014 * lipFull;
       if(emo === 'grin'){
-        const teeth = new THREE.Mesh(new THREE.BoxGeometry(mW * 1.12, mH * 1.35, 0.014), scleraMat);
-        teeth.position.set(0, -0.076, -0.129); head.add(teeth);
-        const topLip = new THREE.Mesh(new THREE.BoxGeometry(mW * 1.2, mH * 0.5, 0.015), lipMat);
-        topLip.position.set(0, -0.067, -0.13); head.add(topLip);
+        const teeth = new THREE.Mesh(new THREE.BoxGeometry(mW * 1.15, mH * 1.4, 0.015), scleraMat);
+        teeth.position.set(0, -0.076, -0.135); head.add(teeth);
       } else if(emo === 'alert'){
-        const oMouth = new THREE.Mesh(new THREE.CylinderGeometry(mW * 0.34, mW * 0.34, 0.014, 8), lipMat);
-        oMouth.rotation.x = Math.PI / 2; oMouth.position.set(0, -0.078, -0.129); head.add(oMouth);
+        const oMouth = new THREE.Mesh(new THREE.CylinderGeometry(mW * 0.34, mW * 0.34, 0.015, 8), lipMat);
+        oMouth.rotation.x = Math.PI / 2; oMouth.position.set(0, -0.078, -0.135); head.add(oMouth);
       } else {
-        const mouth = new THREE.Mesh(new THREE.BoxGeometry(mW, mH, 0.014), lipMat);
-        mouth.position.set(0, -0.078, -0.129);
-        if(emo === 'fierce') mouth.scale.set(0.92, 1.15, 1);
-        head.add(mouth);
-        if(emo === 'fierce' || emo === 'determined'){
-          [-1, 1].forEach(sd => {
-            const corner = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.01, 0.014), lipMat);
-            corner.position.set(sd * (mW * 0.52), -0.084, -0.127); head.add(corner);
-          });
-        }
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(mW, mH, 0.015), lipMat);
+        mouth.position.set(0, -0.078, -0.135); head.add(mouth);
       }
 
       // Special Markings & Tattoos
       const detail = opts.faceDetail || 'none';
       if(detail === 'scar'){
-        const sc = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.082, 0.01), new THREE.MeshBasicMaterial({ color: 0xa63a3a }));
-        sc.position.set(0.055, 0.012, -0.137); sc.rotation.z = 0.25; head.add(sc);
+        const sc = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.084, 0.01), new THREE.MeshBasicMaterial({ color: 0xa63a3a }));
+        sc.position.set(0.056, 0.012, -0.141); sc.rotation.z = 0.25; head.add(sc);
       } else if(detail === 'freckles'){
         const fMat = new THREE.MeshBasicMaterial({ color: 0x7c4a2d });
-        [[-0.055,-0.012],[-0.04,-0.018],[-0.065,-0.022],[0.055,-0.012],[0.04,-0.018],[0.065,-0.022]].forEach(([fx,fy])=>{
-          const dot = new THREE.Mesh(new THREE.BoxGeometry(0.007,0.007,0.007), fMat); dot.position.set(fx,fy,-0.135); head.add(dot);
+        [[-0.056,-0.012],[-0.042,-0.018],[-0.066,-0.022],[0.056,-0.012],[0.042,-0.018],[0.066,-0.022]].forEach(([fx,fy])=>{
+          const dot = new THREE.Mesh(new THREE.BoxGeometry(0.007,0.007,0.007), fMat); dot.position.set(fx,fy,-0.139); head.add(dot);
         });
       } else if(detail === 'tribal'){
-        [[-0.085,-0.02,0.4],[-0.095,-0.04,0.25],[0.085,-0.02,-0.4],[0.095,-0.04,-0.25]].forEach(([tx,ty,rz])=>{
-          const mk = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.01, 0.01), tatMat);
-          mk.position.set(tx, ty, -0.126); mk.rotation.z = rz; head.add(mk);
+        [[-0.088,-0.02,0.4],[-0.098,-0.04,0.25],[0.088,-0.02,-0.4],[0.098,-0.04,-0.25]].forEach(([tx,ty,rz])=>{
+          const mk = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.01, 0.01), tatMat);
+          mk.position.set(tx, ty, -0.13); mk.rotation.z = rz; head.add(mk);
         });
       } else if(detail === 'rune'){
-        const r1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), tatMat);
-        r1.scale.set(0.75, 1.2, 0.35); r1.position.set(0, 0.105, -0.136); head.add(r1);
+        const r1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), tatMat);
+        r1.scale.set(0.75, 1.2, 0.35); r1.position.set(0, 0.108, -0.14); head.add(r1);
       } else if(detail === 'warpaint'){
-        [-0.056, 0.056].forEach(wx => {
-          const wp = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.016, 0.01), tatMat);
-          wp.position.set(wx, -0.005, -0.136); head.add(wp);
+        [-0.058, 0.058].forEach(wx => {
+          const wp = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.016, 0.01), tatMat);
+          wp.position.set(wx, -0.004, -0.14); head.add(wp);
         });
       }
 
-      // Sculpted Voxel Facial Hair (SurrounDead-style chunky faceted beard!)
+      // ICONIC CHUNKY SCULPTED VOXEL BEARD (Matching 3889.jpg)
       const bd = opts.beard || 'none';
       if(bd === 'stubble'){
-        const st = new THREE.Mesh(new THREE.CylinderGeometry(jawTop*1.04, jawBot*1.06, 0.115, 8), new THREE.MeshStandardMaterial({ color: opts.beardColor || opts.hair, transparent: true, opacity: 0.45, flatShading: true }));
-        st.scale.set(0.96, 1, 0.99); st.position.set(0, -0.095, -0.012); head.add(st);
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(jawTop*1.04, jawBot*1.06, 0.118, 8), new THREE.MeshStandardMaterial({ color: opts.beardColor || opts.hair, transparent: true, opacity: 0.45, flatShading: true }));
+        st.scale.set(0.96, 1, 1.0); st.position.set(0, -0.095, -0.014); head.add(st);
       } else if(bd === 'mustache' || bd === 'handlebar'){
-        const ms = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.024, 0.032), bdMat); ms.position.set(0, -0.052, -0.134); head.add(ms);
+        const ms = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.028, 0.036), bdMat); ms.position.set(0, -0.052, -0.142); head.add(ms);
         if(bd === 'handlebar'){
-          [-0.052, 0.052].forEach(hx => { const tip = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.052, 0.028), bdMat); tip.position.set(hx, -0.072, -0.132); head.add(tip); });
+          [-0.058, 0.058].forEach(hx => { const tip = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.056, 0.032), bdMat); tip.position.set(hx, -0.074, -0.138); head.add(tip); });
         }
       } else if(bd === 'goatee'){
-        const gt = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.11, 6), bdMat); gt.rotation.x = Math.PI; gt.position.set(0, -0.125, -0.105); head.add(gt);
-        const ms = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.02, 0.028), bdMat); ms.position.set(0, -0.052, -0.133); head.add(ms);
+        const gt = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.115, 6), bdMat); gt.rotation.x = Math.PI; gt.position.set(0, -0.128, -0.108); head.add(gt);
+        const ms = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.022, 0.03), bdMat); ms.position.set(0, -0.052, -0.138); head.add(ms);
       } else if(bd === 'full'){
-        // Iconic chunky SurrounDead voxel beard!
-        const fb = new THREE.Mesh(new THREE.CylinderGeometry(jawTop * 1.12, jawBot * 1.18, 0.165, 8), bdMat);
-        fb.scale.set(0.99, 1, 1.08); fb.position.set(0, -0.105, -0.022); head.add(fb);
-        const chinB = new THREE.Mesh(new THREE.DodecahedronGeometry(0.078 * jawWidth, 0), bdMat);
-        chinB.scale.set(1.15, 0.95, 0.85); chinB.position.set(0, -0.165, -0.072); head.add(chinB);
-        const mst = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.034, 0.042), bdMat);
-        mst.position.set(0, -0.052, -0.138); head.add(mst);
+        // Layered faceted voxel beard wrapping cheeks + chin + arched mustache
+        const fb = new THREE.Mesh(new THREE.CylinderGeometry(jawTop * 1.15, jawBot * 1.22, 0.165, 8), bdMat);
+        fb.scale.set(1.02, 1, 1.10); fb.position.set(0, -0.105, -0.025); head.add(fb);
+        const chinB = new THREE.Mesh(new THREE.DodecahedronGeometry(0.088 * jawWidth, 0), bdMat);
+        chinB.scale.set(1.22, 0.92, 0.90); chinB.position.set(0, -0.165, -0.078); head.add(chinB);
+        [-0.122, 0.122].forEach(sx => {
+          const burn = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.11, 0.068), bdMat);
+          burn.position.set(sx, -0.03, -0.04); head.add(burn);
+        });
+        const mstL = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.036, 0.044), bdMat); mstL.position.set(-0.034, -0.055, -0.144); mstL.rotation.z = 0.22; head.add(mstL);
+        const mstR = mstL.clone(); mstR.position.x = 0.034; mstR.rotation.z = -0.22; head.add(mstR);
       }
 
-      // 12 Sculpted Male, Female & Unisex Hairstyles
+      // 12 CHUNKY FACETED VOXEL HAIRSTYLES (Tactical Crop matches 3889.jpg!)
       const hs = opts.hairStyle || 'short';
       const hairGroup = new THREE.Group(); head.add(hairGroup);
       if(hs !== 'shaved'){
-        const capH = hs==='buzz' ? 0.068 : 0.115;
-        const hairTop = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.156, capH, 8), hMat);
-        hairTop.scale.set(0.98, 1, 1.05); hairTop.position.set(0, 0.165, 0.006); hairGroup.add(hairTop);
+        const capH = hs==='buzz' ? 0.068 : 0.12;
+        const hairTop = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.162, capH, 8), hMat);
+        hairTop.scale.set(1.0, 1, 1.07); hairTop.position.set(0, 0.168, 0.008); hairGroup.add(hairTop);
         if(hs === 'short' || hs === 'undercut'){
-          const fringe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.068, 0.14), hMat);
-          fringe.position.set(0, 0.155, -0.075); fringe.rotation.x = 0.18; hairGroup.add(fringe);
+          // Sculpted faceted tactical swept locks like 3889.jpg
+          const lockC = new THREE.Mesh(new THREE.DodecahedronGeometry(0.115, 0), hMat); lockC.scale.set(1.25, 0.72, 1.15); lockC.position.set(0.01, 0.215, -0.035); hairGroup.add(lockC);
+          const lockL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.18), hMat); lockL.position.set(-0.09, 0.175, -0.05); lockL.rotation.z = 0.28; hairGroup.add(lockL);
+          const lockR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.18), hMat); lockR.position.set(0.09, 0.185, -0.05); lockR.rotation.z = -0.22; hairGroup.add(lockR);
           if(hs === 'short'){
-            const bk = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.10), hMat); bk.position.set(0, 0.07, 0.10); hairGroup.add(bk);
+            const bk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.11), hMat); bk.position.set(0, 0.07, 0.11); hairGroup.add(bk);
           }
         } else if(hs === 'pompadour'){
-          const pomp = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), hMat);
-          pomp.scale.set(1.05, 0.85, 1.35); pomp.position.set(0, 0.23, -0.055); hairGroup.add(pomp);
+          const pomp = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), hMat); pomp.scale.set(1.08, 0.88, 1.38); pomp.position.set(0, 0.235, -0.055); hairGroup.add(pomp);
         } else if(hs === 'parted'){
-          const sw = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.055, 0.14), hMat); sw.position.set(0.03, 0.178, -0.068); sw.rotation.z = -0.16; hairGroup.add(sw);
+          const sw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.058, 0.15), hMat); sw.position.set(0.03, 0.182, -0.07); sw.rotation.z = -0.16; hairGroup.add(sw);
         } else if(hs === 'spiky'){
-          [-0.07, -0.025, 0.025, 0.07].forEach((sx, i) => {
-            const sp = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.125, 5), hMat);
-            sp.position.set(sx, 0.245 - Math.abs(sx)*0.2, -0.03 + (i%2)*0.04); sp.rotation.z = -sx*2; hairGroup.add(sp);
+          [-0.072,-0.024,0.024,0.072].forEach((sx, i) => {
+            const sp = new THREE.Mesh(new THREE.ConeGeometry(0.044, 0.13, 5), hMat);
+            sp.position.set(sx, 0.25 - Math.abs(sx)*0.2, -0.03 + (i%2)*0.04); sp.rotation.z = -sx*2; hairGroup.add(sp);
           });
         } else if(hs === 'bun'){
-          const bun = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095, 0), hMat);
-          bun.position.set(0, 0.235, 0.10); hairGroup.add(bun);
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.016, 6, 12), accMat);
-          tie.rotation.x = Math.PI/2.4; tie.position.set(0, 0.205, 0.085); hairGroup.add(tie);
+          const bun = new THREE.Mesh(new THREE.DodecahedronGeometry(0.10, 0), hMat); bun.position.set(0, 0.24, 0.105); hairGroup.add(bun);
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.017, 6, 12), accMat); tie.rotation.x = Math.PI/2.4; tie.position.set(0, 0.21, 0.09); hairGroup.add(tie);
         } else if(hs === 'ponytail'){
-          const pt = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.36, 6), hMat);
-          pt.position.set(0, 0.03, 0.19); pt.rotation.x = 0.28; hairGroup.add(pt);
+          const pt = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.38, 6), hMat); pt.position.set(0, 0.03, 0.195); pt.rotation.x = 0.28; hairGroup.add(pt);
         } else if(hs === 'braids'){
-          [-0.135, 0.135].forEach(bx => {
+          [-0.14, 0.14].forEach(bx => {
             for(let seg=0; seg<4; seg++){
-              const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.042 - seg*0.004, 0), hMat);
+              const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.044 - seg*0.004, 0), hMat);
               b.position.set(bx, 0.08 - seg*0.085, 0.055); hairGroup.add(b);
             }
           });
         } else if(hs === 'bob'){
-          [-0.135, 0.135].forEach(sx => {
-            const sideH = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.24, 0.18), hMat);
-            sideH.position.set(sx, 0.02, 0.02); hairGroup.add(sideH);
-          });
-          const bk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.10), hMat); bk.position.set(0, 0.02, 0.11); hairGroup.add(bk);
+          [-0.14, 0.14].forEach(sx => { const sideH = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.25, 0.19), hMat); sideH.position.set(sx, 0.02, 0.02); hairGroup.add(sideH); });
+          const bk = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.25, 0.11), hMat); bk.position.set(0, 0.02, 0.115); hairGroup.add(bk);
         } else if(hs === 'long'){
-          const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.105, 0.44, 8), hMat);
-          backHair.position.set(0, -0.07, 0.115); hairGroup.add(backHair);
-          [-0.125, 0.125].forEach(sx => {
-            const lock = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.34, 0.08), hMat);
-            lock.position.set(sx, -0.04, -0.03); hairGroup.add(lock);
-          });
+          const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.108, 0.46, 8), hMat); backHair.position.set(0, -0.07, 0.12); hairGroup.add(backHair);
+          [-0.13, 0.13].forEach(sx => { const lock = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.35, 0.082), hMat); lock.position.set(sx, -0.04, -0.03); hairGroup.add(lock); });
         }
       }
 
-      // FITTED WEARABLE SLOTS (Anchored cleanly to head/eyes/chest)
-      const hatMesh = new THREE.Group(); hatMesh.position.set(0, 0.195, 0); hatMesh.visible = false;
-      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0xa1887f, flatShading: true }));
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.175, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0x8d6e63, flatShading: true }));
-      crown.position.y = 0.075;
-      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.176, 0.18, 0.032, 10), bMat); hatBand.position.y = 0.02;
+      // FITTED WEARABLE SLOTS (Matching thick light-framed tactical sunglasses in 3889.jpg!)
+      const hatMesh = new THREE.Group(); hatMesh.position.set(0, 0.20, 0); hatMesh.visible = false;
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.32, 0.032, 10), new THREE.MeshStandardMaterial({ color: 0xa1887f, flatShading: true }));
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.18, 0.145, 10), new THREE.MeshStandardMaterial({ color: 0x8d6e63, flatShading: true }));
+      crown.position.y = 0.076;
+      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.182, 0.186, 0.034, 10), bMat); hatBand.position.y = 0.02;
       hatMesh.add(brim, crown, hatBand); head.add(hatMesh);
 
-      const shadesMesh = new THREE.Group(); shadesMesh.position.set(0, 0.032, -0.146); shadesMesh.visible = false;
-      const shadeFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25, flatShading: true });
-      const shadeLensMat = new THREE.MeshStandardMaterial({ color: 0x090d12, metalness: 0.92, roughness: 0.1 });
-      [-0.054, 0.054].forEach(lx => {
-        const lens = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.02), shadeLensMat); lens.position.x = lx; shadesMesh.add(lens);
-        const rim = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.066, 0.016), shadeFrameMat); rim.position.set(lx, 0, 0.004); shadesMesh.add(rim);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.16), shadeFrameMat); arm.position.set(lx * 2.1, 0.01, 0.08); shadesMesh.add(arm);
+      const shadesMesh = new THREE.Group(); shadesMesh.position.set(0, 0.034, -0.152); shadesMesh.visible = false;
+      const shadeFrameMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.35, flatShading: true });
+      const shadeLensMat = new THREE.MeshStandardMaterial({ color: 0x161b22, metalness: 0.92, roughness: 0.08 });
+      [-0.058, 0.058].forEach(lx => {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.076, 0.022), shadeFrameMat); rim.position.x = lx; shadesMesh.add(rim);
+        const lens = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.056, 0.026), shadeLensMat); lens.position.set(lx, 0, -0.002); shadesMesh.add(lens);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.022, 0.18), shadeFrameMat); arm.position.set(lx * 2.15, 0.014, 0.09); shadesMesh.add(arm);
       });
-      const sBridge = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.016, 0.018), shadeFrameMat); sBridge.position.y = 0.012; shadesMesh.add(sBridge);
+      const sBridge = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.02, 0.022), shadeFrameMat); sBridge.position.y = 0.018; shadesMesh.add(sBridge);
       head.add(shadesMesh);
 
-      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 1.24, -(isFem ? 0.175 : 0.195) * bM); medalMesh.visible = false;
+      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 1.28, -(isFem ? 0.19 : 0.22) * bM); medalMesh.visible = false;
       const mDiscMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.88, roughness: 0.2, flatShading: true });
-      const mDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.022, 8), mDiscMat); mDisc.rotation.x = Math.PI/2; medalMesh.add(mDisc);
-      const mChain = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.01, 6, 14, Math.PI), mDiscMat); mChain.rotation.z = Math.PI; mChain.position.y = 0.11; medalMesh.add(mChain);
+      const mDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.022, 8), mDiscMat); mDisc.rotation.x = Math.PI/2; medalMesh.add(mDisc);
+      const mChain = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.01, 6, 14, Math.PI), mDiscMat); mChain.rotation.z = Math.PI; mChain.position.y = 0.115; medalMesh.add(mChain);
       g.add(medalMesh);
 
-      // TAPERED FACETED ARMS, HANDS & OPTIONAL ARM TATTOOS
-      const armL = new THREE.Group(); armL.position.set((isFem ? -0.245 : -0.305) * bM, 1.34, 0); g.add(armL);
-      const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.056*Math.sqrt(bM), 0.044*Math.sqrt(bM), 0.46, 8), tMat); aL.position.y = -0.23; armL.add(aL);
-      const hL = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.095, 0.068), gMat); hL.position.set(0, -0.49, 0); armL.add(hL);
+      // --- MUSCULAR FACETED ARMS, SHORT SLEEVES & FINGERLESS TACTICAL GLOVES (3889.jpg) ---
+      const armL = new THREE.Group(); armL.position.set((isFem ? -0.25 : -0.32) * bM, 1.38, 0); armL.rotation.z = 0.14; g.add(armL);
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.072*Math.sqrt(bM), 0.064*Math.sqrt(bM), 0.22, 8), tMat); sleeveL.position.y = -0.10; armL.add(sleeveL);
+      const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.056*Math.sqrt(bM), 0.045*Math.sqrt(bM), 0.30, 8), sMat); forearmL.position.y = -0.34; armL.add(forearmL);
+      const gloveL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.10, 0.075), gMat); gloveL.position.set(0, -0.52, 0); armL.add(gloveL);
+      const gStripeL = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.026, 0.08), redTrimMat); gStripeL.position.set(0, -0.51, 0); armL.add(gStripeL);
+      const fingersL = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.055, 0.055), sMat); fingersL.position.set(0, -0.59, 0); armL.add(fingersL);
 
-      const armR = new THREE.Group(); armR.position.set((isFem ? 0.245 : 0.305) * bM, 1.34, 0); g.add(armR);
-      const aR = new THREE.Mesh(new THREE.CylinderGeometry(0.056*Math.sqrt(bM), 0.044*Math.sqrt(bM), 0.46, 8), tMat); aR.position.y = -0.23; armR.add(aR);
-      const hR = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.095, 0.068), gMat); hR.position.set(0, -0.49, 0); armR.add(hR);
+      const armR = new THREE.Group(); armR.position.set((isFem ? 0.25 : 0.32) * bM, 1.38, 0); armR.rotation.z = -0.14; g.add(armR);
+      const sleeveR = sleeveL.clone(); armR.add(sleeveR);
+      const forearmR = forearmL.clone(); armR.add(forearmR);
+      const gloveR = gloveL.clone(); armR.add(gloveR);
+      const gStripeR = gStripeL.clone(); armR.add(gStripeR);
+      const fingersR = fingersL.clone(); armR.add(fingersR);
 
       if(detail === 'sleeve'){
         [armL, armR].forEach(ar => {
-          const band1 = new THREE.Mesh(new THREE.CylinderGeometry(0.052*Math.sqrt(bM), 0.048*Math.sqrt(bM), 0.14, 8), tatMat);
-          band1.position.y = -0.32; ar.add(band1);
+          const tatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.058*Math.sqrt(bM), 0.05*Math.sqrt(bM), 0.16, 8), tatMat);
+          tatBand.position.y = -0.32; ar.add(tatBand);
         });
       }
 
-      // TAPERED FACETED LEGS & BOOTS
-      const legL = new THREE.Group(); legL.position.set(-0.108 * bM, 0.78, 0); g.add(legL);
-      const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.078*Math.sqrt(bM), 0.058*Math.sqrt(bM), 0.58, 8), pMat); lL.position.y = -0.29; legL.add(lL);
-      const bL = new THREE.Mesh(new THREE.BoxGeometry(0.13*Math.sqrt(bM), 0.14, 0.24), bMat); bL.position.set(0, -0.66, -0.04); legL.add(bL);
-      const cuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.068*Math.sqrt(bM), 0.064*Math.sqrt(bM), 0.12, 8), bMat); cuffL.position.set(0, -0.56, 0); legL.add(cuffL);
+      // --- CARGO TROUSERS, THIGH POCKETS, KNEE PADS & LACE-UP COMBAT BOOTS (3889.jpg) ---
+      const legL = new THREE.Group(); legL.position.set(-0.118 * bM, 0.80, 0); g.add(legL);
+      const thighL = new THREE.Mesh(new THREE.CylinderGeometry(0.092*Math.sqrt(bM), 0.074*Math.sqrt(bM), 0.34, 8), pMat); thighL.position.y = -0.17; legL.add(thighL);
+      const shinL = new THREE.Mesh(new THREE.CylinderGeometry(0.072*Math.sqrt(bM), 0.06*Math.sqrt(bM), 0.28, 8), pMat); shinL.position.y = -0.45; legL.add(shinL);
+      const bootShaftL = new THREE.Mesh(new THREE.CylinderGeometry(0.072*Math.sqrt(bM), 0.068*Math.sqrt(bM), 0.20, 8), bMat); bootShaftL.position.y = -0.62; legL.add(bootShaftL);
+      const bootFootL = new THREE.Mesh(new THREE.BoxGeometry(0.14*Math.sqrt(bM), 0.12, 0.27), bMat); bootFootL.position.set(0, -0.73, -0.05); legL.add(bootFootL);
+      const bootSoleL = new THREE.Mesh(new THREE.BoxGeometry(0.15*Math.sqrt(bM), 0.04, 0.29), strapMat); bootSoleL.position.set(0, -0.78, -0.05); legL.add(bootSoleL);
+      const cargoL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.14), pMat); cargoL.position.set(-0.095*Math.sqrt(bM), -0.18, 0); legL.add(cargoL);
 
-      const legR = new THREE.Group(); legR.position.set(0.108 * bM, 0.78, 0); g.add(legR);
-      const lR = new THREE.Mesh(new THREE.CylinderGeometry(0.078*Math.sqrt(bM), 0.058*Math.sqrt(bM), 0.58, 8), pMat); lR.position.y = -0.29; legR.add(lR);
-      const bR = new THREE.Mesh(new THREE.BoxGeometry(0.13*Math.sqrt(bM), 0.14, 0.24), bMat); bR.position.set(0, -0.66, -0.04); legR.add(bR);
-      const cuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.068*Math.sqrt(bM), 0.064*Math.sqrt(bM), 0.12, 8), bMat); cuffR.position.set(0, -0.56, 0); legR.add(cuffR);
+      const legR = new THREE.Group(); legR.position.set(0.118 * bM, 0.80, 0); g.add(legR);
+      const thighR = thighL.clone(); legR.add(thighR);
+      const shinR = shinL.clone(); legR.add(shinR);
+      const bootShaftR = bootShaftL.clone(); legR.add(bootShaftR);
+      const bootFootR = bootFootL.clone(); legR.add(bootFootR);
+      const bootSoleR = bootSoleL.clone(); legR.add(bootSoleR);
+      const cargoR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.14), pMat); cargoR.position.set(0.095*Math.sqrt(bM), -0.18, 0); legR.add(cargoR);
 
-      // 5 SELECTABLE STARTING CLOTHING SETS (Recolorable via Shirt, Pants & Accent)
+      // --- 5 STARTING CLOTHING SETS (Bunker Recon matches 3889.jpg chest rig & mag pouches!) ---
       if(outfit === 'recon' || outfit === 'scavenger'){
-        const vest = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW * 1.04, waistW * 1.12, 0.35, 8), rigMat);
-        vest.scale.set(1.09, 1, 0.76); vest.position.y = 1.18; g.add(vest);
-        [-0.08, 0, 0.08].forEach(px => {
-          const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.098, 0.065), outfit==='scavenger' ? accMat : plateMat);
-          pouch.position.set(px, 1.08, -(shoulderW * 0.68)); g.add(pouch);
+        const vestMat = outfit === 'scavenger' ? accMat : rigMat;
+        const plateFront = new THREE.Mesh(new THREE.BoxGeometry(0.36 * bM, 0.36, 0.28), vestMat);
+        plateFront.position.set(0, 1.24, -0.01); g.add(plateFront);
+        // 3 Front Tactical Magazine Pouches
+        [-0.105, 0, 0.105].forEach(px => {
+          const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.135, 0.068), plateMat);
+          pouch.position.set(px * bM, 1.12, -0.168); g.add(pouch);
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.042, 0.072), strapMat);
+          flap.position.set(px * bM, 1.175, -0.17); g.add(flap);
         });
-        const chestTag = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.028), accMat);
-        chestTag.position.set(0, 1.27, -(shoulderW * 0.72)); g.add(chestTag);
-        [armL, armR].forEach(ar => {
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.076*Math.sqrt(bM), 0.068*Math.sqrt(bM), 0.13, 8), outfit==='scavenger' ? accMat : rigMat);
-          pad.position.y = -0.04; ar.add(pad);
+        // Shoulder Rig Straps + Chest Accent Bar
+        [-0.125, 0.125].forEach(sx => {
+          const sStrap = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.12, 0.29), strapMat);
+          sStrap.position.set(sx * bM, 1.43, -0.01); g.add(sStrap);
         });
+        const chestBar = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.036, 0.03), accMat);
+        chestBar.position.set(0, 1.38, -0.155); g.add(chestBar);
+
+        // Tactical Leg Straps + Faceted Knee Pads
         [legL, legR].forEach(lg => {
-          const knee = new THREE.Mesh(new THREE.BoxGeometry(0.12*Math.sqrt(bM), 0.12, 0.095), plateMat);
-          knee.position.set(0, -0.28, -0.065); lg.add(knee);
-          const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.072*Math.sqrt(bM), 0.072*Math.sqrt(bM), 0.036, 8), accMat);
-          strap.position.set(0, -0.47, 0); lg.add(strap);
+          const knee = new THREE.Mesh(new THREE.BoxGeometry(0.135*Math.sqrt(bM), 0.13, 0.085), plateMat);
+          knee.position.set(0, -0.34, -0.075); lg.add(knee);
+          const tStrap = new THREE.Mesh(new THREE.CylinderGeometry(0.096*Math.sqrt(bM), 0.092*Math.sqrt(bM), 0.032, 8), strapMat);
+          tStrap.position.y = -0.14; lg.add(tStrap);
         });
       } else if(outfit === 'ranger'){
-        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.04), accMat); lapelL.position.set(-0.08, 1.26, -(shoulderW * 0.65)); lapelL.rotation.z = 0.22; g.add(lapelL);
+        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.28, 0.045), accMat); lapelL.position.set(-0.08, 1.28, -(shoulderW * 0.68)); lapelL.rotation.z = 0.2; g.add(lapelL);
         const lapelR = lapelL.clone(); lapelR.position.x *= -1; lapelR.rotation.z *= -1; g.add(lapelR);
-        [-0.14, 0.14].forEach(px => {
-          const pkt = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.05), accMat);
-          pkt.position.set(px, 0.76, -0.03); g.add(pkt);
-        });
       } else if(outfit === 'explorer'){
-        [-0.09, 0.09].forEach(sx => {
-          const susp = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.42, 0.36), accMat);
-          susp.position.set(sx, 1.19, 0); g.add(susp);
-        });
-        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.028, 6, 12), accMat);
-        scarf.rotation.x = Math.PI/2; scarf.position.y = 1.40; g.add(scarf);
+        [-0.095, 0.095].forEach(sx => { const susp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.44, 0.36), accMat); susp.position.set(sx, 1.22, 0); g.add(susp); });
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.03, 6, 12), accMat); scarf.rotation.x = Math.PI/2; scarf.position.y = 1.44; g.add(scarf);
       } else if(outfit === 'nomad'){
-        const mantle = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW * 0.68, shoulderW * 1.25, 0.22, 8), accMat);
-        mantle.scale.set(1.08, 1, 0.82); mantle.position.y = 1.32; g.add(mantle);
-        const sash = new THREE.Mesh(new THREE.BoxGeometry(0.38 * bM, 0.07, 0.28), accMat);
-        sash.position.set(0, 0.98, 0); sash.rotation.z = 0.12; g.add(sash);
+        const mantle = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW * 0.68, shoulderW * 1.26, 0.24, 8), accMat);
+        mantle.scale.set(1.08, 1, 0.84); mantle.position.y = 1.35; g.add(mantle);
       }
 
       g.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
@@ -3817,61 +3881,147 @@
       };
     }
 
-    // --- 3D CHARACTER CREATOR (MANUAL 360° ONLY + PINCH/WHEEL ZOOM) ---
-    let crRenderer=null,crScene=null,crCam=null,crRig=null,crAnimId=null,crDrag=false,crPrevX=0,crPrevY=0,crZoomZ=3.25,crPinchDist=0;
-    function setCreatorTab(tab){
-      ['identity','face','hair','mood','outfit'].forEach(t => {
-        const b = document.getElementById('crtab-' + t), p = document.getElementById('crpane-' + t);
-        if(b) b.classList.toggle('active', t === tab);
-        if(p) p.classList.toggle('active', t === tab);
+    // --- 3D CHARACTER CREATOR (BUNKER HANGAR + AUTO-ZOOM FOCUS + MANUAL 360° ONLY) ---
+    let crRenderer=null, crScene=null, crCam=null, crRig=null, crAnimId=null;
+    let crDrag=false, crPrevX=0, crPrevY=0, crPinchDist=0;
+    let crTargetZ=3.45, crTargetY=1.08, crTargetLookY=0.98;
+    let crCurZ=3.45, crCurY=1.08, crCurLookY=0.98;
+    let crFocusZone='full', crPedestalAura=null;
+    let crPreviewGear = { shades: true, belt: true, boots: true };
+
+    function setCreatorCameraFocus(zone){
+      crFocusZone = zone;
+      ['full','face','torso','feet'].forEach(z => document.getElementById('cczoom-' + z)?.classList.toggle('active', z === zone));
+      if(zone === 'face'){ crTargetZ = 1.32; crTargetY = 1.66; crTargetLookY = 1.62; }
+      else if(zone === 'torso'){ crTargetZ = 2.05; crTargetY = 1.28; crTargetLookY = 1.22; }
+      else if(zone === 'feet'){ crTargetZ = 2.45; crTargetY = 0.72; crTargetLookY = 0.42; }
+      else { crTargetZ = 3.45; crTargetY = 1.08; crTargetLookY = 0.98; }
+    }
+    function focusCreatorSection(sec){
+      ['genetics','face','hair','body','clothing','ambience'].forEach(s => document.getElementById('ccnav-' + s)?.classList.toggle('active', s === sec));
+      const el = document.getElementById('cc-sec-' + sec);
+      if(el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if(sec === 'face' || sec === 'hair') setCreatorCameraFocus('face');
+      else if(sec === 'body' || sec === 'clothing') setCreatorCameraFocus('torso');
+      else if(sec === 'ambience') setCreatorCameraFocus('feet');
+      else setCreatorCameraFocus('full');
+    }
+    function toggleCreatorPhotoMode(){
+      const p = document.getElementById('creator-panel');
+      const btn = document.getElementById('cc-photo-btn');
+      if(!p) return;
+      const on = p.classList.toggle('photo-mode');
+      if(btn) btn.classList.toggle('active', on);
+      requestAnimationFrame(() => {
+        const w = document.getElementById('creator-3d-wrap');
+        if(w && crRenderer && crCam){
+          const cw = Math.max(220, w.clientWidth), ch = Math.max(240, w.clientHeight);
+          crRenderer.setSize(cw, ch); crCam.aspect = cw / ch; crCam.updateProjectionMatrix();
+        }
       });
     }
     function adjustCreatorZoom(delta){
-      crZoomZ = Math.max(1.55, Math.min(4.8, crZoomZ + delta));
-      if(crCam) crCam.position.z = crZoomZ;
+      crTargetZ = Math.max(1.05, Math.min(4.8, crTargetZ + delta));
     }
     function resetCreatorView(){
-      crZoomZ = 3.25;
-      if(crCam){ crCam.position.set(0, 1.08, crZoomZ); crCam.lookAt(0, 0.96, 0); }
-      if(crRig){ crRig.group.rotation.set(0, Math.PI, 0); }
+      setCreatorCameraFocus('full');
+      if(crRig) crRig.group.rotation.set(0, Math.PI, 0);
     }
+    function toggleCreatorPreviewGear(key){
+      crPreviewGear[key] = !crPreviewGear[key];
+      document.getElementById('cc-amb-' + key)?.classList.toggle('selected', crPreviewGear[key]);
+      const cnt = Object.values(crPreviewGear).filter(Boolean).length;
+      const tierEl = document.getElementById('cc-amb-tier');
+      if(tierEl) tierEl.textContent = `PREVIEW: ${cnt} ACTIVE PIECE${cnt===1?'':'S'}`;
+      const fill = document.getElementById('cc-amb-fill');
+      if(fill) fill.style.width = `${Math.round((cnt / 3) * 100)}%`;
+      setCreatorCameraFocus(key === 'shades' ? 'face' : 'feet');
+      syncCreator3D();
+    }
+    function buildCreatorBunkerStage(sc){
+      // Dark tactical concrete hangar floor + bunker walls + supply crates + glowing circular pedestal (matching 3889.jpg)
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), getFlatMat(0x283038, 0.92));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; sc.add(floor);
+
+      const wallBack = new THREE.Mesh(new THREE.BoxGeometry(14, 7, 0.4), getFlatMat(0x161d24, 0.9));
+      wallBack.position.set(0, 3.2, -4.4); sc.add(wallBack);
+      [-3.8, 3.8].forEach(px => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 7, 0.7), getFlatMat(0x1f2933, 0.85));
+        pillar.position.set(px, 3.2, -4.0); sc.add(pillar);
+      });
+      // Background military crates
+      const crateM = getFlatMat(0x2f3b2e, 0.88);
+      [[-2.4,0.45,-2.6,1.1,0.9,0.85],[-2.3,1.25,-2.7,0.85,0.7,0.72],[2.5,0.45,-2.8,1.2,0.9,0.9]].forEach(([x,y,z,w,h,d])=>{
+        const cr = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateM); cr.position.set(x, y, z); cr.rotation.y = 0.2; sc.add(cr);
+      });
+      // Circular steel pedestal
+      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.08, 0.12, 24), getFlatMat(0x3a4652, 0.55, 0.45));
+      pedBase.position.y = -0.06; sc.add(pedBase);
+      const pedRim = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.028, 8, 36), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      pedRim.rotation.x = Math.PI / 2; pedRim.position.y = 0.01; sc.add(pedRim);
+
+      // Layered Glowing Ambient Walking Circle on the Pedestal
+      crPedestalAura = new THREE.Group();
+      crPedestalAura.position.y = 0.02;
+      const r1 = new THREE.Mesh(new THREE.RingGeometry(0.76, 0.84, 36), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.62, side: THREE.DoubleSide }));
+      r1.rotation.x = -Math.PI / 2; crPedestalAura.add(r1);
+      const r2 = new THREE.Mesh(new THREE.RingGeometry(1.08, 1.14, 6), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.52, side: THREE.DoubleSide }));
+      r2.rotation.x = -Math.PI / 2; crPedestalAura.add(r2);
+      const r3 = new THREE.Mesh(new THREE.RingGeometry(1.26, 1.30, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
+      r3.rotation.x = -Math.PI / 2; crPedestalAura.add(r3);
+      const ticks = new THREE.Group();
+      const tM = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+      for(let i=0; i<12; i++){
+        const a = (i / 12) * Math.PI * 2;
+        const tk = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.24), tM);
+        tk.rotation.x = -Math.PI / 2; tk.rotation.z = -a;
+        tk.position.set(Math.cos(a) * 0.96, 0.005, Math.sin(a) * 0.96);
+        ticks.add(tk);
+      }
+      crPedestalAura.add(ticks);
+      crPedestalAura.userData = { r1, r2, r3, ticks };
+      sc.add(crPedestalAura);
+    }
+
     function initCreator3D(){
       const w = document.getElementById('creator-3d-wrap');
       if(!w) return;
-      const cw = Math.max(220, w.clientWidth || 260), ch = Math.max(250, w.clientHeight || 340);
+      const cw = Math.max(240, w.clientWidth || 340), ch = Math.max(260, w.clientHeight || 420);
       if(crRenderer){
-        crRenderer.setSize(cw, ch);
-        crCam.aspect = cw / ch;
-        crCam.updateProjectionMatrix();
+        crRenderer.setSize(cw, ch); crCam.aspect = cw / ch; crCam.updateProjectionMatrix();
         syncCreator3D();
         return;
       }
       crScene = new THREE.Scene();
-      crCam = new THREE.PerspectiveCamera(36, cw / ch, 0.1, 20);
-      crCam.position.set(0, 1.08, crZoomZ);
-      crCam.lookAt(0, 0.96, 0);
+      crScene.background = new THREE.Color(0x111820);
+      crScene.fog = new THREE.FogExp2(0x111820, 0.085);
+      crCam = new THREE.PerspectiveCamera(36, cw / ch, 0.1, 30);
+      crCam.position.set(0, crCurY, crCurZ);
+      crCam.lookAt(0, crCurLookY, 0);
 
-      crRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      crRenderer = new THREE.WebGLRenderer({ antialias: true });
       crRenderer.setSize(cw, ch);
       crRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       crRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      crRenderer.toneMappingExposure = 1.15;
       crRenderer.outputColorSpace = THREE.SRGBColorSpace;
       crRenderer.domElement.style.cssText = 'position:relative;z-index:2;width:100%;height:100%;display:block;';
       w.querySelectorAll('canvas').forEach(c => c.remove());
       w.appendChild(crRenderer.domElement);
 
-      crScene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334133, 1.3));
-      const k = new THREE.DirectionalLight(0xfff4d6, 1.55); k.position.set(2.5, 4, 3); crScene.add(k);
-      const rimL = new THREE.DirectionalLight(0x60a5fa, 0.65); rimL.position.set(-2.5, 2.5, -3); crScene.add(rimL);
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.08, 16), getFlatMat(0x27332b, 0.75, 0.25));
-      ped.position.y = -0.04; crScene.add(ped);
+      crScene.add(new THREE.HemisphereLight(0xdbeafe, 0x2b241d, 1.15));
+      const key = new THREE.DirectionalLight(0xfff1d6, 1.65); key.position.set(2.5, 5, 4); crScene.add(key);
+      const rimBlue = new THREE.DirectionalLight(0x38bdf8, 0.85); rimBlue.position.set(-3, 3, -2.5); crScene.add(rimBlue);
+      const warmUnder = new THREE.PointLight(0xf59e0b, 1.35, 5.5); warmUnder.position.set(0, 0.35, 0.8); crScene.add(warmUnder);
+
+      buildCreatorBunkerStage(crScene);
       syncCreator3D();
 
       const el = crRenderer.domElement;
       el.onpointerdown = e => { crDrag = true; crPrevX = e.clientX; crPrevY = e.clientY; };
       el.onpointermove = e => {
         if(crDrag && crRig){
-          crRig.group.rotation.y += (e.clientX - crPrevX) * 0.016;
+          crRig.group.rotation.y += (e.clientX - crPrevX) * 0.015;
           crPrevX = e.clientX; crPrevY = e.clientY;
         }
       };
@@ -3892,9 +4042,16 @@
       window.addEventListener('pointerup', () => { crDrag = false; });
 
       cancelAnimationFrame(crAnimId);
-      // MANUAL ROTATION ONLY — does not spin on its own!
+      // MANUAL ROTATION ONLY — smoothly lerps zoom/focus camera when user edits a body area!
       (function loopCr(){
         crAnimId = requestAnimationFrame(loopCr);
+        crCurZ += (crTargetZ - crCurZ) * 0.12;
+        crCurY += (crTargetY - crCurY) * 0.12;
+        crCurLookY += (crTargetLookY - crCurLookY) * 0.12;
+        if(crCam){
+          crCam.position.set(0, crCurY, crCurZ);
+          crCam.lookAt(0, crCurLookY, 0);
+        }
         if(crRenderer && crScene && crCam) crRenderer.render(crScene, crCam);
       })();
     }
@@ -3903,36 +4060,45 @@
       const r = crRig ? crRig.group.rotation.y : Math.PI;
       if(crRig) crScene.remove(crRig.group);
       crRig = buildLifelikeAvatar({ ...playerProfile, isFem: playerProfile.gender === 'Female' });
+      if(crRig.shadesMesh) crRig.shadesMesh.visible = !!crPreviewGear.shades;
       crRig.group.rotation.y = r;
       crRig.group.visible = true;
       crScene.add(crRig.group);
+      if(crPedestalAura){
+        const cnt = Object.values(crPreviewGear).filter(Boolean).length;
+        crPedestalAura.visible = cnt > 0;
+        if(crPedestalAura.userData.r2) crPedestalAura.userData.r2.visible = cnt >= 2;
+        if(crPedestalAura.userData.r3) crPedestalAura.userData.r3.visible = cnt >= 3;
+        if(crPedestalAura.userData.ticks) crPedestalAura.userData.ticks.visible = cnt >= 2;
+      }
       crRenderer.render(crScene, crCam);
     }
     function openCharacterCreator(){
       document.getElementById('title-menu').style.display='none';
       document.getElementById('creator-panel').style.display='flex';
-      accountEmail='';
-      taloPlayerId='';
-      playerProfile.name='';
+      accountEmail=''; taloPlayerId=''; playerProfile.name='';
       document.getElementById('creator-email-input').value='';
       document.getElementById('char-name-input').value='';
       document.getElementById('name-lock-status').innerHTML='';
-      setCreatorTab('identity');
+      setCreatorCameraFocus('full');
       renderAllSwatches();
-      requestAnimationFrame(()=>{
-        initCreator3D();
-        syncCreator3D();
-      });
+      requestAnimationFrame(()=>{ initCreator3D(); syncCreator3D(); });
     }
-    function backToTitleMenu(){document.getElementById('creator-panel').style.display='none';document.getElementById('login-panel').style.display='none';document.getElementById('title-menu').style.display='flex';}
+    function backToTitleMenu(){
+      const p = document.getElementById('creator-panel');
+      if(p) p.classList.remove('photo-mode');
+      p.style.display='none';
+      document.getElementById('login-panel').style.display='none';
+      document.getElementById('title-menu').style.display='flex';
+    }
     async function confirmCreateAndStart(){
       const btn=document.getElementById('confirm-create-btn');
       const statusEl=document.getElementById('name-lock-status');
       const raw=document.getElementById('char-name-input').value.trim();
       const em=document.getElementById('creator-email-input').value.trim().toLowerCase();
 
-      if(raw.length<3){setCreatorTab('identity');statusEl.innerHTML='<span class="status-err">Username must be at least 3 characters.</span>';return;}
-      if(!em||!em.includes('@')||!em.includes('.')){setCreatorTab('identity');statusEl.innerHTML='<span class="status-err">Enter a valid email to lock your username.</span>';return;}
+      if(raw.length<3){focusCreatorSection('genetics');statusEl.innerHTML='<span class="status-err">Username must be at least 3 characters.</span>';return;}
+      if(!em||!em.includes('@')||!em.includes('.')){focusCreatorSection('genetics');statusEl.innerHTML='<span class="status-err">Enter a valid email to lock your username.</span>';return;}
 
       btn.disabled=true;
       const cn=sanitizeNickname(raw);
@@ -3961,7 +4127,7 @@
         if(crRenderer.domElement && crRenderer.domElement.parentNode) crRenderer.domElement.parentNode.removeChild(crRenderer.domElement);
         crRenderer=null;
       }
-      crScene=null; crCam=null; crRig=null;
+      crScene=null; crCam=null; crRig=null; crPedestalAura=null;
     }
     function launchGame(){
       disposeCreator3D();
@@ -3982,37 +4148,56 @@
       const f = n => { const k = (n + h / 30) % 12; const col = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1); return Math.round(255 * col).toString(16).padStart(2, '0'); };
       return `#${f(0)}${f(8)}${f(4)}`;
     }
-    function setHueColor(prop, hue, sat, light){
+    function setHueColor(prop, hue, sat, light, focusArea){
       const hex = hslToHex(parseFloat(hue), sat, light);
-      setProfileColor(prop, hex);
+      setProfileColor(prop, hex, focusArea);
     }
-    function setProfileColor(prop, hex){
+    function setProfileColor(prop, hex, focusArea){
       playerProfile[prop] = hex;
       const pickerMap = { skin:'skin-color-picker', eyeColor:'eye-color-picker', hair:'hair-color-picker', beardColor:'beard-color-picker', tattooColor:'tattoo-color-picker', shirt:'shirt-color-picker', pants:'pants-color-picker', accentColor:'accent-color-picker' };
       const pEl = document.getElementById(pickerMap[prop]);
       if(pEl && /^#[0-9a-f]{6}$/i.test(hex)) pEl.value = hex;
+      if(focusArea) setCreatorCameraFocus(focusArea);
       renderAllSwatches();
       syncCreator3D();
     }
-    function setFaceSlider(prop, val){
+    function setFaceSlider(prop, val, focusArea='face'){
       const num = parseFloat(val);
       playerProfile[prop] = num;
+      const sl = document.getElementById('sl-' + prop);
       const lbl = document.getElementById('val-' + prop);
-      if(lbl) lbl.textContent = num.toFixed(2);
+      if(lbl && sl){
+        const mn = parseFloat(sl.min), mx = parseFloat(sl.max);
+        lbl.textContent = `${Math.round(((num - mn) / Math.max(0.001, mx - mn)) * 100)}%`;
+      }
+      if(focusArea) setCreatorCameraFocus(focusArea);
       syncCreator3D();
     }
-    function renderSwatchSet(id,arr,prop){const w=document.getElementById(id);if(!w)return;w.innerHTML='';arr.forEach(c=>{const d=document.createElement('div');d.className='swatch'+(playerProfile[prop]===c?' selected':'');d.style.background=c;d.onclick=()=>{setProfileColor(prop,c);};w.appendChild(d);});}
-    function renderAllSwatches(){renderSwatchSet('skin-swatches',skinTones,'skin');renderSwatchSet('hair-swatches',hairColors,'hair');renderSwatchSet('eye-swatches',eyeColors,'eyeColor');renderSwatchSet('shirt-swatches',shirtColors,'shirt');renderSwatchSet('pants-swatches',pantsColors,'pants');}
-    function setHeight(v){playerProfile.height=parseFloat(v);const hv=document.getElementById('height-val');if(hv)hv.textContent=playerProfile.height.toFixed(2)+'×';syncCreator3D();}
-    function setBuild(b){playerProfile.build=b;['slim','avg','ath','heavy'].forEach(k=>document.getElementById('btn-build-'+k)?.classList.toggle('selected',b===k));syncCreator3D();}
-    function setGender(g){playerProfile.gender=g;document.getElementById('btn-male')?.classList.toggle('selected',g==='Male');document.getElementById('btn-female')?.classList.toggle('selected',g==='Female');syncCreator3D();}
-    function setHairStyle(hs){playerProfile.hairStyle=hs;['short','undercut','pompadour','spiky','parted','buzz','shaved','bun','braids','ponytail','bob','long'].forEach(s=>document.getElementById('btn-hair-'+s)?.classList.toggle('selected',hs===s));syncCreator3D();}
-    function setJawline(j){playerProfile.jawline=j;['chiseled','square','pointed'].forEach(s=>document.getElementById('btn-jaw-'+s)?.classList.toggle('selected',j===s));syncCreator3D();}
-    function setCheekbones(c){playerProfile.cheekbones=c;['defined','high','soft'].forEach(s=>document.getElementById('btn-cheek-'+s)?.classList.toggle('selected',c===s));syncCreator3D();}
-    function setEmotion(em){playerProfile.emotion=em;['neutral','determined','grin','fierce','alert'].forEach(s=>document.getElementById('btn-emo-'+s)?.classList.toggle('selected',em===s));syncCreator3D();}
-    function setFaceDetail(d){playerProfile.faceDetail=d;['none','scar','freckles','tribal','rune','warpaint','sleeve'].forEach(s=>document.getElementById('btn-detail-'+s)?.classList.toggle('selected',d===s));syncCreator3D();}
-    function setBeard(b){playerProfile.beard=b;['none','stubble','mustache','goatee','full','handlebar'].forEach(s=>document.getElementById('btn-beard-'+s)?.classList.toggle('selected',b===s));syncCreator3D();}
-    function setOutfitSet(o){playerProfile.outfitSet=o;['recon','ranger','scavenger','explorer','nomad'].forEach(s=>document.getElementById('btn-outfit-'+s)?.classList.toggle('selected',o===s));syncCreator3D();}
+    function renderSwatchSet(id,arr,prop,focusArea){const w=document.getElementById(id);if(!w)return;w.innerHTML='';arr.forEach(c=>{const d=document.createElement('div');d.className='swatch'+(playerProfile[prop]===c?' selected':'');d.style.background=c;d.onclick=()=>{setProfileColor(prop,c,focusArea);};w.appendChild(d);});}
+    function renderAllSwatches(){renderSwatchSet('skin-swatches',skinTones,'skin','face');renderSwatchSet('hair-swatches',hairColors,'hair','face');renderSwatchSet('eye-swatches',eyeColors,'eyeColor','face');renderSwatchSet('shirt-swatches',shirtColors,'shirt','torso');renderSwatchSet('pants-swatches',pantsColors,'pants','full');}
+    function setHeight(v){playerProfile.height=parseFloat(v);const hv=document.getElementById('height-val');if(hv)hv.textContent=Math.round(playerProfile.height*100)+'%';setCreatorCameraFocus('full');syncCreator3D();}
+    function setBuild(b){playerProfile.build=b;['slim','avg','ath','heavy'].forEach(k=>document.getElementById('btn-build-'+k)?.classList.toggle('selected',b===k));setCreatorCameraFocus('full');syncCreator3D();}
+    function setGender(g){playerProfile.gender=g;document.getElementById('btn-male')?.classList.toggle('selected',g==='Male');document.getElementById('btn-female')?.classList.toggle('selected',g==='Female');if(g==='Female'&&playerProfile.beard!=='none')setBeard('none');setCreatorCameraFocus('full');syncCreator3D();}
+    function setHairStyle(hs){playerProfile.hairStyle=hs;['short','undercut','pompadour','spiky','parted','buzz','shaved','bun','braids','ponytail','bob','long'].forEach(s=>document.getElementById('btn-hair-'+s)?.classList.toggle('selected',hs===s));setCreatorCameraFocus('face');syncCreator3D();}
+    function setJawline(j){playerProfile.jawline=j;['chiseled','square','pointed'].forEach(s=>document.getElementById('btn-jaw-'+s)?.classList.toggle('selected',j===s));setCreatorCameraFocus('face');syncCreator3D();}
+    function setCheekbones(c){playerProfile.cheekbones=c;setCreatorCameraFocus('face');syncCreator3D();}
+    function setEmotion(em){playerProfile.emotion=em;['neutral','determined','grin','fierce','alert'].forEach(s=>document.getElementById('btn-emo-'+s)?.classList.toggle('selected',em===s));setCreatorCameraFocus('face');syncCreator3D();}
+    function setFaceDetail(d){playerProfile.faceDetail=d;['none','scar','freckles','tribal','rune','warpaint','sleeve'].forEach(s=>document.getElementById('btn-detail-'+s)?.classList.toggle('selected',d===s));setCreatorCameraFocus(d==='sleeve'?'torso':'face');syncCreator3D();}
+    function setBeard(b){playerProfile.beard=b;['none','stubble','mustache','goatee','full','handlebar'].forEach(s=>document.getElementById('btn-beard-'+s)?.classList.toggle('selected',b===s));setCreatorCameraFocus('face');syncCreator3D();}
+    function setOutfitSet(o){playerProfile.outfitSet=o;['recon','ranger','scavenger','explorer','nomad'].forEach(s=>document.getElementById('btn-outfit-'+s)?.classList.toggle('selected',o===s));setCreatorCameraFocus('torso');syncCreator3D();}
+    function applyCharacterPreset(preset){
+      if(preset === 'bunker'){
+        Object.assign(playerProfile, { gender:'Male', build:'ath', height:1.04, hairStyle:'short', hair:'#2563eb', beard:'full', beardColor:'#6b21a8', skin:'#f1c27d', shirt:'#243b4a', pants:'#6b563c', accentColor:'#d97706', emotion:'determined', outfitSet:'recon', faceDetail:'none' });
+        crPreviewGear.shades = true;
+      } else if(preset === 'ranger_f'){
+        Object.assign(playerProfile, { gender:'Female', build:'avg', height:0.98, hairStyle:'bun', hair:'#4a301e', beard:'none', skin:'#f5cfa0', shirt:'#3f5e42', pants:'#475569', accentColor:'#d4af37', emotion:'grin', outfitSet:'ranger', faceDetail:'freckles' });
+        crPreviewGear.shades = false;
+      }
+      setGender(playerProfile.gender); setBuild(playerProfile.build); setHairStyle(playerProfile.hairStyle);
+      setBeard(playerProfile.beard); setEmotion(playerProfile.emotion); setOutfitSet(playerProfile.outfitSet);
+      setFaceDetail(playerProfile.faceDetail);
+      renderAllSwatches(); setCreatorCameraFocus('full'); syncCreator3D();
+    }
     function randomizeCharacterLook(){
       const pick = arr => arr[Math.floor(Math.random()*arr.length)];
       setGender(pick(['Male','Female']));
@@ -4029,20 +4214,11 @@
       setProfileColor('shirt', pick(shirtColors));
       setProfileColor('pants', pick(pantsColors));
       setProfileColor('accentColor', hslToHex(Math.random()*360, 68, 46));
+      setCreatorCameraFocus('full');
       syncCreator3D();
     }
     function resetCharacterDefaults(){
-      Object.assign(playerProfile, {
-        gender:'Male', build:'avg', height:1.0, hairStyle:'short', jawline:'chiseled', cheekbones:'defined',
-        faceDetail:'none', beard:'none', beardColor:hairColors[1], skin:skinTones[2], hair:hairColors[1],
-        eyeColor:eyeColors[0], shirt:shirtColors[0], pants:pantsColors[0], accentColor:'#d97706',
-        tattooColor:'#0ea5e9', emotion:'neutral', outfitSet:'recon',
-        eyeSize:1.0, eyeWidth:1.0, eyeTilt:0, browThick:1.0, browHeight:0,
-        earScale:1.0, earAngle:0, noseLen:1.0, noseWidth:1.0,
-        mouthWidth:1.0, lipFull:1.0, jawWidth:1.0, chinProm:1.0
-      });
-      renderAllSwatches();
-      syncCreator3D();
+      applyCharacterPreset('bunker');
       resetCreatorView();
     }
 
