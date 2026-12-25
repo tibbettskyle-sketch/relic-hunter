@@ -1,5 +1,5 @@
 {
-  "version": "3.2.1",
+  "version": "3.3.1",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.2.1 Hotfix: Direct inline wearables drawer in Character tab (wardrobe + crafted bag items), locked Character tab dimensions so equipping never resizes the screen, and full pinch/scroll/button 3D zoom with slot focus on the Character sheet."
+  "notes": "v3.3.1: Added the Community Suggestions & Issues tab linked to sdnaeseht@gmail.com with category tags, auto-attached diagnostics, direct in-game submission, and email app fallback."
 }
