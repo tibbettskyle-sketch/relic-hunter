@@ -1,5 +1,5 @@
 {
-  "version": "3.4.1",
+  "version": "3.4.2",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.4.1: Replaced floating decals with surface-baked 3D bump-mapped etching, intricate vines/knotwork/filigree/runes, and recessed heraldic stamp emblems; restored eerie radiating rarity pulse and toned-down multi-colored grade sparkles."
+  "notes": "v3.4.2: Fixed miscued UV engravings with strategic anatomical placement, added true 3D raised sculpted relief geometry (vines, filigree, gothic ribs, laurel, runes) synced 1:1 to item descriptions, and added deep shadowed embossing in both 2D and 360° 3D."
 }
