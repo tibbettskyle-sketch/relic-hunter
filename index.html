@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.3.1</title>
+  <title>Relic Hunter — v3.3.2</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -900,7 +900,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.3.1';
+    const GAME_VERSION = '3.3.2';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -7317,37 +7317,78 @@
 
       const fullText = buildFeedbackPayloadText(feedbackCategory, subject, details, replyEmail, includeDiag);
       if(btn) btn.disabled = true;
-      if(statusEl) statusEl.innerHTML = `<span class="status-warn">Sending directly to ${FEEDBACK_EMAIL}…</span>`;
+      if(statusEl) statusEl.innerHTML = '<span class="status-warn">Sending directly to Talo Dashboard…</span>';
 
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(FEEDBACK_EMAIL)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            _subject: `[Relic Hunter v${GAME_VERSION}] [${feedbackCategory}] ${subject}`,
-            category: feedbackCategory,
-            player: playerProfile.name || 'Hunter',
-            email: replyEmail || accountEmail || 'anonymous@relichunter.game',
-            version: `v${GAME_VERSION}`,
-            region: currentRegion ? currentRegion.name : 'Unknown',
-            message: fullText,
-            _template: 'table'
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if(res.ok && (data.success === 'true' || data.success === true || !data.error)){
-          saveFeedbackHistory({ date: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }), category: feedbackCategory, subject, via: 'Direct Send' });
-          if(subjEl) subjEl.value = '';
-          if(descEl) descEl.value = '';
-          showToast('💬 Feedback sent! Thank you for helping improve Relic Hunter.');
-          renderActiveTab();
-          const stAfter = document.getElementById('fb-status');
-          if(stAfter) stAfter.innerHTML = `<span class="status-ok">✔ Sent to ${FEEDBACK_EMAIL}! Thanks for your report.</span>`;
-          return;
+        // Ensure player alias is identified on Talo
+        if(!taloAliasId){
+          const idr = await identifyTaloPlayer(playerProfile.name || 'Hunter');
+          if(!idr.ok) throw new Error(idr.message || 'Talo player identify failed');
         }
-        throw new Error(data.message || `HTTP ${res.status}`);
+
+        // 1. Primary: Talo Game Feedback API (/v1/game-feedback/categories)
+        let sentVia = '';
+        try {
+          const catRes = await fetch(`${TALO_BASE_URL}/v1/game-feedback/categories`, { headers: taloHeaders(false) });
+          if(catRes.ok){
+            const catJson = await catRes.json().catch(() => ({}));
+            const cats = catJson?.feedbackCategories || catJson?.categories || [];
+            if(Array.isArray(cats) && cats.length > 0){
+              const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              const targetNorm = norm(feedbackCategory);
+              const matched = cats.find(c => norm(c.internalName) === targetNorm || norm(c.name) === targetNorm || norm(c.name).includes(targetNorm.slice(0, 4))) || cats[0];
+              const catSlug = matched.internalName || matched.name;
+              const postRes = await fetch(`${TALO_BASE_URL}/v1/game-feedback/categories/${encodeURIComponent(catSlug)}`, {
+                method: 'POST',
+                headers: taloHeaders(true),
+                body: JSON.stringify({ comment: fullText })
+              });
+              if(postRes.ok){
+                sentVia = `Talo Feedback (${matched.name || catSlug})`;
+              }
+            }
+          }
+        } catch(e) {}
+
+        // 2. Secondary: Talo Events API (/v1/events) if no Feedback Categories exist yet
+        if(!sentVia){
+          const evRes = await fetch(`${TALO_BASE_URL}/v1/events`, {
+            method: 'POST',
+            headers: taloHeaders(true),
+            body: JSON.stringify({
+              events: [{
+                name: 'community_feedback',
+                timestamp: Date.now(),
+                props: [
+                  { key: 'category', value: String(feedbackCategory) },
+                  { key: 'subject', value: String(subject).slice(0, 120) },
+                  { key: 'details', value: String(details).slice(0, 450) },
+                  { key: 'player', value: String(playerProfile.name || 'Hunter') },
+                  { key: 'email', value: String(replyEmail || accountEmail || 'none') },
+                  { key: 'version', value: `v${GAME_VERSION}` },
+                  { key: 'region', value: String(currentRegion ? currentRegion.name : 'Unknown') }
+                ]
+              }]
+            })
+          });
+          if(evRes.ok){
+            sentVia = 'Talo Dashboard (Events)';
+          } else {
+            const evErr = await evRes.json().catch(() => ({}));
+            throw new Error(evErr?.message || `Talo HTTP ${evRes.status}`);
+          }
+        }
+
+        saveFeedbackHistory({ date: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }), category: feedbackCategory, subject, via: sentVia });
+        if(subjEl) subjEl.value = '';
+        if(descEl) descEl.value = '';
+        showToast(`💬 Sent to ${sentVia}! Thank you!`);
+        renderActiveTab();
+        const stAfter = document.getElementById('fb-status');
+        if(stAfter) stAfter.innerHTML = `<span class="status-ok">✔ Delivered to ${sentVia}! Thanks for helping improve Relic Hunter.</span>`;
+        return;
       } catch(err) {
-        if(statusEl) statusEl.innerHTML = `<span class="status-warn">Direct send unavailable (${err.message || 'offline'}). Opening your email app instead…</span>`;
+        if(statusEl) statusEl.innerHTML = `<span class="status-warn">Talo send unavailable (${err.message || 'offline'}). Opening email app fallback…</span>`;
         openFeedbackMailto();
       } finally {
         if(btn) btn.disabled = false;
@@ -7389,7 +7430,7 @@
         <div class="card-row">
           <div>
             <h4>💬 Community Suggestions &amp; Bug Reports</h4>
-            <p>Help shape future Relic Hunter updates! Reports go directly to <b style="color:#fef08a;">${FEEDBACK_EMAIL}</b>.</p>
+            <p>Help shape future Relic Hunter updates! Reports go straight to the <b style="color:#fef08a;">Talo Dashboard</b> (with email backup to ${FEEDBACK_EMAIL}).</p>
           </div>
           <span class="stat-pill">v${GAME_VERSION}</span>
         </div>
@@ -7418,7 +7459,7 @@
           </label>
           <div id="fb-status" style="font-size:0.76rem;min-height:18px;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="action-btn green" id="fb-submit-btn" style="flex:1;padding:10px;" onclick="submitCommunityFeedback()">📨 Send Directly</button>
+            <button type="button" class="action-btn green" id="fb-submit-btn" style="flex:1;padding:10px;" onclick="submitCommunityFeedback()">📨 Send to Talo</button>
             <button type="button" class="action-btn blue" style="padding:10px;" onclick="openFeedbackMailto()">✉️ Open Email App</button>
             <button type="button" class="action-btn" style="padding:10px;" onclick="copyFeedbackReport()">📋 Copy</button>
           </div>
