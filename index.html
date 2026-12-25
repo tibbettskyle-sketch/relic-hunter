@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.0.1</title>
+  <title>Relic Hunter — v3.0.2</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -77,17 +77,17 @@
     #dig-shovel-btn.ready { background: linear-gradient(135deg, #16a34a, #22c55e); border-color: #bbf7d0; color: #052e16; box-shadow: 0 0 18px rgba(34, 197, 94, 0.72); animation: digReadyPulse 1.2s ease-in-out infinite; }
     @keyframes digReadyPulse { 0%,100%{box-shadow:0 0 12px rgba(34,197,94,0.55);} 50%{box-shadow:0 0 24px rgba(74,222,128,0.95);} }
     #turn-pad { position: absolute; bottom: 188px; left: 18px; display: flex; gap: 8px; z-index: 60; pointer-events: auto; }
-    #globe-wrap { position: relative; width: 100%; height: min(340px, 46vh); background: radial-gradient(circle at 50% 45%, #0c192c, #030712); border-radius: 12px; border: 1.5px solid #334155; overflow: hidden; touch-action: none; cursor: grab; }
+    #globe-wrap { position: relative; width: 100%; height: min(340px, 46vh); min-height: 240px; flex-shrink: 0; background: radial-gradient(circle at 50% 45%, #0c192c, #030712); border-radius: 12px; border: 1.5px solid #334155; overflow: hidden; touch-action: none; cursor: grab; }
     #globe-wrap:active { cursor: grabbing; }
     #globe-overlay-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; z-index: 10; }
     #globe-legend { position: absolute; bottom: 8px; left: 10px; font-size: 0.65rem; color: #cbd5e1; background: rgba(9,13,20,0.72); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 10; }
     #globe-pin-tag { position: absolute; pointer-events: none; z-index: 9; background: rgba(15,23,18,0.92); border: 1px solid #d4af37; color: #fef08a; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -135%); display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
-    #forge-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); background: radial-gradient(circle at 50% 48%, #2a1810, #0c0908); border-radius: 12px; border: 1.5px solid #9a3412; overflow: hidden; cursor: pointer; }
+    #forge-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); min-height: 205px; flex-shrink: 0; background: radial-gradient(circle at 50% 48%, #2a1810, #0c0908); border-radius: 12px; border: 1.5px solid #9a3412; overflow: hidden; cursor: pointer; z-index: 2; }
     #forge-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #fed7aa; background: rgba(12,9,8,0.72); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
-    .forge-station-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .forge-station-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex-shrink: 0; }
     .forge-st-btn { padding: 8px 6px; border-radius: 8px; border: 1.5px solid #3f4f3f; background: #141c16; color: #cbd5e1; font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center; }
     .forge-st-btn.active { background: linear-gradient(135deg, #c2410c, #ea580c); border-color: #fdba74; color: #fff; box-shadow: 0 0 12px rgba(234,88,12,0.45); }
-    .craft-lvl-bar { background: #0d1410; border: 1px solid #3f4f3f; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .craft-lvl-bar { background: #0d1410; border: 1px solid #3f4f3f; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
     .craft-xp-bg { width: 140px; height: 7px; background: #1e293b; border-radius: 4px; overflow: hidden; margin-top: 4px; }
     .craft-xp-fill { height: 100%; background: linear-gradient(90deg, #f97316, #fbbf24); transition: width 0.25s; }
     .furnace-slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -110,7 +110,7 @@
     .bag-pill { padding: 5px 9px; border-radius: 99px; border: 1px solid #3d5242; background: #131c16; color: #cbd5e1; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
     .bag-pill.active { background: #d4af37; color: #0f172a; border-color: #fef08a; }
     .swipe-hint { font-size: 0.63rem; color: #64748b; text-align: center; letter-spacing: 0.3px; }
-    #pawn-3d-wrap { position: relative; width: 100%; height: min(215px, 30vh); background: radial-gradient(circle at 50% 45%, #2b1f14, #0d0a08); border-radius: 12px; border: 1.5px solid #d4af37; overflow: hidden; }
+    #pawn-3d-wrap { position: relative; width: 100%; height: min(215px, 30vh); min-height: 195px; flex-shrink: 0; z-index: 2; background: radial-gradient(circle at 50% 45%, #2b1f14, #0d0a08); border-radius: 12px; border: 1.5px solid #d4af37; overflow: hidden; }
     #pawn-npc-speech { position: absolute; bottom: 7px; left: 8px; right: 8px; background: rgba(15, 19, 16, 0.86); border: 1px solid #d4af37; color: #fef08a; font-size: 0.72rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; pointer-events: none; z-index: 8; }
     .pawn-tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .pawn-tab-btn { padding: 8px 6px; border-radius: 8px; border: 1.5px solid #3f4f3f; background: #141c16; color: #cbd5e1; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
@@ -122,7 +122,7 @@
     #home-prompt { border: 1.5px solid #d4af37; background: rgba(18, 22, 18, 0.94); }
     #gather-prompt { border: 1.5px solid #4ade80; background: rgba(12, 28, 18, 0.95); top: 134px; }
     #detector-hud { position: absolute; bottom: 132px; right: 12px; z-index: 60; width: clamp(168px, 44vw, 222px); height: 144px; text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 7px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: space-between; }
-    #tailor-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); background: radial-gradient(circle at 50% 48%, #261b2e, #0c0910); border-radius: 12px; border: 1.5px solid #a855f7; overflow: hidden; cursor: pointer; }
+    #tailor-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); min-height: 205px; flex-shrink: 0; z-index: 2; background: radial-gradient(circle at 50% 48%, #261b2e, #0c0910); border-radius: 12px; border: 1.5px solid #a855f7; overflow: hidden; cursor: pointer; }
     #tailor-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #f3e8ff; background: rgba(12,9,16,0.74); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
     .char-sheet-layout { display: grid; grid-template-columns: 1fr minmax(180px, 220px) 1fr; gap: 10px; align-items: stretch; }
     @media (max-width: 620px) { .char-sheet-layout { grid-template-columns: 1fr 1fr; } #char-3d-stage { grid-column: 1 / -1; order: -1; height: 240px !important; } }
@@ -315,7 +315,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.0.1 · Fixed Character/Hub Menu, Detector Freeze on Foliage Gather, Tailor Storage Box & Crafted Wearables in Inventory! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.0.2 · Realistic Tailored Clothing (2D/3D), Wearable Grading Mini-Game + Audio + Stat Boost Readout, Fixed Forge 3D Viewport, Realistic 3D Tailor Workshop & Restored Biome Environment Audio! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -630,7 +630,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.0.1';
+    const GAME_VERSION = '3.0.2';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -2074,6 +2074,7 @@
       const ensureItemMeta = it => {
         if (!it || typeof it !== 'object') return;
         if (!it.uid) it.uid = generateUniqueItemId();
+        if (it.isWearable && it.slot && (!it.shape || it.shape==='brooch' || it.shape==='medallion')) it.shape = 'wear_' + it.slot;
         if (!it.foundAt) it.foundAt = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
         if (!it.region) it.region = currentRegion.name;
         if (!it.traits) it.traits = generateVisualTraits(it);
@@ -3662,9 +3663,9 @@
     const marker=new THREE.Mesh(new THREE.RingGeometry(0.08,0.14,24),new THREE.MeshBasicMaterial({color:0xfacc15,side:THREE.DoubleSide}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 
     // --- AUDIO ENGINE ---
-    let audioCtx=null,oscMain=null,gainMain=null,noiseBuffer=null,ambientGain=null,ambientSrc=null;
+    let audioCtx=null,oscMain=null,gainMain=null,noiseBuffer=null,ambientGain=null,ambientSrc=null,ambientFilter=null,rainGain=null,rainSrc=null,envNoiseTimer=null;
     function initAudio(){
-      if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
+      if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();updateAmbientVolume();return;}
       audioCtx=new (window.AudioContext||window.webkitAudioContext)();
       oscMain=audioCtx.createOscillator();
       gainMain=audioCtx.createGain();
@@ -3673,25 +3674,147 @@
       oscMain.connect(gainMain);
       gainMain.connect(audioCtx.destination);
       oscMain.start();
-      const bufSize=audioCtx.sampleRate*2;
+
+      // Pink-tinted natural noise buffer for warm wind, water & rain
+      const bufSize=audioCtx.sampleRate*3;
       noiseBuffer=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate);
       const data=noiseBuffer.getChannelData(0);
-      for(let i=0;i<bufSize;i++)data[i]=Math.random()*2-1;
+      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for(let i=0;i<bufSize;i++){
+        const w=Math.random()*2-1;
+        b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+        b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+        b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+        data[i]=Math.max(-1,Math.min(1,(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11));
+        b6=w*0.115926;
+      }
+
+      // Wind / Biome bed
       ambientSrc=audioCtx.createBufferSource();
       ambientSrc.buffer=noiseBuffer;
       ambientSrc.loop=true;
-      const ambFilter=audioCtx.createBiquadFilter();
-      ambFilter.type='lowpass';
-      ambFilter.frequency.value=340;
+      ambientFilter=audioCtx.createBiquadFilter();
+      ambientFilter.type='bandpass';
+      ambientFilter.frequency.value=420;
+      ambientFilter.Q.value=0.65;
       ambientGain=audioCtx.createGain();
       ambientGain.gain.value=0;
-      ambientSrc.connect(ambFilter);
-      ambFilter.connect(ambientGain);
+      ambientSrc.connect(ambientFilter);
+      ambientFilter.connect(ambientGain);
       ambientGain.connect(audioCtx.destination);
       ambientSrc.start();
+
+      // Rain / Water surf layer
+      rainSrc=audioCtx.createBufferSource();
+      rainSrc.buffer=noiseBuffer;
+      rainSrc.loop=true;
+      const rainFilter=audioCtx.createBiquadFilter();
+      rainFilter.type='highpass';
+      rainFilter.frequency.value=1200;
+      rainGain=audioCtx.createGain();
+      rainGain.gain.value=0;
+      rainSrc.connect(rainFilter);
+      rainFilter.connect(rainGain);
+      rainGain.connect(audioCtx.destination);
+      rainSrc.start();
+
+      if(!envNoiseTimer){
+        envNoiseTimer = setInterval(tickEnvironmentAudio, 1800);
+      }
       updateAmbientVolume();
     }
-    function updateAmbientVolume(){if(!ambientGain||!audioCtx)return;ambientGain.gain.setTargetAtTime(soundMuted?0:(masterVolume*ambientVolume*0.08),audioCtx.currentTime,0.15);}
+    function updateAmbientVolume(){
+      if(!ambientGain||!audioCtx)return;
+      const now=audioCtx.currentTime;
+      const baseVol = soundMuted ? 0 : (masterVolume * ambientVolume);
+      const rid = currentRegion ? currentRegion.id : 'park';
+      const isBeach = (rid==='fl_beach'||rid==='easter_island');
+      const isWindy = (rid==='scotland'||rid==='iceland'||rid==='norway'||rid==='egypt'||rid==='morocco'||rid==='australia');
+      const bedMult = currentRegion && currentRegion.isHome ? 0.04 : (isBeach ? 0.24 : (isWindy ? 0.22 : 0.16));
+      if(ambientFilter) ambientFilter.frequency.setTargetAtTime(isBeach ? 320 : (isWindy ? 560 : 410), now, 0.4);
+      ambientGain.gain.setTargetAtTime(baseVol * bedMult, now, 0.25);
+      if(rainGain){
+        const rainMult = (!currentRegion?.isHome && currentWeather==='Rain') ? 0.22 : (isBeach ? 0.08 : 0);
+        rainGain.gain.setTargetAtTime(baseVol * rainMult, now, 0.35);
+      }
+    }
+    function playBirdChirp(vol){
+      if(!audioCtx||soundMuted)return;
+      const now=audioCtx.currentTime;
+      const notes = 2 + Math.floor(Math.random()*3);
+      const baseF = 2100 + Math.random()*1400;
+      for(let i=0;i<notes;i++){
+        const t = now + i*(0.09 + Math.random()*0.05);
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type='sine';
+        o.frequency.setValueAtTime(baseF*(0.92+Math.random()*0.18), t);
+        o.frequency.exponentialRampToValueAtTime(baseF*(1.22+Math.random()*0.25), t+0.055);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol*0.09, t+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.085);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t+0.095);
+      }
+    }
+    function playNightCricket(vol){
+      if(!audioCtx||soundMuted)return;
+      const now=audioCtx.currentTime;
+      for(let i=0;i<4;i++){
+        const t = now + i*0.065;
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type='triangle';
+        o.frequency.setValueAtTime(4200 + (i%2)*160, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol*0.045, t+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.045);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t+0.05);
+      }
+    }
+    function playOceanOrCreekSwell(vol, isOcean){
+      if(!audioCtx||soundMuted||!noiseBuffer)return;
+      const now=audioCtx.currentTime, src=audioCtx.createBufferSource();
+      src.buffer=noiseBuffer;
+      const f=audioCtx.createBiquadFilter(), g=audioCtx.createGain();
+      f.type='bandpass'; f.frequency.setValueAtTime(isOcean ? 280 : 950, now); f.Q.value=0.9;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol*(isOcean?0.22:0.12), now+(isOcean?1.2:0.45));
+      g.gain.exponentialRampToValueAtTime(0.0001, now+(isOcean?2.9:1.1));
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      src.start(now); src.stop(now+(isOcean?3.0:1.2));
+    }
+    function tickEnvironmentAudio(){
+      if(!audioCtx||soundMuted||audioCtx.state!=='running')return;
+      const vol = masterVolume * ambientVolume;
+      if(vol <= 0.01) return;
+      if(document.getElementById('start-screen')?.style.display !== 'none') return;
+      updateAmbientVolume();
+      const rid = currentRegion ? currentRegion.id : 'park';
+      const isNight = worldTimeHours >= 20 || worldTimeHours < 5.5;
+      if(currentRegion && currentRegion.isHome){
+        // Subtle hearth crackle indoors
+        if(Math.random() < 0.4 && noiseBuffer){
+          const now=audioCtx.currentTime, src=audioCtx.createBufferSource(); src.buffer=noiseBuffer;
+          const f=audioCtx.createBiquadFilter(), g=audioCtx.createGain();
+          f.type='highpass'; f.frequency.value=2400;
+          g.gain.setValueAtTime(vol*0.06, now); g.gain.exponentialRampToValueAtTime(0.0001, now+0.045);
+          src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+          src.start(now); src.stop(now+0.05);
+        }
+        return;
+      }
+      if(rid==='fl_beach'||rid==='easter_island'){
+        if(Math.random()<0.65) playOceanOrCreekSwell(vol, true);
+      } else if((rid==='park'&&Math.abs(player.position.x+19)<12)||(rid==='ca_gold'&&Math.abs(player.position.x+16)<14)){
+        if(Math.random()<0.7) playOceanOrCreekSwell(vol, false);
+      }
+      if(isNight){
+        if(Math.random()<0.55) playNightCricket(vol);
+      } else if(currentWeather !== 'Rain' && rid!=='egypt' && rid!=='morocco'){
+        if(Math.random()<0.48) playBirdChirp(vol);
+      }
+    }
+    ['pointerdown','touchstart','keydown'].forEach(ev => window.addEventListener(ev, () => { if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); }, { passive:true }));
     function updateTone(active,freq,volume,kind='mid'){if(!audioCtx)return;const now=audioCtx.currentTime;if(!active||soundMuted){gainMain.gain.setTargetAtTime(0,now,0.035);return;}const v=volume*masterVolume*detectorVolume;oscMain.type=kind==='iron'?'sawtooth':(kind==='mid'?'triangle':'sine');oscMain.frequency.setTargetAtTime(freq,now,0.02);gainMain.gain.setTargetAtTime(v*0.75,now,0.025);}
     function playWashSound(isWater){if(!audioCtx||soundMuted||!noiseBuffer)return;const now=audioCtx.currentTime,src=audioCtx.createBufferSource();src.buffer=noiseBuffer;const f=audioCtx.createBiquadFilter(),g=audioCtx.createGain(),vol=masterVolume*sfxVolume;if(isWater){f.type='bandpass';f.frequency.setValueAtTime(650+Math.random()*250,now);f.Q.value=2.2;g.gain.setValueAtTime(0.001,now);g.gain.linearRampToValueAtTime(0.11*vol,now+0.04);g.gain.exponentialRampToValueAtTime(0.001,now+0.24);}else{f.type='highpass';f.frequency.setValueAtTime(3200+Math.random()*600,now);f.Q.value=0.8;g.gain.setValueAtTime(0.001,now);g.gain.linearRampToValueAtTime(0.06*vol,now+0.015);g.gain.exponentialRampToValueAtTime(0.001,now+0.085);}src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(now);src.stop(now+(isWater?0.26:0.1));}
     let lastPpBeep=0;
@@ -4539,6 +4662,64 @@
         const b1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.76,0.72),rimMat);b1.position.x=-0.32;g.add(b1);
         const b2=b1.clone();b2.position.x=0.32;g.add(b2);
         const lock=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.24,0.14),new THREE.MeshStandardMaterial({color:0xf59e0b,metalness:0.85,roughness:0.2}));lock.position.set(0,0.04,0.36);g.add(lock);
+      } else if(shape==='wear_hat'){
+        const fabHex = item.colorHex || rarityMeta(item.rarity).hex || 0x8d6e63;
+        const fabMat = new THREE.MeshStandardMaterial({color:fabHex,roughness:0.85,metalness:0.05});
+        const bandMat = new THREE.MeshStandardMaterial({color:0x3b2416,roughness:0.65});
+        const buckleM = new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.85,roughness:0.25});
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.76,0.82,0.055,28),fabMat); brim.position.y=-0.16; g.add(brim);
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.46,0.44,24),fabMat); crown.position.y=0.08; g.add(crown);
+        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.38,20,10,0,Math.PI*2,0,Math.PI*0.42),fabMat); topDome.position.y=0.25; g.add(topDome);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.455,0.468,0.09,24),bandMat); band.position.y=-0.08; g.add(band);
+        const buck = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.11,0.05),buckleM); buck.position.set(0,-0.08,0.46); g.add(buck);
+      } else if(shape==='wear_gloves'){
+        const fabHex = item.colorHex || rarityMeta(item.rarity).hex || 0x7c4a21;
+        const fabMat = new THREE.MeshStandardMaterial({color:fabHex,roughness:0.78,metalness:0.06});
+        const cuffMat = new THREE.MeshStandardMaterial({color:0x292524,roughness:0.85});
+        [-0.32, 0.32].forEach((gx, gi) => {
+          const gl = new THREE.Group(); gl.position.set(gx, 0, 0); gl.rotation.z = gi===0 ? 0.14 : -0.14;
+          const palm = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.38,0.13),fabMat); palm.position.y=-0.02; gl.add(palm);
+          const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.20,0.22,12),cuffMat); cuff.scale.set(1.1,1,0.65); cuff.position.y=-0.30; gl.add(cuff);
+          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.15),mMat); strap.position.y=-0.20; gl.add(strap);
+          for(let f=0;f<4;f++){
+            const fx = -0.12 + f*0.08, fh = f===1||f===2 ? 0.30 : 0.24;
+            const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.036,fh,8),fabMat);
+            fin.position.set(fx, 0.18 + fh*0.45, 0); gl.add(fin);
+          }
+          const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.04,0.22,8),fabMat);
+          thumb.position.set(gi===0 ? 0.21 : -0.21, 0.04, 0.02); thumb.rotation.z = gi===0 ? -0.65 : 0.65; gl.add(thumb);
+          g.add(gl);
+        });
+      } else if(shape==='wear_boots'){
+        const fabHex = item.colorHex || rarityMeta(item.rarity).hex || 0x5c3a21;
+        const fabMat = new THREE.MeshStandardMaterial({color:fabHex,roughness:0.72,metalness:0.08});
+        const soleMat = new THREE.MeshStandardMaterial({color:0x1c1917,roughness:0.95});
+        const laceMat = new THREE.MeshStandardMaterial({color:0xfef08a,roughness:0.8});
+        [-0.30, 0.30].forEach((bx, bi) => {
+          const bt = new THREE.Group(); bt.position.set(bx, -0.06, 0); bt.rotation.y = bi===0 ? 0.25 : -0.25;
+          const shaftB = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.18,0.52,14),fabMat); shaftB.position.set(0,0.22,-0.08); bt.add(shaftB);
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16,0.045,8,16),soleMat); collar.rotation.x=Math.PI/2; collar.position.set(0,0.47,-0.08); bt.add(collar);
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.56),fabMat); foot.position.set(0,-0.12,0.08); bt.add(foot);
+          const toe = new THREE.Mesh(new THREE.SphereGeometry(0.16,14,10),fabMat); toe.scale.set(1.0,0.72,1.15); toe.position.set(0,-0.13,0.34); bt.add(toe);
+          const sole = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.09,0.68),soleMat); sole.position.set(0,-0.25,0.11); bt.add(sole);
+          for(let l=0;l<3;l++){
+            const lace = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.024,0.04),laceMat);
+            lace.position.set(0, 0.02 + l*0.12, 0.09); bt.add(lace);
+          }
+          g.add(bt);
+        });
+      } else if(shape==='wear_eyewear'){
+        const lensMat = new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.92,roughness:0.08});
+        [-0.32, 0.32].forEach(lx => {
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24,0.032,10,24),mMat); rim.scale.set(1.12,0.84,1); rim.position.set(lx,0.04,0.18); g.add(rim);
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.23,0.23,0.025,24),lensMat); lens.rotation.x=Math.PI/2; lens.scale.set(1.1,0.82,1); lens.position.set(lx,0.04,0.18); g.add(lens);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.035,0.045,0.72),mMat); arm.position.set(lx*1.85,0.08,-0.16); g.add(arm);
+        });
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.035,0.035),mMat); bridge.position.set(0,0.12,0.18); g.add(bridge);
+      } else if(shape==='wear_neck'){
+        const chain = new THREE.Mesh(new THREE.TorusGeometry(0.46,0.025,8,32,Math.PI*1.35),mMat); chain.rotation.z=Math.PI*0.825; chain.position.y=0.16; g.add(chain);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.07,28),mMat); disc.rotation.x=Math.PI/2; disc.position.y=-0.34; g.add(disc);
+        const gemN = new THREE.Mesh(new THREE.OctahedronGeometry(0.12,0),gemMat); gemN.position.set(0,-0.34,0.05); g.add(gemN);
       }
       attachIntricateItemDetails3D(g, item, traits);
       const sGems = Array.isArray(item.socketedGems) ? item.socketedGems : (item.socketedGem ? [item.socketedGem] : []);
@@ -4836,6 +5017,52 @@
         ctx.rotate(-0.6);
         const ng=ctx.createLinearGradient(-10,-44,10,44); ng.addColorStop(0,'#b45309'); ng.addColorStop(0.5,'#78350f'); ng.addColorStop(1,'#451a03');
         ctx.fillStyle=ng; ctx.fillRect(-7,-42,14,86); ctx.fillStyle='#9a4f25'; ctx.fillRect(-15,-48,30,12);
+      } else if(s==='wear_hat'){
+        const col = item.colorHex ? '#' + item.colorHex.toString(16).padStart(6,'0') : rarityMeta(item.rarity).color;
+        ctx.fillStyle=col; ctx.strokeStyle='#1e293b'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.ellipse(0,16,48,14,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-26,12); ctx.lineTo(-20,-24); ctx.quadraticCurveTo(0,-34,20,-24); ctx.lineTo(26,12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#3b2416'; ctx.fillRect(-25,0,50,10);
+        ctx.fillStyle='#d4af37'; ctx.fillRect(-6,1,12,8);
+      } else if(s==='wear_gloves'){
+        const col = item.colorHex ? '#' + item.colorHex.toString(16).padStart(6,'0') : rarityMeta(item.rarity).color;
+        [-20,20].forEach((gx,gi)=>{
+          ctx.save(); ctx.translate(gx,0); ctx.rotate(gi===0?-0.12:0.12);
+          ctx.fillStyle=col; ctx.strokeStyle='#1e293b'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.roundRect(-14,-6,28,30,6); ctx.fill(); ctx.stroke();
+          for(let f=0;f<4;f++){ ctx.beginPath(); ctx.roundRect(-13+f*7,-28+(f===0||f===3?4:0),6,24,3); ctx.fill(); ctx.stroke(); }
+          ctx.beginPath(); ctx.roundRect(gi===0?11:-19,-2,8,16,4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle='#292524'; ctx.fillRect(-14,20,28,12);
+          ctx.fillStyle='#d4af37'; ctx.fillRect(-14,18,28,4);
+          ctx.restore();
+        });
+      } else if(s==='wear_boots'){
+        const col = item.colorHex ? '#' + item.colorHex.toString(16).padStart(6,'0') : rarityMeta(item.rarity).color;
+        [-20,20].forEach((bx,bi)=>{
+          ctx.save(); ctx.translate(bx,2);
+          ctx.fillStyle=col; ctx.strokeStyle='#1e293b'; ctx.lineWidth=2.2;
+          ctx.beginPath(); ctx.roundRect(-12,-32,22,42,4); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(-12,4,34,20,8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle='#1c1917'; ctx.fillRect(-14,22,38,8);
+          ctx.strokeStyle='#fef08a'; ctx.lineWidth=2;
+          for(let l=0;l<3;l++){ ctx.beginPath(); ctx.moveTo(-4,-20+l*9); ctx.lineTo(8,-20+l*9); ctx.stroke(); }
+          ctx.restore();
+        });
+      } else if(s==='wear_eyewear'){
+        ctx.strokeStyle=hi; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.moveTo(-44,-4); ctx.lineTo(44,-4); ctx.stroke();
+        [-22,22].forEach(lx=>{
+          ctx.fillStyle='#0f172a'; ctx.strokeStyle=hi; ctx.lineWidth=3.5;
+          ctx.beginPath(); ctx.roundRect(lx-18,-10,36,24,9); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(lx-10,-4); ctx.lineTo(lx-2,6); ctx.stroke();
+        });
+      } else if(s==='wear_neck'){
+        ctx.strokeStyle=hi; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.arc(0,-14,28,0.2,Math.PI-0.2); ctx.stroke();
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.arc(0,22,18,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,22,7,0,Math.PI*2); ctx.fill();
       } else {
         const ng=ctx.createRadialGradient(-10,-12,4,0,0,42); ng.addColorStop(0,hi); ng.addColorStop(0.6,base); ng.addColorStop(1,sh);
         ctx.fillStyle=ng; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
@@ -5973,9 +6200,35 @@
     }
     function collectGradedItem(){
       if(!pendingGradeJob||!pendingGradeJob.ready)return;
-      const{cId,idx,seal}=pendingGradeJob;
+      const job = pendingGradeJob;
       pendingGradeJob=null;stopGradingJingle();
       document.getElementById('grade-backdrop').style.display='none';
+      if(job.kind === 'inv_wearable' || job.kind === 'owned_wearable'){
+        const w = job.kind === 'inv_wearable'
+          ? (containers.find(x => x.id === job.cId)?.items[job.idx])
+          : ownedWearables.find(x => x.uid === job.uid);
+        if(!w) return;
+        const gObj = rollGrade();
+        w.grade = gObj.label;
+        const gBoost = GRADE_RANK[gObj.label] || 1;
+        const deltaAdd = Math.max(1, Math.floor(gBoost * 0.55));
+        const diffs = [];
+        Object.keys(w.bonuses || {}).forEach(k => {
+          const prev = w.bonuses[k] || 1;
+          const next = prev + deltaAdd;
+          w.bonuses[k] = next;
+          const sName = (skillDefs.find(s => s.id === k)?.name || k);
+          diffs.push(`${sName} +${prev}→+${next} (+${deltaAdd})`);
+        });
+        w.price = Math.round((w.price || w.finalValue || 100) * gObj.mult);
+        if(w.finalValue !== undefined) w.finalValue = w.price;
+        w.lastGradeBoost = diffs.join(', ');
+        triggerGradeRevealBurst(gObj.label);
+        showToast(`✨ Graded ${w.name}: ${gObj.label}! ${diffs.join(' · ')} · Worth $${w.price}`);
+        saveGame(); updateHudStats(); renderActiveTab();
+        return;
+      }
+      const{cId,idx,seal}=job;
       const c=containers.find(x=>x.id===cId),it=c&&c.items[idx];if(!it)return;
       const g=rollGrade();
       it.grade=g.label;
@@ -6231,6 +6484,7 @@
             <div class="audio-row"><span>Mouse Sens</span><input type="range" min="0.4" max="2" step="0.1" value="${mouseSens}" oninput="mouseSens=parseFloat(this.value);" /></div>
             <div class="audio-row"><span>Touch Sens</span><input type="range" min="0.4" max="2" step="0.1" value="${touchSens}" oninput="touchSens=parseFloat(this.value);" /></div>
           </div>
+          <div class="card-row"><div><h4>🎻 Grading Music &amp; Custom MIDI</h4><p>${customMidiTrack ? `Loaded: ${customMidiTrack.name}` : 'Built-in String Quartet plays while grading items & wearables.'}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn purple" onclick="startGradingJingle(true)">🎻 Test Grading Audio</button><button class="action-btn blue" onclick="document.getElementById('import-midi-input').click()">Load .MIDI</button>${customMidiTrack ? `<button class="action-btn red" onclick="customMidiTrack=null;localStorage.removeItem(CUSTOM_MIDI_KEY);renderActiveTab();showToast('Cleared custom MIDI.');">Clear MIDI</button>` : ''}</div></div>
           <div class="card-row"><div><h4>Updates &amp; Reset (v${GAME_VERSION})</h4><p>Check GitHub for newer versions or wipe local save.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn blue" onclick="checkForGameUpdate(true)">Check Updates</button><button class="action-btn red" onclick="if(confirm('Reset all local save data?'))resetAccountAndLeaderboard();">Reset Save</button></div></div>`;
         return;
       }
@@ -6271,6 +6525,8 @@
             let act='';
             if(it.isWearable){
               const gFee = Math.max(15, Math.round((it.price || it.finalValue || 100) * 0.18));
+              const statTxt = Object.entries(it.bonuses||{}).map(([k,v])=>`${k.slice(0,4).toUpperCase()} +${v}`).join(' · ');
+              act += `<span style="font-size:0.62rem;color:#86efac;font-weight:700;">${statTxt}</span>`;
               act += `<button class="tiny-btn green" onclick="event.stopPropagation();equipWearableFromInventory('${c.id}',${idx})">Equip</button>`;
               if(!it.grade) act += `<button class="tiny-btn blue" onclick="event.stopPropagation();gradeWearableFromInventory('${c.id}',${idx})">Grade $${gFee}</button>`;
               act += `<button class="tiny-btn gold" onclick="event.stopPropagation();pawnWearableFromInventory('${c.id}',${idx})">Pawn</button>`;
@@ -6378,53 +6634,55 @@
       renderActiveTab();
       showToast(`Equipped ${it.name}!`);
     }
-    function gradeWearableFromInventory(cId, idx){
-      const c = containers.find(x => x.id === cId), w = c && c.items[idx];
-      if(!w || w.grade) return;
+    function startWearableGradingJob(opts){
+      const w = opts.kind === 'inv_wearable'
+        ? (containers.find(x => x.id === opts.cId)?.items[opts.idx])
+        : ownedWearables.find(x => x.uid === opts.uid);
+      if(!w) return;
+      if(w.grade){ showToast(`${w.name} is already graded (${w.grade})!`); return; }
       const fee = Math.max(15, Math.round((w.price || w.finalValue || 100) * 0.18));
       if(cash < fee){ showToast(`Need $${fee} to grade this wearable.`); return; }
-      cash -= fee;
-      const gObj = rollGrade();
-      w.grade = gObj.label;
-      const gBoost = GRADE_RANK[gObj.label] || 1;
-      Object.keys(w.bonuses || {}).forEach(k => { w.bonuses[k] = (w.bonuses[k] || 1) + Math.max(1, Math.floor(gBoost * 0.55)); });
-      w.price = Math.round((w.price || w.finalValue || 100) * gObj.mult);
-      w.finalValue = w.price;
-      playDigSound(false);
-      triggerGradeRevealBurst(gObj.label);
-      updateHudStats();
-      saveGame();
-      renderActiveTab();
-      showToast(`✨ Graded ${w.name}: ${gObj.label}!`);
+      cash -= fee; updateHudStats();
+      const rar = rarityMeta(w.rarity), totalMs = (rar.gradeSec || 4) * 1000, started = performance.now();
+      pendingGradeJob = { ...opts, totalMs, started, ready: false };
+      document.getElementById('grade-anim-title').textContent = `GRADING WEARABLE: ${w.name}`;
+      document.getElementById('grade-anim-sub').textContent = 'Shipping to Grading Lab for stat authentication…';
+      document.getElementById('grade-prog-fill').style.width = '0%';
+      document.getElementById('parcel-mover').style.left = '10%';
+      document.getElementById('grade-timer-txt').textContent = `Est. ${(totalMs/1000).toFixed(1)}s remaining…`;
+      const doneBtn = document.getElementById('grade-done-btn');
+      doneBtn.disabled = true;
+      doneBtn.textContent = 'Grading in progress…';
+      document.getElementById('grade-backdrop').style.display = 'flex';
+      startGradingJingle();
+      clearInterval(gradeIntervalId);
+      gradeIntervalId = setInterval(() => {
+        if(!pendingGradeJob){ clearInterval(gradeIntervalId); return; }
+        const el = performance.now() - pendingGradeJob.started;
+        const pct = Math.min(1, el / pendingGradeJob.totalMs);
+        const remSec = Math.max(0, (pendingGradeJob.totalMs - el) / 1000);
+        document.getElementById('grade-prog-fill').style.width = `${Math.round(pct*100)}%`;
+        document.getElementById('parcel-mover').style.left = `${10 + pct*72}%`;
+        document.getElementById('grade-timer-txt').textContent = remSec > 0 ? `Est. ${remSec.toFixed(1)}s remaining…` : 'Grade Ready! Open to see stat boosts.';
+        if(pct >= 1){
+          clearInterval(gradeIntervalId);
+          stopGradingJingle();
+          pendingGradeJob.ready = true;
+          playDigSound(false);
+          document.getElementById('grade-anim-sub').textContent = 'Returned from Grading Lab!';
+          doneBtn.disabled = false;
+          doneBtn.textContent = 'Open Graded Wearable';
+        }
+      }, 100);
     }
+    function gradeWearableFromInventory(cId, idx){ startWearableGradingJob({ kind:'inv_wearable', cId, idx }); }
+    function gradeWearable(uid){ startWearableGradingJob({ kind:'owned_wearable', uid }); }
     function pawnWearableFromInventory(cId, idx){
       const c = containers.find(x => x.id === cId);
       if(!c || !c.items[idx]) return;
       const it = c.items.splice(idx, 1)[0];
       ownedWearables.push(it);
       pawnWearableConsignment(it.uid);
-    }
-
-    function gradeWearable(uid){
-      const w = ownedWearables.find(x => x.uid === uid);
-      if(!w) return;
-      if(w.grade){ showToast(`${w.name} is already graded (${w.grade})!`); return; }
-      const fee = Math.max(15, Math.round((w.price || 100) * 0.18));
-      if(cash < fee){ showToast(`Need $${fee} to grade this wearable.`); return; }
-      cash -= fee;
-      const gObj = rollGrade();
-      w.grade = gObj.label;
-      const gBoost = GRADE_RANK[gObj.label] || 1;
-      Object.keys(w.bonuses || {}).forEach(k => {
-        w.bonuses[k] = (w.bonuses[k] || 1) + Math.max(1, Math.floor(gBoost * 0.55));
-      });
-      w.price = Math.round((w.price || 100) * gObj.mult);
-      playDigSound(false);
-      triggerGradeRevealBurst(gObj.label);
-      updateHudStats();
-      saveGame();
-      renderActiveTab();
-      showToast(`✨ Graded ${w.name}: ${gObj.label}! Stats boosted & worth $${w.price}!`);
     }
 
     let tailorRenderer=null, tailorScene=null, tailorCam=null, tailorAnimId=null, tailorRigParts={};
@@ -6441,12 +6699,12 @@
       const wrap = document.getElementById('tailor-3d-wrap');
       if(!wrap) return;
       disposeTailor3D();
-      const w = Math.max(260, wrap.clientWidth || 320), h = Math.max(180, wrap.clientHeight || 220);
+      const w = Math.max(260, wrap.clientWidth || 320), h = Math.max(195, wrap.clientHeight || 220);
       tailorScene = new THREE.Scene();
-      tailorScene.background = new THREE.Color(0x16101c);
-      tailorCam = new THREE.PerspectiveCamera(44, w / h, 0.1, 40);
-      tailorCam.position.set(0, 2.3, 5.2);
-      tailorCam.lookAt(0, 0.85, 0);
+      tailorScene.background = new THREE.Color(0x1f1712);
+      tailorCam = new THREE.PerspectiveCamera(42, w / h, 0.1, 45);
+      tailorCam.position.set(0, 2.35, 5.55);
+      tailorCam.lookAt(0, 0.92, -0.35);
 
       tailorRenderer = new THREE.WebGLRenderer({ antialias: true });
       tailorRenderer.setSize(w, h);
@@ -6455,44 +6713,161 @@
       wrap.querySelectorAll('canvas').forEach(c => c.remove());
       wrap.appendChild(tailorRenderer.domElement);
 
-      tailorScene.add(new THREE.HemisphereLight(0xf3e8ff, 0x261a14, 1.1));
-      const key = new THREE.DirectionalLight(0xfff1d6, 1.3); key.position.set(3, 5, 4); tailorScene.add(key);
-      const glow = new THREE.PointLight(0xa855f7, 1.4, 9); glow.position.set(0, 2.2, 1.5); tailorScene.add(glow);
+      // Warm workshop lighting: sunlit window fill + brass hanging lamp
+      tailorScene.add(new THREE.HemisphereLight(0xfff4e0, 0x3b2618, 1.05));
+      const sunKey = new THREE.DirectionalLight(0xffe9c2, 1.35); sunKey.position.set(-3.5, 5.5, 4.0); tailorScene.add(sunKey);
+      const lampLight = new THREE.PointLight(0xffb86c, 1.85, 11); lampLight.position.set(0, 2.85, 0.5); tailorScene.add(lampLight);
+      tailorRigParts.lampLight = lampLight;
 
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 5), getFlatMat(0x4a3525, 0.9)); floor.position.y = -0.1; tailorScene.add(floor);
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 0.2), getFlatMat(0x281e30, 0.92)); wall.position.set(0, 1.9, -2.2); tailorScene.add(wall);
+      // Planked hardwood floor + woven area rug
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.2, 6.2), new THREE.MeshStandardMaterial({ map: barkTex, color: 0x6e4a2e, roughness: 0.85 }));
+      floor.position.y = -0.1; tailorScene.add(floor);
+      const rug = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.03, 3.2), getFlatMat(0x7f1d1d, 0.92));
+      rug.position.set(0, 0.015, 0.25); tailorScene.add(rug);
+      const rugTrim = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.035, 2.85), getFlatMat(0xb45309, 0.9));
+      rugTrim.position.set(0, 0.018, 0.25); tailorScene.add(rugTrim);
 
-      const woodM = getFlatMat(0x7c4a21, 0.85), clothM = getFlatMat(0xc084fc, 0.75), metalM = getFlatMat(0x94a3b8, 0.35, 0.7);
-      const loom = new THREE.Group(); loom.position.set(-2.1, 0, -0.3);
-      const lBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.8), woodM); lBase.position.y = 0.09; loom.add(lBase);
-      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 8, 18), woodM); wheel.position.set(0, 0.85, 0); loom.add(wheel);
-      tailorScene.add(loom); tailorRigParts.wheel = wheel;
+      // Cream plaster back wall + dark oak wainscoting + side walls
+      const plasterM = getFlatMat(0xd6c7b2, 0.94);
+      const oakM = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x5c381f, roughness: 0.82 });
+      const lightOakM = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x855632, roughness: 0.8 });
+      const brassM = getFlatMat(0xd4af37, 0.3, 0.82);
+      const castIronM = getFlatMat(0x181c22, 0.35, 0.72);
 
-      const rack = new THREE.Group(); rack.position.set(0, 0, -0.7);
-      [-0.65, 0.65].forEach(rx => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.12), woodM); p.position.set(rx, 0.9, 0); rack.add(p); });
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.14), woodM); topBar.position.y = 1.75; rack.add(topBar);
-      const tapestry = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.15, 0.05), clothM); tapestry.position.y = 1.05; rack.add(tapestry);
-      tailorScene.add(rack); tailorRigParts.tapestry = tapestry;
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.4, 0.2), plasterM); backWall.position.set(0, 2.1, -2.5); tailorScene.add(backWall);
+      const wainscot = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.35, 0.24), oakM); wainscot.position.set(0, 0.67, -2.46); tailorScene.add(wainscot);
+      const chairRail = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 0.3), lightOakM); chairRail.position.set(0, 1.37, -2.44); tailorScene.add(chairRail);
 
-      const sew = new THREE.Group(); sew.position.set(2.0, 0, -0.2);
-      const tbl = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.75, 0.8), woodM); tbl.position.y = 0.375; sew.add(tbl);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.38, 0.3), getFlatMat(0x1e293b, 0.4, 0.6)); body.position.set(0, 0.94, 0); sew.add(body);
-      const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.01, 0.28, 6), metalM); needle.position.set(-0.22, 0.86, 0); sew.add(needle);
-      tailorScene.add(sew); tailorRigParts.needle = needle;
+      // Sunlit multipane workshop window on left-back wall
+      const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.5), new THREE.MeshBasicMaterial({ color: 0xbae6fd }));
+      winGlass.position.set(-2.55, 2.45, -2.38); tailorScene.add(winGlass);
+      [[-2.55,3.22,1.9,0.1],[-2.55,1.68,1.9,0.1],[-3.45,2.45,0.1,1.62],[-1.65,2.45,0.1,1.62],[-2.55,2.45,1.8,0.06],[-2.55,2.45,0.06,1.5]].forEach(([wx,wy,ww,wh])=>{
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, 0.08), oakM); bar.position.set(wx, wy, -2.35); tailorScene.add(bar);
+      });
+
+      // Hanging brass pendant lamp
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), castIronM); cord.position.set(0, 3.65, 0.4); tailorScene.add(cord);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.26, 12), brassM); shade.position.set(0, 3.05, 0.4); tailorScene.add(shade);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })); bulb.position.set(0, 2.92, 0.4); tailorScene.add(bulb);
+
+      // Fabric bolt shelving rack on right-back wall
+      const shelfGrp = new THREE.Group(); shelfGrp.position.set(2.3, 0, -2.15);
+      [-1.0, 1.0].forEach(sx => { const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.8, 0.45), oakM); st.position.set(sx, 1.4, 0); shelfGrp.add(st); });
+      const boltColors = [0xb91c1c, 0x1d4ed8, 0x15803d, 0xd97706, 0x7e22ce, 0xe2e8f0, 0x0f766e, 0xbe185d];
+      [1.1, 1.85, 2.6].forEach((sy, rIdx) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 0.46), lightOakM); board.position.set(0, sy, 0); shelfGrp.add(board);
+        for(let bi=0; bi<4; bi++){
+          const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.4, 10), getFlatMat(boltColors[(rIdx*4+bi)%boltColors.length], 0.85));
+          bolt.rotation.x = Math.PI / 2;
+          bolt.position.set(-0.72 + bi*0.48, sy + 0.18, 0);
+          shelfGrp.add(bolt);
+        }
+      });
+      tailorScene.add(shelfGrp);
+
+      // STATION 1 (LEFT): Realistic Wooden Spinning Wheel & Fiber Basket
+      const spinStation = new THREE.Group(); spinStation.position.set(-2.25, 0, 0.1); spinStation.userData.station = 'loom';
+      const sDeck = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.1, 0.55), oakM); sDeck.position.set(0, 0.52, 0); sDeck.rotation.z = 0.08; spinStation.add(sDeck);
+      [[-0.5,0.26,0.2],[0.5,0.28,0.2],[-0.5,0.26,-0.2],[0.5,0.28,-0.2]].forEach(([lx,ly,lz])=>{
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.54, 6), oakM); leg.position.set(lx, ly, lz); spinStation.add(leg);
+      });
+      const wheelGrp = new THREE.Group(); wheelGrp.position.set(-0.22, 1.18, 0);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.048, 8, 22), lightOakM); wheelGrp.add(rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.12, 8), brassM); hub.rotation.x = Math.PI/2; wheelGrp.add(hub);
+      for(let sp=0; sp<8; sp++){
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.0, 5), lightOakM);
+        spoke.rotation.z = (sp/8)*Math.PI; wheelGrp.add(spoke);
+      }
+      spinStation.add(wheelGrp); tailorRigParts.wheel = wheelGrp;
+      // Spindle & wound yarn cone
+      const distaff = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.72, 6), oakM); distaff.position.set(0.42, 0.88, 0); spinStation.add(distaff);
+      const yarnCone = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.34, 10), getFlatMat(0xfef08a, 0.9)); yarnCone.position.set(0.42, 0.92, 0); spinStation.add(yarnCone);
+      // Wicker basket of raw fibers
+      const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.38, 10), getFlatMat(0xa16207, 0.92)); basket.position.set(-0.55, 0.19, 0.65); spinStation.add(basket);
+      const rawFib = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), getFlatMat(0x4ade80, 0.9)); rawFib.scale.set(1.1,0.55,1.1); rawFib.position.set(-0.55, 0.40, 0.65); spinStation.add(rawFib);
+      tailorScene.add(spinStation);
+
+      // STATION 2 (CENTER): Hardwood Floor Weaving Loom with Warp Threads & Shuttle
+      const weaveStation = new THREE.Group(); weaveStation.position.set(-0.05, 0, -0.75); weaveStation.userData.station = 'weave';
+      [-0.78, 0.78].forEach(rx => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.05, 0.12), oakM); post.position.set(rx, 1.02, 0); weaveStation.add(post);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.95), oakM); foot.position.set(rx, 0.06, 0); weaveStation.add(foot);
+      });
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.13, 0.16), lightOakM); topBeam.position.y = 2.02; weaveStation.add(topBeam);
+      const botBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.62, 10), lightOakM); botBeam.rotation.z = Math.PI/2; botBeam.position.y = 0.45; weaveStation.add(botBeam);
+      // Stretched warp threads
+      const warpM = getFlatMat(0xf8fafc, 0.85);
+      for(let wi=-5; wi<=5; wi++){
+        const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.48, 4), warpM);
+        thread.position.set(wi*0.12, 1.24, 0); weaveStation.add(thread);
+      }
+      const wovenCloth = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.78, 0.045), getFlatMat(0x2563eb, 0.82)); wovenCloth.position.set(0, 0.86, 0.01); weaveStation.add(wovenCloth);
+      const shuttle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.09), brassM); shuttle.position.set(0, 1.32, 0.05); weaveStation.add(shuttle);
+      tailorRigParts.shuttle = shuttle;
+      tailorScene.add(weaveStation);
+
+      // STATION 3 (RIGHT): Oak Sewing Table, Vintage Cast-Iron Sewing Machine & Dressmaker Mannequin
+      const sewStation = new THREE.Group(); sewStation.position.set(2.05, 0, 0.05); sewStation.userData.station = 'sew';
+      const tblTop = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.1, 0.92), lightOakM); tblTop.position.y = 0.86; sewStation.add(tblTop);
+      [[-0.72,0.43,0.36],[0.72,0.43,0.36],[-0.72,0.43,-0.36],[0.72,0.43,-0.36]].forEach(([tx,ty,tz])=>{
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.86, 0.1), oakM); leg.position.set(tx, ty, tz); sewStation.add(leg);
+      });
+      // Vintage black-and-gold sewing machine
+      const smBase = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.08, 0.42), castIronM); smBase.position.set(-0.1, 0.95, 0); sewStation.add(smBase);
+      const smCol = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.42, 10), castIronM); smCol.position.set(0.24, 1.18, 0); sewStation.add(smCol);
+      const smArm = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.14), castIronM); smArm.position.set(-0.06, 1.36, 0); sewStation.add(smArm);
+      const smHead = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.24, 10), castIronM); smHead.position.set(-0.36, 1.24, 0); sewStation.add(smHead);
+      const smWheel = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 8, 16), brassM); smWheel.rotation.y = Math.PI/2; smWheel.position.set(0.34, 1.24, 0); sewStation.add(smWheel);
+      tailorRigParts.smWheel = smWheel;
+      const smSpool = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 8), getFlatMat(0xef4444, 0.8)); smSpool.position.set(0.16, 1.48, 0); sewStation.add(smSpool);
+      const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.22, 6), brassM); needle.position.set(-0.36, 1.07, 0); sewStation.add(needle);
+      tailorRigParts.needle = needle;
+      const clothPiece = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.34), getFlatMat(0x16a34a, 0.85)); clothPiece.position.set(-0.32, 0.995, 0.04); sewStation.add(clothPiece);
+
+      // Dressmaker Mannequin next to sewing table
+      const man = new THREE.Group(); man.position.set(1.12, 0, -0.45);
+      const mBase = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.28, 0.12, 8), oakM); mBase.position.y = 0.06; man.add(mBase);
+      const mPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), oakM); mPole.position.y = 0.52; man.add(mPole);
+      const mTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.62, 10), getFlatMat(0xe7d9c1, 0.88)); mTorso.scale.set(1.05,1,0.72); mTorso.position.y = 1.24; man.add(mTorso);
+      const mVest = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.175, 0.42, 10), getFlatMat(0x991b1b, 0.8)); mVest.scale.set(1.06,1,0.74); mVest.position.y = 1.26; man.add(mVest);
+      const mNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 8), oakM); mNeck.position.y = 1.62; man.add(mNeck);
+      sewStation.add(man);
+      tailorScene.add(sewStation);
+
+      // STATION 4 (FRONT-LEFT): Brass-Bound Tailor Storage Chest
+      const chestSt = new THREE.Group(); chestSt.position.set(-0.95, 0, 1.35); chestSt.rotation.y = 0.28; chestSt.userData.station = 'chest';
+      const cBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 0.56), oakM); cBox.position.y = 0.26; chestSt.add(cBox);
+      [-0.3, 0.3].forEach(bx => { const strap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.59), brassM); strap.position.set(bx, 0.26, 0); chestSt.add(strap); });
+      const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.06), brassM); clasp.position.set(0, 0.32, 0.29); chestSt.add(clasp);
+      tailorScene.add(chestSt);
+
+      // Clickable 3D Tailor stations
+      const raycaster = new THREE.Raycaster(), ptr = new THREE.Vector2();
+      tailorRenderer.domElement.onclick = e => {
+        const rect = tailorRenderer.domElement.getBoundingClientRect();
+        ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ptr, tailorCam);
+        const hits = raycaster.intersectObjects([spinStation, weaveStation, sewStation, chestSt], true);
+        if(hits.length){
+          let cur = hits[0].object;
+          while(cur && !cur.userData.station) cur = cur.parent;
+          if(cur && cur.userData.station) setTailorStation(cur.userData.station);
+        }
+      };
 
       let tClock = 0;
       (function loopTailor(){
         tailorAnimId = requestAnimationFrame(loopTailor);
-        tClock += 0.03;
-        if(tailorRigParts.wheel) tailorRigParts.wheel.rotation.z += tailorStation === 'loom' ? 0.09 : 0.015;
-        if(tailorRigParts.needle) tailorRigParts.needle.position.y = 0.86 + Math.sin(tClock * (tailorStation === 'sew' ? 8 : 1.5)) * 0.06;
-        const targetX = tailorStation === 'loom' ? -1.4 : (tailorStation === 'sew' ? 1.4 : 0);
-        tailorCam.position.x += (targetX - tailorCam.position.x) * 0.08;
-        tailorCam.lookAt(targetX * 0.55, 0.85, -0.3);
+        tClock += 0.035;
+        if(tailorRigParts.wheel) tailorRigParts.wheel.rotation.z -= tailorStation === 'loom' ? 0.085 : 0.015;
+        if(tailorRigParts.shuttle) tailorRigParts.shuttle.position.x = Math.sin(tClock * (tailorStation === 'weave' ? 2.8 : 0.7)) * 0.52;
+        if(tailorRigParts.smWheel) tailorRigParts.smWheel.rotation.x += tailorStation === 'sew' ? 0.16 : 0.025;
+        if(tailorRigParts.needle) tailorRigParts.needle.position.y = 1.07 + Math.sin(tClock * (tailorStation === 'sew' ? 8.5 : 1.8)) * 0.045;
+        if(tailorRigParts.lampLight) tailorRigParts.lampLight.intensity = 1.8 + Math.sin(tClock * 1.9) * 0.12;
         tailorRenderer.render(tailorScene, tailorCam);
       })();
     }
-
     function setTailorStation(st){
       tailorStation = st;
       renderTailorStationBody();
@@ -6607,7 +6982,7 @@
         cleaned: true,
         finalValue: price,
         baseValue: price,
-        shape: 'brooch',
+        shape: 'wear_' + category,
         metal: 'gold',
         depth: 0,
         region: '3D Tailor Workshop',
@@ -7984,7 +8359,7 @@
         cleaned: true,
         finalValue: price,
         baseValue: price,
-        shape: slotType === 'eyewear' ? 'brooch' : 'medallion',
+        shape: slotType === 'eyewear' ? 'wear_eyewear' : 'wear_neck',
         metal: alloy.metalKey || 'gold',
         depth: 0,
         region: '3D Forge Anvil',
