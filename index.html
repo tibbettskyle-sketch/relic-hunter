@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.2.1</title>
+  <title>Relic Hunter — v3.3.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -379,7 +379,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.2.0 · Full Wipe + Tactical Bunker Character Creation Overhaul: Full Two-Column Studio Layout matching Reference Mockup, Overhauled SurrounDead-Style Voxel-Humanistic 3D Character + 3D Bunker Hangar Pedestal + Layered Golden/Cyan Ambient Walking Circle, Auto-Zoom Camera to Modified Body Area, Photo Mode & Presets! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.3.0 · Full Wipe + Challenging Economy & Progression + Unique Body-Conforming 3D Wearables: Full Two-Column Studio Layout matching Reference Mockup, Overhauled SurrounDead-Style Voxel-Humanistic 3D Character + 3D Bunker Hangar Pedestal + Layered Golden/Cyan Ambient Walking Circle, Auto-Zoom Camera to Modified Body Area, Photo Mode & Presets! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -837,6 +837,20 @@
   </div>
 
   <script>
+    // --- ONE-TIME FORCED FULL WIPE FOR v3.3.0 (ECONOMY & PROGRESSION OVERHAUL) ---
+    const WIPE_V33_FLAG = 'rh_wipe_v33_0_full_reset_done';
+    if (!localStorage.getItem(WIPE_V33_FLAG)) {
+      [
+        'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'relic_hunter_talo_lb_cache',
+        'rh_talo_player_session', 'rh_talo_player_id', 'rh_talo_alias_id', 'rh_talo_save_id',
+        'rh_account_email', 'rh_submitted_uids', 'rh_talo_lb_name',
+        'rh_pawn_consignment_v29', 'rh_pawn_commissions_v29', 'rh_keybinds'
+      ].forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('rh_locked_username_') || k.startsWith('rh_save_user_')) localStorage.removeItem(k);
+      });
+      localStorage.setItem(WIPE_V33_FLAG, '1');
+    }
     // --- ONE-TIME FORCED FULL WIPE FOR v3.2.0 (SAVES, ACCOUNT, PAWN & LEADERBOARD CACHE) ---
     const WIPE_V32_FLAG = 'rh_wipe_v32_0_full_reset_done';
     if (!localStorage.getItem(WIPE_V32_FLAG)) {
@@ -886,7 +900,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.2.1';
+    const GAME_VERSION = '3.3.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -901,6 +915,8 @@
     const TALO_SAVE_ID_KEY = 'rh_talo_save_id';
     const EMAIL_KEY = 'rh_account_email';
     const KEYBINDS_KEY = 'rh_keybinds';
+    const FEEDBACK_EMAIL = 'sdnaeseht@gmail.com';
+    const FEEDBACK_HISTORY_KEY = 'rh_feedback_history_v1';
     const HOME_STASH_CAP = 40;
     const CHUNK_SIZE = 16;
 
@@ -957,11 +973,11 @@
     ];
     const WEATHERS = ['Clear','Overcast','Rain','Foggy'];
     const QUEST_POOL = [
-      { type:'dig', title:'Field Sweep', desc:'Excavate {g} targets.', min:3, max:6, cash:95, xp:75, rep:5 },
-      { type:'clean', title:'Careful Hands', desc:'Perform {g} clean digs.', min:2, max:5, cash:125, xp:95, rep:8 },
-      { type:'trash', title:'Park Cleanup', desc:'Recycle {g} trash.', min:3, max:7, cash:75, xp:60, rep:10 },
-      { type:'smelt', title:'Furnace Run', desc:'Smelt {g} item(s).', min:1, max:3, cash:110, xp:80, rep:4 },
-      { type:'cache', title:'Cache Hunter', desc:'Open {g} cache/box.', min:1, max:2, cash:190, xp:130, rep:12 }
+      { type:'dig', title:'Field Sweep', desc:'Excavate {g} targets.', min:4, max:8, cash:48, xp:70, rep:3 },
+      { type:'clean', title:'Careful Hands', desc:'Perform {g} clean digs.', min:3, max:6, cash:65, xp:90, rep:5 },
+      { type:'trash', title:'Park Cleanup', desc:'Recycle {g} trash.', min:4, max:8, cash:38, xp:55, rep:6 },
+      { type:'smelt', title:'Furnace Run', desc:'Smelt {g} item(s).', min:2, max:4, cash:55, xp:75, rep:3 },
+      { type:'cache', title:'Cache Hunter', desc:'Open {g} cache/box.', min:1, max:2, cash:95, xp:120, rep:7 }
     ];
     const skinTones = ['#ffdfc4','#f5cfa0','#f1c27d','#e0ac69','#d29963','#c68642','#a5693d','#8d5524','#6b3e1b','#4a2912'];
     const hairColors = ['#14110f','#2b1d14','#4a301e','#6b4423','#854d0e','#b58134','#a1341f','#c83e2b','#9ca3af','#e5e7eb'];
@@ -991,7 +1007,7 @@
     let currentWeather = 'Clear', weatherTimer = 0, lastWearableRestockDay = 0;
     let ownedWearables = [], equippedWearables = { hat:null, eyewear:null, neck:null, gloves:null, boots:null }, shopWearables = [];
     let homeStash = [], displayList = [], dailyQuests = [], mailbox = [], lastWeeklyPrizeWeek = '';
-    let bullion = { gold:0, silver:0, copper:0 }, marketPrices = { gold:95, silver:28, copper:8 }, marketTrends = { gold:0, silver:0, copper:0 };
+    let bullion = { gold:0, silver:0, copper:0 }, marketPrices = { gold:52, silver:15, copper:4 }, marketTrends = { gold:0, silver:0, copper:0 };
     let craftingLevel = 1, craftingXP = 0;
     let forgeChest = { alloys: [], gems: [] };
     let furnaceSlots = [];
@@ -1032,40 +1048,40 @@
 
     const detectors = [
       { id:'scout', name:'ScoutPro 100', price:0, maxDepth:6.5, jitter:7, hasNotch:false, owned:true, rarity:'common', desc:'Jr. Entry BFO/VLF.' },
-      { id:'acrefinder', name:'AcreFinder X2', price:180, maxDepth:8.5, jitter:5, hasNotch:false, owned:false, rarity:'common', desc:'Classic Analog VLF.' },
-      { id:'terravibe', name:'TerraVibe 400', price:380, maxDepth:10.5, jitter:3, hasNotch:true, owned:false, rarity:'uncommon', desc:'Digital VLF with Iron Notch.' },
-      { id:'aquapulse', name:'AquaPulse S1', price:680, maxDepth:13.0, jitter:2, hasNotch:true, owned:false, rarity:'rare', desc:'Waterproof Pulse Induction.' },
-      { id:'chronos', name:'Chronos Multi-Freq', price:1150, maxDepth:15.5, jitter:1, hasNotch:true, owned:false, rarity:'rare', desc:'Simultaneous Multi-Frequency.' },
-      { id:'vanguard', name:'Vanguard GTX 900', price:1750, maxDepth:18.5, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'Precision digital lock.' },
-      { id:'pulsewave', name:'PulseWave M3', price:520, maxDepth:11.6, jitter:2, hasNotch:true, owned:false, rarity:'uncommon', desc:'Dual-pulse ground balancer.' },
-      { id:'relicseeker', name:'RelicSeeker Pro', price:920, maxDepth:14.2, jitter:1, hasNotch:true, owned:false, rarity:'rare', desc:'High-gain relic tone separator.' },
-      { id:'deepcore', name:'DeepCore Prospector', price:2600, maxDepth:22.0, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'High-end PI for deep gold.' },
-      { id:'aetherscan', name:'AetherScan X-7', price:3400, maxDepth:24.2, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'Spectral harmonic deep scanner.' },
-      { id:'titan', name:'Titan GPR-X', price:4200, maxDepth:26.5, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Expert Ground Radar.' },
-      { id:'quantumcore', name:'QuantumCore 9000', price:5800, maxDepth:29.5, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Sub-surface phase-array locator.' },
-      { id:'chronos_apex', name:'Chronos Apex GPR', price:8500, maxDepth:34.0, jitter:0, hasNotch:true, owned:false, rarity:'mythic', desc:'Ultimate deep-earth tomography rig.' }
+      { id:'acrefinder', name:'AcreFinder X2', price:260, maxDepth:8.5, jitter:5, hasNotch:false, owned:false, rarity:'common', desc:'Classic Analog VLF.' },
+      { id:'terravibe', name:'TerraVibe 400', price:620, maxDepth:10.5, jitter:3, hasNotch:true, owned:false, rarity:'uncommon', desc:'Digital VLF with Iron Notch.' },
+      { id:'pulsewave', name:'PulseWave M3', price:980, maxDepth:11.6, jitter:2, hasNotch:true, owned:false, rarity:'uncommon', desc:'Dual-pulse ground balancer.' },
+      { id:'aquapulse', name:'AquaPulse S1', price:1550, maxDepth:13.0, jitter:2, hasNotch:true, owned:false, rarity:'rare', desc:'Waterproof Pulse Induction.' },
+      { id:'relicseeker', name:'RelicSeeker Pro', price:2350, maxDepth:14.2, jitter:1, hasNotch:true, owned:false, rarity:'rare', desc:'High-gain relic tone separator.' },
+      { id:'chronos', name:'Chronos Multi-Freq', price:3600, maxDepth:15.5, jitter:1, hasNotch:true, owned:false, rarity:'rare', desc:'Simultaneous Multi-Frequency.' },
+      { id:'vanguard', name:'Vanguard GTX 900', price:5400, maxDepth:18.5, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'Precision digital lock.' },
+      { id:'deepcore', name:'DeepCore Prospector', price:8800, maxDepth:22.0, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'High-end PI for deep gold.' },
+      { id:'aetherscan', name:'AetherScan X-7', price:13200, maxDepth:24.2, jitter:0, hasNotch:true, owned:false, rarity:'epic', desc:'Spectral harmonic deep scanner.' },
+      { id:'titan', name:'Titan GPR-X', price:19500, maxDepth:26.5, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Expert Ground Radar.' },
+      { id:'quantumcore', name:'QuantumCore 9000', price:29500, maxDepth:29.5, jitter:0, hasNotch:true, owned:false, rarity:'legendary', desc:'Sub-surface phase-array locator.' },
+      { id:'chronos_apex', name:'Chronos Apex GPR', price:48000, maxDepth:34.0, jitter:0, hasNotch:true, owned:false, rarity:'mythic', desc:'Ultimate deep-earth tomography rig.' }
     ];
     let equippedDetector = detectors[0];
 
     const coils = [
       { id:'std', name:'9" Standard DD', price:0, scale:1.0, radiusBonus:0, depthBonus:0, jitterMod:0, owned:true, rarity:'common', desc:'Balanced search head.' },
-      { id:'sniper', name:'6" Sniper Coil', price:160, scale:0.68, radiusBonus:-0.12, depthBonus:-0.4, jitterMod:-3, owned:false, rarity:'uncommon', desc:'Tight VDI in trashy spots.' },
-      { id:'elliptical', name:'11" Elliptical Mono', price:280, scale:1.15, radiusBonus:0.14, depthBonus:1.2, jitterMod:-1, owned:false, rarity:'uncommon', desc:'Agile mono-loop for rocky ground.' },
-      { id:'deep', name:'15" Deep Field Coil', price:420, scale:1.5, radiusBonus:0.32, depthBonus:2.8, jitterMod:0, owned:false, rarity:'rare', desc:'Extra depth and coverage.' },
-      { id:'butterfly', name:'13" Butterfly DD', price:640, scale:1.35, radiusBonus:0.26, depthBonus:2.4, jitterMod:-2, owned:false, rarity:'rare', desc:'Razor-sharp separation & stability.' },
-      { id:'concentric', name:'18" Relic-Hunter Concentric', price:1050, scale:1.62, radiusBonus:0.38, depthBonus:3.8, jitterMod:-1, owned:false, rarity:'epic', desc:'Deep symmetrical field cone.' },
-      { id:'deepvortex', name:'20" Deep-Vortex PI', price:1750, scale:1.75, radiusBonus:0.46, depthBonus:5.4, jitterMod:-2, owned:false, rarity:'legendary', desc:'Heavy-duty pulse induction ring.' },
-      { id:'aetherweave', name:'Aether-Weave Quantum Coil', price:2950, scale:1.82, radiusBonus:0.55, depthBonus:7.2, jitterMod:-3, owned:false, rarity:'mythic', desc:'Zero-drift harmonic search head.' }
+      { id:'sniper', name:'6" Sniper Coil', price:280, scale:0.68, radiusBonus:-0.12, depthBonus:-0.4, jitterMod:-3, owned:false, rarity:'uncommon', desc:'Tight VDI in trashy spots.' },
+      { id:'elliptical', name:'11" Elliptical Mono', price:580, scale:1.15, radiusBonus:0.14, depthBonus:1.2, jitterMod:-1, owned:false, rarity:'uncommon', desc:'Agile mono-loop for rocky ground.' },
+      { id:'deep', name:'15" Deep Field Coil', price:1150, scale:1.5, radiusBonus:0.32, depthBonus:2.8, jitterMod:0, owned:false, rarity:'rare', desc:'Extra depth and coverage.' },
+      { id:'butterfly', name:'13" Butterfly DD', price:2100, scale:1.35, radiusBonus:0.26, depthBonus:2.4, jitterMod:-2, owned:false, rarity:'rare', desc:'Razor-sharp separation & stability.' },
+      { id:'concentric', name:'18" Relic-Hunter Concentric', price:3800, scale:1.62, radiusBonus:0.38, depthBonus:3.8, jitterMod:-1, owned:false, rarity:'epic', desc:'Deep symmetrical field cone.' },
+      { id:'deepvortex', name:'20" Deep-Vortex PI', price:7400, scale:1.75, radiusBonus:0.46, depthBonus:5.4, jitterMod:-2, owned:false, rarity:'legendary', desc:'Heavy-duty pulse induction ring.' },
+      { id:'aetherweave', name:'Aether-Weave Quantum Coil', price:14500, scale:1.82, radiusBonus:0.55, depthBonus:7.2, jitterMod:-3, owned:false, rarity:'mythic', desc:'Zero-drift harmonic search head.' }
     ];
     let equippedCoil = coils[0];
 
     const containers = [
       { id:'fanny', name:'Canvas Fanny Pack', type:'Waist', capacity:4, items:[], owned:true, price:0, rarity:'common' },
       { id:'pack', name:'Day Backpack', type:'Back', capacity:25, items:[], owned:true, price:0, rarity:'common' },
-      { id:'findsbox', name:'Padded Finds Box', type:'Container', capacity:5, items:[], owned:false, price:85, rarity:'common' },
-      { id:'cargo', name:'Cargo Field Pants', type:'Outfit', capacity:4, items:[], owned:false, price:150, rarity:'common' },
-      { id:'vest', name:'Utility Detector Vest', type:'Outfit', capacity:4, items:[], owned:false, price:240, rarity:'common' },
-      { id:'jacket', name:'Heavy Canvas Jacket', type:'Outfit', capacity:6, items:[], owned:false, price:380, rarity:'common' }
+      { id:'findsbox', name:'Padded Finds Box', type:'Container', capacity:5, items:[], owned:false, price:160, rarity:'common' },
+      { id:'cargo', name:'Cargo Field Pants', type:'Outfit', capacity:4, items:[], owned:false, price:380, rarity:'common' },
+      { id:'vest', name:'Utility Detector Vest', type:'Outfit', capacity:4, items:[], owned:false, price:780, rarity:'common' },
+      { id:'jacket', name:'Heavy Canvas Jacket', type:'Outfit', capacity:6, items:[], owned:false, price:1550, rarity:'common' }
     ];
     detectors.forEach(d => { d.baseMaxDepth = d.maxDepth; d.baseJitter = d.jitter; });
     coils.forEach(cl => { cl.baseDepthBonus = cl.depthBonus; cl.baseJitterMod = cl.jitterMod; });
@@ -1295,7 +1311,7 @@
         { name:'Locked Relic Box', shape:'locked', vdi:98, depth:6.0, value:950, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.2 },
         FANTASY_LOOT[2], FANTASY_LOOT[5]
       ]},
-      { id:'farm', name:'1800s Farmstead, KY', country:'USA', lat:37.8393, lon:-84.2700, reqLvl:2, reqRep:15, groundColor:0x66583c, skyColor:0xa2b8c7, desc:'Red barn, farmhouse, hay bales & buried bank boxes.', loot:[
+      { id:'farm', name:'1800s Farmstead, KY', country:'USA', lat:37.8393, lon:-84.2700, reqLvl:2, reqRep:25, groundColor:0x66583c, skyColor:0xa2b8c7, desc:'Red barn, farmhouse, hay bales & buried bank boxes.', loot:[
         { name:'Rusted Wire Nail', shape:'nail', vdi:14, depth:3.2, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Copper Wheat Penny', shape:'coin', vdi:79, depth:4.5, value:22, isRelic:true, metal:'copper', weight:1, spawnWeight:12 },
         { name:'Mexican 8 Reales', shape:'coin', vdi:92, depth:7.4, value:165, isRelic:true, metal:'silver', weight:1, spawnWeight:11 },
@@ -1306,7 +1322,7 @@
         { name:'Lost Treasure Chest', shape:'cache', vdi:96, depth:8.8, value:620, isRelic:false, isCache:true, metal:'gold', weight:4, spawnWeight:2.4 },
         FANTASY_LOOT[1], FANTASY_LOOT[4]
       ]},
-      { id:'battlefield', name:'Civil War Battlefield, KY', country:'USA', lat:37.6512, lon:-84.9547, reqLvl:3, reqRep:40, groundColor:0x4a543a, skyColor:0x768996, desc:'Stone fortification wall, cannons, camp tents & war relics.', loot:[
+      { id:'battlefield', name:'Civil War Battlefield, KY', country:'USA', lat:37.6512, lon:-84.9547, reqLvl:6, reqRep:135, groundColor:0x4a543a, skyColor:0x768996, desc:'Stone fortification wall, cannons, camp tents & war relics.', loot:[
         { name:'Crushed Pull Tab', shape:'pulltab', vdi:18, depth:3.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Civil War Sutler Token', shape:'token', vdi:67, depth:5.6, value:85, isRelic:true, metal:'copper', weight:1, spawnWeight:12 },
         { name:'Brass Eagle Button', shape:'brooch', vdi:78, depth:6.8, value:115, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
@@ -1317,7 +1333,7 @@
         { name:'Locked Paymaster Box', shape:'locked', vdi:98, depth:10.4, value:1450, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[3], FANTASY_LOOT[4]
       ]},
-      { id:'uk', name:'Yorkshire, UK', country:'UK', lat:53.9591, lon:-1.0815, reqLvl:4, reqRep:70, groundColor:0x416141, skyColor:0x97adb8, desc:'Stone cottage, mossy abbey ruins & Roman hoards.', loot:[
+      { id:'uk', name:'Yorkshire, UK', country:'UK', lat:53.9591, lon:-1.0815, reqLvl:10, reqRep:330, groundColor:0x416141, skyColor:0x97adb8, desc:'Stone cottage, mossy abbey ruins & Roman hoards.', loot:[
         { name:'Modern Pull Tab', shape:'pulltab', vdi:22, depth:2.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Roman Silver Denarius', shape:'coin', vdi:94, depth:7.2, value:220, isRelic:true, metal:'silver', weight:1, spawnWeight:15 },
         { name:'18th-C. Conder Trade Token', shape:'token', vdi:69, depth:6.4, value:120, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1327,7 +1343,7 @@
         { name:'Locked Royal Coffer', shape:'locked', vdi:99, depth:11.5, value:2200, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'egypt', name:'Luxor Desert, Egypt', country:'EGY', lat:25.6872, lon:32.6396, reqLvl:5, reqRep:110, groundColor:0xbda06a, skyColor:0x8bc3e3, desc:'Sandstone temple columns, Great Pyramids & gilded tomb caches.', loot:[
+      { id:'egypt', name:'Luxor Desert, Egypt', country:'EGY', lat:25.6872, lon:32.6396, reqLvl:16, reqRep:900, groundColor:0xbda06a, skyColor:0x8bc3e3, desc:'Sandstone temple columns, Great Pyramids & gilded tomb caches.', loot:[
         { name:'Rusted Tent Stake', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Ptolemaic Bronze Coin', shape:'coin', vdi:82, depth:8.5, value:310, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
         { name:'Gold Scarab Medallion', shape:'medallion', vdi:54, depth:12.2, value:1450, isRelic:true, metal:'gold', weight:3, spawnWeight:7 },
@@ -1336,7 +1352,7 @@
         { name:'Locked Pharaoh Chest', shape:'locked', vdi:99, depth:14.5, value:3100, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.2 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'australia', name:'Victorian Goldfields, AU', country:'AUS', lat:-37.5622, lon:143.8503, reqLvl:6, reqRep:150, groundColor:0x8c4732, skyColor:0x9ac6de, desc:'Timber mining shack, mine entrance & red-clay nugget fields.', loot:[
+      { id:'australia', name:'Victorian Goldfields, AU', country:'AUS', lat:-37.5622, lon:143.8503, reqLvl:20, reqRep:1650, groundColor:0x8c4732, skyColor:0x9ac6de, desc:'Timber mining shack, mine entrance & red-clay nugget fields.', loot:[
         { name:'Ironstone Hot Rock', shape:'nugget', vdi:10, depth:5.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Gold Sovereign Coin', shape:'coin', vdi:52, depth:10.5, value:580, isRelic:true, metal:'gold', weight:1, spawnWeight:10 },
         { name:'Colonial Mining Token', shape:'token', vdi:68, depth:7.4, value:160, isRelic:true, metal:'copper', weight:1, spawnWeight:9 },
@@ -1344,7 +1360,7 @@
         { name:'Locked Vault Box', shape:'locked', vdi:98, depth:14.2, value:3800, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'va_colonial', name:'Colonial Plantation, VA', country:'USA', lat:37.2707, lon:-76.7075, reqLvl:2, reqRep:20, groundColor:0x556b3e, skyColor:0x93b8cf, desc:'Brick manor, white columns, Blue Ridge horizon & 1700s relics.', loot:[
+      { id:'va_colonial', name:'Colonial Plantation, VA', country:'USA', lat:37.2707, lon:-76.7075, reqLvl:3, reqRep:45, groundColor:0x556b3e, skyColor:0x93b8cf, desc:'Brick manor, white columns, Blue Ridge horizon & 1700s relics.', loot:[
         { name:'Hand-Forged Iron Nail', shape:'nail', vdi:13, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1794 Flowing Hair Cent', shape:'coin', vdi:81, depth:6.4, value:195, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
         { name:'Colonial Ferry Token', shape:'token', vdi:66, depth:5.4, value:75, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1354,7 +1370,7 @@
         { name:'Locked Estate Strongbox', shape:'locked', vdi:98, depth:8.6, value:1250, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.2 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'fl_beach', name:'Treasure Coast Beach, FL', country:'USA', lat:27.6386, lon:-80.3973, reqLvl:3, reqRep:35, groundColor:0xd4be8d, skyColor:0x60b6e8, desc:'Endless sandy shoreline, beach houses, seashells & Spanish shipwreck gold.', loot:[
+      { id:'fl_beach', name:'Treasure Coast Beach, FL', country:'USA', lat:27.6386, lon:-80.3973, reqLvl:5, reqRep:100, groundColor:0xd4be8d, skyColor:0x60b6e8, desc:'Endless sandy shoreline, beach houses, seashells & Spanish shipwreck gold.', loot:[
         { name:'Beach Aluminum Pull Tab', shape:'pulltab', vdi:42, depth:2.2, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Lost Gold Gemstone Ring', shape:'ring', vdi:52, depth:5.5, value:275, isRelic:true, metal:'gold', weight:1, spawnWeight:12 },
         { name:'1715 Spanish Silver Cob', shape:'coin', vdi:91, depth:7.8, value:340, isRelic:true, metal:'silver', weight:1, spawnWeight:12 },
@@ -1364,7 +1380,7 @@
         { name:'Locked Shipwreck Chest', shape:'locked', vdi:99, depth:10.2, value:1650, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'tx_ranch', name:'Old West Ranch, TX', country:'USA', lat:30.3585, lon:-103.6610, reqLvl:3, reqRep:50, groundColor:0x9c7248, skyColor:0x9ac7e0, desc:'Prairie corral, timber windmill, red mesas & frontier silver.', loot:[
+      { id:'tx_ranch', name:'Old West Ranch, TX', country:'USA', lat:30.3585, lon:-103.6610, reqLvl:9, reqRep:270, groundColor:0x9c7248, skyColor:0x9ac7e0, desc:'Prairie corral, timber windmill, red mesas & frontier silver.', loot:[
         { name:'Rusted Horseshoe Nail', shape:'nail', vdi:15, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1884 Morgan Silver Dollar', shape:'coin', vdi:93, depth:7.0, value:245, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Saloon Trade Token', shape:'token', vdi:67, depth:5.2, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1374,7 +1390,7 @@
         { name:'Locked Outlaw Bank Box', shape:'locked', vdi:98, depth:10.8, value:1750, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'ca_gold', name:'Sierra Gold Rush Creek, CA', country:'USA', lat:38.8005, lon:-120.8927, reqLvl:4, reqRep:85, groundColor:0x7a6542, skyColor:0x85b7d9, desc:'Endless mountain creek, snow-capped peaks, sluice camp & 1849 placer gold.', loot:[
+      { id:'ca_gold', name:'Sierra Gold Rush Creek, CA', country:'USA', lat:38.8005, lon:-120.8927, reqLvl:13, reqRep:570, groundColor:0x7a6542, skyColor:0x85b7d9, desc:'Endless mountain creek, snow-capped peaks, sluice camp & 1849 placer gold.', loot:[
         { name:'Iron Pickaxe Wedge', shape:'nail', vdi:14, depth:3.4, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:16 },
         { name:'Placer Gold Nugget', shape:'nugget', vdi:54, depth:8.2, value:460, isRelic:true, metal:'gold', weight:2, spawnWeight:12 },
         { name:'1849 Assay Gold Coin', shape:'coin', vdi:57, depth:9.8, value:690, isRelic:true, metal:'gold', weight:2, spawnWeight:10 },
@@ -1384,7 +1400,7 @@
         { name:'Locked Wells Fargo Box', shape:'locked', vdi:99, depth:12.0, value:2450, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[1]
       ]},
-      { id:'mexico', name:'Yucatán Cenote Ruins, Mexico', country:'MEX', lat:20.6843, lon:-88.5678, reqLvl:2, reqRep:25, groundColor:0x496636, skyColor:0x76b8d8, desc:'Mayan stepped pyramid, turquoise cenote pool, jungle palms & Spanish colonial gold.', loot:[
+      { id:'mexico', name:'Yucatán Cenote Ruins, Mexico', country:'MEX', lat:20.6843, lon:-88.5678, reqLvl:4, reqRep:70, groundColor:0x496636, skyColor:0x76b8d8, desc:'Mayan stepped pyramid, turquoise cenote pool, jungle palms & Spanish colonial gold.', loot:[
         { name:'Rusted Machete Rivet', shape:'nail', vdi:13, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Colonial Silver 4 Reales', shape:'coin', vdi:91, depth:6.8, value:240, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Hacienda Copper Token', shape:'token', vdi:67, depth:5.2, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1394,7 +1410,7 @@
         { name:'Locked Cenote Relic Chest', shape:'locked', vdi:98, depth:9.6, value:1550, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.1 },
         FANTASY_LOOT[1], FANTASY_LOOT[5]
       ]},
-      { id:'italy', name:'Tuscany Olive Estate, Italy', country:'ITA', lat:43.3188, lon:11.3308, reqLvl:3, reqRep:45, groundColor:0x636e3b, skyColor:0x86bce0, desc:'Roman stone aqueduct arches, cypress hills & Renaissance gold florins.', loot:[
+      { id:'italy', name:'Tuscany Olive Estate, Italy', country:'ITA', lat:43.3188, lon:11.3308, reqLvl:7, reqRep:175, groundColor:0x636e3b, skyColor:0x86bce0, desc:'Roman stone aqueduct arches, cypress hills & Renaissance gold florins.', loot:[
         { name:'Bent Iron Vineyard Wire', shape:'nail', vdi:14, depth:2.4, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Venetian Silver Ducat', shape:'coin', vdi:93, depth:7.2, value:295, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Renaissance Gold Florin', shape:'coin', vdi:55, depth:8.6, value:680, isRelic:true, metal:'gold', weight:2, spawnWeight:9 },
@@ -1404,7 +1420,7 @@
         { name:'Locked Medici Strongbox', shape:'locked', vdi:98, depth:10.4, value:1950, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[3]
       ]},
-      { id:'japan', name:'Kyoto Bamboo Shrine, Japan', country:'JPN', lat:35.0116, lon:135.7681, reqLvl:4, reqRep:75, groundColor:0x3e5e38, skyColor:0x9cc0d6, desc:'Vermilion Torii gate, mossy stone lanterns, bamboo grove & Edo-period gold.', loot:[
+      { id:'japan', name:'Kyoto Bamboo Shrine, Japan', country:'JPN', lat:35.0116, lon:135.7681, reqLvl:11, reqRep:400, groundColor:0x3e5e38, skyColor:0x9cc0d6, desc:'Vermilion Torii gate, mossy stone lanterns, bamboo grove & Edo-period gold.', loot:[
         { name:'Rusted Shrine Pin', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Edo Copper Mon Coin', shape:'token', vdi:68, depth:5.4, value:125, isRelic:true, metal:'copper', weight:1, spawnWeight:13 },
         { name:'Imperial Silver Ichibugin', shape:'coin', vdi:92, depth:7.8, value:390, isRelic:true, metal:'silver', weight:1, spawnWeight:11 },
@@ -1414,7 +1430,7 @@
         { name:'Locked Shogun Lacquer Box', shape:'locked', vdi:99, depth:11.6, value:2550, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'norway', name:'Lofoten Fjord, Norway', country:'NOR', lat:68.2086, lon:13.8826, reqLvl:4, reqRep:90, groundColor:0x4b5d47, skyColor:0x7ea2bd, desc:'Viking longhouse, carved Norse runestones, snowy fjord peaks & hack-silver hoards.', loot:[
+      { id:'norway', name:'Lofoten Fjord, Norway', country:'NOR', lat:68.2086, lon:13.8826, reqLvl:14, reqRep:670, groundColor:0x4b5d47, skyColor:0x7ea2bd, desc:'Viking longhouse, carved Norse runestones, snowy fjord peaks & hack-silver hoards.', loot:[
         { name:'Forged Longship Rivet', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
         { name:'Viking Hack-Silver Fragment', shape:'nugget', vdi:90, depth:7.4, value:360, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
         { name:'Mjölnir Silver Pendant', shape:'medallion', vdi:89, depth:8.8, value:720, isRelic:true, metal:'silver', weight:2, spawnWeight:9 },
@@ -1424,7 +1440,7 @@
         { name:'Locked Jarl Sea Chest', shape:'locked', vdi:99, depth:12.4, value:2800, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.9 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'peru', name:'Sacred Valley, Peru', country:'PER', lat:-13.3333, lon:-72.0833, reqLvl:5, reqRep:120, groundColor:0x6e6840, skyColor:0x72b0db, desc:'Inca stone terraces, towering Andean peaks & ceremonial Inti gold.', loot:[
+      { id:'peru', name:'Sacred Valley, Peru', country:'PER', lat:-13.3333, lon:-72.0833, reqLvl:18, reqRep:1220, groundColor:0x6e6840, skyColor:0x72b0db, desc:'Inca stone terraces, towering Andean peaks & ceremonial Inti gold.', loot:[
         { name:'Rusted Mule Shoe Nail', shape:'nail', vdi:14, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
         { name:'Potosí Silver Cob Piece', shape:'coin', vdi:93, depth:8.2, value:440, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
         { name:'Inca Gold Inti Sun Disc', shape:'medallion', vdi:58, depth:11.2, value:1280, isRelic:true, metal:'gold', weight:3, spawnWeight:7 },
@@ -1434,7 +1450,7 @@
         { name:'Locked Conquistador Chest', shape:'locked', vdi:99, depth:13.8, value:3350, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'scotland', name:'Scottish Highlands, UK', country:'UK', lat:57.4778, lon:-4.2247, reqLvl:3, reqRep:45, groundColor:0x3f5e42, skyColor:0x869fb0, desc:'Misty Highland castle tower, heather moors, standing cairns & Jacobite silver.', loot:[
+      { id:'scotland', name:'Scottish Highlands, UK', country:'UK', lat:57.4778, lon:-4.2247, reqLvl:8, reqRep:220, groundColor:0x3f5e42, skyColor:0x869fb0, desc:'Misty Highland castle tower, heather moors, standing cairns & Jacobite silver.', loot:[
         { name:'Rusted Iron Tartan Pin', shape:'nail', vdi:14, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1745 Jacobite Silver Crown', shape:'coin', vdi:92, depth:7.2, value:260, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Clan Thistle Brass Token', shape:'token', vdi:67, depth:5.4, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:11 },
@@ -1444,7 +1460,7 @@
         { name:'Locked Clan Strongbox', shape:'locked', vdi:98, depth:10.6, value:1400, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[4]
       ]},
-      { id:'transylvania', name:'Transylvania Forest, Romania', country:'ROU', lat:45.5152, lon:25.3672, reqLvl:4, reqRep:80, groundColor:0x384d3b, skyColor:0x6e7f91, desc:'Gothic castle spires, iron gates, dark Carpathian pines & Dacian gold.', loot:[
+      { id:'transylvania', name:'Transylvania Forest, Romania', country:'ROU', lat:45.5152, lon:25.3672, reqLvl:12, reqRep:480, groundColor:0x384d3b, skyColor:0x6e7f91, desc:'Gothic castle spires, iron gates, dark Carpathian pines & Dacian gold.', loot:[
         { name:'Bent Iron Gate Nail', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Dacian Gold Koson Coin', shape:'coin', vdi:55, depth:8.8, value:520, isRelic:true, metal:'gold', weight:1, spawnWeight:12 },
         { name:'Carpathian Silver Cross', shape:'medallion', vdi:91, depth:8.0, value:460, isRelic:true, metal:'silver', weight:2, spawnWeight:10 },
@@ -1453,7 +1469,7 @@
         { name:'Locked Crypt Reliquary', shape:'locked', vdi:99, depth:11.8, value:1850, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[2]
       ]},
-      { id:'easter_island', name:'Easter Island, Chile', country:'CHL', lat:-27.1127, lon:-109.3497, reqLvl:5, reqRep:115, groundColor:0x5e6e3e, skyColor:0x74b7db, desc:'Towering faceted Moai stone statues, volcanic slopes & ancient Polynesian relics.', loot:[
+      { id:'easter_island', name:'Easter Island, Chile', country:'CHL', lat:-27.1127, lon:-109.3497, reqLvl:17, reqRep:1050, groundColor:0x5e6e3e, skyColor:0x74b7db, desc:'Towering faceted Moai stone statues, volcanic slopes & ancient Polynesian relics.', loot:[
         { name:'Rusted Whaler Iron Spike', shape:'nail', vdi:14, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
         { name:'Chilean Colonial Silver Peso', shape:'coin', vdi:92, depth:7.6, value:360, isRelic:true, metal:'silver', weight:1, spawnWeight:13 },
         { name:'Birdman Carved Medallion', shape:'medallion', vdi:78, depth:9.2, value:580, isRelic:true, metal:'gold', weight:2, spawnWeight:9 },
@@ -1462,7 +1478,7 @@
         { name:'Locked Expedition Chest', shape:'locked', vdi:99, depth:13.2, value:2200, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
         FANTASY_LOOT[3], FANTASY_LOOT[5]
       ]},
-      { id:'morocco', name:'Sahara Oasis, Morocco', country:'MAR', lat:31.1000, lon:-4.0000, reqLvl:4, reqRep:95, groundColor:0xc29863, skyColor:0x82bfe0, desc:'Adobe Kasbah arches, turquoise oasis palms, desert dunes & Moorish gold dinars.', loot:[
+      { id:'morocco', name:'Sahara Oasis, Morocco', country:'MAR', lat:31.1000, lon:-4.0000, reqLvl:15, reqRep:780, groundColor:0xc29863, skyColor:0x82bfe0, desc:'Adobe Kasbah arches, turquoise oasis palms, desert dunes & Moorish gold dinars.', loot:[
         { name:'Rusted Caravan Tent Pin', shape:'nail', vdi:12, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Moorish Gold Dinar', shape:'coin', vdi:56, depth:8.8, value:540, isRelic:true, metal:'gold', weight:1, spawnWeight:13 },
         { name:'Berber Silver Fibula Brooch', shape:'brooch', vdi:89, depth:7.4, value:390, isRelic:true, metal:'silver', weight:2, spawnWeight:10 },
@@ -1471,7 +1487,7 @@
         { name:'Locked Silk-Road Coffer', shape:'locked', vdi:99, depth:12.0, value:1950, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[4]
       ]},
-      { id:'iceland', name:'Reykjavik Lava Fields, Iceland', country:'ISL', lat:64.1466, lon:-21.9426, reqLvl:6, reqRep:140, groundColor:0x4b4f54, skyColor:0x7ea2bd, desc:'Hexagonal basalt columns, steaming geysers, volcanic moss & Viking silver hoards.', loot:[
+      { id:'iceland', name:'Reykjavik Lava Fields, Iceland', country:'ISL', lat:64.1466, lon:-21.9426, reqLvl:19, reqRep:1420, groundColor:0x4b4f54, skyColor:0x7ea2bd, desc:'Hexagonal basalt columns, steaming geysers, volcanic moss & Viking silver hoards.', loot:[
         { name:'Forged Iron Drift Spike', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:16 },
         { name:'Icelandic Viking Hack-Silver', shape:'nugget', vdi:91, depth:8.4, value:480, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
         { name:'Vegvisir Runic Medallion', shape:'medallion', vdi:89, depth:9.8, value:720, isRelic:true, metal:'silver', weight:2, spawnWeight:9 },
@@ -1869,7 +1885,7 @@
     function getQuestProgress(t){return t==='dig'?totalDigs:t==='clean'?cleanDigs:t==='trash'?trashRecycled:t==='smelt'?smeltedCount:cachesOpened;}
     function refreshDailyQuests(force=false){const today=getTodayStr();if(!force&&lastQuestDate===today&&dailyQuests.length)return;lastQuestDate=today;dailyQuests=[...QUEST_POOL].sort(()=>Math.random()-0.5).slice(0,3).map((q,i)=>{const goal=q.min+Math.floor(Math.random()*(q.max-q.min+1));return{id:`dq_${today}_${i}`,type:q.type,title:q.title,desc:q.desc.replace('{g}',goal),goal,startVal:getQuestProgress(q.type),rewardCash:q.cash+goal*10,rewardXP:q.xp+goal*10,rewardRep:q.rep,claimed:false};});}
     loadKeybinds();
-    setInterval(()=>{[['gold',70,145,7],['silver',18,46,3],['copper',5,16,2]].forEach(([m,min,max,step])=>{const d=Math.round((Math.random()-0.5)*2*step),nx=Math.max(min,Math.min(max,marketPrices[m]+d));marketTrends[m]=nx-marketPrices[m];marketPrices[m]=nx;});},5500);
+    setInterval(()=>{[['gold',38,82,5],['silver',10,26,2],['copper',3,9,1]].forEach(([m,min,max,step])=>{const d=Math.round((Math.random()-0.5)*2*step),nx=Math.max(min,Math.min(max,marketPrices[m]+d));marketTrends[m]=nx-marketPrices[m];marketPrices[m]=nx;});},5500);
 
     // --- TALO LEADERBOARD & PLAYER IDENTIFY ---
     function rollRandomName(){const val=`${RAND_ADJ[Math.floor(Math.random()*RAND_ADJ.length)]}${RAND_NOUN[Math.floor(Math.random()*RAND_NOUN.length)]}${10+Math.floor(Math.random()*89)}`.slice(0,16);document.getElementById('char-name-input').value=val;playerProfile.name=val;document.getElementById('name-lock-status').innerHTML=`<span class="status-warn">Generated "${val}" — tap Check or Lock Name.</span>`;}
@@ -3456,7 +3472,7 @@
         if(rSz>0.42) cols.push({type:'circle',x:rx0,z:rz0,r:rSz*0.95});
       }
 
-      for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.06)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.28)?FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i)*FANTASY_100_CATALOG.length)]:((uRoll<0.40)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i))));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*(baseLoot.isFantasy100||baseLoot.isProcedural?1.0:0.45)*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
+      for(let i=0;i<8;i++){const tKey=`${key}:t${i}`;if(dugKeys.has(tKey))continue;const txL=ox+hash2D(cx,cz,50+i)*CHUNK_SIZE,tzL=oz+hash2D(cx,cz,70+i)*CHUNK_SIZE;if((rid==='park'&&Math.abs(txL+19)<3.0)||(rid==='ca_gold'&&Math.abs(txL+16)<3.4)||(rid==='fl_beach'&&tzL<-11))continue;const uRoll=hash2D(cx,cz,210+i); const baseLoot=(uRoll<0.06)?UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i)*UNIQUE_GOOFY_LORE_LOOT.length)]:((uRoll<0.28)?FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i)*FANTASY_100_CATALOG.length)]:((uRoll<0.40)?forgeProceduralRegionalRelic(currentRegion,hash2D(cx,cz,250+i)):pickWeightedLoot(currentRegion.loot,hash2D(cx,cz,90+i))));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*(baseLoot.isFantasy100||baseLoot.isProcedural?0.52:0.26)*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
       // Collectible Foliage Fiber Plants (1-2 per chunk)
       const FIBER_NAMES = {
         park:'Wild Flax Tuft', farm:'Golden Hemp Stalk', battlefield:'Briar Cotton Bush', uk:'Highland Wool-Grass',
@@ -3880,9 +3896,10 @@
       g.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
       g.scale.setScalar((opts.height || 1.0) * (opts.scale || 1.0));
       return {
-        group: g, tMat, pMat, bMat, gMat, hatMesh, crownMat: crown.material,
+        group: g, head, tMat, pMat, bMat, gMat, hatMesh, crownMat: crown.material,
         shadesMesh, shadeFrameMat, medalMesh, medalMat: mDiscMat,
-        armL, armR, legL, legR, auraGroup: null
+        armL, armR, legL, legR, auraGroup: null,
+        bodyParams: { isFem, bM, shoulderW, waistW, hipW, jawWidth, earScale, noseLen, height: opts.height || 1.0 }
       };
     }
 
@@ -4268,6 +4285,11 @@
     ];
     npcs.forEach(n=>{n.rig.group.position.set(n.x,0,n.z);scene.add(n.rig.group);});
 
+    function clearFittedWearables(rig){
+      if(!rig._fittedNodes) rig._fittedNodes = [];
+      rig._fittedNodes.forEach(n => { if(n && n.parent) n.parent.remove(n); });
+      rig._fittedNodes = [];
+    }
     function applyWearablesToRig(rig){
       const hO = ownedWearables.find(w => w.uid === equippedWearables.hat);
       const eO = ownedWearables.find(w => w.uid === equippedWearables.eyewear);
@@ -4275,14 +4297,135 @@
       const gO = ownedWearables.find(w => w.uid === equippedWearables.gloves);
       const bO = ownedWearables.find(w => w.uid === equippedWearables.boots);
 
-      rig.hatMesh.visible = !!hO;
-      if(hO) rig.crownMat.color.setHex(hO.colorHex || rarityMeta(hO.rarity).hex);
-      rig.shadesMesh.visible = !!eO;
-      if(eO && rig.shadeFrameMat) rig.shadeFrameMat.color.setHex(eO.colorHex || rarityMeta(eO.rarity).hex);
-      rig.medalMesh.visible = !!nO;
-      if(nO && rig.medalMat) rig.medalMat.color.setHex(nO.colorHex || rarityMeta(nO.rarity).hex);
-      if(rig.gMat) rig.gMat.color.set(gO ? (gO.colorHex || rarityMeta(gO.rarity).hex) : playerProfile.skin);
-      if(rig.bMat) rig.bMat.color.setHex(bO ? (bO.colorHex || rarityMeta(bO.rarity).hex) : 0x3b2a1e);
+      clearFittedWearables(rig);
+      // Hide static placeholders; we build custom body-conforming meshes per item!
+      if(rig.hatMesh) rig.hatMesh.visible = false;
+      if(rig.shadesMesh) rig.shadesMesh.visible = false;
+      if(rig.medalMesh) rig.medalMesh.visible = false;
+
+      const bp = rig.bodyParams || { isFem:false, bM:1.0, shoulderW:0.28, waistW:0.20, jawWidth:1.0, earScale:1.0, noseLen:1.0 };
+      const addFitted = (parent, obj) => { if(parent && obj){ parent.add(obj); rig._fittedNodes.push(obj); } };
+
+      // 1. HEAD / HAT (Conforms to head width/jaw & matches exact hat description!)
+      if(hO && rig.head){
+        const nm = (hO.name || '').toLowerCase();
+        const col = hO.colorHex || rarityMeta(hO.rarity).hex;
+        const trim = hO.trimHex || 0x3b2416;
+        const fabM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.78, flatShading: true });
+        const trimM = new THREE.MeshStandardMaterial({ color: trim, roughness: 0.5, metalness: 0.35, flatShading: true });
+        const hatG = new THREE.Group();
+        hatG.position.set(0, 0.195, 0);
+        const hScale = 0.96 + (bp.jawWidth - 1.0) * 0.25;
+        hatG.scale.set(hScale, 1, hScale);
+
+        if(nm.includes('cap')){
+          // Trail / Headlamp Field Cap with curved front visor
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.165, 10, 8, 0, Math.PI*2, 0, Math.PI*0.55), fabM);
+          dome.position.y = -0.01; hatG.add(dome);
+          const bill = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.024, 0.16), trimM);
+          bill.position.set(0, 0.01, -0.17); bill.rotation.x = 0.14; hatG.add(bill);
+          if(nm.includes('headlamp')){
+            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.04), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            lamp.position.set(0, 0.07, -0.155); hatG.add(lamp);
+          }
+        } else if(nm.includes('fedora')){
+          // Field Fedora with pinched crown & ribbon band
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.27, 0.025, 12), fabM); hatG.add(brim);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.165, 0.15, 8), fabM); cr.position.y = 0.08; hatG.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.166, 0.17, 0.035, 10), trimM); band.position.y = 0.025; hatG.add(band);
+        } else if(nm.includes('tam')){
+          // Highland Tam beret with side tilt & pom-pom
+          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.16, 0.10, 10), fabM); beret.position.set(0.02, 0.055, 0); beret.rotation.z = -0.14; hatG.add(beret);
+          const pom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.042, 0), trimM); pom.position.set(0.03, 0.125, 0); hatG.add(pom);
+        } else {
+          // Explorer Boonie / Safari Sun Hat with wide brim & buckle band
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.34, 0.028, 12), fabM); hatG.add(brim);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.172, 0.135, 10), fabM); cr.position.y = 0.072; hatG.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.174, 0.178, 0.032, 10), trimM); band.position.y = 0.022; hatG.add(band);
+        }
+        addFitted(rig.head, hatG);
+      }
+
+      // 2. EYEWEAR (Conforms to nose/ear width & matches description: Goggles, Aviators, Visor, Shades)
+      if(eO && rig.head){
+        const nm = (eO.name || '').toLowerCase();
+        const col = eO.colorHex || rarityMeta(eO.rarity).hex;
+        const frM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.72, roughness: 0.25, flatShading: true });
+        const lnM = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.92, roughness: 0.08 });
+        const eyG = new THREE.Group();
+        eyG.position.set(0, 0.034, -0.152 - (bp.noseLen - 1.0) * 0.014);
+        if(nm.includes('goggle') || nm.includes('monocle')){
+          [-0.056, 0.056].forEach(lx => {
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 0.042, 10), frM); cup.rotation.x = Math.PI/2; cup.position.x = lx; eyG.add(cup);
+            const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.046, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 })); gl.rotation.x = Math.PI/2; gl.position.x = lx; eyG.add(gl);
+          });
+          const strap = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.014, 6, 16), frM); strap.rotation.x = Math.PI/2; strap.position.z = 0.15; eyG.add(strap);
+        } else if(nm.includes('visor')){
+          const vis = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.068, 0.025), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.1 }));
+          eyG.add(vis);
+        } else {
+          [-0.058, 0.058].forEach(lx => {
+            const rim = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.068, 0.02), frM); rim.position.x = lx; eyG.add(rim);
+            const lens = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.052, 0.024), lnM); lens.position.set(lx, 0, -0.002); eyG.add(lens);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.18), frM); arm.position.set(lx * 2.1, 0.012, 0.09); eyG.add(arm);
+          });
+          const br = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.016, 0.02), frM); br.position.y = 0.016; eyG.add(br);
+        }
+        addFitted(rig.head, eyG);
+      }
+
+      // 3. NECK / MEDALLION (Conforms to Male/Female chest depth & body build)
+      if(nO && rig.group){
+        const nm = (nO.name || '').toLowerCase();
+        const col = nO.colorHex || rarityMeta(nO.rarity).hex;
+        const mM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.22, flatShading: true });
+        const nkG = new THREE.Group();
+        const chestZ = -(bp.isFem ? 0.195 : 0.225) * bp.bM;
+        nkG.position.set(0, 1.28, chestZ);
+        const chain = new THREE.Mesh(new THREE.TorusGeometry(0.115 * Math.sqrt(bp.bM), 0.011, 6, 16, Math.PI), mM);
+        chain.rotation.z = Math.PI; chain.position.y = 0.12; nkG.add(chain);
+        if(nm.includes('amulet') || nm.includes('pendant')){
+          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.062, 0), new THREE.MeshStandardMaterial({ color: rarityMeta(nO.rarity).hex, emissive: rarityMeta(nO.rarity).hex, emissiveIntensity: 0.45 }));
+          nkG.add(gem);
+        } else {
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.024, 8), mM); disc.rotation.x = Math.PI/2; nkG.add(disc);
+        }
+        addFitted(rig.group, nkG);
+      }
+
+      // 4. GLOVES (Conforms to arm build & adds unique cuffs/knuckle plates per glove type)
+      if(rig.gMat) rig.gMat.color.set(gO ? (gO.colorHex || rarityMeta(gO.rarity).hex) : 0x262b30);
+      if(gO && rig.armL && rig.armR){
+        const col = gO.colorHex || rarityMeta(gO.rarity).hex;
+        const trim = gO.trimHex || 0xd4af37;
+        const cuffM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.72, flatShading: true });
+        const plateM = new THREE.MeshStandardMaterial({ color: trim, metalness: 0.65, roughness: 0.3, flatShading: true });
+        [rig.armL, rig.armR].forEach(ar => {
+          const glG = new THREE.Group();
+          const sc = Math.sqrt(bp.bM);
+          const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.056 * sc, 0.05 * sc, 0.11, 8), cuffM);
+          cuff.position.y = -0.45; glG.add(cuff);
+          const knuck = new THREE.Mesh(new THREE.BoxGeometry(0.098 * sc, 0.036, 0.086), plateM);
+          knuck.position.y = -0.52; glG.add(knuck);
+          addFitted(ar, glG);
+        });
+      }
+
+      // 5. BOOTS (Conforms to leg build & adds unique shin collars, straps & armored toes)
+      if(rig.bMat) rig.bMat.color.setHex(bO ? (bO.colorHex || rarityMeta(bO.rarity).hex) : 0x3b2c20);
+      if(bO && rig.legL && rig.legR){
+        const trim = bO.trimHex || 0xd4af37;
+        const trimM = new THREE.MeshStandardMaterial({ color: trim, metalness: 0.55, roughness: 0.35, flatShading: true });
+        const sc = Math.sqrt(bp.bM);
+        [rig.legL, rig.legR].forEach(lg => {
+          const btG = new THREE.Group();
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.074 * sc, 0.018, 6, 10), trimM);
+          collar.rotation.x = Math.PI/2; collar.position.y = -0.52; btG.add(collar);
+          const toeCap = new THREE.Mesh(new THREE.BoxGeometry(0.148 * sc, 0.075, 0.095), trimM);
+          toeCap.position.set(0, -0.74, -0.15); btG.add(toeCap);
+          addFitted(lg, btG);
+        });
+      }
 
       // Remove previous ambient walking circle if any
       if(rig.auraGroup && rig.auraGroup.parent){
@@ -7120,6 +7263,172 @@
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
     function talkToNearbyNpc(){if(!nearbyNpc)return;activeNpc=nearbyNpc;openTab('npc');}
 
+    let feedbackCategory = 'Bug / Issue';
+    function getFeedbackHistory(){
+      try { return JSON.parse(localStorage.getItem(FEEDBACK_HISTORY_KEY) || '[]'); } catch(e) { return []; }
+    }
+    function saveFeedbackHistory(entry){
+      const hist = getFeedbackHistory();
+      hist.unshift(entry);
+      try { localStorage.setItem(FEEDBACK_HISTORY_KEY, JSON.stringify(hist.slice(0, 10))); } catch(e) {}
+    }
+    function setFeedbackCategory(cat){
+      feedbackCategory = cat;
+      ['Bug / Issue','Feature Suggestion','Balance / Economy','Graphics / UI'].forEach((c, i) => {
+        document.getElementById('fb-cat-' + i)?.classList.toggle('selected', c === cat);
+      });
+    }
+    function buildFeedbackPayloadText(cat, subject, details, replyEmail, includeDiag){
+      let msg = `[Relic Hunter v${GAME_VERSION}] ${cat}\n`;
+      msg += `Subject: ${subject}\n`;
+      msg += `Player: ${playerProfile.name || 'Hunter'}${replyEmail ? ' (' + replyEmail + ')' : ''}\n\n`;
+      msg += `${details}\n`;
+      if(includeDiag){
+        msg += `\n--- Diagnostics ---\n`;
+        msg += `Version: v${GAME_VERSION}\n`;
+        msg += `Level: ${level} | Rep: ${reputation} | Cash: $${Math.round(cash)}\n`;
+        msg += `Region: ${currentRegion ? currentRegion.name : 'Unknown'}\n`;
+        msg += `Screen: ${window.innerWidth}x${window.innerHeight} (DPR ${window.devicePixelRatio || 1})\n`;
+        msg += `Platform: ${navigator.userAgent || 'Unknown'}\n`;
+      }
+      return msg;
+    }
+    async function submitCommunityFeedback(){
+      const subjEl = document.getElementById('fb-subject');
+      const descEl = document.getElementById('fb-details');
+      const emailEl = document.getElementById('fb-reply-email');
+      const diagEl = document.getElementById('fb-include-diag');
+      const statusEl = document.getElementById('fb-status');
+      const btn = document.getElementById('fb-submit-btn');
+
+      const subject = (subjEl?.value || '').trim();
+      const details = (descEl?.value || '').trim();
+      const replyEmail = (emailEl?.value || '').trim();
+      const includeDiag = !!(diagEl && diagEl.checked);
+
+      if(subject.length < 3){
+        if(statusEl) statusEl.innerHTML = '<span class="status-err">Please enter a short summary (at least 3 characters).</span>';
+        return;
+      }
+      if(details.length < 8){
+        if(statusEl) statusEl.innerHTML = '<span class="status-err">Please add a few more details so we can reproduce or build it!</span>';
+        return;
+      }
+
+      const fullText = buildFeedbackPayloadText(feedbackCategory, subject, details, replyEmail, includeDiag);
+      if(btn) btn.disabled = true;
+      if(statusEl) statusEl.innerHTML = `<span class="status-warn">Sending directly to ${FEEDBACK_EMAIL}…</span>`;
+
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(FEEDBACK_EMAIL)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: `[Relic Hunter v${GAME_VERSION}] [${feedbackCategory}] ${subject}`,
+            category: feedbackCategory,
+            player: playerProfile.name || 'Hunter',
+            email: replyEmail || accountEmail || 'anonymous@relichunter.game',
+            version: `v${GAME_VERSION}`,
+            region: currentRegion ? currentRegion.name : 'Unknown',
+            message: fullText,
+            _template: 'table'
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if(res.ok && (data.success === 'true' || data.success === true || !data.error)){
+          saveFeedbackHistory({ date: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }), category: feedbackCategory, subject, via: 'Direct Send' });
+          if(subjEl) subjEl.value = '';
+          if(descEl) descEl.value = '';
+          showToast('💬 Feedback sent! Thank you for helping improve Relic Hunter.');
+          renderActiveTab();
+          const stAfter = document.getElementById('fb-status');
+          if(stAfter) stAfter.innerHTML = `<span class="status-ok">✔ Sent to ${FEEDBACK_EMAIL}! Thanks for your report.</span>`;
+          return;
+        }
+        throw new Error(data.message || `HTTP ${res.status}`);
+      } catch(err) {
+        if(statusEl) statusEl.innerHTML = `<span class="status-warn">Direct send unavailable (${err.message || 'offline'}). Opening your email app instead…</span>`;
+        openFeedbackMailto();
+      } finally {
+        if(btn) btn.disabled = false;
+      }
+    }
+    function openFeedbackMailto(){
+      const subject = (document.getElementById('fb-subject')?.value || '').trim() || 'Community Feedback';
+      const details = (document.getElementById('fb-details')?.value || '').trim() || '(Describe your suggestion or issue here)';
+      const replyEmail = (document.getElementById('fb-reply-email')?.value || '').trim();
+      const includeDiag = !!(document.getElementById('fb-include-diag')?.checked);
+      const fullText = buildFeedbackPayloadText(feedbackCategory, subject, details, replyEmail, includeDiag);
+      const mailSubj = encodeURIComponent(`[Relic Hunter v${GAME_VERSION}] [${feedbackCategory}] ${subject}`);
+      const mailBody = encodeURIComponent(fullText);
+      saveFeedbackHistory({ date: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }), category: feedbackCategory, subject, via: 'Email App' });
+      window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${mailSubj}&body=${mailBody}`;
+      showToast(`Opening email draft to ${FEEDBACK_EMAIL}…`);
+    }
+    function copyFeedbackReport(){
+      const subject = (document.getElementById('fb-subject')?.value || '').trim() || 'Community Feedback';
+      const details = (document.getElementById('fb-details')?.value || '').trim();
+      const replyEmail = (document.getElementById('fb-reply-email')?.value || '').trim();
+      const includeDiag = !!(document.getElementById('fb-include-diag')?.checked);
+      const fullText = buildFeedbackPayloadText(feedbackCategory, subject, details, replyEmail, includeDiag);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(fullText).then(() => showToast(`📋 Report copied! Send to ${FEEDBACK_EMAIL}`)).catch(() => prompt('Copy report:', fullText));
+      } else {
+        prompt('Copy report:', fullText);
+      }
+    }
+    function renderFeedbackTab(body){
+      const cats = [
+        { label:'Bug / Issue', icon:'🐛' },
+        { label:'Feature Suggestion', icon:'💡' },
+        { label:'Balance / Economy', icon:'⚖️' },
+        { label:'Graphics / UI', icon:'🎨' }
+      ];
+      const hist = getFeedbackHistory();
+      body.innerHTML = `
+        <div class="card-row">
+          <div>
+            <h4>💬 Community Suggestions &amp; Bug Reports</h4>
+            <p>Help shape future Relic Hunter updates! Reports go directly to <b style="color:#fef08a;">${FEEDBACK_EMAIL}</b>.</p>
+          </div>
+          <span class="stat-pill">v${GAME_VERSION}</span>
+        </div>
+        <div class="container-card" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="field-row">
+            <label>Category</label>
+            <div class="toggle-group">
+              ${cats.map((c, i) => `<button type="button" class="opt-btn ${feedbackCategory===c.label?'selected':''}" id="fb-cat-${i}" onclick="setFeedbackCategory('${c.label}')">${c.icon} ${c.label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field-row">
+            <label>Short Summary / Title</label>
+            <input type="text" id="fb-subject" maxlength="90" placeholder="e.g., Add metal detector battery upgrade / Pinpointer lag on mobile" />
+          </div>
+          <div class="field-row">
+            <label>Details (Steps to reproduce or idea breakdown)</label>
+            <textarea id="fb-details" rows="4" maxlength="1500" placeholder="Describe what happened or what you'd love to see added..." style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #3f4f3f;background:#0d1410;color:#fff;font-size:0.84rem;resize:vertical;font-family:inherit;"></textarea>
+          </div>
+          <div class="field-row">
+            <label>Your Email (Optional — if you'd like a reply)</label>
+            <input type="email" id="fb-reply-email" value="${accountEmail || ''}" placeholder="you@example.com (optional)" />
+          </div>
+          <label class="seal-check">
+            <input type="checkbox" id="fb-include-diag" checked />
+            <span>Attach game diagnostics (v${GAME_VERSION}, Lv.${level}, ${currentRegion ? currentRegion.name : 'Field'}, screen size)</span>
+          </label>
+          <div id="fb-status" style="font-size:0.76rem;min-height:18px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="action-btn green" id="fb-submit-btn" style="flex:1;padding:10px;" onclick="submitCommunityFeedback()">📨 Send Directly</button>
+            <button type="button" class="action-btn blue" style="padding:10px;" onclick="openFeedbackMailto()">✉️ Open Email App</button>
+            <button type="button" class="action-btn" style="padding:10px;" onclick="copyFeedbackReport()">📋 Copy</button>
+          </div>
+        </div>
+        ${hist.length ? `
+          <div class="section-hdr">Your Recent Submissions (${hist.length})</div>
+          ${hist.map(h => `<div class="card-row"><div><h4>${h.subject}</h4><p>${h.category} · ${h.date}</p></div><span class="stat-pill">${h.via}</span></div>`).join('')}
+        ` : ''}`;
+    }
+
     function renderActiveTab(){
       const title=document.getElementById('modal-title'),body=document.getElementById('modal-body');body.innerHTML='';
       if(activeTab==='leaderboard'){title.textContent=`LEADERBOARD — TALO (${taloLeaderboardName})`;renderLeaderboardTab();return;}
@@ -7212,7 +7521,8 @@
           {tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},
           {tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},
           {tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},
-          {tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'}
+          {tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'},
+          {tab:'feedback',icon:'💬',label:'Suggestions & Issues',sub:'Report / Ideas'}
         ].forEach(it=>{
           const btn=document.createElement('button'); btn.type='button'; btn.className='hub-tile';
           btn.onclick=()=>openTab(it.tab);
@@ -7223,6 +7533,11 @@
         const sr=document.createElement('div'); sr.className='card-row';
         sr.innerHTML=`<div><h4>Save, Cloud Sync &amp; Switch Device</h4><p>${lastSavedText} · ${cloudSyncStatus}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="action-btn green" onclick="saveGame(true)">Save &amp; Sync</button><button class="action-btn blue" onclick="copyPortableSyncCode()">📋 Sync Code</button><button class="action-btn" onclick="exportSaveJSON()">Export</button><button class="action-btn" onclick="triggerImportSaveJSON()">Import</button><button class="action-btn red" onclick="logOutToLoginScreen()">Log Out</button></div>`;
         body.appendChild(sr);
+        return;
+      }
+      if(activeTab==='feedback'){
+        title.textContent = 'SUGGESTIONS & ISSUE TRACKER';
+        renderFeedbackTab(body);
         return;
       }
       if(activeTab==='settings'){
@@ -7719,13 +8034,18 @@
 
       const bonuses = calcWearableStatsForRarityAndGrade(finalRar.id, null);
       const price = Math.max(50, Math.round((85 + rIdx * 24) * finalRar.mult));
+      const trimPool = [0xd4af37, 0x94a3b8, 0xb86b3a, 0x38bdf8, 0xf43f5e, 0x4ade80, 0xa855f7];
+      const trimHex = trimPool[Math.floor(Math.random() * trimPool.length)];
       const wearable = {
         uid: 'w_tl_' + Math.random().toString(36).slice(2, 9),
         slot: category,
+        style: pat.name.toLowerCase(),
+        fabric: cloth.fabric || 'Woven',
         name: `${finalRar.label} ${cloth.fabric || ''} ${pat.name}`.replace(/\s+/g,' '),
         icon: pat.icon,
         rarity: finalRar.id,
-        colorHex: finalRar.hex,
+        colorHex: cloth.colorHex || finalRar.hex,
+        trimHex,
         bonuses,
         price,
         isCrafted: true,
@@ -10105,7 +10425,7 @@
     function smeltItem(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);bullion[it.metal]+=it.weight;smeltedCount++;addXP(15);renderActiveTab();}
     function sellBullion(m){cash+=Math.round(bullion[m]*marketPrices[m]);bullion[m]=0;addXP(10);renderActiveTab();}
     function travelTo(id){switchRegion(regions.find(x=>x.id===id));updateHudStats();saveGame();closeModal();}
-    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.round(it.finalValue||0);cash+=val;museumCount++;reputation+=22;playDigSound(false);addXP(28);renderActiveTab();showToast(`Offered ${it.name} to Museum: +$${val} & +22 Rep!`);}
+    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.max(1,Math.round((it.finalValue||0)*0.65));const rRank=RARITY_RANK[it.rarity]||1;const repGain=Math.max(2,Math.min(8,Math.round(1+rRank*0.55)));cash+=val;museumCount++;reputation+=repGain;playDigSound(false);addXP(22+rRank*4);updateHudStats();saveGame();renderActiveTab();showToast(`Donated ${it.name} to Museum: +$${val} stipend & +${repGain} Rep!`);}
 
     let lastPinpointLockTime=0, lastPinpointTarget=null;
     function getDiggableTarget(){
