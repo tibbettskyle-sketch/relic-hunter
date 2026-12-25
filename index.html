@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.4.0</title>
+  <title>Relic Hunter — v3.4.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -940,7 +940,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.4.0';
+    const GAME_VERSION = '3.4.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1804,7 +1804,22 @@
       const stampPos = rand() < 0.5 ? 1 : -1;
       const details = { borderStyle, accentStyle, finishStyle, enamel, secondaryMetal, motifCount, stampPos };
 
-      // Randomly generated embedded engravings (quotes, names, or geometric designs)
+      // Randomly generated embedded surface motifs (vines, knotwork, filigree, runes), stamp emblems & engravings
+      const SURFACE_MOTIFS = [
+        { id: 'vines', label: 'intricate creeping vines' },
+        { id: 'laurel', label: 'etched laurel leaf garlands' },
+        { id: 'knotwork', label: 'interwoven Celtic knotwork' },
+        { id: 'filigree', label: 'ornate scrollwork filigree' },
+        { id: 'runes', label: 'chiseled archaic runes' }
+      ];
+      const STAMP_EMBLEMS = [
+        { id: 'crown_crest', label: 'crowned crest stamp emblem' },
+        { id: 'anvil_mark', label: 'forgemaster anvil stamp emblem' },
+        { id: 'eagle_seal', label: 'heraldic eagle stamp emblem' },
+        { id: 'fleur_de_lis', label: 'fleur-de-lis stamp emblem' },
+        { id: 'compass_rose', label: 'compass-rose stamp emblem' },
+        { id: 'oak_shield', label: 'oak-leaf shield stamp emblem' }
+      ];
       const ENGRAVING_QUOTES = [
         'FORTUNE FAVORS THE BOLD', 'STRENGTH THROUGH THE RELIC', 'SEEK WHAT LIES BENEATH',
         'HONOR & PERSEVERANCE', 'CARPE DIEM', 'NEVER FORGOTTEN', 'TRUE NORTH',
@@ -1814,23 +1829,44 @@
         'A. VANCE', 'E. HARROW', 'M. STERLING', 'J. CALDWELL', 'R. THORNE',
         'C. MERCER', 'L. WHITMORE', 'S. ALDRICH', 'H. FINCH', 'K. VALE'
       ];
-      const ENGRAVING_DESIGNS = ['chevron', 'diamond_crest', 'laurel_knot', 'compass_star', 'runic_zig'];
-      let engraving = null;
-      if (!item.isCache && !item.isLocked && !isTrashItem(item) && rand() < 0.72) {
-        const eRoll = rand();
-        if (eRoll < 0.40) {
-          engraving = { kind: 'quote', text: ENGRAVING_QUOTES[Math.floor(rand() * ENGRAVING_QUOTES.length)] };
-        } else if (eRoll < 0.72) {
-          engraving = { kind: 'name', text: ENGRAVING_NAMES[Math.floor(rand() * ENGRAVING_NAMES.length)] };
-        } else {
-          const dStyle = ENGRAVING_DESIGNS[Math.floor(rand() * ENGRAVING_DESIGNS.length)];
-          engraving = { kind: 'design', style: dStyle, text: dStyle.replace(/_/g, ' ') };
+      const ENGRAVING_DESIGNS = ['vines', 'chevron', 'diamond_crest', 'compass_star', 'runic_zig'];
+      let engraving = null, surfaceMotif = null, stampEmblem = null;
+      if (!item.isCache && !item.isLocked && !isTrashItem(item)) {
+        // Pick surface motif (honoring vines/knotwork/laurel if mentioned in name or procMotif)
+        const combinedHint = `${name} ${procMotif || ''}`.toLowerCase();
+        if (combinedHint.includes('vine') || combinedHint.includes('oak') || combinedHint.includes('botanical') || combinedHint.includes('bamboo')) {
+          surfaceMotif = SURFACE_MOTIFS[0];
+        } else if (combinedHint.includes('laurel') || combinedHint.includes('wheat') || combinedHint.includes('floral')) {
+          surfaceMotif = SURFACE_MOTIFS[1];
+        } else if (combinedHint.includes('knot') || combinedHint.includes('celtic') || combinedHint.includes('braid')) {
+          surfaceMotif = SURFACE_MOTIFS[2];
+        } else if (combinedHint.includes('rune') || combinedHint.includes('glyph') || combinedHint.includes('hieroglyph')) {
+          surfaceMotif = SURFACE_MOTIFS[4];
+        } else if (rand() < 0.78) {
+          surfaceMotif = SURFACE_MOTIFS[Math.floor(rand() * SURFACE_MOTIFS.length)];
+        }
+
+        // Actual heraldic stamp emblem whenever item is a stamp/seal, has a purity stamp, or rolls a maker's mark
+        if (item.shape === 'proc_seal' || name.includes('stamp') || name.includes('seal') || purityStamp || rand() < 0.45) {
+          stampEmblem = STAMP_EMBLEMS[Math.floor(rand() * STAMP_EMBLEMS.length)];
+        }
+
+        if (rand() < 0.72) {
+          const eRoll = rand();
+          if (eRoll < 0.40) {
+            engraving = { kind: 'quote', text: ENGRAVING_QUOTES[Math.floor(rand() * ENGRAVING_QUOTES.length)] };
+          } else if (eRoll < 0.72) {
+            engraving = { kind: 'name', text: ENGRAVING_NAMES[Math.floor(rand() * ENGRAVING_NAMES.length)] };
+          } else {
+            const dStyle = ENGRAVING_DESIGNS[Math.floor(rand() * ENGRAVING_DESIGNS.length)];
+            engraving = { kind: 'design', style: dStyle, text: dStyle.replace(/_/g, ' ') };
+          }
         }
       }
 
       return {
         seed, gem, prefix, patinaNote, soilNote, serial, procEra, procMotif, procCountry,
-        purityStamp, details, engraving,
+        purityStamp, details, engraving, surfaceMotif, stampEmblem,
         country, year, coinDesign,
         tokenPurpose: tokenSpec.purpose, tokenShort: tokenSpec.short, tokenSub: tokenSpec.sub, tokenCutout, tokenRim,
         medallionShape: medShape.id, medallionShapeLabel: medShape.label, medallionSizeLabel: medSizeLabel, medallionScale: medScale,
@@ -1843,11 +1879,13 @@
     function buildDetailSuffix(item, t) {
       if (!t || item.isCache || item.isLocked || isTrashItem(item)) return '';
       const parts = [];
-      if (t.purityStamp) parts.push(`embedded stamp "${t.purityStamp}"`);
+      if (t.surfaceMotif) parts.push(t.surfaceMotif.label);
+      if (t.stampEmblem) parts.push(`recessed ${t.stampEmblem.label}${t.purityStamp ? ' (' + t.purityStamp + ')' : ''}`);
+      else if (t.purityStamp) parts.push(`embedded hallmark "${t.purityStamp}"`);
       if (t.engraving) {
-        if (t.engraving.kind === 'quote') parts.push(`recessed engraving "${t.engraving.text}"`);
+        if (t.engraving.kind === 'quote') parts.push(`surface engraving "${t.engraving.text}"`);
         else if (t.engraving.kind === 'name') parts.push(`inscribed "${t.engraving.text}"`);
-        else parts.push(`etched ${t.engraving.text} motif`);
+        else parts.push(`etched ${t.engraving.text} detailing`);
       }
       if (t.details) {
         const d = t.details;
@@ -4948,6 +4986,19 @@
         }
       }
       if (traits.details) drawCraftedCoinBorder(ctx, traits.details, hi, sh, base);
+      if (traits.surfaceMotif && traits.surfaceMotif.id === 'vines') {
+        ctx.save(); ctx.strokeStyle = sh; ctx.lineWidth = 2.2;
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.save(); ctx.translate(Math.cos(a) * 104, Math.sin(a) * 104); ctx.rotate(a + 0.6);
+          ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      if (traits.stampEmblem && isReverse) {
+        drawStampEmblemIcon(ctx, traits.stampEmblem.id, 0, -96, 16, sh, hi, false);
+      }
       if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver') && isReverse) {
         drawIncuseStamp2D(ctx, traits.purityStamp, 0, 102, 16, pal);
       }
@@ -5089,149 +5140,292 @@
       }
       ctx.restore();
     }
-    function createFlushEngravingTexture(engraving, metal) {
-      const pal = getMetalPalette(metal);
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, 512, 128);
-      if (engraving.kind === 'design') {
-        ctx.strokeStyle = pal.sh; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    function drawStampEmblemIcon(ctx, emblemId, cx, cy, r, strokeCol, hiCol, isBump=false) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Recessed oval/shield cartouche ring
+      ctx.strokeStyle = isBump ? '#181818' : strokeCol;
+      ctx.lineWidth = Math.max(1.2, r * 0.14);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = isBump ? '#101010' : strokeCol;
+      ctx.strokeStyle = isBump ? '#101010' : strokeCol;
+      ctx.lineWidth = Math.max(1.1, r * 0.11);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+      if (emblemId === 'crown_crest') {
         ctx.beginPath();
-        if (engraving.style === 'chevron') {
-          for (let x = 48; x <= 440; x += 48) { ctx.moveTo(x, 82); ctx.lineTo(x + 24, 46); ctx.lineTo(x + 48, 82); }
-        } else if (engraving.style === 'diamond_crest') {
-          for (let x = 64; x <= 448; x += 64) { ctx.moveTo(x, 40); ctx.lineTo(x + 24, 64); ctx.lineTo(x, 88); ctx.lineTo(x - 24, 64); ctx.closePath(); }
-        } else if (engraving.style === 'compass_star') {
-          ctx.moveTo(256, 20); ctx.lineTo(256, 108); ctx.moveTo(190, 64); ctx.lineTo(322, 64);
-          ctx.moveTo(220, 32); ctx.lineTo(292, 96); ctx.moveTo(292, 32); ctx.lineTo(220, 96);
-        } else {
-          ctx.moveTo(40, 64);
-          for (let x = 40; x <= 472; x += 36) ctx.lineTo(x + 18, x % 72 === 0 ? 44 : 84);
+        ctx.moveTo(-r*0.52, r*0.32); ctx.lineTo(-r*0.58, -r*0.26); ctx.lineTo(-r*0.22, r*0.04);
+        ctx.lineTo(0, -r*0.44); ctx.lineTo(r*0.22, r*0.04); ctx.lineTo(r*0.58, -r*0.26);
+        ctx.lineTo(r*0.52, r*0.32); ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(-r*0.52, r*0.38, r*1.04, r*0.14);
+      } else if (emblemId === 'anvil_mark') {
+        // Forgemaster anvil silhouette + hammer
+        ctx.beginPath();
+        ctx.moveTo(-r*0.62, -r*0.08); ctx.lineTo(r*0.52, -r*0.08); ctx.lineTo(r*0.38, r*0.14);
+        ctx.lineTo(r*0.24, r*0.14); ctx.lineTo(r*0.34, r*0.42); ctx.lineTo(-r*0.34, r*0.42);
+        ctx.lineTo(-r*0.24, r*0.14); ctx.lineTo(-r*0.42, r*0.08); ctx.closePath();
+        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-r*0.30, -r*0.46); ctx.lineTo(r*0.24, -r*0.22); ctx.stroke();
+        ctx.fillRect(r*0.14, -r*0.46, r*0.26, r*0.18);
+      } else if (emblemId === 'eagle_seal') {
+        ctx.beginPath();
+        ctx.moveTo(0, -r*0.45); ctx.lineTo(r*0.16, -r*0.20); ctx.lineTo(r*0.66, -r*0.34);
+        ctx.lineTo(r*0.46, r*0.04); ctx.lineTo(r*0.14, r*0.10); ctx.lineTo(r*0.24, r*0.48);
+        ctx.lineTo(0, r*0.32); ctx.lineTo(-r*0.24, r*0.48); ctx.lineTo(-r*0.14, r*0.10);
+        ctx.lineTo(-r*0.46, r*0.04); ctx.lineTo(-r*0.66, -r*0.34); ctx.lineTo(-r*0.16, -r*0.20);
+        ctx.closePath(); ctx.fill();
+      } else if (emblemId === 'fleur_de_lis') {
+        ctx.beginPath();
+        ctx.moveTo(0, -r*0.56); ctx.quadraticCurveTo(r*0.20, -r*0.12, 0, r*0.38);
+        ctx.quadraticCurveTo(-r*0.20, -r*0.12, 0, -r*0.56); ctx.fill();
+        [-1, 1].forEach(sd => {
+          ctx.beginPath();
+          ctx.moveTo(0, r*0.16);
+          ctx.bezierCurveTo(sd*r*0.28, -r*0.36, sd*r*0.62, -r*0.16, sd*r*0.46, r*0.18);
+          ctx.stroke();
+        });
+        ctx.fillRect(-r*0.36, r*0.14, r*0.72, r*0.12);
+      } else if (emblemId === 'compass_rose') {
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const len = i % 2 === 0 ? r * 0.64 : r * 0.38;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*len, Math.sin(a)*len); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, r*0.16, 0, Math.PI*2); ctx.fill();
+      } else {
+        // Oak-leaf shield crest
+        ctx.beginPath();
+        ctx.moveTo(-r*0.42, -r*0.44); ctx.lineTo(r*0.42, -r*0.44); ctx.lineTo(r*0.38, r*0.08);
+        ctx.quadraticCurveTo(0, r*0.56, -r*0.38, r*0.08); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -r*0.34); ctx.lineTo(0, r*0.34); ctx.stroke();
+        [-1, 1].forEach(sd => {
+          ctx.beginPath(); ctx.ellipse(sd*r*0.16, -r*0.08, r*0.13, r*0.07, sd*0.5, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(sd*r*0.14, r*0.12, r*0.11, r*0.06, sd*0.4, 0, Math.PI*2); ctx.fill();
+        });
+      }
+
+      if (!isBump && hiCol) {
+        ctx.strokeStyle = hiCol; ctx.globalAlpha = 0.42; ctx.lineWidth = Math.max(0.8, r * 0.06);
+        ctx.beginPath(); ctx.arc(1, 1, r * 0.94, 0.2, Math.PI * 0.9); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawIntricateVinesPattern(ctx, w, h, strokeCol, hiCol, isBump=false, density=1.0) {
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const rows = density >= 1 ? [h * 0.22, h * 0.78] : [h * 0.5];
+      rows.forEach((ry, ri) => {
+        ctx.strokeStyle = isBump ? '#1e1e1e' : strokeCol;
+        ctx.lineWidth = isBump ? 4.5 : 3.2;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const y = ry + Math.sin((x / w) * Math.PI * 6 + ri * 1.6) * (h * 0.055);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
-        ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
-        ctx.translate(1.5, 1.5); ctx.stroke();
+        // Curling tendrils & botanical leaves along the vine
+        const step = Math.max(28, Math.round(w / 11));
+        for (let x = step * 0.5; x < w; x += step) {
+          const ang = (x / w) * Math.PI * 6 + ri * 1.6;
+          const y = ry + Math.sin(ang) * (h * 0.055);
+          const side = (Math.floor(x / step) % 2 === 0) ? 1 : -1;
+          // Leaf
+          ctx.save();
+          ctx.translate(x, y + side * 12);
+          ctx.rotate(side * 0.65);
+          ctx.fillStyle = isBump ? '#161616' : strokeCol;
+          ctx.beginPath(); ctx.ellipse(0, 0, 11, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+          if (!isBump && hiCol) {
+            ctx.fillStyle = hiCol; ctx.globalAlpha = 0.35;
+            ctx.beginPath(); ctx.ellipse(-1.5, -1, 5.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          // Tiny spiral tendril
+          ctx.strokeStyle = isBump ? '#262626' : strokeCol;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(x + 12, y - side * 13, 6.5, 0, Math.PI * 1.45);
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawSurfaceMotifLayer(ctx, motifId, w, h, strokeCol, hiCol, isBump=false) {
+      if (!motifId) return;
+      if (motifId === 'vines') {
+        drawIntricateVinesPattern(ctx, w, h, strokeCol, hiCol, isBump, 1.0);
+      } else if (motifId === 'laurel') {
+        ctx.save();
+        [h * 0.22, h * 0.78].forEach(ry => {
+          ctx.strokeStyle = isBump ? '#1c1c1c' : strokeCol; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(w, ry); ctx.stroke();
+          for (let x = 18; x < w; x += 28) {
+            [-1, 1].forEach(sd => {
+              ctx.save(); ctx.translate(x, ry + sd * 9); ctx.rotate(sd * 0.55);
+              ctx.fillStyle = isBump ? '#141414' : strokeCol;
+              ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            });
+          }
+        });
+        ctx.restore();
+      } else if (motifId === 'knotwork') {
+        ctx.save();
+        [h * 0.22, h * 0.78].forEach(ry => {
+          ctx.strokeStyle = isBump ? '#181818' : strokeCol; ctx.lineWidth = 4.2;
+          for (let phase of [0, Math.PI]) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 8) {
+              const y = ry + Math.sin((x / w) * Math.PI * 10 + phase) * 14;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      } else if (motifId === 'runes') {
+        ctx.save();
+        ctx.strokeStyle = isBump ? '#101010' : strokeCol; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+        [h * 0.22, h * 0.78].forEach(ry => {
+          for (let x = 22; x < w - 12; x += 34) {
+            ctx.beginPath();
+            ctx.moveTo(x, ry - 14); ctx.lineTo(x, ry + 14);
+            const t = (x / 34) % 4;
+            if (t < 1) { ctx.moveTo(x, ry - 12); ctx.lineTo(x + 11, ry - 4); ctx.lineTo(x, ry + 4); }
+            else if (t < 2) { ctx.moveTo(x - 9, ry - 10); ctx.lineTo(x + 9, ry + 10); }
+            else if (t < 3) { ctx.moveTo(x, ry - 10); ctx.lineTo(x + 10, ry - 16); ctx.moveTo(x, ry); ctx.lineTo(x + 10, ry - 6); }
+            else { ctx.moveTo(x - 8, ry); ctx.lineTo(x, ry - 12); ctx.lineTo(x + 8, ry); }
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
       } else {
-        const txt = String(engraving.text || '').toUpperCase();
-        const fSize = txt.length > 18 ? 30 : (txt.length > 10 ? 38 : 46);
-        ctx.font = `800 ${fSize}px Georgia, serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = pal.hi; ctx.globalAlpha = 0.62; ctx.fillText(txt, 258, 66);
-        ctx.fillStyle = pal.sh; ctx.globalAlpha = 0.94; ctx.fillText(txt, 256, 64);
-        ctx.fillStyle = '#05080c'; ctx.globalAlpha = 0.45; ctx.fillText(txt, 255, 63);
+        // Ornate scrollwork filigree
+        ctx.save();
+        [h * 0.22, h * 0.78].forEach(ry => {
+          ctx.strokeStyle = isBump ? '#1a1a1a' : strokeCol; ctx.lineWidth = 2.8;
+          for (let x = 24; x < w; x += 48) {
+            ctx.beginPath(); ctx.arc(x, ry, 14, 0, Math.PI * 1.5); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x + 22, ry, 10, Math.PI, Math.PI * 2.5); ctx.stroke();
+          }
+        });
+        ctx.restore();
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+    }
+
+    function createItemSurfaceMaps(item, traits) {
+      const pal = getMetalPalette(item.metal);
+      const W = 512, H = 512;
+      const colCvs = document.createElement('canvas'); colCvs.width = W; colCvs.height = H;
+      const cCtx = colCvs.getContext('2d');
+      const bumpCvs = document.createElement('canvas'); bumpCvs.width = W; bumpCvs.height = H;
+      const bCtx = bumpCvs.getContext('2d');
+
+      // 1. Base metallic grain + subtle brushed patina (so color map looks rich & organic)
+      const gCol = cCtx.createLinearGradient(0, 0, W, H);
+      gCol.addColorStop(0, pal.hi); gCol.addColorStop(0.45, pal.base); gCol.addColorStop(1, pal.sh);
+      cCtx.fillStyle = gCol; cCtx.fillRect(0, 0, W, H);
+      bCtx.fillStyle = '#9a9a9a'; bCtx.fillRect(0, 0, W, H);
+
+      const rand = seededRand((traits && traits.seed) || 4242);
+      for (let i = 0; i < 220; i++) {
+        const y = rand() * H;
+        cCtx.strokeStyle = rand() < 0.5 ? pal.hi : pal.sh;
+        cCtx.globalAlpha = 0.06; cCtx.lineWidth = 1 + rand() * 1.5;
+        cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(W, y + (rand() - 0.5) * 6); cCtx.stroke();
+        bCtx.strokeStyle = rand() < 0.5 ? '#b4b4b4' : '#828282';
+        bCtx.globalAlpha = 0.14; bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(W, y); bCtx.stroke();
+      }
+      cCtx.globalAlpha = 1; bCtx.globalAlpha = 1;
+
+      // 2. Surface motif (vines, laurel, knotwork, filigree, runes) baked directly into the metal UV
+      if (traits.surfaceMotif) {
+        drawSurfaceMotifLayer(cCtx, traits.surfaceMotif.id, W, H, pal.sh, pal.hi, false);
+        drawSurfaceMotifLayer(bCtx, traits.surfaceMotif.id, W, H, '#181818', '#d0d0d0', true);
+      }
+
+      // 3. Center band: Recessed Stamp Emblem + Purity Hallmark + Custom Engraving
+      // Placed at two opposite UV longitudes (W*0.25 and W*0.75) so it's visible on both sides of curved items!
+      [W * 0.25, W * 0.75].forEach((ux, ui) => {
+        if (traits.stampEmblem && ui === 0) {
+          drawStampEmblemIcon(cCtx, traits.stampEmblem.id, ux, H * 0.50, 42, pal.sh, pal.hi, false);
+          drawStampEmblemIcon(bCtx, traits.stampEmblem.id, ux, H * 0.50, 42, '#101010', '#d0d0d0', true);
+          if (traits.purityStamp) {
+            cCtx.save(); cCtx.font = '900 22px "Courier New", monospace'; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
+            cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.55; cCtx.fillText(traits.purityStamp, ux + 1, H * 0.63 + 1);
+            cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.95; cCtx.fillText(traits.purityStamp, ux, H * 0.63);
+            cCtx.restore();
+            bCtx.save(); bCtx.font = '900 22px "Courier New", monospace'; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+            bCtx.fillStyle = '#0c0c0c'; bCtx.fillText(traits.purityStamp, ux, H * 0.63); bCtx.restore();
+          }
+        } else if (traits.purityStamp && ui === 0) {
+          cCtx.save(); cCtx.font = '900 30px "Courier New", monospace'; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
+          cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.55; cCtx.fillText(traits.purityStamp, ux + 1.5, H * 0.52 + 1.5);
+          cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.95; cCtx.fillText(traits.purityStamp, ux, H * 0.52);
+          cCtx.restore();
+          bCtx.save(); bCtx.font = '900 30px "Courier New", monospace'; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+          bCtx.fillStyle = '#0c0c0c'; bCtx.fillText(traits.purityStamp, ux, H * 0.52); bCtx.restore();
+        }
+
+        if (traits.engraving && (ui === 1 || !traits.stampEmblem)) {
+          if (traits.engraving.kind === 'design') {
+            drawSurfaceMotifLayer(cCtx, traits.engraving.style === 'vines' ? 'vines' : 'runes', W, H, pal.sh, pal.hi, false);
+            drawSurfaceMotifLayer(bCtx, traits.engraving.style === 'vines' ? 'vines' : 'runes', W, H, '#141414', '#c8c8c8', true);
+          } else {
+            const txt = String(traits.engraving.text || '').toUpperCase();
+            const fSz = txt.length > 16 ? 19 : (txt.length > 10 ? 23 : 28);
+            cCtx.save(); cCtx.font = `800 ${fSz}px Georgia, serif`; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
+            cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.52; cCtx.fillText(txt, ux + 1.2, H * 0.50 + 1.2);
+            cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.92; cCtx.fillText(txt, ux, H * 0.50);
+            cCtx.restore();
+            bCtx.save(); bCtx.font = `800 ${fSz}px Georgia, serif`; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+            bCtx.fillStyle = '#0e0e0e'; bCtx.fillText(txt, ux, H * 0.50); bCtx.restore();
+          }
+        }
+      });
+
+      const mapTex = new THREE.CanvasTexture(colCvs);
+      mapTex.wrapS = THREE.RepeatWrapping; mapTex.wrapT = THREE.RepeatWrapping;
+      mapTex.colorSpace = THREE.SRGBColorSpace;
+      const bumpTex = new THREE.CanvasTexture(bumpCvs);
+      bumpTex.wrapS = THREE.RepeatWrapping; bumpTex.wrapT = THREE.RepeatWrapping;
+      return { map: mapTex, bumpMap: bumpTex };
     }
 
     function attachIntricateItemDetails3D(g, item, traits) {
       if (!traits || item.isCache || item.isLocked || isTrashItem(item)) return;
       const det = traits.details;
-      const secPal = getMetalPalette((det && det.secondaryMetal) || 'gold');
-      const detGrp = new THREE.Group();
       const s = item.shape || 'coin';
 
-      // Clean unified material finish (NO floating ring/torus elements!)
-      if (det && det.finishStyle) {
-        g.traverse(obj => {
-          if (obj.isMesh && obj.material && obj.material.isMeshStandardMaterial && !obj.material.map) {
+      // Bake vines, stamp emblems, purity hallmarks & engravings DIRECTLY onto the item's 3D material UV + bumpMap!
+      // ZERO floating planes or detached rings!
+      const isCoinLike = (s === 'coin' || s === 'token');
+      const maps = isCoinLike ? null : createItemSurfaceMaps(item, traits);
+
+      g.traverse(obj => {
+        if (obj.isMesh && obj.material && obj.material.isMeshStandardMaterial && !obj.material.map) {
+          // Only apply metallic surface etching to the primary metal meshes (not gemstones/glass/wood)
+          const isMetalMesh = obj.material.metalness >= 0.45 && !obj.material.transparent;
+          if (maps && isMetalMesh) {
+            obj.material = obj.material.clone();
+            obj.material.color.setHex(0xffffff);
+            obj.material.map = maps.map;
+            obj.material.bumpMap = maps.bumpMap;
+            obj.material.bumpScale = 0.036;
+            obj.material.needsUpdate = true;
+          }
+          if (det && det.finishStyle) {
             if (det.finishStyle === 'mirror-proof') { obj.material.roughness = Math.min(obj.material.roughness, 0.16); obj.material.metalness = Math.max(obj.material.metalness, 0.86); }
             else if (det.finishStyle === 'satin-brushed') { obj.material.roughness = Math.max(obj.material.roughness, 0.36); }
             else if (det.finishStyle === 'antique-relief') { obj.material.roughness = 0.44; }
           }
-        });
-      }
-
-      if (det) {
-        const trimMat = new THREE.MeshStandardMaterial({ color: secPal.hex, metalness: 0.82, roughness: 0.24, flatShading: true });
-        const enamelMat = new THREE.MeshStandardMaterial({ color: det.enamel ? det.enamel.hex : 0x1d4ed8, metalness: 0.2, roughness: 0.2, flatShading: true });
-
-        // Flush blade fuller inlay for swords/daggers only (zero floating toruses)
-        if (s === 'sword' || s === 'proc_dagger') {
-          if (det.accentStyle === 'twin_gems' || det.accentStyle === 'enamel_inlay') {
-            const inlay = new THREE.Mesh(
-              s === 'sword' ? new THREE.BoxGeometry(0.68, 0.026, 0.044) : new THREE.BoxGeometry(0.026, 0.44, 0.042),
-              det.accentStyle === 'enamel_inlay' ? enamelMat : trimMat
-            );
-            if (s === 'sword') inlay.position.set(0.24, 0, 0);
-            else inlay.position.set(0, 0.12, 0);
-            detGrp.add(inlay);
-          }
         }
-      }
-
-      // Compute exact flush bounding box so stamps & engravings sit embedded directly on the item's surface
-      const box = new THREE.Box3().setFromObject(g);
-      const size = new THREE.Vector3(); box.getSize(size);
-      const center = new THREE.Vector3(); box.getCenter(center);
-
-      // 1. Embedded Flush Die-Stamped Purity Hallmark (gold & silver; coins/tokens bake it into their face)
-      if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver') && s !== 'coin' && s !== 'token') {
-        const stampTex = createFlushStampTexture(traits.purityStamp, item.metal);
-        const stampMat = new THREE.MeshBasicMaterial({
-          map: stampTex, transparent: true, depthWrite: false,
-          polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide
-        });
-        const stampPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.09), stampMat);
-        if (s === 'ring') {
-          stampPlane.position.set(0, -0.402, 0);
-          stampPlane.rotation.x = -Math.PI / 2;
-        } else if (s === 'medallion') {
-          stampPlane.position.set(0, -0.28, -0.056);
-          stampPlane.rotation.y = Math.PI;
-        } else if (s === 'buckle') {
-          stampPlane.position.set(0, -0.20, -0.048);
-          stampPlane.rotation.y = Math.PI;
-        } else if (s === 'brooch') {
-          stampPlane.position.set(0, -0.18, -0.022);
-          stampPlane.rotation.y = Math.PI;
-        } else if (s === 'sword') {
-          stampPlane.position.set(-0.08, 0, 0.024);
-          stampPlane.scale.setScalar(0.82);
-        } else if (s === 'proc_dagger') {
-          stampPlane.position.set(0, -0.10, 0.036);
-          stampPlane.scale.setScalar(0.82);
-        } else {
-          stampPlane.position.set(center.x, center.y - size.y * 0.18, box.max.z + 0.004);
-        }
-        detGrp.add(stampPlane);
-      }
-
-      // 2. Embedded Recessed Engraving (Randomly generated quote, name, or motif etched directly onto item surface)
-      if (traits.engraving && s !== 'coin' && s !== 'token') {
-        const engTex = createFlushEngravingTexture(traits.engraving, item.metal);
-        const engMat = new THREE.MeshBasicMaterial({
-          map: engTex, transparent: true, depthWrite: false,
-          polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide
-        });
-        const engPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.12), engMat);
-        if (s === 'sword') {
-          engPlane.position.set(0.26, 0, 0.026);
-          engPlane.scale.set(1.15, 0.72, 1);
-        } else if (s === 'proc_dagger') {
-          engPlane.position.set(0, 0.14, 0.036);
-          engPlane.rotation.z = Math.PI / 2;
-          engPlane.scale.set(0.88, 0.65, 1);
-        } else if (s === 'ring') {
-          engPlane.position.set(0, 0.402, 0);
-          engPlane.rotation.x = Math.PI / 2;
-          engPlane.scale.set(0.55, 0.55, 1);
-        } else if (s === 'medallion') {
-          engPlane.position.set(0, 0.18, -0.056);
-          engPlane.rotation.y = Math.PI;
-          engPlane.scale.set(0.85, 0.85, 1);
-        } else if (s === 'buckle') {
-          engPlane.position.set(0, 0.04, 0.052);
-          engPlane.scale.set(0.95, 0.85, 1);
-        } else {
-          engPlane.position.set(center.x, center.y + size.y * 0.04, box.max.z + 0.005);
-          engPlane.scale.setScalar(Math.min(1.0, Math.max(0.55, size.x * 0.75)));
-        }
-        detGrp.add(engPlane);
-      }
-
-      g.add(detGrp);
+      });
     }
 
     function drawIntricateItemDetails2D(ctx, item, traits) {
@@ -5305,17 +5499,42 @@
         }
       }
 
-      // Embedded 2D Engraving (recessed quote, name, or geometric motif)
-      if (traits.engraving && s !== 'coin' && s !== 'token') {
+      // Embedded 2D Surface Motif (vines, laurel, knotwork, runes) & Stamp Emblem strictly on the item body
+      if (s !== 'coin' && s !== 'token') {
         ctx.save();
-        if (traits.engraving.kind === 'design') {
-          ctx.strokeStyle = pal.sh; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.6;
+        if (traits.surfaceMotif && traits.surfaceMotif.id === 'vines') {
+          ctx.strokeStyle = pal.sh; ctx.fillStyle = pal.sh; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.moveTo(-18, 6); ctx.lineTo(-9, 1); ctx.lineTo(0, 6); ctx.lineTo(9, 1); ctx.lineTo(18, 6);
+          ctx.moveTo(-22, -4); ctx.bezierCurveTo(-10, -14, 10, 8, 22, -4);
           ctx.stroke();
-        } else {
-          const shortTxt = String(traits.engraving.text || '').slice(0, 18);
-          drawIncuseStamp2D(ctx, shortTxt, 0, s === 'ring' ? -18 : 6, 6.2, pal);
+          [-14, 0, 14].forEach((vx, vi) => {
+            ctx.save(); ctx.translate(vx, vi === 1 ? -2 : -7); ctx.rotate(vi % 2 === 0 ? -0.5 : 0.5);
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.8, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+        } else if (traits.surfaceMotif && traits.surfaceMotif.id === 'knotwork') {
+          ctx.strokeStyle = pal.sh; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let x = -18; x <= 18; x += 3) {
+            const y = Math.sin(x * 0.35) * 4.5 - 4;
+            if (x === -18) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        if (traits.stampEmblem) {
+          const sy = (s === 'ring') ? 26 : (s === 'sword' || s === 'proc_dagger' ? 14 : 18);
+          drawStampEmblemIcon(ctx, traits.stampEmblem.id, 0, sy, 9.5, pal.sh, pal.hi, false);
+        }
+        if (traits.engraving) {
+          if (traits.engraving.kind === 'design') {
+            ctx.strokeStyle = pal.sh; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-15, 4); ctx.lineTo(-7.5, -1); ctx.lineTo(0, 4); ctx.lineTo(7.5, -1); ctx.lineTo(15, 4);
+            ctx.stroke();
+          } else {
+            const shortTxt = String(traits.engraving.text || '').slice(0, 14);
+            drawIncuseStamp2D(ctx, shortTxt, 0, s === 'ring' ? -16 : 3, 5.4, pal);
+          }
         }
         ctx.restore();
       }
@@ -6090,11 +6309,11 @@
       return idx > 0 ? idx : 0;
     }
     const GRADE_SPARKLE_PALETTES = {
-      1: { name:'Fair',           icon:'✨', colors:['#e2e8f0','#38bdf8','#bae6fd','#ffffff'] },
-      2: { name:'Good',           icon:'✨', colors:['#4ade80','#2dd4bf','#fef08a','#ffffff'] },
-      3: { name:'Very Fine',      icon:'💎', colors:['#60a5fa','#e879f9','#22d3ee','#fef08a','#ffffff'] },
-      4: { name:'Extremely Fine', icon:'🌟', colors:['#fbbf24','#f43f5e','#c084fc','#22d3ee','#4ade80','#ffffff'] },
-      5: { name:'Mint',           icon:'🌈', colors:['#ff007f','#ff8c00','#ffe600','#00ff88','#00e5ff','#a855f7','#ffffff'] }
+      1: { name:'Fair',           icon:'✨', colors:['#38bdf8','#818cf8','#2dd4bf','#bae6fd'] },
+      2: { name:'Good',           icon:'✨', colors:['#34d399','#22d3ee','#a3e635','#fde047'] },
+      3: { name:'Very Fine',      icon:'💎', colors:['#60a5fa','#e879f9','#22d3ee','#fbbf24','#34d399'] },
+      4: { name:'Extremely Fine', icon:'🌟', colors:['#fbbf24','#fb7185','#c084fc','#22d3ee','#4ade80','#f97316'] },
+      5: { name:'Mint',           icon:'🌈', colors:['#ff2d85','#ff8c00','#ffe600','#00ff99','#00e5ff','#a855f7'] }
     };
     function getGradeSparkleLevel(item){
       if(!item || !item.grade || item.cleaned===false) return 0;
@@ -6265,15 +6484,20 @@
       });
     }
     function drawItemRarityAmbience2D(ctx, item, cw=260, ch=260, phase=0){
-      // Clean unified material presentation: no rarity glow overlays plastered onto items themselves.
-      return;
       const lvl=getItemAmbienceLevel(item);
       if(!lvl) return;
       const r=rarityMeta(item.rarity);
       ctx.save(); ctx.translate(cw/2, ch/2);
       const cLvl = Math.min(5.5, 1 + lvl * 0.36);
-      const pulse1 = 0.84 + 0.20 * Math.sin(phase * (1.7 + cLvl * 0.28));
-      const pulse2 = 0.78 + 0.24 * Math.sin(phase * (1.1 + cLvl * 0.22) + 1.4);
+      const pulse1 = 0.80 + 0.22 * Math.sin(phase * (1.05 + cLvl * 0.14)) + 0.06 * Math.sin(phase * 3.1);
+      const pulse2 = 0.74 + 0.24 * Math.sin(phase * (0.72 + cLvl * 0.12) + 1.9);
+      // Eerie spectral dark-teal/indigo aura shadow behind the radiating light
+      const eerieG = ctx.createRadialGradient(0, 0, cw * 0.08, 0, 0, cw * 0.48 * pulse2);
+      eerieG.addColorStop(0, 'rgba(13, 148, 136, 0.22)');
+      eerieG.addColorStop(0.55, 'rgba(49, 46, 129, 0.18)');
+      eerieG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = eerieG;
+      ctx.beginPath(); ctx.arc(0, 0, cw * 0.48 * pulse2, 0, Math.PI * 2); ctx.fill();
       const outerR = cw * (0.34 + cLvl * 0.026) * pulse1;
       const g1 = ctx.createRadialGradient(0, 0, 6, 0, 0, outerR);
       g1.addColorStop(0, r.color + (cLvl>=4?'b0':(cLvl>=2?'72':'44')));
@@ -6299,8 +6523,6 @@
     }
     // FOREGROUND Colorful Prismatic Grading Sparkles (drawn OVER the item in 2D!)
     function drawGradeSparkles2D(ctx, item, cw=260, ch=260, phase=0){
-      // Grading details stay in metadata, not plastered over the item art.
-      return;
       const gLvl = getGradeSparkleLevel(item);
       if(!gLvl) return;
       const pal = GRADE_SPARKLE_PALETTES[gLvl].colors;
@@ -6333,7 +6555,7 @@
         const col = gLvl >= 5
           ? `hsl(${Math.round((phase * 110 + i * 37) % 360)}, 100%, 65%)`
           : pal[i % pal.length];
-        const sz = (7 + gLvl * 3.0) * (0.45 + 0.85 * tw);
+        const sz = (3.4 + gLvl * 1.25) * (0.45 + 0.75 * tw);
         const is8 = gLvl >= 3 && (i % 3 === 0);
         draw4PointSparkle2D(ctx, Math.cos(baseA)*dist, Math.sin(baseA)*dist, sz, col, tw * 0.98, phase * 0.9 * (i%2?1:-1), is8);
       }
@@ -6359,8 +6581,6 @@
     }
     function attachRarityAmbience3D(sceneRef, item, meshRef){
       inspectAmbGroup=null; inspectAmbGlows=[]; inspectAmbLights=[]; inspectSparkles=[]; inspectItemMats=[]; inspectAmbTime=0;
-      // Clean 360° studio presentation matching 3894.jpg: no rarity/grade emissive tint or sparkles plastered on the item.
-      return;
       const lvl=getItemAmbienceLevel(item);
       const gLvl=getGradeSparkleLevel(item);
       if(!lvl && !gLvl) return;
@@ -6382,22 +6602,25 @@
       }
 
       if(lvl > 0){
-        const pLight1 = new THREE.PointLight(r.hex, 0.9 + cLvl * 0.45, 9);
+        // Eerie undulating primary rarity light + ghostly spectral teal/indigo under-light
+        const pLight1 = new THREE.PointLight(r.hex, 0.75 + cLvl * 0.36, 9);
         pLight1.position.set(0, 0.35, 1.5);
-        inspectAmbGroup.add(pLight1); inspectAmbLights.push({ light: pLight1, base: 0.9 + cLvl * 0.45, spd: 2.0 + cLvl * 0.2, off: 0 });
+        inspectAmbGroup.add(pLight1); inspectAmbLights.push({ light: pLight1, base: 0.75 + cLvl * 0.36, spd: 1.15 + cLvl * 0.12, off: 0 });
 
-        const pLight2 = new THREE.PointLight(cLvl >= 4 ? 0xfbbf24 : r.hex, 0.7 + cLvl * 0.35, 8);
-        pLight2.position.set(-1.1, -0.5, -0.8);
-        inspectAmbGroup.add(pLight2); inspectAmbLights.push({ light: pLight2, base: 0.7 + cLvl * 0.35, spd: 1.5 + cLvl * 0.18, off: 1.6 });
+        const eerieHex = cLvl >= 4 ? 0x6d28d9 : 0x0f766e;
+        const pLight2 = new THREE.PointLight(eerieHex, 0.7 + cLvl * 0.32, 8);
+        pLight2.position.set(-1.1, -0.65, -0.8);
+        inspectAmbGroup.add(pLight2); inspectAmbLights.push({ light: pLight2, base: 0.7 + cLvl * 0.32, spd: 0.82 + cLvl * 0.1, off: 1.9 });
 
         const glowTex = createSoftGlowSpriteTex(r.color);
+        const eerieTex = createSoftGlowSpriteTex(cLvl >= 4 ? '#5b21b6' : '#0d9488');
         const layers = [
-          { scale: 1.65 + cLvl * 0.18, op: 0.22 + cLvl * 0.04, spd: 1.8 + cLvl * 0.2, off: 0, z: -0.45 },
-          { scale: 2.25 + cLvl * 0.24, op: 0.12 + cLvl * 0.03, spd: 1.25 + cLvl * 0.15, off: 1.5, z: -0.55 }
+          { tex: glowTex, scale: 1.65 + cLvl * 0.18, op: 0.18 + cLvl * 0.032, spd: 1.05 + cLvl * 0.12, off: 0, z: -0.46 },
+          { tex: eerieTex, scale: 2.35 + cLvl * 0.24, op: 0.14 + cLvl * 0.028, spd: 0.72 + cLvl * 0.1, off: 2.1, z: -0.58 }
         ];
         layers.forEach(ly => {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: glowTex, transparent: true, opacity: ly.op,
+            map: ly.tex, transparent: true, opacity: ly.op,
             blending: THREE.AdditiveBlending, depthWrite: false
           }));
           sp.position.set(0, 0, ly.z);
@@ -6442,7 +6665,7 @@
             rad * Math.cos(phi) * 0.92,
             rad * Math.sin(phi) * Math.sin(theta)
           );
-          const maxSz = (0.16 + gLvl * 0.055) * (0.65 + Math.random() * 0.85);
+          const maxSz = (0.068 + gLvl * 0.022) * (0.65 + Math.random() * 0.75);
           inspectAmbGroup.add(sp);
           inspectSparkles.push({
             sprite: sp, mat, maxSz,
@@ -6613,9 +6836,10 @@
         // Manual swipe/zoom only (no auto-rotate)
         // Radiating colored light pulse
         inspectAmbGlows.forEach(gl=>{
-          const w = 0.84 + 0.24 * Math.sin(inspectAmbTime * gl.spd + gl.off);
+          const eerieWave = Math.sin(inspectAmbTime * gl.spd + gl.off) + 0.28 * Math.sin(inspectAmbTime * (gl.spd * 2.7) + gl.off * 1.4);
+          const w = 0.84 + 0.18 * eerieWave;
           gl.sprite.scale.set(gl.baseScale * w, gl.baseScale * w, 1);
-          gl.sprite.material.opacity = gl.baseOp * (0.72 + 0.36 * Math.sin(inspectAmbTime * gl.spd + gl.off));
+          gl.sprite.material.opacity = Math.max(0.03, gl.baseOp * (0.68 + 0.34 * eerieWave));
         });
         inspectAmbLights.forEach(ltObj=>{
           ltObj.light.intensity = ltObj.base * (0.78 + 0.34 * Math.sin(inspectAmbTime * ltObj.spd + ltObj.off));
