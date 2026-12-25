@@ -1,5 +1,5 @@
 {
-  "version": "3.2.0",
+  "version": "3.2.1",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.2.0 Full Wipe + Tactical Bunker Character Creation Overhaul: Fresh start wipe, two-column studio layout, overhauled voxel-humanistic 3D characters, 3D bunker hangar pedestal with layered ambient walking circle, Photo Mode, Presets, and auto-zoom to modified body areas."
+  "notes": "v3.2.1 Hotfix: Direct inline wearables drawer in Character tab (wardrobe + crafted bag items), locked Character tab dimensions so equipping never resizes the screen, and full pinch/scroll/button 3D zoom with slot focus on the Character sheet."
 }
