@@ -1,5 +1,5 @@
 {
-  "version": "2.9.7",
+  "version": "3.0.0",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "Major land-generation performance fix: single-draw-call instanced grass, shared material & geometry caching, throttled 2-chunks-per-frame streaming, automatic chunk geometry disposal, and mobile-optimized shadow maps."
+  "notes": "Major v3.0.0 Update: Full username/email/leaderboard reset, 3D Tailor Workshop & collectible foliage fibers, 3D Character Sheet with integrated Skills & visible wearable ambience, Forge fixes & Anvil eyewear/medallion crafting, rebalanced economy, 5 new detectors, 5 new coils, and 5 new world map regions."
 }
