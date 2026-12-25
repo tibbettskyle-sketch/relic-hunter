@@ -1,5 +1,5 @@
 {
-  "version": "3.3.2",
+  "version": "3.4.0",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.3.2: Switched the Community Suggestions & Issues tab from FormSubmit to Talo's built-in Feedback API (with automatic Talo Events fallback and offline email backup)."
+  "notes": "v3.4.0: Unified tactical slate-steel UI composition, external email feedback (hunterrelic123@gmail.com), fixed Forge socketing list layout, flush embedded gems in 2D & 360° 3D, removed floating ring elements and tacky rarity/grade overlays on items, and added randomly generated recessed engravings."
 }
