@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.3</title>
+  <title>Relic Hunter — v3.8.4</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -675,7 +675,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.3 · Sleek Sculpted Character Anatomy (Defined Male Pecs &amp; Muscular Arms, Slender Supple Female Waist &amp; Natural Bust/Glute Curves), Tailored Form-Fitting Outfits &amp; Talo Cloud Sync.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.4 · Full Photorealistic PBR Graphics Overhaul (Zero Voxel/Flat-Facet Limits, Realistic Skin/Fabric/Hair/Water/Terrain &amp; Smooth High-Poly World) — Keeping All Fantasy Relics &amp; Talo Cloud Sync.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1160,7 +1160,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.3';
+    const GAME_VERSION = '3.8.4';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3118,9 +3118,53 @@
 
     function createNoiseTexture(base,spec,cnt=2400,sz=512){const c=document.createElement('canvas');c.width=sz;c.height=sz;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,sz,sz);for(let i=0;i<cnt;i++){ctx.fillStyle=spec;ctx.globalAlpha=0.07+Math.random()*0.15;ctx.beginPath();ctx.arc(Math.random()*sz,Math.random()*sz,1+Math.random()*3.5,0,Math.PI*2);ctx.fill();}const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;return tex;}
     function createWaterTexture(){const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#0c7ba8';ctx.fillRect(0,0,256,256);for(let i=0;i<80;i++){ctx.strokeStyle='rgba(186,230,253,0.34)';ctx.lineWidth=2;ctx.beginPath();const y=Math.random()*256;ctx.moveTo(0,y);ctx.bezierCurveTo(85,y+7,170,y-7,256,y);ctx.stroke();}const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,6);return tex;}
-    const groundTex=createNoiseTexture('#567346','#3a4f2f',3600,512),barkTex=createNoiseTexture('#5c3d28','#2d1b10',1400,256),stoneTex=createNoiseTexture('#85827c','#524f49',1400,256),waterTex=createWaterTexture();
-    const waterMat=new THREE.MeshStandardMaterial({map:waterTex,color:0x38bdf8,roughness:0.18,transparent:true,opacity:0.86});
-    const groundMat=new THREE.MeshStandardMaterial({map:groundTex,color:0xffffff,vertexColors:true,flatShading:true,roughness:0.88,metalness:0.04,envMapIntensity:0.85});
+    function createRealisticBumpTex(mode, sz=256){
+      const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, sz, sz);
+      if(mode === 'fabric'){
+        // Fine cross-hatched cloth weave
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        for(let y = 0; y < sz; y += 4){ ctx.fillRect(0, y, sz, 1.5); }
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        for(let x = 0; x < sz; x += 4){ ctx.fillRect(x, 0, 1.5, sz); }
+      } else if(mode === 'skin'){
+        // Subtle organic skin micro-pores
+        for(let i = 0; i < 3200; i++){
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.09)';
+          ctx.fillRect(Math.random() * sz, Math.random() * sz, 1.5, 1.5);
+        }
+      } else if(mode === 'hair'){
+        // Fine vertical silky hair strands
+        for(let x = 0; x < sz; x += 2){
+          const v = 95 + Math.floor(Math.random() * 90);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(x, 0, 1.4, sz);
+        }
+      } else if(mode === 'leather'){
+        // Pebble-grain leather
+        for(let i = 0; i < 1600; i++){
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.16)';
+          ctx.beginPath(); ctx.arc(Math.random()*sz, Math.random()*sz, 1.2+Math.random()*2.2, 0, Math.PI*2); ctx.fill();
+        }
+      } else {
+        // Organic soil/bark/stone micro-relief
+        for(let i = 0; i < 2800; i++){
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.16)';
+          ctx.beginPath(); ctx.arc(Math.random()*sz, Math.random()*sz, 1+Math.random()*3.2, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      if(mode === 'fabric' || mode === 'skin') tex.repeat.set(6, 6);
+      if(mode === 'hair') tex.repeat.set(3, 2);
+      if(mode === 'leather') tex.repeat.set(4, 4);
+      return tex;
+    }
+    const groundTex=createNoiseTexture('#567346','#3a4f2f',4800,512),barkTex=createNoiseTexture('#5c3d28','#2d1b10',2200,256),stoneTex=createNoiseTexture('#85827c','#524f49',2200,256),waterTex=createWaterTexture();
+    const groundBumpTex=createRealisticBumpTex('terrain',256), fabricBumpTex=createRealisticBumpTex('fabric',256), skinBumpTex=createRealisticBumpTex('skin',256), hairBumpTex=createRealisticBumpTex('hair',256), leatherBumpTex=createRealisticBumpTex('leather',256);
+    const waterMat=new THREE.MeshPhysicalMaterial({map:waterTex,color:0x1e90c8,roughness:0.08,metalness:0.12,clearcoat:1.0,clearcoatRoughness:0.06,envMapIntensity:1.75,transparent:true,opacity:0.88});
+    const groundMat=new THREE.MeshStandardMaterial({map:groundTex,bumpMap:groundBumpTex,bumpScale:0.08,color:0xffffff,vertexColors:true,flatShading:false,roughness:0.86,metalness:0.02,envMapIntensity:0.95});
 
     function terrainY(x,z){
       if(currentRegion.isHome)return 0;
@@ -3158,7 +3202,7 @@
     const landmarkGroup=new THREE.Group();scene.add(landmarkGroup);let ducks=[],pondRipples=[];
     function buildDuck(){
       const d = new THREE.Group();
-      const mkSM = (hex, rough=0.68) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.06, flatShading: true, envMapIntensity: 1.05 });
+      const mkSM = (hex, rough=0.68) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.06, flatShading: false, envMapIntensity: 1.05 });
       const bodyM = mkSM(0xe8edf2, 0.72), wingM = mkSM(0x94a3b8, 0.75), headM = mkSM(0x166534, 0.45), billM = mkSM(0xea580c, 0.50), footM = mkSM(0xd97706, 0.65), eyeM = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
       // Smooth contoured waterfowl body
@@ -3200,7 +3244,7 @@
     let chunkWildlife = [];
     function buildVoxelWildlife(kind){
       const g = new THREE.Group();
-      const mkSM = (hex, rough=0.78) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.05, flatShading: true, envMapIntensity: 1.0 });
+      const mkSM = (hex, rough=0.78) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.05, flatShading: false, envMapIntensity: 1.0 });
       if(kind === 'deer'){
         const coat = mkSM(0x8c5c38, 0.84), belly = mkSM(0xd8c9b4, 0.88), hoof = mkSM(0x1e293b, 0.72), antM = mkSM(0xd4c3a3, 0.78), eyeM = new THREE.MeshBasicMaterial({ color: 0x0f172a });
         // Smooth organic deer torso + chest + rump
@@ -3282,8 +3326,8 @@
       return g;
     }
     function addDistantMountains(colorHex, snowCaps=false, count=14, radius=82, minH=12, maxH=26){
-      const mMat=new THREE.MeshStandardMaterial({color:colorHex,roughness:0.95,flatShading:true});
-      const snowMat=new THREE.MeshStandardMaterial({color:0xf1f5f9,roughness:0.7,flatShading:true});
+      const mMat=new THREE.MeshStandardMaterial({color:colorHex,roughness:0.95,flatShading:false});
+      const snowMat=new THREE.MeshStandardMaterial({color:0xf1f5f9,roughness:0.7,flatShading:false});
       for(let i=0;i<count;i++){
         const a=(i/count)*Math.PI*2+0.18, r=radius+(i%3)*8, h=minH+((i*7)%10)/10*(maxH-minH), w=14+(i%4)*5;
         const peak=new THREE.Mesh(new THREE.ConeGeometry(w,h,6),mMat);
@@ -3297,7 +3341,7 @@
       }
     }
     function addDistantMesas(colorHex, count=10, radius=78){
-      const mMat=new THREE.MeshStandardMaterial({color:colorHex,roughness:0.95,flatShading:true});
+      const mMat=new THREE.MeshStandardMaterial({color:colorHex,roughness:0.95,flatShading:false});
       for(let i=0;i<count;i++){
         const a=(i/count)*Math.PI*2+0.25, r=radius+(i%2)*10, h=8+(i%4)*3.5, topR=8+(i%3)*4;
         const mesa=new THREE.Mesh(new THREE.CylinderGeometry(topR,topR*1.45,h,7),mMat);
@@ -3406,7 +3450,7 @@
       } else if(rid==='egypt'){
         const cause=new THREE.Mesh(new THREE.BoxGeometry(5.2,0.05,52),new THREE.MeshStandardMaterial({map:stoneTex,color:0xd6b47c}));cause.position.set(0,0.02,0);landmarkGroup.add(cause);
         [-6,6].forEach(x=>{[-12,-4,4].forEach(z=>{const col=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.72,6.2,12),new THREE.MeshStandardMaterial({map:stoneTex,color:0xd6b47c}));col.position.set(x,3.1,z);landmarkGroup.add(col);staticColliders.push({type:'circle',x,z,r:0.8});});});
-        const pyrMat=new THREE.MeshStandardMaterial({color:0xc9a86a,roughness:0.92,flatShading:true});
+        const pyrMat=new THREE.MeshStandardMaterial({color:0xc9a86a,roughness:0.92,flatShading:false});
         [[-38,-68,26,24],[12,-76,34,30],[48,-62,20,18]].forEach(([px,pz,rad,h])=>{const pyr=new THREE.Mesh(new THREE.ConeGeometry(rad,h,4),pyrMat);pyr.rotation.y=Math.PI/4;pyr.position.set(px,h*0.48,pz);landmarkGroup.add(pyr);});
         [[-14,10],[14,12],[-16,-14]].forEach(([px,pz])=>{landmarkGroup.add(buildPalmTree(px,pz));staticColliders.push({type:'circle',x:px,z:pz,r:0.5});});
       } else if(rid==='va_colonial'){
@@ -3514,7 +3558,7 @@
         staticColliders.push({type:'box',minX:-9.2,maxX:9.2,minZ:-17.5,maxZ:-9.8});
         addDistantMountains(0x52606b,true,16,84,20,36);
       } else if(rid==='scotland'){
-        const stM=new THREE.MeshStandardMaterial({map:stoneTex,color:0x787d80,flatShading:true});
+        const stM=new THREE.MeshStandardMaterial({map:stoneTex,color:0x787d80,flatShading:false});
         const tower=new THREE.Mesh(new THREE.CylinderGeometry(2.8,3.2,8.5,8),stM); tower.position.set(0,4.25,-14); landmarkGroup.add(tower);
         const cap=new THREE.Mesh(new THREE.ConeGeometry(3.4,2.8,8),roofMat); cap.position.set(0,9.8,-14); landmarkGroup.add(cap);
         staticColliders.push({type:'circle',x:0,z:-14,r:3.4});
@@ -3522,13 +3566,13 @@
         staticColliders.push({type:'circle',x:14,z:10,r:5.8});
         addDistantMountains(0x4a5e54,false,14,84,14,24);
       } else if(rid==='transylvania'){
-        const gMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x525760,flatShading:true});
+        const gMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x525760,flatShading:false});
         const keep=new THREE.Mesh(new THREE.BoxGeometry(9.5,6.5,6.5),gMat); keep.position.set(0,3.25,-15); landmarkGroup.add(keep);
-        [-4.2,4.2].forEach(tx=>{const sp=new THREE.Mesh(new THREE.ConeGeometry(1.6,5.2,6),new THREE.MeshStandardMaterial({color:0x1e2229,flatShading:true}));sp.position.set(tx,8.8,-15);landmarkGroup.add(sp);});
+        [-4.2,4.2].forEach(tx=>{const sp=new THREE.Mesh(new THREE.ConeGeometry(1.6,5.2,6),new THREE.MeshStandardMaterial({color:0x1e2229,flatShading:false}));sp.position.set(tx,8.8,-15);landmarkGroup.add(sp);});
         staticColliders.push({type:'box',minX:-5,maxX:5,minZ:-18.5,maxZ:-11.5});
         addDistantMountains(0x36404a,true,14,84,16,28);
       } else if(rid==='easter_island'){
-        const moaiMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x6b6760,flatShading:true});
+        const moaiMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x6b6760,flatShading:false});
         [-6,0,6].forEach(mx=>{
           const mG=new THREE.Group(); mG.position.set(mx,0,-13);
           const head=new THREE.Mesh(new THREE.BoxGeometry(1.8,4.6,1.4),moaiMat); head.position.y=2.3; mG.add(head);
@@ -3538,7 +3582,7 @@
         });
         addDistantMountains(0x4f6343,false,10,86,10,18);
       } else if(rid==='morocco'){
-        const adM=new THREE.MeshStandardMaterial({color:0xc28552,roughness:0.9,flatShading:true});
+        const adM=new THREE.MeshStandardMaterial({color:0xc28552,roughness:0.9,flatShading:false});
         const kasbah=new THREE.Mesh(new THREE.BoxGeometry(10,5.2,6.5),adM); kasbah.position.set(0,2.6,-15); landmarkGroup.add(kasbah);
         [-4.5,4.5].forEach(kx=>{const tw=new THREE.Mesh(new THREE.BoxGeometry(2.2,7.2,2.2),adM);tw.position.set(kx,3.6,-12.5);landmarkGroup.add(tw);});
         staticColliders.push({type:'box',minX:-5.8,maxX:5.8,minZ:-18.5,maxZ:-11.2});
@@ -3546,7 +3590,7 @@
         staticColliders.push({type:'circle',x:-13,z:9,r:5.0});
         [[-18,9],[-9,13],[-14,3]].forEach(([px,pz])=>{landmarkGroup.add(buildPalmTree(px,pz));staticColliders.push({type:'circle',x:px,z:pz,r:0.5});});
       } else if(rid==='iceland'){
-        const basM=new THREE.MeshStandardMaterial({color:0x2b3036,roughness:0.85,flatShading:true});
+        const basM=new THREE.MeshStandardMaterial({color:0x2b3036,roughness:0.85,flatShading:false});
         for(let i=-3;i<=3;i++){const col=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.95,3.2+Math.abs(i)*0.7,6),basM);col.position.set(i*1.65,1.6+Math.abs(i)*0.35,-13);landmarkGroup.add(col);}
         staticColliders.push({type:'box',minX:-6.2,maxX:6.2,minZ:-14.4,maxZ:-11.6});
         const pool=new THREE.Mesh(new THREE.CircleGeometry(4.2,28),new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.45,transparent:true,opacity:0.85}));
@@ -3590,7 +3634,7 @@
       let m = _matCache.get(k);
       if(!m){
         m = new THREE.MeshStandardMaterial({
-          color: hex, roughness: rough, metalness: metal, flatShading: true,
+          color: hex, roughness: rough, metalness: metal, flatShading: false,
           ...(emissiveHex ? { emissive: emissiveHex, emissiveIntensity: emInt } : {}),
           ...(dbl ? { side: THREE.DoubleSide } : {})
         });
@@ -3599,19 +3643,19 @@
       return m;
     }
     const SHARED_GEOS = {
-      pineTrunk: new THREE.CylinderGeometry(0.14, 0.28, 3.2, 6),
+      pineTrunk: new THREE.CylinderGeometry(0.13, 0.27, 3.2, 14),
       pineCones: [
-        new THREE.ConeGeometry(1.85, 1.75, 6),
-        new THREE.ConeGeometry(1.48, 1.6, 6),
-        new THREE.ConeGeometry(1.08, 1.45, 6),
-        new THREE.ConeGeometry(0.68, 1.25, 6)
+        new THREE.ConeGeometry(1.88, 1.80, 16),
+        new THREE.ConeGeometry(1.50, 1.65, 16),
+        new THREE.ConeGeometry(1.10, 1.48, 14),
+        new THREE.ConeGeometry(0.68, 1.28, 12)
       ],
-      oakTrunk: new THREE.CylinderGeometry(0.16, 0.30, 2.5, 6),
-      oakBulb: new THREE.DodecahedronGeometry(1.0, 0),
-      grassBlade: new THREE.ConeGeometry(0.068, 0.42, 3),
-      rock: new THREE.DodecahedronGeometry(1.0, 0),
+      oakTrunk: new THREE.CylinderGeometry(0.15, 0.30, 2.5, 14),
+      oakBulb: new THREE.IcosahedronGeometry(1.0, 2),
+      grassBlade: new THREE.ConeGeometry(0.055, 0.44, 5),
+      rock: new THREE.IcosahedronGeometry(1.0, 2),
       leaf: new THREE.BoxGeometry(0.22, 0.025, 0.14),
-      shell: new THREE.ConeGeometry(0.14, 0.09, 5)
+      shell: new THREE.ConeGeometry(0.14, 0.09, 10)
     };
     const _instDummy = new THREE.Object3D();
 
@@ -3619,7 +3663,7 @@
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
       t.scale.setScalar(sc);
-      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, getFlatMat(0x7a4e2d, 0.9));
+      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, new THREE.MeshStandardMaterial({map:barkTex,bumpMap:groundBumpTex,bumpScale:0.06,color:0x8a5e3c,roughness:0.92}));
       trunk.position.y = 1.6; trunk.castShadow = true; t.add(trunk);
       const m1 = getFlatMat(tintHex, 0.84), m2 = getFlatMat(snowy ? 0xdbeafe : 0x3b7335, 0.82);
       const ys = [2.25, 3.3, 4.3, 5.2];
@@ -3636,7 +3680,7 @@
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
       t.scale.setScalar(sc);
-      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, getFlatMat(0x69452a, 0.92));
+      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, new THREE.MeshStandardMaterial({map:barkTex,bumpMap:groundBumpTex,bumpScale:0.06,color:0x7c5436,roughness:0.92}));
       tr.position.y = 1.25; tr.castShadow = true; t.add(tr);
       const cMat = getFlatMat(leafHex, 0.85);
       [[0,3.0,0,1.42],[0.72,2.65,0.42,1.02],[-0.68,2.72,-0.35,1.08]].forEach(([cx,cy,cz,r])=>{
@@ -4051,7 +4095,7 @@
       const bPal=BIOME_PALETTES[rid]||BIOME_PALETTES.park;
 
       // Crisp faceted 10x10 terrain with per-vertex biome soil/grass/rock blending
-      const pGeo=new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE,12,12); pGeo.rotateX(-Math.PI/2);
+      const pGeo=new THREE.PlaneGeometry(CHUNK_SIZE,CHUNK_SIZE,16,16); pGeo.rotateX(-Math.PI/2);
       const pos=pGeo.attributes.position;
       const colors=new Float32Array(pos.count*3);
       const c1=new THREE.Color(bPal.g1), c2=new THREE.Color(bPal.g2), cDirt=new THREE.Color(bPal.dirt), cRock=new THREE.Color(bPal.rock), tmpC=new THREE.Color();
@@ -4462,7 +4506,7 @@
         vertexColors: vCol, transparent: false, opacity: 1.0, depthWrite: true, side: THREE.FrontSide
       });
       const mkHexPBR = (col, rough, metal=0.08, envI=1.18, vCol=true) => new THREE.MeshStandardMaterial({
-        color: col, roughness: rough, metalness: metal, flatShading: true, envMapIntensity: envI,
+        color: col, roughness: rough, metalness: metal, flatShading: false, envMapIntensity: envI,
         vertexColors: vCol, transparent: false, opacity: 1.0, depthWrite: true, side: THREE.FrontSide
       });
       const mkBlended = (geo, mat, botAO=0.78, topAO=1.06) => {
@@ -4487,24 +4531,43 @@
         return eg;
       };
 
-      const sMat = mkOrganicPBR(opts.skin || '#f1c27d', 0.46, 0.03, 1.06);
-      const hMat = mkHexPBR(opts.hair || '#2563eb', 0.44, 0.12, 1.28);
-      const hHiCol = new THREE.Color(opts.hair || '#2563eb').lerp(new THREE.Color(0xffffff), 0.20);
-      const hHiMat = mkHexPBR(hHiCol, 0.38, 0.15, 1.36);
-      const hShCol = new THREE.Color(opts.hair || '#2563eb').multiplyScalar(0.72);
-      const hShMat = mkHexPBR(hShCol, 0.54, 0.08, 1.05);
-      const bdMat = mkHexPBR(opts.beardColor || opts.hair || '#6b21a8', 0.56, 0.06, 1.10);
+      // Photorealistic Physical PBR: warm subsurface-sheen skin, woven cloth, silky hair, grained leather
+      const mkSkinPBR = (col) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: 0.44, metalness: 0.02, clearcoat: 0.08, clearcoatRoughness: 0.45,
+        sheen: 0.28, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xffb899),
+        bumpMap: skinBumpTex, bumpScale: 0.0035, envMapIntensity: 1.08, vertexColors: true
+      });
+      const mkFabricPBR = (col, rough=0.76, metal=0.04) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: rough, metalness: metal, sheen: 0.22, sheenRoughness: 0.80,
+        bumpMap: fabricBumpTex, bumpScale: 0.008, envMapIntensity: 0.95, vertexColors: true
+      });
+      const mkHairPBR = (col, rough=0.38) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: rough, metalness: 0.08, clearcoat: 0.22, clearcoatRoughness: 0.35,
+        bumpMap: hairBumpTex, bumpScale: 0.009, envMapIntensity: 1.32, vertexColors: true
+      });
+      const mkLeatherPBR = (col, rough=0.46) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: rough, metalness: 0.10, clearcoat: 0.18, clearcoatRoughness: 0.40,
+        bumpMap: leatherBumpTex, bumpScale: 0.009, envMapIntensity: 1.20, vertexColors: true
+      });
+
+      const sMat = mkSkinPBR(opts.skin || '#f1c27d');
+      const hMat = mkHairPBR(opts.hair || '#2563eb', 0.40);
+      const hHiCol = new THREE.Color(opts.hair || '#2563eb').lerp(new THREE.Color(0xffffff), 0.18);
+      const hHiMat = mkHairPBR(hHiCol, 0.34);
+      const hShCol = new THREE.Color(opts.hair || '#2563eb').multiplyScalar(0.74);
+      const hShMat = mkHairPBR(hShCol, 0.48);
+      const bdMat = mkHairPBR(opts.beardColor || opts.hair || '#6b21a8', 0.46);
       const bdShCol = new THREE.Color(opts.beardColor || opts.hair || '#6b21a8').multiplyScalar(0.78);
-      const bdShMat = mkHexPBR(bdShCol, 0.60, 0.05, 1.02);
-      const tMat = mkOrganicPBR(opts.shirt || '#243b4a', 0.68, 0.05, 0.98);
-      const pMat = mkOrganicPBR(opts.pants || '#6b563c', 0.74, 0.04, 0.92);
-      const accMat = mkOrganicPBR(opts.accentColor || '#d97706', 0.44, 0.26, 1.24);
+      const bdShMat = mkHairPBR(bdShCol, 0.52);
+      const tMat = mkFabricPBR(opts.shirt || '#243b4a', 0.74, 0.03);
+      const pMat = mkFabricPBR(opts.pants || '#6b563c', 0.80, 0.02);
+      const accMat = mkFabricPBR(opts.accentColor || '#d97706', 0.58, 0.14);
       const tatMat = mkOrganicPBR(opts.tattooColor || '#0ea5e9', 0.52, 0.08, 1.0, false);
-      const bMat = mkOrganicPBR(0x3a2b20, 0.48, 0.16, 1.18);
-      const gMat = mkOrganicPBR(0x23282e, 0.56, 0.14, 1.08);
-      const rigMat = mkOrganicPBR(0x272e36, 0.60, 0.18, 1.14);
-      const plateMat = mkHexPBR(0x3d4752, 0.42, 0.38, 1.34);
-      const strapMat = mkOrganicPBR(0x181d24, 0.68, 0.14, 0.98);
+      const bMat = mkLeatherPBR(0x3a2b20, 0.44);
+      const gMat = mkLeatherPBR(0x23282e, 0.50);
+      const rigMat = mkFabricPBR(0x272e36, 0.66, 0.12);
+      const plateMat = mkOrganicPBR(0x3d4752, 0.36, 0.48, 1.42);
+      const strapMat = mkLeatherPBR(0x181d24, 0.54);
       const buckleMetalMat = mkHexPBR(0x94a3b8, 0.24, 0.85, 1.80);
       const redTrimMat = mkOrganicPBR(0xc2410c, 0.46, 0.18, 1.14);
       const bM = opts.build==='slim'?0.86:(opts.build==='ath'?1.10:(opts.build==='heavy'?1.22:1.0));
@@ -4674,9 +4737,9 @@
       nose.rotation.x = 0.34; nose.position.set(0, -0.024, -0.138 - (nL * 0.14)); head.add(nose);
 
       // Eyes, Eyebrows & Reflective Emotions
-      const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-      const irisMat = new THREE.MeshBasicMaterial({ color: opts.eyeColor || 0x1d4ed8 });
-      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d12 });
+      const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+      const irisMat = new THREE.MeshPhysicalMaterial({ color: opts.eyeColor || 0x1d4ed8, roughness: 0.10, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.6 });
+      const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x05080d, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.03 });
       const emoBrowTilt = emo==='fierce' ? -0.34 : (emo==='determined' ? -0.18 : (emo==='alert' ? 0.22 : (emo==='grin' ? 0.12 : 0.03)));
       const emoBrowLift = emo==='alert' ? 0.014 : (emo==='fierce' ? -0.01 : 0);
       const emoEyeH = emo==='alert' ? 1.24 : (emo==='fierce' ? 0.78 : (emo==='determined' ? 0.85 : 1.0));
@@ -4819,7 +4882,7 @@
         const curve = new THREE.CatmullRomCurve3(ctrlPts);
         const segs = Math.max(8, ctrlPts.length * 3);
         const frames = curve.computeFrenetFrames(segs, false);
-        const radSegs = 6;
+        const radSegs = 12;
         const pos = [], col = [], idx = [];
         for(let i = 0; i <= segs; i++){
           const t = i / segs;
@@ -5403,8 +5466,8 @@
       floor.rotation.x = -Math.PI / 2; floor.position.y = -0.02; floor.receiveShadow = true; sc.add(floor);
 
       // Angled bunker hangar back wall + steel rib arches + glowing overhead LED light strips
-      const wallM = new THREE.MeshStandardMaterial({ color: 0x161e27, roughness: 0.78, metalness: 0.25, flatShading: true });
-      const ribM = new THREE.MeshStandardMaterial({ color: 0x24303c, roughness: 0.52, metalness: 0.55, flatShading: true });
+      const wallM = new THREE.MeshStandardMaterial({ color: 0x161e27, roughness: 0.78, metalness: 0.25, flatShading: false });
+      const ribM = new THREE.MeshStandardMaterial({ color: 0x24303c, roughness: 0.52, metalness: 0.55, flatShading: false });
       const ledM = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
 
       const wallBack = new THREE.Mesh(new THREE.BoxGeometry(16, 8, 0.4), wallM);
@@ -5437,8 +5500,8 @@
       });
 
       // Detailed military supply crates with lids & dark reinforced frames
-      const crateBodyM = new THREE.MeshStandardMaterial({ color: 0x314031, roughness: 0.78, metalness: 0.14, flatShading: true });
-      const crateTrimM = new THREE.MeshStandardMaterial({ color: 0x1c231c, roughness: 0.62, metalness: 0.35, flatShading: true });
+      const crateBodyM = new THREE.MeshStandardMaterial({ color: 0x314031, roughness: 0.78, metalness: 0.14, flatShading: false });
+      const crateTrimM = new THREE.MeshStandardMaterial({ color: 0x1c231c, roughness: 0.62, metalness: 0.35, flatShading: false });
       [[-2.4,0.45,-2.6,1.15,0.9,0.88,0.22],[-2.35,1.25,-2.68,0.88,0.72,0.74,0.38],[2.5,0.45,-2.7,1.22,0.9,0.92,-0.25],[2.7,0.36,-1.6,0.75,0.72,0.75,0.12]].forEach(([x,y,z,w,h,d,ry])=>{
         const cg = new THREE.Group(); cg.position.set(x, y, z); cg.rotation.y = ry;
         const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateBodyM); body.castShadow = true; body.receiveShadow = true; cg.add(body);
@@ -5448,9 +5511,9 @@
       });
 
       // Sculpted Beveled Metallic Stage Pedestal + Crisp Holographic Ambient Walking Circle (3894_2.jpg)
-      const pedOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.36, 0.09, 28), new THREE.MeshStandardMaterial({ color: 0x2c3642, roughness: 0.38, metalness: 0.68, flatShading: true }));
+      const pedOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.36, 0.09, 28), new THREE.MeshStandardMaterial({ color: 0x2c3642, roughness: 0.38, metalness: 0.68, flatShading: false }));
       pedOuter.position.y = -0.06; pedOuter.receiveShadow = true; sc.add(pedOuter);
-      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.04, 0.10, 28), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.32, metalness: 0.72, flatShading: true }));
+      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.04, 0.10, 28), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.32, metalness: 0.72, flatShading: false }));
       pedBase.position.y = -0.03; pedBase.receiveShadow = true; sc.add(pedBase);
       const pedRim = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.022, 8, 44), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
       pedRim.rotation.x = Math.PI / 2; pedRim.position.y = 0.022; sc.add(pedRim);
@@ -5744,11 +5807,11 @@
     function buildTacticalBackpack(){
       const bp = new THREE.Group();
       bp.position.set(0, 1.07, 0.22);
-      const packDark = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.8, flatShading: true });
-      const packMid = new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.78, flatShading: true });
-      const claspYel = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4, metalness: 0.3, flatShading: true });
-      const emblemWht = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5, flatShading: true });
-      const metalM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.3, flatShading: true });
+      const packDark = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.8, flatShading: false });
+      const packMid = new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.78, flatShading: false });
+      const claspYel = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.4, metalness: 0.3, flatShading: false });
+      const emblemWht = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5, flatShading: false });
+      const metalM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.3, flatShading: false });
 
       const main = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.46, 0.20), packDark); bp.add(main);
       const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.36, 7), packMid); roll.rotation.z = Math.PI/2; roll.position.set(0, 0.27, -0.01); bp.add(roll);
@@ -5805,8 +5868,8 @@
         const nm = (hO.name || '').toLowerCase();
         const col = hO.colorHex || rarityMeta(hO.rarity).hex;
         const trim = hO.trimHex || 0x3b2416;
-        const fabM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.78, flatShading: true });
-        const trimM = new THREE.MeshStandardMaterial({ color: trim, roughness: 0.5, metalness: 0.35, flatShading: true });
+        const fabM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.78, flatShading: false });
+        const trimM = new THREE.MeshStandardMaterial({ color: trim, roughness: 0.5, metalness: 0.35, flatShading: false });
         const hatG = new THREE.Group();
         hatG.position.set(0, 0.195, 0);
         const hScale = 0.96 + (bp.jawWidth - 1.0) * 0.25;
@@ -5844,7 +5907,7 @@
       if(eO && rig.head){
         const nm = (eO.name || '').toLowerCase();
         const col = eO.colorHex || rarityMeta(eO.rarity).hex;
-        const frM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.72, roughness: 0.25, flatShading: true });
+        const frM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.72, roughness: 0.25, flatShading: false });
         const lnM = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.92, roughness: 0.08 });
         const eyG = new THREE.Group();
         eyG.position.set(0, 0.034, -0.152 - (bp.noseLen - 1.0) * 0.014);
@@ -5872,7 +5935,7 @@
       if(nO && rig.group){
         const nm = (nO.name || '').toLowerCase();
         const col = nO.colorHex || rarityMeta(nO.rarity).hex;
-        const mM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.22, flatShading: true });
+        const mM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.22, flatShading: false });
         const nkG = new THREE.Group();
         const chestZ = -(bp.isFem ? 0.195 : 0.225) * bp.bM;
         nkG.position.set(0, 1.28, chestZ);
@@ -6023,8 +6086,8 @@
       if(activeTab === 'character') syncCharSheet3D();
     }
     const detectorPivot=new THREE.Group();detectorPivot.position.set(0.24,0.92,-0.18);player.add(detectorPivot);
-    const detDark = new THREE.MeshStandardMaterial({color:0x1e2226,roughness:0.5,metalness:0.5,flatShading:true});
-    const detGold = new THREE.MeshStandardMaterial({color:0xd4af37,roughness:0.35,metalness:0.65,flatShading:true});
+    const detDark = new THREE.MeshStandardMaterial({color:0x1e2226,roughness:0.5,metalness:0.5,flatShading:false});
+    const detGold = new THREE.MeshStandardMaterial({color:0xd4af37,roughness:0.35,metalness:0.65,flatShading:false});
     const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.015,1.52,8),detDark);shaft.rotation.x=Math.PI/2.75;shaft.position.set(0,-0.32,-0.62);shaft.castShadow=true;detectorPivot.add(shaft);
     const ctrlBox=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.09,0.16),detDark);ctrlBox.position.set(0,-0.02,-0.22);ctrlBox.castShadow=true;detectorPivot.add(ctrlBox);
     const lcdFace=new THREE.Mesh(new THREE.PlaneGeometry(0.085,0.055),new THREE.MeshBasicMaterial({color:0x4ade80}));lcdFace.position.set(0,0.027,-0.22);lcdFace.rotation.x=-Math.PI/2;detectorPivot.add(lcdFace);
@@ -6792,16 +6855,16 @@
     }
 
     function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
-      const brassM = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.82, roughness: 0.28, flatShading: true });
-      const stitchM = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.75, flatShading: true });
-      const leatherDarkM = new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.82, flatShading: true });
+      const brassM = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.82, roughness: 0.28, flatShading: false });
+      const stitchM = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.75, flatShading: false });
+      const leatherDarkM = new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.82, flatShading: false });
       const grp = new THREE.Group();
 
       if (shape === 'wear_hat') {
         // Stitched brim piping + braided leather cord + tucked plume feather
         const cord = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.016, 6, 28), brassM);
         cord.rotation.x = Math.PI / 2; cord.position.y = -0.04; grp.add(cord);
-        const plume = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 5), new THREE.MeshStandardMaterial({ color: rarityMeta(item.rarity).hex, roughness: 0.65, flatShading: true }));
+        const plume = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 5), new THREE.MeshStandardMaterial({ color: rarityMeta(item.rarity).hex, roughness: 0.65, flatShading: false }));
         plume.scale.set(0.45, 1, 1.3); plume.position.set(0.36, 0.14, 0.24); plume.rotation.set(-0.2, 0.4, -0.45); grp.add(plume);
       } else if (shape === 'wear_gloves') {
         // Articulated knuckle plates & wrist rivets directly on each glove
@@ -6848,10 +6911,10 @@
 
       const pal = getMetalPalette(item.metal);
       const secPal = getMetalPalette((traits.details && traits.details.secondaryMetal) || item.metal);
-      const reliefMat = new THREE.MeshStandardMaterial({ color: secPal.hex, metalness: 0.88, roughness: 0.20, flatShading: true });
-      const darkReliefMat = new THREE.MeshStandardMaterial({ color: pal.sh, metalness: 0.68, roughness: 0.52, flatShading: true });
+      const reliefMat = new THREE.MeshStandardMaterial({ color: secPal.hex, metalness: 0.88, roughness: 0.20, flatShading: false });
+      const darkReliefMat = new THREE.MeshStandardMaterial({ color: pal.sh, metalness: 0.68, roughness: 0.52, flatShading: false });
       const enamelHex = (traits.details && traits.details.enamel) ? traits.details.enamel.hex : 0x1d4ed8;
-      const accentMat = new THREE.MeshStandardMaterial({ color: enamelHex, metalness: 0.25, roughness: 0.18, flatShading: true });
+      const accentMat = new THREE.MeshStandardMaterial({ color: enamelHex, metalness: 0.25, roughness: 0.18, flatShading: false });
       const grp = new THREE.Group();
 
       // Raycast-snapped flowing 3D vine/scrollwork/braid strand: EVERY point hugs the actual mesh surface!
@@ -7300,7 +7363,7 @@
         const geo=new THREE.IcosahedronGeometry(0.48,1), pos=geo.attributes.position, rr=seededRand(traits.seed);
         for(let i=0;i<pos.count;i++){const s=0.78+rr()*0.44; pos.setXYZ(i,pos.getX(i)*s,pos.getY(i)*s*0.85,pos.getZ(i)*s);}
         geo.computeVertexNormals();
-        g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:pal.hex,metalness:0.75,roughness:0.42,flatShading:true})));
+        g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:pal.hex,metalness:0.75,roughness:0.42,flatShading:false})));
       } else if(shape==='nail'){
         const rustMat=new THREE.MeshStandardMaterial({color:0x7c3f1d,roughness:0.9,metalness:0.45});
         const shN=new THREE.Mesh(new THREE.BoxGeometry(0.11,1.12,0.11),rustMat); g.add(shN);
@@ -7375,7 +7438,7 @@
         const band=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.48,0.34,12,1,true),mMat); g.add(band);
         for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2;const pt=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.28,4),mMat);pt.position.set(Math.cos(a)*0.48,0.28,Math.sin(a)*0.48);g.add(pt);}
       } else if(shape==='goofy_disco'){
-        const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(0.48,1),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.95,roughness:0.08,flatShading:true})); g.add(ball);
+        const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(0.48,1),new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.95,roughness:0.08,flatShading:false})); g.add(ball);
         const bail=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.025,8,16),mMat); bail.position.y=0.56; g.add(bail);
       } else if(shape==='lore_capsule'){
         const cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.95,20),mMat); cyl.rotation.z=Math.PI/2; g.add(cyl);
@@ -7611,8 +7674,8 @@
           ][gi % 3];
         };
 
-        const bezelMat = new THREE.MeshStandardMaterial({ color: pal.sh, metalness: 0.88, roughness: 0.26, flatShading: true });
-        const prongMat = new THREE.MeshStandardMaterial({ color: pal.hi, metalness: 0.92, roughness: 0.18, flatShading: true });
+        const bezelMat = new THREE.MeshStandardMaterial({ color: pal.sh, metalness: 0.88, roughness: 0.26, flatShading: false });
+        const prongMat = new THREE.MeshStandardMaterial({ color: pal.hi, metalness: 0.92, roughness: 0.18, flatShading: false });
         sGems.forEach((sg, gi) => {
           const [origArr, dirArr, sizeMult] = getSocketRay3D(shape, gi);
           const snap = snapToItemSurface(g, new THREE.Vector3(...origArr), new THREE.Vector3(...dirArr), bCen, baseOnly);
@@ -7642,7 +7705,7 @@
             color: sg.col || '#38bdf8',
             emissive: sg.col || '#38bdf8',
             emissiveIntensity: Math.min(0.55, 0.18 + sgRarRank * 0.045),
-            roughness: 0.08, metalness: 0.22, flatShading: true
+            roughness: 0.08, metalness: 0.22, flatShading: false
           });
           let gemGeo;
           if(gn.includes('emerald') || gn.includes('topaz')){
