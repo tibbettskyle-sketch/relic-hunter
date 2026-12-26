@@ -1,5 +1,5 @@
 {
-  "version": "3.8.5",
+  "version": "3.8.6",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.5: Full UV-mapped photorealistic PBR skin, ripstop fabric, leather, and silky hair; 3D spherical eyeballs with fibrous iris textures and sculpted eyelids; curved 3D lips, nostrils, individual sculpted fingers, and subtle studio breathing. Saved games and fantasy relics preserved."
+  "notes": "v3.8.6: Fixed zombie walk animations (natural backward knee bend, forward detector grip, articulated torso counter-twist & athletic idle) and overhauled graphics into a vibrant stylized Fortnite-likeness aesthetic with drifting clouds, lush painterly biomes, and a bright hero lobby. Saved games and fantasy relics preserved."
 }
