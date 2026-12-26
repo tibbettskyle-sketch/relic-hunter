@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.6.2</title>
+  <title>Relic Hunter — v3.7.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1126,7 +1126,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.6.2';
+    const GAME_VERSION = '3.7.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3071,7 +3071,7 @@
     function createWaterTexture(){const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#0c7ba8';ctx.fillRect(0,0,256,256);for(let i=0;i<80;i++){ctx.strokeStyle='rgba(186,230,253,0.34)';ctx.lineWidth=2;ctx.beginPath();const y=Math.random()*256;ctx.moveTo(0,y);ctx.bezierCurveTo(85,y+7,170,y-7,256,y);ctx.stroke();}const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,6);return tex;}
     const groundTex=createNoiseTexture('#567346','#3a4f2f',3600,512),barkTex=createNoiseTexture('#5c3d28','#2d1b10',1400,256),stoneTex=createNoiseTexture('#85827c','#524f49',1400,256),waterTex=createWaterTexture();
     const waterMat=new THREE.MeshStandardMaterial({map:waterTex,color:0x38bdf8,roughness:0.18,transparent:true,opacity:0.86});
-    const groundMat=new THREE.MeshStandardMaterial({map:groundTex,color:0xffffff,vertexColors:true,flatShading:false,roughness:0.90,metalness:0.02});
+    const groundMat=new THREE.MeshStandardMaterial({map:groundTex,color:0xffffff,vertexColors:true,flatShading:true,roughness:0.88,metalness:0.04,envMapIntensity:0.85});
 
     function terrainY(x,z){
       if(currentRegion.isHome)return 0;
@@ -3109,7 +3109,7 @@
     const landmarkGroup=new THREE.Group();scene.add(landmarkGroup);let ducks=[],pondRipples=[];
     function buildDuck(){
       const d = new THREE.Group();
-      const mkSM = (hex, rough=0.68) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.04, flatShading: false });
+      const mkSM = (hex, rough=0.68) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.06, flatShading: true, envMapIntensity: 1.05 });
       const bodyM = mkSM(0xe8edf2, 0.72), wingM = mkSM(0x94a3b8, 0.75), headM = mkSM(0x166534, 0.45), billM = mkSM(0xea580c, 0.50), footM = mkSM(0xd97706, 0.65), eyeM = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
       // Smooth contoured waterfowl body
@@ -3151,7 +3151,7 @@
     let chunkWildlife = [];
     function buildVoxelWildlife(kind){
       const g = new THREE.Group();
-      const mkSM = (hex, rough=0.80) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.02, flatShading: false });
+      const mkSM = (hex, rough=0.78) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.05, flatShading: true, envMapIntensity: 1.0 });
       if(kind === 'deer'){
         const coat = mkSM(0x8c5c38, 0.84), belly = mkSM(0xd8c9b4, 0.88), hoof = mkSM(0x1e293b, 0.72), antM = mkSM(0xd4c3a3, 0.78), eyeM = new THREE.MeshBasicMaterial({ color: 0x0f172a });
         // Smooth organic deer torso + chest + rump
@@ -3302,7 +3302,24 @@
         for(let i=0;i<2;i++){const rip=new THREE.Mesh(new THREE.RingGeometry(0.4,0.55,24),new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0.45,side:THREE.DoubleSide}));rip.rotation.x=-Math.PI/2;rip.position.set(px,0.05,pz);landmarkGroup.add(rip);pondRipples.push({mesh:rip,phase:i*1.5});}
         for(let i=0;i<3;i++){const dk=buildDuck();landmarkGroup.add(dk);ducks.push({mesh:dk,cx:px,cz:pz,rad:1.4+i*0.7,speed:0.45+i*0.1,angle:i*2.1});}
         // Park creek & footbridges are streamed infinitely per chunk in ensureChunk()
-        [[-7,0,-2.1],[7,0,-2.1],[0,0,7.2]].forEach(([bx,by,bz])=>{const b=new THREE.Group();b.position.set(bx,by,bz);const s=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.1,0.5),woodMat);s.position.y=0.45;b.add(s);const bk=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.45,0.08),woodMat);bk.position.set(0,0.7,-0.22);b.add(bk);landmarkGroup.add(b);staticColliders.push({type:'box',minX:bx-0.95,maxX:bx+0.95,minZ:bz-0.35,maxZ:bz+0.35});});
+        const parkIronM = getFlatMat(0x232930, 0.45, 0.68);
+        const parkStoneM = getFlatMat(0x827d75, 0.92);
+        [[-7,0,-2.1,0],[7,0,-2.1,0],[0,0,7.2,Math.PI]].forEach(([bx,by,bz,ry])=>{
+          const b = buildGroundedBench(woodMat, parkIronM);
+          b.position.set(bx, terrainY(bx, bz), bz); b.rotation.y = ry;
+          landmarkGroup.add(b);
+          staticColliders.push({type:'box',minX:bx-1.0,maxX:bx+1.0,minZ:bz-0.45,maxZ:bz+0.45});
+        });
+        // Park Picnic & BBQ Area (Grounded Picnic Table, Charcoal Grill & Stone Fire Pit!)
+        const pkTable = buildGroundedPicnicTable(woodMat, getFlatMat(0x4e3524, 0.9));
+        pkTable.position.set(8.5, terrainY(8.5, 6.5), 6.5); landmarkGroup.add(pkTable);
+        staticColliders.push({type:'circle',x:8.5,z:6.5,r:1.45});
+        const pkGrill = buildCharcoalGrill(parkIronM);
+        pkGrill.position.set(11.2, terrainY(11.2, 6.2), 6.2); landmarkGroup.add(pkGrill);
+        staticColliders.push({type:'circle',x:11.2,z:6.2,r:0.65});
+        const pkFire = buildStoneFirePit(parkStoneM, woodMat);
+        pkFire.position.set(-8.5, terrainY(-8.5, 7.5), 7.5); landmarkGroup.add(pkFire);
+        staticColliders.push({type:'circle',x:-8.5,z:7.5,r:1.05});
       } else if(rid==='farm'){
         const drive=new THREE.Mesh(new THREE.BoxGeometry(4.0,0.04,48),pathMat);drive.position.set(0,0.02,0);landmarkGroup.add(drive);
         const barn=new THREE.Group();barn.position.set(0,0,-14);const body=new THREE.Mesh(new THREE.BoxGeometry(9,5,7),new THREE.MeshStandardMaterial({color:0x7f1d1d}));body.position.y=2.5;barn.add(body);
@@ -3580,6 +3597,128 @@
       return t;
     }
 
+
+    // --- v3.7.0 REALISTIC GROUNDED HEXILATED POI BUILDERS (ZERO FLOATING ON ANY TERRAIN!) ---
+    function groundLandmarkToTerrain(lm, padRad=1.35, padHex=0x6b675e){
+      // Recessed foundation skirt extending -0.45 below local origin so slopes NEVER expose a floating edge!
+      const skirt = new THREE.Mesh(
+        new THREE.CylinderGeometry(padRad * 0.96, padRad * 1.12, 0.50, 8),
+        getFlatMat(padHex, 0.94, 0.02)
+      );
+      skirt.position.y = -0.22;
+      skirt.receiveShadow = true;
+      lm.add(skirt);
+      const contactSh = new THREE.Mesh(
+        new THREE.CircleGeometry(padRad * 1.05, 12),
+        new THREE.MeshBasicMaterial({ color: 0x05080d, transparent: true, opacity: 0.28, depthWrite: false })
+      );
+      contactSh.rotation.x = -Math.PI / 2;
+      contactSh.position.y = 0.035;
+      lm.add(contactSh);
+    }
+
+    function buildGroundedBench(woodM, ironM){
+      const b = new THREE.Group();
+      // Concrete/stone footing pad anchored into ground
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.95), getFlatMat(0x7c7a74, 0.94));
+      pad.position.y = -0.18; pad.receiveShadow = true; b.add(pad);
+      // 4 Cast-iron legs anchored -0.25 into the pad/ground + armrests
+      [-0.78, 0.78].forEach(lx => {
+        [-0.22, 0.22].forEach(lz => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.08), ironM);
+          leg.position.set(lx, 0.14, lz); leg.castShadow = true; b.add(leg);
+        });
+        const brace = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.54), ironM);
+        brace.position.set(lx, 0.44, 0); b.add(brace);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.52), ironM);
+        arm.position.set(lx, 0.58, -0.02); b.add(arm);
+        const backPost = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52, 0.07), ironM);
+        backPost.position.set(lx, 0.68, -0.24); backPost.rotation.x = -0.14; b.add(backPost);
+      });
+      // Slatted wooden seat & backrest
+      [-0.14, 0, 0.14].forEach(sz => {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.055, 0.12), woodM);
+        slat.position.set(0, 0.49, sz); slat.castShadow = true; slat.receiveShadow = true; b.add(slat);
+      });
+      [0.64, 0.80].forEach(by => {
+        const bSlat = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.12, 0.05), woodM);
+        bSlat.position.set(0, by, -0.25); bSlat.rotation.x = -0.14; bSlat.castShadow = true; b.add(bSlat);
+      });
+      return b;
+    }
+
+    function buildGroundedPicnicTable(woodM, darkWoodM){
+      const t = new THREE.Group();
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.72, 0.44, 8), getFlatMat(0x7d7567, 0.95));
+      pad.position.y = -0.19; pad.receiveShadow = true; t.add(pad);
+      // A-frame wooden legs anchored below ground
+      [-0.82, 0.82].forEach(lx => {
+        [-0.32, 0.32].forEach(lz => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.05, 0.10), darkWoodM);
+          leg.position.set(lx, 0.26, lz); leg.rotation.x = lz < 0 ? 0.26 : -0.26; leg.castShadow = true; t.add(leg);
+        });
+        const cross = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1.65), darkWoodM);
+        cross.position.set(lx, 0.42, 0); t.add(cross);
+      });
+      // Plank tabletop & twin attached benches
+      [-0.30, 0, 0.30].forEach(tz => {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.07, 0.26), woodM);
+        plank.position.set(0, 0.78, tz); plank.castShadow = true; plank.receiveShadow = true; t.add(plank);
+      });
+      [-0.76, 0.76].forEach(bz => {
+        const bn = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.07, 0.32), woodM);
+        bn.position.set(0, 0.46, bz); bn.castShadow = true; bn.receiveShadow = true; t.add(bn);
+      });
+      return t;
+    }
+
+    function buildCharcoalGrill(ironM){
+      const gr = new THREE.Group();
+      // Concrete pedestal footing
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.50, 0.40, 8), getFlatMat(0x7c7a74, 0.94));
+      base.position.y = -0.16; base.receiveShadow = true; gr.add(base);
+      // Heavy steel post
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.05, 8), ironM);
+      post.position.y = 0.45; post.castShadow = true; gr.add(post);
+      // Charcoal firebox
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 0.48), ironM);
+      box.position.y = 1.02; box.castShadow = true; gr.add(box);
+      // Glowing charcoal ember bed + grate bars
+      const coals = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.38), getFlatMat(0xea580c, 0.75, 0, 0xff4500, 0.85));
+      coals.position.y = 1.12; gr.add(coals);
+      for(let i = -2; i <= 2; i++){
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.02, 0.022), getFlatMat(0x94a3b8, 0.35, 0.8));
+        bar.position.set(0, 1.16, i * 0.08); gr.add(bar);
+      }
+      return gr;
+    }
+
+    function buildStoneFirePit(stoneM, woodM){
+      const fp = new THREE.Group();
+      // Grounded gravel/ash pad
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.32, 0.42, 8), getFlatMat(0x4a4640, 0.96));
+      pad.position.y = -0.18; pad.receiveShadow = true; fp.add(pad);
+      // 8 Hexilated river stones forming the fire ring
+      for(let i = 0; i < 8; i++){
+        const a = (i / 8) * Math.PI * 2;
+        const st = new THREE.Mesh(SHARED_GEOS.rock, stoneM);
+        st.scale.set(0.32, 0.24, 0.26);
+        st.position.set(Math.cos(a) * 0.72, 0.14, Math.sin(a) * 0.72);
+        st.rotation.y = a; st.castShadow = true; st.receiveShadow = true; fp.add(st);
+      }
+      // Ash bed + crossed firewood logs + glowing ember core
+      const ash = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.60, 0.08, 8), getFlatMat(0x262422, 0.98));
+      ash.position.y = 0.06; fp.add(ash);
+      [0.35, -0.45, 1.25].forEach((rot, idx) => {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.72, 6), woodM);
+        log.rotation.z = Math.PI / 2 - 0.18; log.rotation.y = rot;
+        log.position.set(0, 0.14 + idx * 0.03, 0); log.castShadow = true; fp.add(log);
+      });
+      const embers = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), getFlatMat(0xf97316, 0.6, 0, 0xff5500, 1.1));
+      embers.scale.set(1.2, 0.55, 1.2); embers.position.y = 0.16; fp.add(embers);
+      return fp;
+    }
+
     function populateChunkLocationLandmarks(g, cols, rid, cx, cz, ox, oz){
       const lx = ox + (0.25 + hash2D(cx, cz, 401) * 0.5) * CHUNK_SIZE;
       const lz = oz + (0.25 + hash2D(cx, cz, 402) * 0.5) * CHUNK_SIZE;
@@ -3605,20 +3744,26 @@
       lm.rotation.y = rotY;
       let colR = 1.4;
 
+      const parkVar = Math.floor(hash2D(cx, cz, 405) * 5);
       if(rid === 'park'){
-        if(variant === 0){
-          const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.55), woodM); seat.position.y = 0.48; seat.castShadow = true; lm.add(seat);
-          const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.45, 0.1), woodM); back.position.set(0, 0.74, -0.24); lm.add(back);
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.2, 6), ironM); pole.position.set(1.3, 1.6, -0.2); lm.add(pole);
-          const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), getFlatMat(0xfef08a, 0.4, 0, 0xf59e0b, 0.6)); lamp.position.set(1.3, 3.3, -0.2); lm.add(lamp);
-          colR = 1.3;
-        } else if(variant === 1){
-          const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.95), woodM); top.position.y = 0.78; top.castShadow = true; lm.add(top);
-          [-0.78, 0.78].forEach(bz => { const bn = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.34), woodM); bn.position.set(0, 0.45, bz); lm.add(bn); });
+        if(parkVar === 0){
+          lm.add(buildGroundedBench(woodM, ironM));
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.4, 6), ironM); pole.position.set(1.35, 1.5, -0.2); pole.castShadow = true; lm.add(pole);
+          const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), getFlatMat(0xfef08a, 0.4, 0, 0xf59e0b, 0.65)); lamp.position.set(1.35, 3.3, -0.2); lm.add(lamp);
           colR = 1.35;
+        } else if(parkVar === 1){
+          lm.add(buildGroundedPicnicTable(woodM, darkWoodM));
+          colR = 1.45;
+        } else if(parkVar === 2){
+          const gr = buildCharcoalGrill(ironM); gr.position.set(0.9, 0, 0); lm.add(gr);
+          const bn = buildGroundedBench(woodM, ironM); bn.position.set(-0.75, 0, 0.4); bn.rotation.y = 0.35; lm.add(bn);
+          colR = 1.45;
+        } else if(parkVar === 3){
+          lm.add(buildStoneFirePit(stoneM, darkWoodM));
+          colR = 1.25;
         } else {
-          const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.35, 0.55, 8), stoneM); rim.position.y = 0.28; rim.castShadow = true; lm.add(rim);
-          const bush = new THREE.Mesh(SHARED_GEOS.oakBulb, getFlatMat(0x3f8f3b, 0.85)); bush.scale.setScalar(0.75); bush.position.y = 0.75; lm.add(bush);
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.32, 0.78, 8), stoneM); rim.position.y = 0.16; rim.castShadow = true; lm.add(rim);
+          const bush = new THREE.Mesh(SHARED_GEOS.oakBulb, getFlatMat(0x3f8f3b, 0.85)); bush.scale.setScalar(0.75); bush.position.y = 0.72; lm.add(bush);
           colR = 1.35;
         }
       } else if(rid === 'farm'){
@@ -3841,6 +3986,11 @@
         colR = 1.4;
       }
 
+      // Ensure every map's POIs sit solidly into the terrain with zero floating edges!
+      if(rid !== 'park'){
+        const bPadHex = (BIOME_PALETTES[rid] && BIOME_PALETTES[rid].dirt) || 0x6b675e;
+        groundLandmarkToTerrain(lm, Math.max(1.05, colR * 0.92), bPadHex);
+      }
       g.add(lm);
       cols.push({ type: 'circle', x: lx, z: lz, r: colR });
     }
@@ -4094,8 +4244,9 @@
       const g = new THREE.Group();
       const isFem = !!(opts.isFem || opts.gender === 'Female');
       // Smooth-blended PBR for skin, fabric, limbs & boots; subtle stylized bevels for hair & tactical hardware
-      const mkSmoothPBR = (col, rough, metal=0.05, envI=1.12, vCol=true) => new THREE.MeshStandardMaterial({
-        color: col, roughness: rough, metalness: metal, flatShading: false, envMapIntensity: envI, vertexColors: vCol
+      // Blended Hexilated PBR: crisp geometric facets (flatShading:true) blended smoothly via vertex-AO gradients & PMREM IBL (3894_2.jpg)
+      const mkSmoothPBR = (col, rough, metal=0.06, envI=1.18, vCol=true) => new THREE.MeshStandardMaterial({
+        color: col, roughness: rough, metalness: metal, flatShading: true, envMapIntensity: envI, vertexColors: vCol
       });
       const mkStylizedPBR = (col, rough, metal=0.14, envI=1.28, vCol=true) => new THREE.MeshStandardMaterial({
         color: col, roughness: rough, metalness: metal, flatShading: true, envMapIntensity: envI, vertexColors: vCol
@@ -4164,7 +4315,7 @@
         new THREE.Vector2(0.088, 0.54),
         new THREE.Vector2(0.01,  0.55)
       ];
-      const torso = mkOrganic(new THREE.LatheGeometry(torsoPts, 18), tMat, 0.78, 1.06);
+      const torso = mkOrganic(new THREE.LatheGeometry(torsoPts, 10), tMat, 0.78, 1.06);
       torso.scale.set(1.12, 1.0, isFem ? 0.68 : 0.74);
       torso.position.y = 0.96;
       g.add(torso);
@@ -4189,7 +4340,7 @@
         new THREE.Vector2(waistW * 1.06, 0.24),
         new THREE.Vector2(0.01, 0.26)
       ];
-      const pelvis = mkOrganic(new THREE.LatheGeometry(pelvPts, 18), pMat, 0.76, 1.04);
+      const pelvis = mkOrganic(new THREE.LatheGeometry(pelvPts, 10), pMat, 0.76, 1.04);
       pelvis.scale.set(1.08, 1.0, 0.76);
       pelvis.position.y = 0.76;
       g.add(pelvis);
@@ -4215,7 +4366,7 @@
         new THREE.Vector2(0.108,  0.185),
         new THREE.Vector2(0.005,  0.212)
       ];
-      const headMesh = mkOrganic(new THREE.LatheGeometry(headPts, 18), sMat, 0.78, 1.06);
+      const headMesh = mkOrganic(new THREE.LatheGeometry(headPts, 10), sMat, 0.78, 1.06);
       headMesh.scale.set(0.96, 1.0, 1.04 * (0.94 + chinProm * 0.06));
       head.add(headMesh);
 
@@ -4326,7 +4477,7 @@
           new THREE.Vector2(0.148, -0.015),
           new THREE.Vector2(0.142, 0.015)
         ];
-        const fb = mkOrganic(new THREE.LatheGeometry(beardPts, 16), bdMat, 0.72, 1.06);
+        const fb = mkOrganic(new THREE.LatheGeometry(beardPts, 10), bdMat, 0.72, 1.06);
         fb.scale.set(0.98, 1.0, 1.08); fb.position.set(0, -0.01, -0.018); head.add(fb);
         const mstL = mkOrganic(new THREE.CapsuleGeometry(0.022, 0.052, 6, 10), bdMat, 0.82, 1.08);
         mstL.rotation.z = Math.PI / 2 + 0.28; mstL.position.set(-0.036, -0.055, -0.148); head.add(mstL);
