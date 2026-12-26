@@ -1,5 +1,5 @@
 {
-  "version": "3.4.2",
+  "version": "3.5.0",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.4.2: Fixed miscued UV engravings with strategic anatomical placement, added true 3D raised sculpted relief geometry (vines, filigree, gothic ribs, laurel, runes) synced 1:1 to item descriptions, and added deep shadowed embossing in both 2D and 360° 3D."
+  "notes": "v3.5.0: Raycast-snapped full-item 3D embellishments with zero floating engravings, unique wearable craftsmanship, 360° inspect & Forge socketing for owned/equipped wearables, natural low-lying foliage with hidden rarity and Gather button above the sweep joystick, and conforming multi-cut socketed jewels with rarity shimmer."
 }
