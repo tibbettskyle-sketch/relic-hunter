@@ -1,5 +1,5 @@
 {
-  "version": "3.7.0",
+  "version": "3.8.0",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.7.0: Blended hexilated PBR graphics matching the studio reference, grounded park benches & picnic tables with real legs/pads, new charcoal grills & stone fire pits, and map-wide terrain foundation grounding across all 20 regions."
+  "notes": "v3.8.0 Full Wipe: Fixed update-time save loss permanently with session guards & backup recovery, rebuilt humanistic blended hexilated characters with zero spherical shoulders/joints, and added true 3D hexilated hair curls, visible hair parts, and interlocking braids."
 }
