@@ -1,5 +1,5 @@
 {
-  "version": "3.6.2",
+  "version": "3.7.0",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.6.2: Smooth-blended LatheGeometry & CapsuleGeometry character/terrain overhaul (no more blocky segments), plus full articulated knee/elbow/limb joints and walking/swimming/trotting animations for the player, NPCs, deer, rabbits, and ducks."
+  "notes": "v3.7.0: Blended hexilated PBR graphics matching the studio reference, grounded park benches & picnic tables with real legs/pads, new charcoal grills & stone fire pits, and map-wide terrain foundation grounding across all 20 regions."
 }
