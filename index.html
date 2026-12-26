@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.0</title>
+  <title>Relic Hunter — v3.8.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -574,6 +574,96 @@
       .cc-main { grid-template-columns: minmax(210px, 0.9fr) minmax(225px, 0.98fr) minmax(260px, 1.3fr) !important; overflow: hidden !important; }
       .cc-stage-col { order: 0 !important; grid-column: auto !important; }
     }
+
+    /* --- v3.8.1 RELATIVE RESPONSIVE CHARACTER CREATION (PORTRAIT & LANDSCAPE) --- */
+    #creator-panel {
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+    }
+    .cc-topbar {
+      padding: clamp(4px, 1vh, 10px) clamp(8px, 1.4vw, 16px) !important;
+      gap: clamp(4px, 0.8vh, 8px) clamp(6px, 1vw, 12px) !important;
+      flex-wrap: nowrap !important;
+    }
+    .cc-title-wrap { min-width: 0 !important; flex: 1 1 auto !important; gap: 4px !important; }
+    .cc-title { font-size: clamp(0.84rem, 2.1vmin, 1.38rem) !important; letter-spacing: clamp(1.2px, 0.22vw, 2.4px) !important; white-space: nowrap; }
+    .cc-nav-tabs { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 4px !important; max-width: 100%; }
+    .cc-nav-tabs::-webkit-scrollbar { display: none; }
+    .cc-nav-btn { white-space: nowrap; flex-shrink: 0; font-size: clamp(0.54rem, 1.35vmin, 0.68rem) !important; padding: clamp(2px, 0.45vh, 4px) clamp(5px, 0.8vw, 10px) !important; }
+    .cc-top-right { flex-wrap: nowrap !important; flex-shrink: 0; gap: 4px !important; }
+    .cc-sex-btn, .cc-pill-btn { white-space: nowrap; font-size: clamp(0.56rem, 1.35vmin, 0.72rem) !important; padding: clamp(3px, 0.6vh, 6px) clamp(6px, 1vw, 12px) !important; }
+    .cc-bottombar {
+      padding: clamp(5px, 0.9vh, 9px) clamp(8px, 1.4vw, 16px) !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .cc-bottombar > div { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+    .cc-bottombar > div::-webkit-scrollbar { display: none; }
+    .cc-btn-enter { flex-shrink: 0; white-space: nowrap; font-size: clamp(0.68rem, 1.6vmin, 0.82rem) !important; padding: clamp(6px, 1vh, 9px) clamp(12px, 1.8vw, 22px) !important; }
+
+    /* Proportional 3-column layout in Landscape & Desktop (maintains exact relativity at any resolution) */
+    @media (orientation: landscape) {
+      .cc-main {
+        display: grid !important;
+        grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.00fr) minmax(0, 1.38fr) !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+        gap: clamp(5px, 1vw, 12px) !important;
+        padding: clamp(5px, 1vh, 10px) clamp(6px, 1.2vw, 14px) !important;
+        overflow: hidden !important;
+        min-height: 0 !important;
+      }
+      .cc-col { min-width: 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; }
+      .cc-stage-col { order: 0 !important; grid-column: auto !important; min-width: 0 !important; min-height: 0 !important; height: 100% !important; }
+      #creator-3d-wrap { min-height: 0 !important; height: 100% !important; }
+      .cc-slider-row { grid-template-columns: minmax(62px, 34%) 1fr 28px !important; font-size: clamp(0.56rem, 1.35vmin, 0.66rem) !important; gap: 4px !important; }
+      .cc-card-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)) !important; }
+      .cc-outfit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .cc-emo-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+      .cc-mini-card { font-size: clamp(0.52rem, 1.2vmin, 0.60rem) !important; padding: 4px 2px !important; }
+      .cc-svg-ic { width: clamp(20px, 4.2vmin, 30px) !important; height: clamp(20px, 4.2vmin, 30px) !important; }
+    }
+
+    /* Proportional stacked layout in Portrait (3D stage pinned at 38% height, controls cleanly scrollable below) */
+    @media (orientation: portrait) {
+      .cc-topbar { flex-wrap: wrap !important; }
+      .cc-main {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        grid-template-rows: 38dvh minmax(0, 1fr) !important;
+        gap: 8px !important;
+        padding: 8px !important;
+        overflow: hidden !important;
+        min-height: 0 !important;
+      }
+      .cc-stage-col {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 !important;
+        order: -1 !important;
+        height: 100% !important;
+        min-height: 0 !important;
+      }
+      #creator-3d-wrap { min-height: 0 !important; height: 100% !important; }
+      #cc-col-left { grid-column: 1 !important; grid-row: 2 !important; min-height: 0 !important; overflow-y: auto !important; }
+      #cc-col-mid  { grid-column: 2 !important; grid-row: 2 !important; min-height: 0 !important; overflow-y: auto !important; }
+      .cc-slider-row { grid-template-columns: minmax(60px, 38%) 1fr 28px !important; font-size: 0.60rem !important; gap: 4px !important; }
+      .cc-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .cc-outfit-grid { grid-template-columns: 1fr !important; }
+      .cc-emo-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+      .cc-stage-callouts, .cc-aura-callout { display: none !important; }
+    }
+    @media (orientation: portrait) and (max-width: 540px) {
+      .cc-main {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: 36dvh minmax(0, 1fr) !important;
+        overflow-y: auto !important;
+      }
+      #cc-col-left { grid-column: 1 !important; grid-row: 2 !important; overflow-y: visible !important; }
+      #cc-col-mid  { grid-column: 1 !important; grid-row: 3 !important; overflow-y: visible !important; }
+      .cc-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .cc-outfit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 </head>
@@ -585,7 +675,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.0 Full Wipe · Update-Safe Persistent Saves, Humanistic Blended Hexilated Characters (Zero Spherical Shoulders), Real Hexilated Hair Curls, Parts &amp; Braids, Grounded POIs &amp; Talo Cloud Sync.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.1 · Natural Humanistic Subtle-Hexical Anatomy &amp; Body-Conforming Clothing, Relative Portrait &amp; Landscape Character Creation Layout, Update-Safe Persistent Saves &amp; Talo Cloud Sync.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1068,7 +1158,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.0';
+    const GAME_VERSION = '3.8.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -4197,18 +4287,138 @@
     }
 
     // --- HIGH-POLY SCULPTED HEX 3D AVATAR ---
+    // --- v3.8.1 PARAMETRIC HUMANISTIC SUBTLE-HEXICAL ANATOMY & BODY-CONFORMING CLOTHING ---
+    function sampleTorsoSurface(u, theta, isFem, bM, shoulderW, waistW, hipW, offset=0){
+      // u in [0..1] maps y from 0.00 (belt/pelvis blend) to 0.56 (base of neck)
+      // -Z is front (cos(theta) < 0 -> front, sin(theta) -> X left/right)
+      const y = u * 0.56;
+      const sx = Math.sin(theta);
+      const cz = Math.cos(theta); // -1 = dead center front (-Z), +1 = dead center back (+Z)
+      const frontAmt = Math.max(0, -cz);
+      const backAmt  = Math.max(0,  cz);
+
+      // Base anatomical width (X) & depth (Z) profile along torso height u
+      let rx, rz;
+      if(u < 0.24){
+        // Lower waist / iliac blend
+        const t = u / 0.24;
+        const wCurve = isFem ? (waistW * (1.06 - 0.08 * Math.sin(t * Math.PI))) : (waistW * (1.00 + 0.03 * t));
+        rx = wCurve * 1.10;
+        rz = wCurve * (isFem ? 0.68 : 0.74);
+      } else if(u < 0.72){
+        // Ribcage to chest/pectoral width expansion
+        const t = (u - 0.24) / 0.48;
+        const sm = t * t * (3 - 2 * t);
+        rx = (waistW * 1.08 + (shoulderW * 1.12 - waistW * 1.08) * sm);
+        rz = (waistW * (isFem ? 0.67 : 0.74) + (shoulderW * (isFem ? 0.64 : 0.72) - waistW * (isFem ? 0.67 : 0.74)) * sm);
+      } else if(u < 0.90){
+        // Natural clavicle / trapezius shoulder slope into neck
+        const t = (u - 0.72) / 0.18;
+        const sm = t * t * (3 - 2 * t);
+        rx = shoulderW * 1.12 * (1 - sm) + (isFem ? 0.070 : 0.086) * sm;
+        rz = shoulderW * (isFem ? 0.64 : 0.72) * (1 - sm) + (isFem ? 0.066 : 0.078) * sm;
+      } else {
+        // Upper neck collar blend
+        const t = (u - 0.90) / 0.10;
+        rx = (isFem ? 0.070 : 0.086) * (1 - 0.18 * t);
+        rz = (isFem ? 0.066 : 0.078) * (1 - 0.16 * t);
+      }
+
+      let x = sx * (rx + offset);
+      let z = cz * (rz + offset);
+
+      // Natural human spinal S-curve (gentle lumbar hollow in lower back, slight upper-back fullness)
+      z += Math.sin((u - 0.25) * Math.PI * 1.2) * (isFem ? 0.018 : 0.012);
+
+      // Subtle anatomical chest sculpting (100% continuous mesh — ZERO cones or cylinders!)
+      if(isFem){
+        // Natural teardrop female bust integrated organically into the torso surface
+        const bustU = 0.50;
+        const du = u - bustU;
+        // Asymmetric vertical profile: gentle slope above bust, fuller softly rounded lower pole
+        const vSig = du > 0 ? 0.165 : 0.105;
+        const vEnv = Math.exp(-(du * du) / (2 * vSig * vSig));
+        // Bilateral smooth lobes with a soft natural sternum valley at x = 0
+        const lobeX = 0.074 * bM;
+        const dxL = x + lobeX, dxR = x - lobeX;
+        const hSig = 0.062 * bM;
+        const hEnv = Math.exp(-(dxL * dxL) / (2 * hSig * hSig)) + Math.exp(-(dxR * dxR) / (2 * hSig * hSig));
+        const bustPush = 0.056 * Math.sqrt(bM) * vEnv * hEnv * Math.pow(frontAmt, 1.35);
+        // Subtle under-bust ribcage taper
+        const underU = u - 0.34;
+        const underPinch = 0.010 * Math.exp(-(underU * underU) / (2 * 0.055 * 0.055)) * frontAmt;
+        z -= (bustPush - underPinch);
+        // Gentle lateral fullness on outer bust
+        x += Math.sign(sx) * bustPush * 0.16;
+      } else {
+        // Natural athletic male pectoral contour + light sternum groove
+        const pecU = u - 0.56;
+        const pecV = Math.exp(-(pecU * pecU) / (2 * 0.13 * 0.13));
+        const sternumDip = 1.0 - 0.28 * Math.exp(-(x * x) / (2 * 0.022 * 0.022));
+        const pecPush = 0.022 * Math.sqrt(bM) * pecV * sternumDip * Math.pow(frontAmt, 1.4);
+        z -= pecPush;
+      }
+
+      // Subtle dorsal / shoulder-blade fullness on upper back
+      const backU = u - 0.62;
+      z += 0.012 * Math.exp(-(backU * backU) / (2 * 0.15 * 0.15)) * backAmt;
+
+      return [x, y, z];
+    }
+
+    function buildParametricSurfaceGeo(uSegs, vSegs, sampleFn, capBottom=true, capTop=true){
+      const positions = [];
+      const indices = [];
+      const stride = vSegs + 1;
+      for(let iu = 0; iu <= uSegs; iu++){
+        const u = iu / uSegs;
+        for(let iv = 0; iv <= vSegs; iv++){
+          const theta = (iv / vSegs) * Math.PI * 2;
+          const [x, y, z] = sampleFn(u, theta);
+          positions.push(x, y, z);
+        }
+      }
+      for(let iu = 0; iu < uSegs; iu++){
+        for(let iv = 0; iv < vSegs; iv++){
+          const a = iu * stride + iv;
+          const b = (iu + 1) * stride + iv;
+          const c = (iu + 1) * stride + (iv + 1);
+          const d = iu * stride + (iv + 1);
+          indices.push(a, b, d, b, c, d);
+        }
+      }
+      if(capBottom){
+        const [bx, by, bz] = sampleFn(0, 0);
+        const cIdx = positions.length / 3;
+        positions.push(0, by, 0);
+        for(let iv = 0; iv < vSegs; iv++) indices.push(cIdx, iv, iv + 1);
+      }
+      if(capTop){
+        const [tx, ty, tz] = sampleFn(1, 0);
+        const cIdx = positions.length / 3;
+        positions.push(0, ty, 0);
+        const topRow = uSegs * stride;
+        for(let iv = 0; iv < vSegs; iv++) indices.push(cIdx, topRow + iv + 1, topRow + iv);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
     function buildLifelikeAvatar(opts){
       const g = new THREE.Group();
       const isFem = !!(opts.isFem || opts.gender === 'Female');
-      // Blended Hexilated PBR: crisp hexilated facets blended via smooth vertex-AO gradients & PMREM IBL
-      const mkHexPBR = (col, rough, metal=0.06, envI=1.18, vCol=true) => new THREE.MeshStandardMaterial({
+      // Subtle Hexical Blended PBR: 12-14 segment organic forms with flatShading + smooth vertical cavity AO + PMREM IBL
+      const mkHexPBR = (col, rough, metal=0.05, envI=1.16, vCol=true) => new THREE.MeshStandardMaterial({
         color: col, roughness: rough, metalness: metal, flatShading: true, envMapIntensity: envI, vertexColors: vCol
       });
-      const mkBlended = (geo, mat, botAO=0.80, topAO=1.06) => {
+      const mkBlended = (geo, mat, botAO=0.82, topAO=1.06) => {
         const dg = mat.vertexColors ? applySmoothShadedAO(geo, botAO, topAO) : geo;
         return new THREE.Mesh(dg, mat);
       };
-      const mkFacet = (geo, mat, botAO=0.80, topAO=1.08, jit=0.04) => {
+      const mkFacet = (geo, mat, botAO=0.80, topAO=1.08, jit=0.035) => {
         const dg = mat.vertexColors ? applyFacetedDepthGeo(geo, botAO, topAO, jit) : geo;
         return new THREE.Mesh(dg, mat);
       };
@@ -4226,24 +4436,24 @@
         return eg;
       };
 
-      const sMat = mkHexPBR(opts.skin || '#f1c27d', 0.54, 0.04, 1.0);
-      const hMat = mkHexPBR(opts.hair || '#2563eb', 0.46, 0.12, 1.32);
+      const sMat = mkHexPBR(opts.skin || '#f1c27d', 0.56, 0.03, 0.98);
+      const hMat = mkHexPBR(opts.hair || '#2563eb', 0.46, 0.12, 1.30);
       const hHiCol = new THREE.Color(opts.hair || '#2563eb').lerp(new THREE.Color(0xffffff), 0.22);
-      const hHiMat = mkHexPBR(hHiCol, 0.40, 0.16, 1.40);
-      const hShCol = new THREE.Color(opts.hair || '#2563eb').multiplyScalar(0.74);
-      const hShMat = mkHexPBR(hShCol, 0.54, 0.08, 1.12);
-      const bdMat = mkHexPBR(opts.beardColor || opts.hair || '#6b21a8', 0.58, 0.06, 1.14);
-      const tMat = mkHexPBR(opts.shirt || '#243b4a', 0.76, 0.06, 0.96);
-      const pMat = mkHexPBR(opts.pants || '#6b563c', 0.82, 0.04, 0.88);
-      const accMat = mkHexPBR(opts.accentColor || '#d97706', 0.42, 0.34, 1.35);
+      const hHiMat = mkHexPBR(hHiCol, 0.40, 0.15, 1.38);
+      const hShCol = new THREE.Color(opts.hair || '#2563eb').multiplyScalar(0.76);
+      const hShMat = mkHexPBR(hShCol, 0.54, 0.08, 1.10);
+      const bdMat = mkHexPBR(opts.beardColor || opts.hair || '#6b21a8', 0.58, 0.06, 1.12);
+      const tMat = mkHexPBR(opts.shirt || '#243b4a', 0.78, 0.05, 0.94);
+      const pMat = mkHexPBR(opts.pants || '#6b563c', 0.84, 0.04, 0.86);
+      const accMat = mkHexPBR(opts.accentColor || '#d97706', 0.44, 0.30, 1.32);
       const tatMat = mkHexPBR(opts.tattooColor || '#0ea5e9', 0.55, 0.08, 1.0, false);
-      const bMat = mkHexPBR(0x3a2b20, 0.52, 0.14, 1.18);
-      const gMat = mkHexPBR(0x23282e, 0.60, 0.12, 1.08);
-      const rigMat = mkHexPBR(0x272e36, 0.66, 0.18, 1.15);
-      const plateMat = mkHexPBR(0x3d4752, 0.44, 0.40, 1.38);
-      const strapMat = mkHexPBR(0x181d24, 0.74, 0.14, 0.98);
-      const buckleMetalMat = mkHexPBR(0x94a3b8, 0.24, 0.86, 1.85);
-      const redTrimMat = mkHexPBR(0xc2410c, 0.48, 0.20, 1.18);
+      const bMat = mkHexPBR(0x3a2b20, 0.54, 0.14, 1.16);
+      const gMat = mkHexPBR(0x23282e, 0.62, 0.12, 1.06);
+      const rigMat = mkHexPBR(0x272e36, 0.68, 0.16, 1.12);
+      const plateMat = mkHexPBR(0x3d4752, 0.46, 0.36, 1.34);
+      const strapMat = mkHexPBR(0x181d24, 0.76, 0.12, 0.96);
+      const buckleMetalMat = mkHexPBR(0x94a3b8, 0.24, 0.85, 1.80);
+      const redTrimMat = mkHexPBR(0xc2410c, 0.48, 0.18, 1.16);
       const bM = opts.build==='slim'?0.86:(opts.build==='ath'?1.12:(opts.build==='heavy'?1.26:1.0));
 
       const eyeSize = opts.eyeSize || 1.0, eyeWidth = opts.eyeWidth || 1.0, eyeTilt = opts.eyeTilt || 0;
@@ -4255,100 +4465,106 @@
       const emo = opts.emotion || 'neutral';
       const outfit = opts.outfitSet || 'recon';
 
-      const shoulderW = (isFem ? 0.215 : 0.278) * bM;
-      const waistW = (isFem ? 0.146 : 0.200) * bM;
-      const hipW = (isFem ? 0.228 : 0.218) * bM;
+      const shoulderW = (isFem ? 0.205 : 0.270) * bM;
+      const waistW = (isFem ? 0.142 : 0.198) * bM;
+      const hipW = (isFem ? 0.228 : 0.214) * bM;
 
-      // --- 1. HUMANISTIC HEXILATED TORSO WITH NATURAL CLAVICLE & TRAPEZIUS SLOPE ---
-      const torsoPts = [
-        new THREE.Vector2(0.01,  0.00),
-        new THREE.Vector2(waistW * 0.98, 0.02),
-        new THREE.Vector2(waistW * 1.00, 0.12),
-        new THREE.Vector2(shoulderW * 0.84, 0.26),
-        new THREE.Vector2(shoulderW * 1.04, 0.39),
-        new THREE.Vector2(shoulderW * 0.92, 0.46),
-        new THREE.Vector2(shoulderW * 0.56, 0.51),
-        new THREE.Vector2(0.086, 0.55),
-        new THREE.Vector2(0.01,  0.56)
-      ];
-      const torso = mkBlended(new THREE.LatheGeometry(torsoPts, 10), tMat, 0.78, 1.06);
-      torso.scale.set(1.12, 1.0, isFem ? 0.66 : 0.72);
+      // --- 1. CONTINUOUS SCULPTED HUMANISTIC TORSO (NATURAL ANATOMY, ZERO CONES OR CYLINDERS) ---
+      const torsoGeo = buildParametricSurfaceGeo(16, 14, (u, th) => sampleTorsoSurface(u, th, isFem, bM, shoulderW, waistW, hipW, 0), true, true);
+      const torso = mkBlended(torsoGeo, tMat, 0.80, 1.06);
       torso.position.y = 0.96;
       g.add(torso);
 
-      // Tapered anatomical clavicle / shoulder yoke connecting torso seamlessly to sleeves (NO spherical shoulders!)
-      const yoke = mkBlended(new THREE.CylinderGeometry(shoulderW * 0.94, shoulderW * 0.88, 0.11, 10), tMat, 0.82, 1.06);
-      yoke.scale.set(1.22, 1.0, 0.62); yoke.position.y = 1.39; g.add(yoke);
-
-      if(isFem){
-        const bustL = mkBlended(new THREE.CylinderGeometry(0.068 * bM, 0.078 * bM, 0.12, 8), tMat, 0.82, 1.06);
-        bustL.rotation.x = Math.PI / 2; bustL.scale.set(1.06, 0.86, 0.82); bustL.position.set(-0.080 * bM, 1.24, -0.13 * bM); g.add(bustL);
-        const bustR = bustL.clone(); bustR.position.x *= -1; g.add(bustR);
-      }
-
-      // Anatomical neck & collar
-      const collar = mkBlended(new THREE.CylinderGeometry(0.098, 0.128, 0.055, 10), strapMat, 0.76, 1.04);
-      collar.position.y = 1.49; g.add(collar);
+      // Anatomical collar & neck flowing smoothly out of the torso
+      const collar = mkBlended(new THREE.TorusGeometry(isFem ? 0.088 : 0.102, 0.018, 6, 14), strapMat, 0.78, 1.04);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 1.49; g.add(collar);
       const neckPts = [
-        new THREE.Vector2(isFem ? 0.068 : 0.080, 0.00),
-        new THREE.Vector2(isFem ? 0.054 : 0.064, 0.07),
-        new THREE.Vector2(isFem ? 0.056 : 0.066, 0.15)
+        new THREE.Vector2(isFem ? 0.064 : 0.078, 0.00),
+        new THREE.Vector2(isFem ? 0.050 : 0.062, 0.07),
+        new THREE.Vector2(isFem ? 0.052 : 0.064, 0.16)
       ];
-      const neck = mkBlended(new THREE.LatheGeometry(neckPts, 8), sMat, 0.74, 1.04);
+      const neck = mkBlended(new THREE.LatheGeometry(neckPts, 10), sMat, 0.76, 1.04);
       neck.position.y = 1.46; g.add(neck);
 
-      // Continuous pelvis-to-hip transition
-      const pelvPts = [
-        new THREE.Vector2(0.01, 0.00),
-        new THREE.Vector2(hipW * 0.94, 0.04),
-        new THREE.Vector2(hipW * 1.03, 0.13),
-        new THREE.Vector2(waistW * 1.04, 0.24),
-        new THREE.Vector2(0.01, 0.26)
-      ];
-      const pelvis = mkBlended(new THREE.LatheGeometry(pelvPts, 10), pMat, 0.76, 1.04);
-      pelvis.scale.set(1.08, 1.0, 0.75); pelvis.position.y = 0.76; g.add(pelvis);
+      // Continuous sculpted pelvis / hips with natural glute & iliac contours
+      const pelvisGeo = buildParametricSurfaceGeo(10, 14, (u, th) => {
+        const y = u * 0.25;
+        const sx = Math.sin(th), cz = Math.cos(th);
+        const backAmt = Math.max(0, cz);
+        const rx = (hipW * 0.96 + (waistW * 1.08 - hipW * 0.96) * Math.pow(u, 1.4)) * (1.06 + (isFem ? 0.07 * Math.sin(u * Math.PI) : 0));
+        const rz = (hipW * 0.70 + (waistW * 0.68 - hipW * 0.70) * u);
+        const glute = (isFem ? 0.030 : 0.015) * Math.sin(u * Math.PI) * Math.pow(backAmt, 1.5);
+        return [sx * rx, y, cz * rz + glute];
+      }, true, true);
+      const pelvis = mkBlended(pelvisGeo, pMat, 0.78, 1.04);
+      pelvis.position.y = 0.75;
+      g.add(pelvis);
 
-      // Utility Belt + Beveled Frame Buckle
-      const belt = mkBlended(new THREE.CylinderGeometry(waistW * 1.13, waistW * 1.15, 0.076, 10), strapMat, 0.76, 1.05);
-      belt.scale.set(1.08, 1, 0.80); belt.position.y = 1.00; g.add(belt);
-      const buckle = mkBlended(mkRoundedBoxGeo(0.118, 0.086, 0.044, 0.010), buckleMetalMat, 0.86, 1.08);
-      buckle.position.set(0, 1.00, -(waistW * 0.88)); g.add(buckle);
-      const buckleIn = mkBlended(mkRoundedBoxGeo(0.052, 0.044, 0.050, 0.008), strapMat, 0.72, 1.0);
-      buckleIn.position.set(0, 1.00, -(waistW * 0.88)); g.add(buckleIn);
+      // Fitted Contoured Utility Belt + Beveled Buckle
+      const beltGeo = buildParametricSurfaceGeo(4, 14, (u, th) => sampleTorsoSurface(0.02 + u * 0.12, th, isFem, bM, shoulderW, waistW, hipW, 0.012), false, false);
+      const belt = mkBlended(beltGeo, strapMat, 0.76, 1.05);
+      belt.position.y = 0.96; g.add(belt);
+      const [, , frontBeltZ] = sampleTorsoSurface(0.08, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.018);
+      const buckle = mkBlended(mkRoundedBoxGeo(0.105, 0.076, 0.032, 0.009), buckleMetalMat, 0.86, 1.08);
+      buckle.position.set(0, 1.00, frontBeltZ); g.add(buckle);
+      const buckleIn = mkBlended(mkRoundedBoxGeo(0.048, 0.040, 0.038, 0.006), strapMat, 0.72, 1.0);
+      buckleIn.position.set(0, 1.00, frontBeltZ); g.add(buckleIn);
 
-      // --- 2. HUMANISTIC HEXILATED HEAD (CHEEKBONES, BROW RIDGE, CHIN & NOSE BRIDGE) ---
+      // --- 2. CONTINUOUS HUMANISTIC HEAD (INTEGRATED BROW, CHEEKBONES, EYE SOCKETS & JAWLINE) ---
       const head = new THREE.Group(); head.position.y = 1.69; g.add(head);
-      const jBot = (opts.jawline==='square'?0.095:(opts.jawline==='pointed'?0.054:0.076)) * jawWidth * (isFem ? 0.88 : 1.04);
-      const jMid = (opts.jawline==='square'?0.136:(opts.jawline==='pointed'?0.118:0.130)) * jawWidth;
-      const headPts = [
-        new THREE.Vector2(0.005, -0.155),
-        new THREE.Vector2(jBot,  -0.134),
-        new THREE.Vector2(jMid,  -0.062),
-        new THREE.Vector2(0.145,  0.022),
-        new THREE.Vector2(0.141,  0.115),
-        new THREE.Vector2(0.106,  0.184),
-        new THREE.Vector2(0.005,  0.210)
-      ];
-      const headMesh = mkBlended(new THREE.LatheGeometry(headPts, 10), sMat, 0.78, 1.06);
-      headMesh.scale.set(0.95, 1.0, 1.05 * (0.94 + chinProm * 0.06));
+      const jBot = (opts.jawline==='square'?0.092:(opts.jawline==='pointed'?0.052:0.072)) * jawWidth * (isFem ? 0.88 : 1.04);
+      const jMid = (opts.jawline==='square'?0.132:(opts.jawline==='pointed'?0.114:0.126)) * jawWidth;
+      const headGeo = buildParametricSurfaceGeo(14, 14, (u, th) => {
+        // u in [0..1] maps y from -0.155 (chin) to +0.208 (crown)
+        const y = -0.155 + u * 0.363;
+        const sx = Math.sin(th), cz = Math.cos(th);
+        const frontAmt = Math.max(0, -cz), backAmt = Math.max(0, cz);
+        let r;
+        if(u < 0.10) r = jBot * (u / 0.10);
+        else if(u < 0.28) r = jBot + (jMid - jBot) * ((u - 0.10) / 0.18);
+        else if(u < 0.56) r = jMid + (0.144 - jMid) * ((u - 0.28) / 0.28);
+        else if(u < 0.82) r = 0.144 - 0.012 * ((u - 0.56) / 0.26);
+        else r = 0.132 * Math.cos(((u - 0.82) / 0.18) * (Math.PI / 2));
+
+        let x = sx * r * 0.94;
+        let z = cz * r * 1.05;
+        // Subtle brow ridge
+        const bEnv = Math.exp(-Math.pow((u - 0.62) / 0.065, 2));
+        z -= (isFem ? 0.008 : 0.015) * bEnv * Math.pow(frontAmt, 1.5);
+        // Subtle cheekbone fullness
+        const ckEnv = Math.exp(-Math.pow((u - 0.44) / 0.08, 2));
+        const sideFront = Math.exp(-Math.pow((Math.abs(sx) - 0.62) / 0.25, 2)) * frontAmt;
+        x += Math.sign(sx) * 0.009 * ckEnv * sideFront;
+        z -= 0.008 * ckEnv * sideFront;
+        // Chin prominence
+        const chEnv = Math.exp(-Math.pow((u - 0.09) / 0.06, 2));
+        z -= (chinProm - 0.85) * 0.032 * chEnv * Math.pow(frontAmt, 1.8);
+        // Natural occipital back-of-skull curve
+        const ocEnv = Math.exp(-Math.pow((u - 0.52) / 0.20, 2));
+        z += 0.016 * ocEnv * Math.pow(backAmt, 1.4);
+        return [x, y, z];
+      }, true, true);
+      const headMesh = mkBlended(headGeo, sMat, 0.80, 1.06);
       head.add(headMesh);
 
-      // Subtle humanistic brow & cheekbone planes
-      const browPlane = mkBlended(new THREE.CylinderGeometry(0.115, 0.125, 0.036, 8), sMat, 0.84, 1.06);
-      browPlane.scale.set(0.98, 1.0, 0.65); browPlane.position.set(0, 0.072, -0.072); head.add(browPlane);
-
-      // Anatomical Hexilated Ears
+      // Anatomical Ears
       [-1, 1].forEach(side => {
-        const ear = mkBlended(new THREE.CylinderGeometry(0.022 * earScale, 0.016 * earScale, 0.072 * earScale, 6), sMat, 0.78, 1.05);
-        ear.scale.set(0.55, 1.0, 0.88); ear.position.set(side * 0.142, 0.008, 0.008);
+        const ear = mkBlended(new THREE.CylinderGeometry(0.020 * earScale, 0.015 * earScale, 0.068 * earScale, 8), sMat, 0.78, 1.05);
+        ear.scale.set(0.52, 1.0, 0.86); ear.position.set(side * 0.138, 0.008, 0.008);
         ear.rotation.y = side * (-0.18 + earAngle); ear.rotation.z = side * (-0.08 - earAngle * 0.4);
         head.add(ear);
       });
 
-      // Humanistic Hexilated Nose Bridge + Tip
-      const nL = 0.056 * noseLen, nW = 0.021 * noseWidth;
-      const nose = mkBlended(new THREE.CylinderGeometry(nW * 0.55, nW * 0.92, nL, 6), sMat, 0.80, 1.06);
-      nose.rotation.x = 0.34; nose.position.set(0, -0.002, -0.141 - (nL * 0.16)); head.add(nose);
+      // Natural Multi-Plane Nose (bridge + tip + subtle wings)
+      const nL = 0.052 * noseLen, nW = 0.019 * noseWidth;
+      const nosePts = [
+        new THREE.Vector2(nW * 0.48, 0.00),
+        new THREE.Vector2(nW * 0.96, 0.014),
+        new THREE.Vector2(nW * 0.72, nL * 0.55),
+        new THREE.Vector2(nW * 0.50, nL)
+      ];
+      const nose = mkBlended(new THREE.LatheGeometry(nosePts, 6), sMat, 0.82, 1.06);
+      nose.rotation.x = 0.34; nose.position.set(0, -0.024, -0.142 - (nL * 0.14)); head.add(nose);
 
       // Eyes, Eyebrows & Reflective Emotions
       const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
@@ -4357,105 +4573,106 @@
       const emoBrowTilt = emo==='fierce' ? -0.34 : (emo==='determined' ? -0.18 : (emo==='alert' ? 0.22 : (emo==='grin' ? 0.12 : 0.03)));
       const emoBrowLift = emo==='alert' ? 0.014 : (emo==='fierce' ? -0.01 : 0);
       const emoEyeH = emo==='alert' ? 1.24 : (emo==='fierce' ? 0.78 : (emo==='determined' ? 0.85 : 1.0));
-      const bH = 0.015 * browThick;
+      const bH = 0.014 * browThick;
 
-      [-0.051, 0.051].forEach(ex => {
+      [-0.049, 0.049].forEach(ex => {
         const sign = ex < 0 ? -1 : 1;
-        const brow = mkBlended(new THREE.CylinderGeometry(bH * 0.5, bH * 0.55, 0.056 * eyeWidth, 6), hMat, 0.80, 1.06);
+        const brow = mkBlended(new THREE.CylinderGeometry(bH * 0.46, bH * 0.52, 0.054 * eyeWidth, 6), hMat, 0.80, 1.06);
         brow.rotation.z = Math.PI / 2 - sign * (emoBrowTilt + eyeTilt * 0.5);
-        brow.position.set(ex, 0.064 + browHeight + emoBrowLift, -0.139);
+        brow.position.set(ex, 0.062 + browHeight + emoBrowLift, -0.139);
         head.add(brow);
 
-        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * eyeSize, 0.022 * eyeSize, 0.01, 8), scleraMat);
+        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.021 * eyeSize, 0.021 * eyeSize, 0.01, 8), scleraMat);
         s.rotation.x = Math.PI / 2; s.scale.set(1.16 * eyeWidth, 1, 0.86 * emoEyeH);
-        s.rotation.z = sign * eyeTilt; s.position.set(ex, 0.03, -0.139); head.add(s);
+        s.rotation.z = sign * eyeTilt; s.position.set(ex, 0.028, -0.138); head.add(s);
 
-        const ir = new THREE.Mesh(new THREE.CylinderGeometry(0.013 * eyeSize, 0.013 * eyeSize, 0.012, 8), irisMat);
-        ir.rotation.x = Math.PI / 2; ir.position.set(ex, 0.03, -0.143); head.add(ir);
+        const ir = new THREE.Mesh(new THREE.CylinderGeometry(0.0125 * eyeSize, 0.0125 * eyeSize, 0.012, 8), irisMat);
+        ir.rotation.x = Math.PI / 2; ir.position.set(ex, 0.028, -0.142); head.add(ir);
 
-        const pu = new THREE.Mesh(new THREE.CylinderGeometry(0.0065 * eyeSize, 0.0065 * eyeSize, 0.014, 6), pupilMat);
-        pu.rotation.x = Math.PI / 2; pu.position.set(ex, 0.03, -0.145); head.add(pu);
+        const pu = new THREE.Mesh(new THREE.CylinderGeometry(0.0062 * eyeSize, 0.0062 * eyeSize, 0.014, 6), pupilMat);
+        pu.rotation.x = Math.PI / 2; pu.position.set(ex, 0.028, -0.144); head.add(pu);
 
         if(isFem){
-          const lash = new THREE.Mesh(new THREE.BoxGeometry(0.048 * eyeWidth, 0.006, 0.008), pupilMat);
-          lash.position.set(ex, 0.045, -0.142); lash.rotation.z = sign * (eyeTilt - 0.1); head.add(lash);
+          const lash = new THREE.Mesh(new THREE.BoxGeometry(0.046 * eyeWidth, 0.0055, 0.008), pupilMat);
+          lash.position.set(ex, 0.042, -0.141); lash.rotation.z = sign * (eyeTilt - 0.1); head.add(lash);
         }
       });
 
-      // Mouth / Reflective Expressions
+      // Contoured Mouth / Reflective Expressions
       const lipMat = new THREE.MeshBasicMaterial({ color: isFem ? 0xb84a55 : 0x733a30 });
-      const mW = 0.056 * mouthWidth, mH = 0.013 * lipFull;
+      const mW = 0.054 * mouthWidth, mH = 0.012 * lipFull;
       if(emo === 'grin'){
         const teeth = new THREE.Mesh(mkRoundedBoxGeo(mW * 1.12, mH * 1.4, 0.016, 0.004), scleraMat);
         teeth.position.set(0, -0.074, -0.135); head.add(teeth);
       } else if(emo === 'alert'){
-        const oMouth = new THREE.Mesh(new THREE.CylinderGeometry(mW * 0.28, mW * 0.28, 0.014, 8), lipMat);
+        const oMouth = new THREE.Mesh(new THREE.CylinderGeometry(mW * 0.26, mW * 0.26, 0.014, 8), lipMat);
         oMouth.rotation.x = Math.PI / 2; oMouth.position.set(0, -0.076, -0.136); head.add(oMouth);
       } else {
-        const mouth = new THREE.Mesh(new THREE.CylinderGeometry(mH * 0.45, mH * 0.52, mW * 0.85, 6), lipMat);
-        mouth.rotation.z = Math.PI / 2; mouth.position.set(0, -0.076, -0.136); head.add(mouth);
+        const upLip = new THREE.Mesh(mkRoundedBoxGeo(mW * 0.92, mH * 0.65, 0.014, 0.004), lipMat);
+        upLip.position.set(0, -0.072, -0.136); head.add(upLip);
+        const loLip = new THREE.Mesh(mkRoundedBoxGeo(mW * 0.80, mH * 0.62, 0.014, 0.004), lipMat);
+        loLip.position.set(0, -0.079, -0.135); head.add(loLip);
       }
 
       // Special Markings & Tattoos
       const detail = opts.faceDetail || 'none';
       if(detail === 'scar'){
-        const sc = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.078, 0.008), new THREE.MeshBasicMaterial({ color: 0xa63a3a }));
-        sc.position.set(0.056, 0.012, -0.142); sc.rotation.z = 0.25; head.add(sc);
+        const sc = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.076, 0.008), new THREE.MeshBasicMaterial({ color: 0xa63a3a }));
+        sc.position.set(0.054, 0.012, -0.141); sc.rotation.z = 0.25; head.add(sc);
       } else if(detail === 'freckles'){
         const fMat = new THREE.MeshBasicMaterial({ color: 0x7c4a2d });
-        [[-0.056,-0.012],[-0.042,-0.018],[-0.066,-0.022],[0.056,-0.012],[0.042,-0.018],[0.066,-0.022]].forEach(([fx,fy])=>{
-          const dot = new THREE.Mesh(new THREE.BoxGeometry(0.006,0.006,0.006), fMat); dot.position.set(fx,fy,-0.141); head.add(dot);
+        [[-0.054,-0.012],[-0.040,-0.018],[-0.064,-0.022],[0.054,-0.012],[0.040,-0.018],[0.064,-0.022]].forEach(([fx,fy])=>{
+          const dot = new THREE.Mesh(new THREE.BoxGeometry(0.0055,0.0055,0.0055), fMat); dot.position.set(fx,fy,-0.140); head.add(dot);
         });
       } else if(detail === 'tribal'){
-        [[-0.088,-0.02,0.4],[-0.098,-0.04,0.25],[0.088,-0.02,-0.4],[0.098,-0.04,-0.25]].forEach(([tx,ty,rz])=>{
-          const mk = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.009, 0.009), tatMat);
-          mk.position.set(tx, ty, -0.133); mk.rotation.z = rz; head.add(mk);
+        [[-0.086,-0.02,0.4],[-0.096,-0.04,0.25],[0.086,-0.02,-0.4],[0.096,-0.04,-0.25]].forEach(([tx,ty,rz])=>{
+          const mk = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.0085, 0.0085), tatMat);
+          mk.position.set(tx, ty, -0.132); mk.rotation.z = rz; head.add(mk);
         });
       } else if(detail === 'rune'){
-        const r1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), tatMat);
-        r1.scale.set(0.75, 1.2, 0.35); r1.position.set(0, 0.108, -0.142); head.add(r1);
+        const r1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.021, 0), tatMat);
+        r1.scale.set(0.75, 1.2, 0.35); r1.position.set(0, 0.106, -0.141); head.add(r1);
       } else if(detail === 'warpaint'){
-        [-0.058, 0.058].forEach(wx => {
-          const wp = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.014, 0.009), tatMat);
-          wp.position.set(wx, -0.004, -0.142); head.add(wp);
+        [-0.056, 0.056].forEach(wx => {
+          const wp = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.013, 0.0085), tatMat);
+          wp.position.set(wx, -0.004, -0.141); head.add(wp);
         });
       }
 
-      // CONTOURED HEXILATED BEARD
+      // CONTOURED SUBTLE-HEXICAL BEARD
       const bd = opts.beard || 'none';
       if(bd === 'stubble'){
-        const stPts = [new THREE.Vector2(jBot*1.03,-0.138), new THREE.Vector2(jMid*1.04,-0.065), new THREE.Vector2(0.144,-0.015)];
-        const st = new THREE.Mesh(new THREE.LatheGeometry(stPts, 10), new THREE.MeshStandardMaterial({ color: opts.beardColor || opts.hair, transparent: true, opacity: 0.42, flatShading: true }));
-        st.scale.set(0.96, 1.0, 1.05); head.add(st);
+        const stPts = [new THREE.Vector2(jBot*1.03,-0.138), new THREE.Vector2(jMid*1.04,-0.065), new THREE.Vector2(0.142,-0.015)];
+        const st = new THREE.Mesh(new THREE.LatheGeometry(stPts, 12), new THREE.MeshStandardMaterial({ color: opts.beardColor || opts.hair, transparent: true, opacity: 0.40, flatShading: true }));
+        st.scale.set(0.95, 1.0, 1.05); head.add(st);
       } else if(bd === 'mustache' || bd === 'handlebar'){
-        const ms = mkBlended(new THREE.CylinderGeometry(0.015, 0.018, 0.092, 6), bdMat, 0.80, 1.06);
-        ms.rotation.z = Math.PI / 2; ms.position.set(0, -0.050, -0.145); head.add(ms);
+        const ms = mkBlended(new THREE.CylinderGeometry(0.014, 0.017, 0.088, 8), bdMat, 0.80, 1.06);
+        ms.rotation.z = Math.PI / 2; ms.position.set(0, -0.050, -0.144); head.add(ms);
         if(bd === 'handlebar'){
-          [-0.052, 0.052].forEach(hx => { const tip = mkBlended(new THREE.CylinderGeometry(0.013, 0.010, 0.048, 6), bdMat, 0.78, 1.05); tip.position.set(hx, -0.072, -0.140); head.add(tip); });
+          [-0.050, 0.050].forEach(hx => { const tip = mkBlended(new THREE.CylinderGeometry(0.012, 0.009, 0.046, 6), bdMat, 0.78, 1.05); tip.position.set(hx, -0.072, -0.139); head.add(tip); });
         }
       } else if(bd === 'goatee'){
-        const gt = mkBlended(new THREE.ConeGeometry(0.056, 0.115, 6), bdMat, 0.74, 1.06); gt.rotation.x = Math.PI; gt.position.set(0, -0.128, -0.108); head.add(gt);
-        const ms = mkBlended(new THREE.CylinderGeometry(0.013, 0.015, 0.082, 6), bdMat, 0.80, 1.05); ms.rotation.z = Math.PI / 2; ms.position.set(0, -0.050, -0.142); head.add(ms);
+        const gt = mkBlended(new THREE.ConeGeometry(0.054, 0.112, 8), bdMat, 0.74, 1.06); gt.rotation.x = Math.PI; gt.position.set(0, -0.128, -0.106); head.add(gt);
+        const ms = mkBlended(new THREE.CylinderGeometry(0.012, 0.014, 0.080, 8), bdMat, 0.80, 1.05); ms.rotation.z = Math.PI / 2; ms.position.set(0, -0.050, -0.141); head.add(ms);
       } else if(bd === 'full'){
         const beardPts = [
-          new THREE.Vector2(0.01, -0.185),
-          new THREE.Vector2(jBot * 1.12, -0.155),
-          new THREE.Vector2(jMid * 1.14, -0.075),
-          new THREE.Vector2(0.148, -0.015),
-          new THREE.Vector2(0.142, 0.015)
+          new THREE.Vector2(0.01, -0.184),
+          new THREE.Vector2(jBot * 1.12, -0.154),
+          new THREE.Vector2(jMid * 1.14, -0.074),
+          new THREE.Vector2(0.146, -0.015),
+          new THREE.Vector2(0.140, 0.015)
         ];
-        const fb = mkBlended(new THREE.LatheGeometry(beardPts, 10), bdMat, 0.72, 1.06);
-        fb.scale.set(0.98, 1.0, 1.08); fb.position.set(0, -0.01, -0.018); head.add(fb);
-        const mstL = mkBlended(new THREE.CylinderGeometry(0.019, 0.022, 0.068, 6), bdMat, 0.82, 1.08);
-        mstL.rotation.z = Math.PI / 2 + 0.28; mstL.position.set(-0.036, -0.055, -0.148); head.add(mstL);
-        const mstR = mstL.clone(); mstR.position.x = 0.036; mstR.rotation.z = Math.PI / 2 - 0.28; head.add(mstR);
+        const fb = mkBlended(new THREE.LatheGeometry(beardPts, 12), bdMat, 0.74, 1.06);
+        fb.scale.set(0.97, 1.0, 1.08); fb.position.set(0, -0.01, -0.016); head.add(fb);
+        const mstL = mkBlended(new THREE.CylinderGeometry(0.018, 0.021, 0.066, 8), bdMat, 0.82, 1.08);
+        mstL.rotation.z = Math.PI / 2 + 0.28; mstL.position.set(-0.035, -0.055, -0.146); head.add(mstL);
+        const mstR = mstL.clone(); mstR.position.x = 0.035; mstR.rotation.z = Math.PI / 2 - 0.28; head.add(mstR);
       }
 
-      // --- 3. AUTHENTIC HEXILATED HAIRSTYLES (REAL CURLS, ACTUAL PARTS & INTERLOCKING BRAIDS!) ---
+      // --- 3. AUTHENTIC SUBTLE-HEXICAL HAIRSTYLES (REAL CURLS, ACTUAL PARTS & INTERLOCKING BRAIDS) ---
       const hs = opts.hairStyle || 'short';
       const hairGroup = new THREE.Group(); head.add(hairGroup);
 
-      // Helper A: True 3D Hexilated Helical Curl Ringlet (6-sided TubeGeometry along a 3D spiral!)
       const addHexCurl = (sx, sy, sz, len, spiralR, turns, tubeR, mat, rotY=0, tiltX=0, tiltZ=0) => {
         const pts = [];
         const steps = Math.max(10, Math.round(turns * 7));
@@ -4467,13 +4684,12 @@
         }
         const curve = new THREE.CatmullRomCurve3(pts);
         const cg = new THREE.TubeGeometry(curve, steps * 2, tubeR, 6, false);
-        const mesh = mkFacet(cg, mat, 0.76, 1.10, 0.05);
+        const mesh = mkFacet(cg, mat, 0.78, 1.10, 0.04);
         mesh.position.set(sx, sy, sz);
         mesh.rotation.set(tiltX, rotY, tiltZ);
         hairGroup.add(mesh);
       };
 
-      // Helper B: True Interwoven Criss-Cross Hexilated Braid Plait
       const addHexBraid = (bx, by, bz, segs, baseR, tiltZ, m1, m2, tieM) => {
         const brG = new THREE.Group();
         brG.position.set(bx, by, bz);
@@ -4482,7 +4698,7 @@
           const sc = 1.0 - (i / segs) * 0.42;
           const yOff = -i * 0.044;
           [-1, 1].forEach((side, si) => {
-            const plait = mkFacet(new THREE.CylinderGeometry(baseR * 0.72 * sc, baseR * 0.85 * sc, 0.054 * sc, 6), (i + si) % 2 === 0 ? m1 : m2, 0.76, 1.08, 0.04);
+            const plait = mkFacet(new THREE.CylinderGeometry(baseR * 0.72 * sc, baseR * 0.85 * sc, 0.054 * sc, 6), (i + si) % 2 === 0 ? m1 : m2, 0.78, 1.08, 0.035);
             plait.scale.set(1.25, 1.0, 0.78);
             plait.position.set(side * baseR * 0.42 * sc, yOff - (si * 0.018), (si === 0 ? 0.008 : -0.008));
             plait.rotation.z = side * 0.58;
@@ -4492,40 +4708,33 @@
         const tieY = -segs * 0.044 - 0.012;
         const tie = new THREE.Mesh(new THREE.TorusGeometry(baseR * 0.55, 0.010, 6, 8), tieM);
         tie.rotation.x = Math.PI / 2; tie.position.y = tieY; brG.add(tie);
-        const tuft = mkFacet(new THREE.ConeGeometry(baseR * 0.78, 0.095, 6), m2, 0.78, 1.08, 0.05);
+        const tuft = mkFacet(new THREE.ConeGeometry(baseR * 0.78, 0.095, 6), m2, 0.78, 1.08, 0.04);
         tuft.position.y = tieY - 0.055; brG.add(tuft);
         hairGroup.add(brG);
       };
 
-      // Helper C: Sculpted Hair Crown with an ACTUAL Visible Part Line (left, right, or center)
       const addPartedCrown = (partX, sideDropLen, backDropLen, mMain, mHi) => {
-        // Left & Right sweeping hexilated hair curtains that diverge cleanly from the visible part line!
         const leftW = Math.max(0.06, 0.145 + partX);
         const rightW = Math.max(0.06, 0.145 - partX);
-        // Left curtain (sweeping from partX toward -X)
-        const cL = mkFacet(new THREE.CylinderGeometry(0.062, 0.072, leftW * 1.45, 6), mHi, 0.82, 1.10, 0.05);
-        cL.rotation.z = Math.PI / 2 + 0.28; cL.scale.set(0.75, 1.0, 1.42);
-        cL.position.set(partX - leftW * 0.56 - 0.012, 0.168, -0.015); hairGroup.add(cL);
-        // Right curtain (sweeping from partX toward +X)
-        const cR = mkFacet(new THREE.CylinderGeometry(0.062, 0.072, rightW * 1.45, 6), mMain, 0.80, 1.08, 0.05);
-        cR.rotation.z = Math.PI / 2 - 0.28; cR.scale.set(0.75, 1.0, 1.42);
-        cR.position.set(partX + rightW * 0.56 + 0.012, 0.168, -0.015); hairGroup.add(cR);
-        // Subtle recessed scalp part-line highlight strip along the actual part!
-        const partLine = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.014, 0.16), sMat);
-        partLine.position.set(partX, 0.203, -0.018); hairGroup.add(partLine);
-        // Temple/side drops
+        const cL = mkFacet(new THREE.CylinderGeometry(0.060, 0.070, leftW * 1.44, 8), mHi, 0.82, 1.10, 0.04);
+        cL.rotation.z = Math.PI / 2 + 0.28; cL.scale.set(0.75, 1.0, 1.40);
+        cL.position.set(partX - leftW * 0.56 - 0.012, 0.166, -0.015); hairGroup.add(cL);
+        const cR = mkFacet(new THREE.CylinderGeometry(0.060, 0.070, rightW * 1.44, 8), mMain, 0.80, 1.08, 0.04);
+        cR.rotation.z = Math.PI / 2 - 0.28; cR.scale.set(0.75, 1.0, 1.40);
+        cR.position.set(partX + rightW * 0.56 + 0.012, 0.166, -0.015); hairGroup.add(cR);
+        const partLine = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.014, 0.155), sMat);
+        partLine.position.set(partX, 0.200, -0.018); hairGroup.add(partLine);
         if(sideDropLen > 0.02){
           [-1, 1].forEach(sd => {
-            const drop = mkFacet(new THREE.CylinderGeometry(0.044, 0.036, sideDropLen, 6), sd < 0 ? mHi : mMain, 0.74, 1.06, 0.05);
-            drop.scale.set(0.82, 1.0, 1.35);
-            drop.position.set(sd * 0.136, 0.13 - sideDropLen * 0.45, 0.01);
+            const drop = mkFacet(new THREE.CylinderGeometry(0.043, 0.035, sideDropLen, 8), sd < 0 ? mHi : mMain, 0.76, 1.06, 0.04);
+            drop.scale.set(0.82, 1.0, 1.32);
+            drop.position.set(sd * 0.134, 0.13 - sideDropLen * 0.45, 0.01);
             drop.rotation.z = -sd * 0.08;
             hairGroup.add(drop);
           });
         }
-        // Back curtain
         if(backDropLen > 0.02){
-          const bk = mkFacet(new THREE.CylinderGeometry(0.140, 0.122, backDropLen, 8), mMain, 0.72, 1.04, 0.05);
+          const bk = mkFacet(new THREE.CylinderGeometry(0.138, 0.120, backDropLen, 10), mMain, 0.74, 1.04, 0.04);
           bk.scale.set(1.02, 1.0, 0.62);
           bk.position.set(0, 0.13 - backDropLen * 0.46, 0.098);
           hairGroup.add(bk);
@@ -4534,32 +4743,28 @@
 
       if(hs !== 'shaved'){
         if(hs === 'buzz'){
-          const buzzPts = [new THREE.Vector2(0.148, 0.06), new THREE.Vector2(0.145, 0.14), new THREE.Vector2(0.112, 0.195), new THREE.Vector2(0.01, 0.218)];
-          const buzzCap = mkBlended(new THREE.LatheGeometry(buzzPts, 10), hShMat, 0.78, 1.06);
-          buzzCap.scale.set(0.98, 1.0, 1.06); hairGroup.add(buzzCap);
+          const buzzPts = [new THREE.Vector2(0.146, 0.06), new THREE.Vector2(0.143, 0.14), new THREE.Vector2(0.110, 0.194), new THREE.Vector2(0.01, 0.216)];
+          const buzzCap = mkBlended(new THREE.LatheGeometry(buzzPts, 12), hShMat, 0.78, 1.06);
+          buzzCap.scale.set(0.96, 1.0, 1.06); hairGroup.add(buzzCap);
         } else if(hs === 'short'){
-          // Tactical Crop with actual side part + layered swept hex locks
           addPartedCrown(-0.048, 0.12, 0.18, hMat, hHiMat);
           for(let i = 0; i < 4; i++){
-            const lock = mkFacet(new THREE.CylinderGeometry(0.026, 0.038, 0.14, 6), i % 2 === 0 ? hHiMat : hMat, 0.82, 1.10, 0.05);
+            const lock = mkFacet(new THREE.CylinderGeometry(0.025, 0.036, 0.14, 6), i % 2 === 0 ? hHiMat : hMat, 0.82, 1.10, 0.04);
             lock.rotation.set(0.25, 0.12 * i, Math.PI / 2 - 0.24);
-            lock.position.set(0.025, 0.198 - i * 0.006, -0.095 + i * 0.052);
+            lock.position.set(0.025, 0.196 - i * 0.006, -0.095 + i * 0.052);
             hairGroup.add(lock);
           }
         } else if(hs === 'undercut'){
-          // Close-cropped hex sides + sharp side part + thick swept hex wave on top
-          const sideFade = mkBlended(new THREE.CylinderGeometry(0.144, 0.142, 0.11, 10), hShMat, 0.76, 1.02);
-          sideFade.scale.set(0.97, 1.0, 1.05); sideFade.position.set(0, 0.115, 0.008); hairGroup.add(sideFade);
+          const sideFade = mkBlended(new THREE.CylinderGeometry(0.142, 0.140, 0.11, 12), hShMat, 0.76, 1.02);
+          sideFade.scale.set(0.96, 1.0, 1.05); sideFade.position.set(0, 0.115, 0.008); hairGroup.add(sideFade);
           addPartedCrown(-0.058, 0.0, 0.12, hMat, hHiMat);
-          const wave = mkFacet(new THREE.CylinderGeometry(0.056, 0.072, 0.22, 6), hHiMat, 0.84, 1.12, 0.06);
-          wave.rotation.set(0.18, 0.15, Math.PI / 2 - 0.14); wave.position.set(0.025, 0.215, -0.035); hairGroup.add(wave);
+          const wave = mkFacet(new THREE.CylinderGeometry(0.054, 0.070, 0.22, 8), hHiMat, 0.84, 1.12, 0.04);
+          wave.rotation.set(0.18, 0.15, Math.PI / 2 - 0.14); wave.position.set(0.025, 0.213, -0.035); hairGroup.add(wave);
         } else if(hs === 'parted'){
-          // Pronounced classic side part with dual sculpted curtains framing the face
           addPartedCrown(-0.052, 0.19, 0.21, hMat, hHiMat);
         } else if(hs === 'curls'){
-          // Full head of true 3D hexilated spiral ringlets!
           addPartedCrown(0.0, 0.08, 0.14, hMat, hHiMat);
-          const curlSpecs = [
+          [
             [-0.11, 0.18, -0.09, 0.16, 0.024, 2.2, 0.017, hHiMat,  0.4,  0.15,  0.22],
             [-0.04, 0.21, -0.11, 0.13, 0.024, 2.0, 0.017, hHiMat,  0.1,  0.22,  0.08],
             [ 0.04, 0.21, -0.11, 0.14, 0.025, 2.0, 0.017, hMat,   -0.1,  0.22, -0.08],
@@ -4571,49 +4776,44 @@
             [-0.06, 0.17,  0.13, 0.24, 0.028, 2.8, 0.019, hMat,    2.2, -0.14,  0.05],
             [ 0.06, 0.17,  0.13, 0.24, 0.028, 2.8, 0.019, hHiMat, -2.2, -0.14, -0.05],
             [ 0.00, 0.22,  0.06, 0.22, 0.028, 2.6, 0.019, hHiMat,  0.0, -0.20,  0.00]
-          ];
-          curlSpecs.forEach(sp => addHexCurl(...sp));
+          ].forEach(sp => addHexCurl(...sp));
         } else if(hs === 'braids'){
-          // Real center part + TWO authentic interlocking criss-cross hexilated braids!
           addPartedCrown(0.0, 0.12, 0.16, hMat, hHiMat);
-          addHexBraid(-0.145, 0.09, 0.045, 7, 0.036,  0.10, hMat, hHiMat, accMat);
-          addHexBraid( 0.145, 0.09, 0.045, 7, 0.036, -0.10, hMat, hHiMat, accMat);
+          addHexBraid(-0.142, 0.09, 0.045, 7, 0.035,  0.10, hMat, hHiMat, accMat);
+          addHexBraid( 0.142, 0.09, 0.045, 7, 0.035, -0.10, hMat, hHiMat, accMat);
         } else if(hs === 'bun'){
-          // Pulled-back parted crown + coiled hex bun + twin face-framing hex curls
           addPartedCrown(0.0, 0.06, 0.14, hMat, hHiMat);
-          const bunCoil = mkFacet(new THREE.TorusGeometry(0.058, 0.034, 6, 8), hHiMat, 0.80, 1.10, 0.05);
-          bunCoil.rotation.x = Math.PI / 2.2; bunCoil.position.set(0, 0.235, 0.105); hairGroup.add(bunCoil);
-          const bunTop = mkFacet(new THREE.CylinderGeometry(0.048, 0.064, 0.052, 6), hMat, 0.82, 1.08, 0.05);
-          bunTop.position.set(0, 0.255, 0.105); hairGroup.add(bunTop);
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.014, 6, 10), accMat);
-          tie.rotation.x = Math.PI / 2.3; tie.position.set(0, 0.205, 0.095); hairGroup.add(tie);
-          addHexCurl(-0.125, 0.12, -0.06, 0.13, 0.016, 1.8, 0.012, hHiMat, 0.4, 0.1, 0.12);
-          addHexCurl( 0.125, 0.12, -0.06, 0.13, 0.016, 1.8, 0.012, hHiMat,-0.4, 0.1,-0.12);
+          const bunCoil = mkFacet(new THREE.TorusGeometry(0.056, 0.032, 6, 10), hHiMat, 0.80, 1.10, 0.04);
+          bunCoil.rotation.x = Math.PI / 2.2; bunCoil.position.set(0, 0.233, 0.104); hairGroup.add(bunCoil);
+          const bunTop = mkFacet(new THREE.CylinderGeometry(0.046, 0.062, 0.050, 8), hMat, 0.82, 1.08, 0.04);
+          bunTop.position.set(0, 0.252, 0.104); hairGroup.add(bunTop);
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.014, 6, 10), accMat);
+          tie.rotation.x = Math.PI / 2.3; tie.position.set(0, 0.204, 0.094); hairGroup.add(tie);
+          addHexCurl(-0.122, 0.12, -0.06, 0.13, 0.016, 1.8, 0.012, hHiMat, 0.4, 0.1, 0.12);
+          addHexCurl( 0.122, 0.12, -0.06, 0.13, 0.016, 1.8, 0.012, hHiMat,-0.4, 0.1,-0.12);
         } else if(hs === 'ponytail'){
           addPartedCrown(0.0, 0.08, 0.16, hMat, hHiMat);
-          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.014, 6, 10), accMat);
-          tie.rotation.x = Math.PI / 4; tie.position.set(0, 0.13, 0.155); hairGroup.add(tie);
-          addHexCurl( 0.00, 0.12, 0.17, 0.34, 0.026, 2.2, 0.022, hHiMat, 0.0, -0.24, 0.0);
-          addHexCurl(-0.028, 0.11, 0.165, 0.30, 0.020, 2.0, 0.018, hMat, 0.4, -0.22, 0.08);
-          addHexCurl( 0.028, 0.11, 0.165, 0.30, 0.020, 2.0, 0.018, hMat,-0.4, -0.22,-0.08);
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.014, 6, 10), accMat);
+          tie.rotation.x = Math.PI / 4; tie.position.set(0, 0.13, 0.154); hairGroup.add(tie);
+          addHexCurl( 0.00, 0.12, 0.168, 0.34, 0.025, 2.2, 0.021, hHiMat, 0.0, -0.24, 0.0);
+          addHexCurl(-0.026, 0.11, 0.162, 0.30, 0.019, 2.0, 0.017, hMat, 0.4, -0.22, 0.08);
+          addHexCurl( 0.026, 0.11, 0.162, 0.30, 0.019, 2.0, 0.017, hMat,-0.4, -0.22,-0.08);
         } else if(hs === 'bob'){
-          // Crisp parted chin-length bob curtains curving softly inward
           addPartedCrown(-0.036, 0.24, 0.25, hMat, hHiMat);
         } else if(hs === 'long'){
-          // Center-parted flowing hexilated long hair + curled tips
           addPartedCrown(0.0, 0.30, 0.42, hMat, hHiMat);
-          addHexCurl(-0.135, -0.08, 0.02, 0.18, 0.020, 1.6, 0.018, hHiMat, 0.3, 0.0, 0.06);
-          addHexCurl( 0.135, -0.08, 0.02, 0.18, 0.020, 1.6, 0.018, hHiMat,-0.3, 0.0,-0.06);
+          addHexCurl(-0.132, -0.08, 0.02, 0.18, 0.020, 1.6, 0.018, hHiMat, 0.3, 0.0, 0.06);
+          addHexCurl( 0.132, -0.08, 0.02, 0.18, 0.020, 1.6, 0.018, hHiMat,-0.3, 0.0,-0.06);
           addHexCurl( 0.000, -0.12, 0.11, 0.20, 0.026, 1.6, 0.022, hMat,   0.0,-0.08, 0.0);
         } else if(hs === 'pompadour'){
           addPartedCrown(-0.052, 0.08, 0.16, hMat, hHiMat);
-          const pompPts = [new THREE.Vector2(0.04,0), new THREE.Vector2(0.085,0.06), new THREE.Vector2(0.075,0.16), new THREE.Vector2(0.02,0.22)];
-          const pomp = mkFacet(new THREE.LatheGeometry(pompPts, 8), hHiMat, 0.84, 1.12, 0.06);
-          pomp.rotation.x = -Math.PI / 2.2; pomp.scale.set(1.12, 1.0, 0.82); pomp.position.set(0.01, 0.225, 0.06); hairGroup.add(pomp);
+          const pompPts = [new THREE.Vector2(0.04,0), new THREE.Vector2(0.082,0.06), new THREE.Vector2(0.072,0.16), new THREE.Vector2(0.02,0.22)];
+          const pomp = mkFacet(new THREE.LatheGeometry(pompPts, 10), hHiMat, 0.84, 1.12, 0.04);
+          pomp.rotation.x = -Math.PI / 2.2; pomp.scale.set(1.10, 1.0, 0.80); pomp.position.set(0.01, 0.223, 0.06); hairGroup.add(pomp);
         } else if(hs === 'spiky'){
           addPartedCrown(0.0, 0.08, 0.14, hMat, hHiMat);
-          [[-0.072,0.23,-0.04,0.35],[-0.025,0.25,-0.06,0.12],[0.025,0.25,-0.06,-0.12],[0.072,0.23,-0.04,-0.35],[0,0.24,0.04,0]].forEach(([sx,sy,sz,rz], i) => {
-            const sp = mkFacet(new THREE.ConeGeometry(0.042, 0.145, 6), i % 2 === 0 ? hHiMat : hMat, 0.80, 1.12, 0.05);
+          [[-0.070,0.23,-0.04,0.35],[-0.024,0.25,-0.06,0.12],[0.024,0.25,-0.06,-0.12],[0.070,0.23,-0.04,-0.35],[0,0.24,0.04,0]].forEach(([sx,sy,sz,rz], i) => {
+            const sp = mkFacet(new THREE.ConeGeometry(0.040, 0.142, 6), i % 2 === 0 ? hHiMat : hMat, 0.80, 1.12, 0.04);
             sp.position.set(sx, sy, sz); sp.rotation.z = rz; hairGroup.add(sp);
           });
         }
@@ -4627,79 +4827,77 @@
       const hatBand = mkBlended(new THREE.CylinderGeometry(0.182, 0.186, 0.034, 12), bMat, 0.75, 1.05); hatBand.position.y = 0.02;
       hatMesh.add(brim, crown, hatBand); head.add(hatMesh);
 
-      const shadesMesh = new THREE.Group(); shadesMesh.position.set(0, 0.034, -0.152); shadesMesh.visible = false;
+      const shadesMesh = new THREE.Group(); shadesMesh.position.set(0, 0.030, -0.150); shadesMesh.visible = false;
       const shadeFrameMat = mkHexPBR(0xe2e8f0, 0.26, 0.48, 1.65);
       const shadeLensMat = new THREE.MeshStandardMaterial({ color: 0x0b121a, metalness: 0.96, roughness: 0.05, envMapIntensity: 2.5 });
-      [-0.058, 0.058].forEach(lx => {
-        const rim = mkBlended(mkRoundedBoxGeo(0.104, 0.074, 0.024, 0.010), shadeFrameMat, 0.86, 1.08); rim.position.x = lx; shadesMesh.add(rim);
-        const lens = new THREE.Mesh(mkRoundedBoxGeo(0.082, 0.054, 0.028, 0.008), shadeLensMat); lens.position.set(lx, 0, -0.002); shadesMesh.add(lens);
-        const arm = mkBlended(new THREE.BoxGeometry(0.016, 0.022, 0.175), shadeFrameMat, 0.82, 1.05); arm.position.set(lx * 2.15, 0.014, 0.085); shadesMesh.add(arm);
+      [-0.056, 0.056].forEach(lx => {
+        const rim = mkBlended(mkRoundedBoxGeo(0.102, 0.072, 0.024, 0.010), shadeFrameMat, 0.86, 1.08); rim.position.x = lx; shadesMesh.add(rim);
+        const lens = new THREE.Mesh(mkRoundedBoxGeo(0.080, 0.052, 0.028, 0.008), shadeLensMat); lens.position.set(lx, 0, -0.002); shadesMesh.add(lens);
+        const arm = mkBlended(new THREE.BoxGeometry(0.015, 0.020, 0.172), shadeFrameMat, 0.82, 1.05); arm.position.set(lx * 2.15, 0.014, 0.084); shadesMesh.add(arm);
       });
-      const sBridge = mkBlended(new THREE.BoxGeometry(0.038, 0.02, 0.024), shadeFrameMat, 0.86, 1.06); sBridge.position.y = 0.018; shadesMesh.add(sBridge);
+      const sBridge = mkBlended(new THREE.BoxGeometry(0.036, 0.018, 0.024), shadeFrameMat, 0.86, 1.06); sBridge.position.y = 0.018; shadesMesh.add(sBridge);
       head.add(shadesMesh);
 
-      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 1.28, -(isFem ? 0.19 : 0.22) * bM); medalMesh.visible = false;
+      const [, , chestFrontZ] = sampleTorsoSurface(0.56, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.024);
+      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 1.28, chestFrontZ); medalMesh.visible = false;
       const mDiscMat = mkHexPBR(0xfbbf24, 0.18, 0.90, 1.85);
-      const mDisc = mkBlended(new THREE.CylinderGeometry(0.058, 0.058, 0.022, 10), mDiscMat, 0.85, 1.08); mDisc.rotation.x = Math.PI/2; medalMesh.add(mDisc);
-      const mChain = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.01, 6, 14, Math.PI), mDiscMat); mChain.rotation.z = Math.PI; mChain.position.y = 0.115; medalMesh.add(mChain);
+      const mDisc = mkBlended(new THREE.CylinderGeometry(0.056, 0.056, 0.020, 10), mDiscMat, 0.85, 1.08); mDisc.rotation.x = Math.PI/2; medalMesh.add(mDisc);
+      const mChain = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.01, 6, 14, Math.PI), mDiscMat); mChain.rotation.z = Math.PI; mChain.position.y = 0.112; medalMesh.add(mChain);
       g.add(medalMesh);
 
-      // --- 4. SEAMLESS HUMANISTIC HEXILATED ARMS (ZERO SPHERICAL SHOULDERS OR ELBOWS!) ---
+      // --- 4. SEAMLESS HUMANISTIC SUBTLE-HEXICAL ARMS (ZERO SPHERICAL SHOULDERS OR ELBOWS) ---
       const makeArm = (side) => {
-        const sc = Math.sqrt(bM);
+        const sc = Math.sqrt(bM) * (isFem ? 0.88 : 1.0);
         const arm = new THREE.Group();
-        arm.position.set(side * (isFem ? 0.235 : 0.295) * bM, 1.38, 0);
-        arm.rotation.z = -side * 0.14;
+        arm.position.set(side * (isFem ? 0.215 : 0.285) * bM, 1.37, 0);
+        arm.rotation.z = -side * 0.13;
         g.add(arm);
 
-        // Tapered anatomical hexilated deltoid/sleeve cap (recessed cleanly into shoulder yoke — NO ball shoulder!)
         const sleevePts = [
-          new THREE.Vector2(0.058 * sc, -0.18),
-          new THREE.Vector2(0.068 * sc, -0.09),
-          new THREE.Vector2(0.072 * sc, -0.01),
-          new THREE.Vector2(0.052 * sc,  0.045),
-          new THREE.Vector2(0.010,       0.062)
+          new THREE.Vector2(0.055 * sc, -0.18),
+          new THREE.Vector2(0.064 * sc, -0.09),
+          new THREE.Vector2(0.068 * sc, -0.01),
+          new THREE.Vector2(0.048 * sc,  0.045),
+          new THREE.Vector2(0.010,       0.060)
         ];
-        const sleeve = mkBlended(new THREE.LatheGeometry(sleevePts, 8), tMat, 0.76, 1.08);
+        const sleeve = mkBlended(new THREE.LatheGeometry(sleevePts, 10), tMat, 0.78, 1.08);
         sleeve.scale.set(0.95, 1.0, 0.92); arm.add(sleeve);
 
         const bicepPts = [
-          new THREE.Vector2(0.048 * sc, -0.30),
-          new THREE.Vector2(0.056 * sc, -0.22),
-          new THREE.Vector2(0.058 * sc, -0.15)
+          new THREE.Vector2(0.046 * sc, -0.30),
+          new THREE.Vector2(0.054 * sc, -0.22),
+          new THREE.Vector2(0.056 * sc, -0.15)
         ];
-        const bicep = mkBlended(new THREE.LatheGeometry(bicepPts, 8), sMat, 0.78, 1.05);
+        const bicep = mkBlended(new THREE.LatheGeometry(bicepPts, 10), sMat, 0.80, 1.05);
         arm.add(bicep);
 
-        // Seamless Articulated Hexilated Elbow Pivot (tapered sleeve overlap, zero spherical bulge)
         const elbow = new THREE.Group();
         elbow.position.set(0, -0.285, 0);
         elbow.rotation.x = 0.14;
         arm.add(elbow);
 
         const forearmPts = [
-          new THREE.Vector2(0.040 * sc, -0.22),
-          new THREE.Vector2(0.050 * sc, -0.11),
-          new THREE.Vector2(0.051 * sc, -0.01),
-          new THREE.Vector2(0.040 * sc,  0.025)
+          new THREE.Vector2(0.038 * sc, -0.22),
+          new THREE.Vector2(0.048 * sc, -0.11),
+          new THREE.Vector2(0.049 * sc, -0.01),
+          new THREE.Vector2(0.038 * sc,  0.025)
         ];
-        const forearm = mkBlended(new THREE.LatheGeometry(forearmPts, 8), sMat, 0.76, 1.05);
+        const forearm = mkBlended(new THREE.LatheGeometry(forearmPts, 10), sMat, 0.78, 1.05);
         elbow.add(forearm);
 
-        const wristBand = mkBlended(new THREE.CylinderGeometry(0.046 * sc, 0.044 * sc, 0.048, 8), strapMat, 0.76, 1.04);
+        const wristBand = mkBlended(new THREE.CylinderGeometry(0.044 * sc, 0.042 * sc, 0.046, 10), strapMat, 0.76, 1.04);
         wristBand.position.y = -0.21; elbow.add(wristBand);
-        const glove = mkBlended(mkRoundedBoxGeo(0.088, 0.096, 0.070, 0.016), gMat, 0.76, 1.06);
+        const glove = mkBlended(mkRoundedBoxGeo(0.084 * (isFem ? 0.92 : 1), 0.092, 0.068, 0.015), gMat, 0.76, 1.06);
         glove.position.y = -0.275; elbow.add(glove);
-        const gStripe = mkBlended(mkRoundedBoxGeo(0.092, 0.024, 0.074, 0.007), redTrimMat, 0.82, 1.08);
+        const gStripe = mkBlended(mkRoundedBoxGeo(0.088 * (isFem ? 0.92 : 1), 0.022, 0.072, 0.006), redTrimMat, 0.82, 1.08);
         gStripe.position.y = -0.262; elbow.add(gStripe);
-        // Sculpted humanistic hand: fingers + angled thumb
-        const fingers = mkBlended(mkRoundedBoxGeo(0.072, 0.054, 0.046, 0.012), sMat, 0.76, 1.04);
-        fingers.position.y = -0.342; elbow.add(fingers);
-        const thumb = mkBlended(new THREE.CylinderGeometry(0.013, 0.015, 0.046, 6), sMat, 0.78, 1.04);
-        thumb.position.set(-side * 0.042, -0.31, -0.025); thumb.rotation.z = side * 0.45; elbow.add(thumb);
+        const fingers = mkBlended(mkRoundedBoxGeo(0.068 * (isFem ? 0.92 : 1), 0.052, 0.044, 0.011), sMat, 0.76, 1.04);
+        fingers.position.y = -0.340; elbow.add(fingers);
+        const thumb = mkBlended(new THREE.CylinderGeometry(0.012, 0.014, 0.044, 6), sMat, 0.78, 1.04);
+        thumb.position.set(-side * 0.040, -0.308, -0.024); thumb.rotation.z = side * 0.45; elbow.add(thumb);
 
         if(detail === 'sleeve'){
-          const tatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.051 * sc, 0.045 * sc, 0.13, 8), tatMat);
+          const tatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.049 * sc, 0.043 * sc, 0.13, 10), tatMat);
           tatBand.position.y = -0.10; elbow.add(tatBand);
         }
         return { arm, elbow };
@@ -4709,53 +4907,51 @@
       const armL = leftArmRig.arm, elbowL = leftArmRig.elbow;
       const armR = rightArmRig.arm, elbowR = rightArmRig.elbow;
 
-      // --- 5. SEAMLESS HUMANISTIC HEXILATED LEGS (TAPERED THIGH -> HEX KNEE -> CALF -> BOOT) ---
+      // --- 5. SEAMLESS HUMANISTIC SUBTLE-HEXICAL LEGS ---
       const makeLeg = (side) => {
         const sc = Math.sqrt(bM);
         const leg = new THREE.Group();
-        leg.position.set(side * 0.122 * bM, 0.80, 0);
+        leg.position.set(side * (isFem ? 0.118 : 0.122) * bM, 0.80, 0);
         g.add(leg);
 
         const thighPts = [
-          new THREE.Vector2(0.070 * sc, -0.35),
-          new THREE.Vector2(0.088 * sc, -0.18),
-          new THREE.Vector2(0.094 * sc, -0.02),
+          new THREE.Vector2(0.068 * sc, -0.35),
+          new THREE.Vector2((isFem ? 0.090 : 0.086) * sc, -0.18),
+          new THREE.Vector2((isFem ? 0.096 : 0.092) * sc, -0.02),
           new THREE.Vector2(0.072 * sc,  0.04)
         ];
-        const thigh = mkBlended(new THREE.LatheGeometry(thighPts, 8), pMat, 0.76, 1.06);
+        const thigh = mkBlended(new THREE.LatheGeometry(thighPts, 10), pMat, 0.78, 1.06);
         leg.add(thigh);
-        const cargo = mkBlended(mkRoundedBoxGeo(0.050, 0.165, 0.140, 0.014), pMat, 0.76, 1.06);
-        cargo.position.set(side * 0.090 * sc, -0.17, 0); leg.add(cargo);
+        const cargo = mkBlended(mkRoundedBoxGeo(0.046, 0.160, 0.132, 0.014), pMat, 0.76, 1.06);
+        cargo.position.set(side * 0.088 * sc, -0.17, 0); leg.add(cargo);
 
         if(side === 1){
-          const holster = mkBlended(mkRoundedBoxGeo(0.066, 0.19, 0.128, 0.014), strapMat, 0.74, 1.05);
-          holster.position.set(0.102 * sc, -0.17, -0.01); leg.add(holster);
+          const holster = mkBlended(mkRoundedBoxGeo(0.060, 0.180, 0.120, 0.014), strapMat, 0.74, 1.05);
+          holster.position.set(0.098 * sc, -0.17, -0.01); leg.add(holster);
         }
 
-        // Seamless Articulated Hexilated Knee Pivot (tapered gastrocnemius calf contour)
         const knee = new THREE.Group();
         knee.position.set(0, -0.34, 0);
         leg.add(knee);
 
         const shinPts = [
-          new THREE.Vector2(0.058 * sc, -0.22),
-          new THREE.Vector2(0.072 * sc, -0.10),
-          new THREE.Vector2(0.070 * sc,  0.00),
-          new THREE.Vector2(0.056 * sc,  0.03)
+          new THREE.Vector2(0.056 * sc, -0.22),
+          new THREE.Vector2(0.070 * sc, -0.10),
+          new THREE.Vector2(0.068 * sc,  0.00),
+          new THREE.Vector2(0.054 * sc,  0.03)
         ];
-        const shin = mkBlended(new THREE.LatheGeometry(shinPts, 8), pMat, 0.74, 1.05);
+        const shin = mkBlended(new THREE.LatheGeometry(shinPts, 10), pMat, 0.76, 1.05);
         knee.add(shin);
 
-        // Contoured Hexilated Combat Boot
-        const bootShaft = mkBlended(new THREE.CylinderGeometry(0.072 * sc, 0.068 * sc, 0.19, 8), bMat, 0.76, 1.06);
+        const bootShaft = mkBlended(new THREE.CylinderGeometry(0.070 * sc, 0.066 * sc, 0.19, 10), bMat, 0.76, 1.06);
         bootShaft.position.y = -0.27; knee.add(bootShaft);
-        const bootFoot = mkBlended(mkRoundedBoxGeo(0.140 * sc, 0.114, 0.262, 0.026), bMat, 0.78, 1.06);
+        const bootFoot = mkBlended(mkRoundedBoxGeo(0.136 * sc, 0.110, 0.258, 0.026), bMat, 0.78, 1.06);
         bootFoot.position.set(0, -0.385, -0.052); knee.add(bootFoot);
-        const bootSole = mkBlended(mkRoundedBoxGeo(0.152 * sc, 0.044, 0.292, 0.012), strapMat, 0.70, 1.0);
+        const bootSole = mkBlended(mkRoundedBoxGeo(0.148 * sc, 0.042, 0.288, 0.012), strapMat, 0.70, 1.0);
         bootSole.position.set(0, -0.435, -0.055); knee.add(bootSole);
         for(let li = 0; li < 3; li++){
-          const lace = mkBlended(new THREE.BoxGeometry(0.074, 0.015, 0.02), strapMat, 0.8, 1.0);
-          lace.position.set(0, -0.22 - li * 0.046, -0.074); knee.add(lace);
+          const lace = mkBlended(new THREE.BoxGeometry(0.070, 0.014, 0.018), strapMat, 0.8, 1.0);
+          lace.position.set(0, -0.22 - li * 0.046, -0.072); knee.add(lace);
         }
 
         return { leg, knee };
@@ -4765,43 +4961,73 @@
       const legL = leftLegRig.leg, kneeL = leftLegRig.knee;
       const legR = rightLegRig.leg, kneeR = rightLegRig.knee;
 
-      // --- 6. CONTOURED BEVELED STARTING CLOTHING SETS ---
+      // --- 6. NATURAL BODY-CONFORMING STARTING CLOTHING (HUGS THE ANATOMY, ZERO BOXY SLABS!) ---
+      const buildConformingShell = (uMin, uMax, offset, mat, uSegs=10, openFrontGap=0) => {
+        const geo = buildParametricSurfaceGeo(uSegs, 14, (u, th) => {
+          const uMapped = uMin + u * (uMax - uMin);
+          let effTh = th;
+          if(openFrontGap > 0){
+            // Map theta [0..2PI] to wrap around back and sides, leaving a clean open front lapel gap!
+            const tNorm = th / (Math.PI * 2);
+            effTh = (-Math.PI + openFrontGap) + tNorm * (Math.PI * 2 - openFrontGap * 2);
+          }
+          return sampleTorsoSurface(uMapped, effTh, isFem, bM, shoulderW, waistW, hipW, offset);
+        }, false, false);
+        const m = mkBlended(geo, mat, 0.76, 1.08);
+        m.position.y = 0.96;
+        if(openFrontGap > 0) m.material.side = THREE.DoubleSide;
+        return m;
+      };
+
       if(outfit === 'recon' || outfit === 'scavenger'){
         const vestMat = outfit === 'scavenger' ? accMat : rigMat;
-        const plateFront = mkBlended(mkRoundedBoxGeo(0.35 * bM, 0.36, 0.280, 0.028), vestMat, 0.74, 1.08);
-        plateFront.position.set(0, 1.24, -0.01); g.add(plateFront);
-        const upperPlate = mkBlended(mkRoundedBoxGeo(0.26 * bM, 0.142, 0.046, 0.012), plateMat, 0.82, 1.08);
-        upperPlate.position.set(0, 1.32, -0.150); g.add(upperPlate);
-        [-0.104, 0, 0.104].forEach(px => {
-          const pouch = mkBlended(mkRoundedBoxGeo(0.082, 0.140, 0.068, 0.014), plateMat, 0.76, 1.08);
-          pouch.position.set(px * bM, 1.12, -0.170); g.add(pouch);
-          const flap = mkBlended(mkRoundedBoxGeo(0.086, 0.044, 0.074, 0.010), strapMat, 0.76, 1.06);
-          flap.position.set(px * bM, 1.176, -0.174); g.add(flap);
+        // Tailored body-conforming tactical vest shell hugging the exact torso contour!
+        g.add(buildConformingShell(0.14, 0.78, 0.016, vestMat, 12, 0));
+        // Contoured upper chest plate accent hugging the sternum
+        const [, , upperZ] = sampleTorsoSurface(0.64, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.022);
+        const chestBar = mkBlended(mkRoundedBoxGeo(0.125, 0.030, 0.018, 0.006), accMat, 0.84, 1.1);
+        chestBar.position.set(0, 0.96 + 0.68 * 0.56, upperZ); g.add(chestBar);
+        // 3 Low-profile contoured mag pouches hugging the lower abdomen curve
+        [-0.095, 0, 0.095].forEach(px => {
+          const thP = Math.PI - px * 3.1;
+          const [sx, sy, sz] = sampleTorsoSurface(0.24, thP, isFem, bM, shoulderW, waistW, hipW, 0.032);
+          const pouch = mkBlended(mkRoundedBoxGeo(0.072, 0.122, 0.044, 0.012), plateMat, 0.76, 1.08);
+          pouch.position.set(sx, 0.96 + sy, sz); pouch.rotation.y = -px * 2.2; g.add(pouch);
+          const flap = mkBlended(mkRoundedBoxGeo(0.076, 0.036, 0.048, 0.008), strapMat, 0.76, 1.06);
+          flap.position.set(sx, 0.96 + sy + 0.048, sz - 0.004); flap.rotation.y = -px * 2.2; g.add(flap);
         });
-        [-0.122, 0.122].forEach(sx => {
-          const sStrap = mkBlended(mkRoundedBoxGeo(0.072, 0.118, 0.290, 0.014), strapMat, 0.78, 1.06);
-          sStrap.position.set(sx * bM, 1.43, -0.01); g.add(sStrap);
-          const dRing = mkBlended(mkRoundedBoxGeo(0.046, 0.028, 0.022, 0.007), buckleMetalMat, 0.85, 1.1);
-          dRing.position.set(sx * bM, 1.40, -0.160); g.add(dRing);
+        // Contoured shoulder straps hugging the clavicle
+        [-1, 1].forEach(sd => {
+          const [sx, sy, sz] = sampleTorsoSurface(0.82, Math.PI - sd * 0.85, isFem, bM, shoulderW, waistW, hipW, 0.018);
+          const strap = mkBlended(mkRoundedBoxGeo(0.056, 0.085, 0.145, 0.010), strapMat, 0.78, 1.06);
+          strap.position.set(sx, 0.96 + sy, sz * 0.45); strap.rotation.z = -sd * 0.22; g.add(strap);
         });
-        const chestBar = mkBlended(mkRoundedBoxGeo(0.130, 0.034, 0.028, 0.008), accMat, 0.84, 1.1);
-        chestBar.position.set(0, 1.39, -0.162); g.add(chestBar);
-
+        // Fitted knee pads & thigh straps
         [leftLegRig, rightLegRig].forEach(({ leg, knee }) => {
-          const kPad = mkBlended(mkRoundedBoxGeo(0.128 * Math.sqrt(bM), 0.128, 0.064, 0.022), plateMat, 0.78, 1.08);
-          kPad.position.set(0, 0, -0.062); knee.add(kPad);
-          const tStrap = mkBlended(new THREE.CylinderGeometry(0.092 * Math.sqrt(bM), 0.088 * Math.sqrt(bM), 0.032, 8), strapMat, 0.74, 1.04);
+          const kPad = mkBlended(mkRoundedBoxGeo(0.118 * Math.sqrt(bM), 0.118, 0.046, 0.020), plateMat, 0.78, 1.08);
+          kPad.position.set(0, 0, -0.058); knee.add(kPad);
+          const tStrap = mkBlended(new THREE.CylinderGeometry(0.090 * Math.sqrt(bM), 0.086 * Math.sqrt(bM), 0.030, 10), strapMat, 0.74, 1.04);
           tStrap.position.y = -0.14; leg.add(tStrap);
         });
       } else if(outfit === 'ranger'){
-        const lapelL = mkBlended(mkRoundedBoxGeo(0.082, 0.27, 0.044, 0.012), accMat, 0.78, 1.08); lapelL.position.set(-0.08, 1.28, -(shoulderW * 0.68)); lapelL.rotation.z = 0.2; g.add(lapelL);
-        const lapelR = lapelL.clone(); lapelR.position.x *= -1; lapelR.rotation.z *= -1; g.add(lapelR);
+        // Natural open-front tailored field jacket wrapping the torso cleanly
+        g.add(buildConformingShell(0.06, 0.84, 0.015, accMat, 12, 0.34));
+        const jCollar = mkBlended(new THREE.TorusGeometry(isFem ? 0.096 : 0.110, 0.022, 6, 14), accMat, 0.80, 1.06);
+        jCollar.rotation.x = Math.PI / 2; jCollar.position.y = 1.47; g.add(jCollar);
       } else if(outfit === 'explorer'){
-        [-0.095, 0.095].forEach(sx => { const susp = mkBlended(mkRoundedBoxGeo(0.038, 0.44, 0.350, 0.009), accMat, 0.8, 1.06); susp.position.set(sx, 1.22, 0); g.add(susp); });
-        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.102, 0.030, 6, 10), accMat); scarf.rotation.x = Math.PI/2; scarf.position.y = 1.46; g.add(scarf);
+        // Tailored safari vest shell + soft draped scarf collar
+        g.add(buildConformingShell(0.12, 0.80, 0.014, accMat, 10, 0.24));
+        const scarf = mkBlended(new THREE.TorusGeometry(isFem ? 0.095 : 0.108, 0.028, 8, 14), accMat, 0.80, 1.08);
+        scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.46; g.add(scarf);
       } else if(outfit === 'nomad'){
-        const mantle = mkBlended(new THREE.CylinderGeometry(shoulderW * 0.68, shoulderW * 1.26, 0.25, 10), accMat, 0.76, 1.08);
-        mantle.scale.set(1.08, 1, 0.86); mantle.position.y = 1.36; g.add(mantle);
+        // Naturally draped shoulder mantle flowing over the upper torso
+        const mantleGeo = buildParametricSurfaceGeo(8, 14, (u, th) => {
+          const uMapped = 0.42 + u * 0.46;
+          const drapeFlare = (1.0 - u) * 0.048;
+          return sampleTorsoSurface(uMapped, th, isFem, bM, shoulderW, waistW, hipW, 0.022 + drapeFlare);
+        }, false, false);
+        const mantle = mkBlended(mantleGeo, accMat, 0.78, 1.08);
+        mantle.position.y = 0.96; mantle.material.side = THREE.DoubleSide; g.add(mantle);
       }
 
       // Soft grounded contact shadow disc
@@ -5145,7 +5371,7 @@
       document.getElementById('name-lock-status').innerHTML='';
       setCreatorCameraFocus('full');
       renderAllSwatches();
-      requestAnimationFrame(()=>{ initCreator3D(); syncCreator3D(); });
+      requestAnimationFrame(()=>{ initCreator3D(); syncCreator3D(); setTimeout(()=>{ if(typeof handleViewportResize==='function') handleViewportResize(); }, 80); });
     }
     function backToTitleMenu(){
       const p = document.getElementById('creator-panel');
