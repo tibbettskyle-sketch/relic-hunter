@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.5</title>
+  <title>Relic Hunter — v3.8.6</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -675,7 +675,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.5 · Photorealistic Character Engine (UV-Mapped PBR Skin/Ripstop Fabric/Leather/Hair, 3D Spherical Eyeballs with Fibrous Irises &amp; Eyelids, Sculpted Nose/Lips/Fingers &amp; Studio Breathing) — All Fantasy Relics &amp; Saves Preserved.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.6 · Vibrant Stylized Graphics Overhaul (Fortnite-Likeness Visuals, Drifting Stylized Clouds, Lush Painterly Biomes, Heroic Stylized Characters &amp; Fluid Athletic Locomotion — Zero Zombie Walk!) + All Fantasy Relics &amp; Saves Preserved.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1160,7 +1160,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.5';
+    const GAME_VERSION = '3.8.6';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1562,7 +1562,7 @@
       { name:'Dragonscale Signet Ring', shape:'ring', vdi:54, depth:9.0, value:1600, isRelic:true, isFantasy:true, metal:'gold', weight:2, spawnWeight:1 }
     ];
     const regions = [
-      { id:'park', name:'City Park, KY', country:'USA', lat:36.8656, lon:-87.4886, reqLvl:1, reqRep:0, groundColor:0x4e6840, skyColor:0x8fb2c9, desc:'Looping walkway, gazebo, duck pond & endless flowing creek with footbridges.', loot:[
+      { id:'park', name:'City Park, KY', country:'USA', lat:36.8656, lon:-87.4886, reqLvl:1, reqRep:0, groundColor:0x4e6840, skyColor:0x4db8ff, desc:'Looping walkway, gazebo, duck pond & endless flowing creek with footbridges.', loot:[
         { name:'Rusted Nail', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Aluminum Pull Tab', shape:'pulltab', vdi:44, depth:2.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Ornate American Token', shape:'token', vdi:66, depth:4.2, value:28, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
@@ -1573,7 +1573,7 @@
         { name:'Locked Relic Box', shape:'locked', vdi:98, depth:6.0, value:950, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.2 },
         FANTASY_LOOT[2], FANTASY_LOOT[5]
       ]},
-      { id:'farm', name:'1800s Farmstead, KY', country:'USA', lat:37.8393, lon:-84.2700, reqLvl:2, reqRep:25, groundColor:0x66583c, skyColor:0xa2b8c7, desc:'Red barn, farmhouse, hay bales & buried bank boxes.', loot:[
+      { id:'farm', name:'1800s Farmstead, KY', country:'USA', lat:37.8393, lon:-84.2700, reqLvl:2, reqRep:25, groundColor:0x66583c, skyColor:0x62c2ff, desc:'Red barn, farmhouse, hay bales & buried bank boxes.', loot:[
         { name:'Rusted Wire Nail', shape:'nail', vdi:14, depth:3.2, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Copper Wheat Penny', shape:'coin', vdi:79, depth:4.5, value:22, isRelic:true, metal:'copper', weight:1, spawnWeight:12 },
         { name:'Mexican 8 Reales', shape:'coin', vdi:92, depth:7.4, value:165, isRelic:true, metal:'silver', weight:1, spawnWeight:11 },
@@ -1584,7 +1584,7 @@
         { name:'Lost Treasure Chest', shape:'cache', vdi:96, depth:8.8, value:620, isRelic:false, isCache:true, metal:'gold', weight:4, spawnWeight:2.4 },
         FANTASY_LOOT[1], FANTASY_LOOT[4]
       ]},
-      { id:'battlefield', name:'Civil War Battlefield, KY', country:'USA', lat:37.6512, lon:-84.9547, reqLvl:6, reqRep:135, groundColor:0x4a543a, skyColor:0x768996, desc:'Stone fortification wall, cannons, camp tents & war relics.', loot:[
+      { id:'battlefield', name:'Civil War Battlefield, KY', country:'USA', lat:37.6512, lon:-84.9547, reqLvl:6, reqRep:135, groundColor:0x4a543a, skyColor:0x6aa8d8, desc:'Stone fortification wall, cannons, camp tents & war relics.', loot:[
         { name:'Crushed Pull Tab', shape:'pulltab', vdi:18, depth:3.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Civil War Sutler Token', shape:'token', vdi:67, depth:5.6, value:85, isRelic:true, metal:'copper', weight:1, spawnWeight:12 },
         { name:'Brass Eagle Button', shape:'brooch', vdi:78, depth:6.8, value:115, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
@@ -1595,7 +1595,7 @@
         { name:'Locked Paymaster Box', shape:'locked', vdi:98, depth:10.4, value:1450, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[3], FANTASY_LOOT[4]
       ]},
-      { id:'uk', name:'Yorkshire, UK', country:'UK', lat:53.9591, lon:-1.0815, reqLvl:10, reqRep:330, groundColor:0x416141, skyColor:0x97adb8, desc:'Stone cottage, mossy abbey ruins & Roman hoards.', loot:[
+      { id:'uk', name:'Yorkshire, UK', country:'UK', lat:53.9591, lon:-1.0815, reqLvl:10, reqRep:330, groundColor:0x416141, skyColor:0x74b9e6, desc:'Stone cottage, mossy abbey ruins & Roman hoards.', loot:[
         { name:'Modern Pull Tab', shape:'pulltab', vdi:22, depth:2.0, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Roman Silver Denarius', shape:'coin', vdi:94, depth:7.2, value:220, isRelic:true, metal:'silver', weight:1, spawnWeight:15 },
         { name:'18th-C. Conder Trade Token', shape:'token', vdi:69, depth:6.4, value:120, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1605,7 +1605,7 @@
         { name:'Locked Royal Coffer', shape:'locked', vdi:99, depth:11.5, value:2200, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'egypt', name:'Luxor Desert, Egypt', country:'EGY', lat:25.6872, lon:32.6396, reqLvl:16, reqRep:900, groundColor:0xbda06a, skyColor:0x8bc3e3, desc:'Sandstone temple columns, Great Pyramids & gilded tomb caches.', loot:[
+      { id:'egypt', name:'Luxor Desert, Egypt', country:'EGY', lat:25.6872, lon:32.6396, reqLvl:16, reqRep:900, groundColor:0xbda06a, skyColor:0x57c4ff, desc:'Sandstone temple columns, Great Pyramids & gilded tomb caches.', loot:[
         { name:'Rusted Tent Stake', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Ptolemaic Bronze Coin', shape:'coin', vdi:82, depth:8.5, value:310, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
         { name:'Gold Scarab Medallion', shape:'medallion', vdi:54, depth:12.2, value:1450, isRelic:true, metal:'gold', weight:3, spawnWeight:7 },
@@ -1614,7 +1614,7 @@
         { name:'Locked Pharaoh Chest', shape:'locked', vdi:99, depth:14.5, value:3100, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.2 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'australia', name:'Victorian Goldfields, AU', country:'AUS', lat:-37.5622, lon:143.8503, reqLvl:20, reqRep:1650, groundColor:0x8c4732, skyColor:0x9ac6de, desc:'Timber mining shack, mine entrance & red-clay nugget fields.', loot:[
+      { id:'australia', name:'Victorian Goldfields, AU', country:'AUS', lat:-37.5622, lon:143.8503, reqLvl:20, reqRep:1650, groundColor:0x8c4732, skyColor:0x5ec7ff, desc:'Timber mining shack, mine entrance & red-clay nugget fields.', loot:[
         { name:'Ironstone Hot Rock', shape:'nugget', vdi:10, depth:5.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:20 },
         { name:'Gold Sovereign Coin', shape:'coin', vdi:52, depth:10.5, value:580, isRelic:true, metal:'gold', weight:1, spawnWeight:10 },
         { name:'Colonial Mining Token', shape:'token', vdi:68, depth:7.4, value:160, isRelic:true, metal:'copper', weight:1, spawnWeight:9 },
@@ -1622,7 +1622,7 @@
         { name:'Locked Vault Box', shape:'locked', vdi:98, depth:14.2, value:3800, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'va_colonial', name:'Colonial Plantation, VA', country:'USA', lat:37.2707, lon:-76.7075, reqLvl:3, reqRep:45, groundColor:0x556b3e, skyColor:0x93b8cf, desc:'Brick manor, white columns, Blue Ridge horizon & 1700s relics.', loot:[
+      { id:'va_colonial', name:'Colonial Plantation, VA', country:'USA', lat:37.2707, lon:-76.7075, reqLvl:3, reqRep:45, groundColor:0x556b3e, skyColor:0x59beff, desc:'Brick manor, white columns, Blue Ridge horizon & 1700s relics.', loot:[
         { name:'Hand-Forged Iron Nail', shape:'nail', vdi:13, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1794 Flowing Hair Cent', shape:'coin', vdi:81, depth:6.4, value:195, isRelic:true, metal:'copper', weight:1, spawnWeight:14 },
         { name:'Colonial Ferry Token', shape:'token', vdi:66, depth:5.4, value:75, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1632,7 +1632,7 @@
         { name:'Locked Estate Strongbox', shape:'locked', vdi:98, depth:8.6, value:1250, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.2 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'fl_beach', name:'Treasure Coast Beach, FL', country:'USA', lat:27.6386, lon:-80.3973, reqLvl:5, reqRep:100, groundColor:0xd4be8d, skyColor:0x60b6e8, desc:'Endless sandy shoreline, beach houses, seashells & Spanish shipwreck gold.', loot:[
+      { id:'fl_beach', name:'Treasure Coast Beach, FL', country:'USA', lat:27.6386, lon:-80.3973, reqLvl:5, reqRep:100, groundColor:0xd4be8d, skyColor:0x38bdf8, desc:'Endless sandy shoreline, beach houses, seashells & Spanish shipwreck gold.', loot:[
         { name:'Beach Aluminum Pull Tab', shape:'pulltab', vdi:42, depth:2.2, value:0.25, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Lost Gold Gemstone Ring', shape:'ring', vdi:52, depth:5.5, value:275, isRelic:true, metal:'gold', weight:1, spawnWeight:12 },
         { name:'1715 Spanish Silver Cob', shape:'coin', vdi:91, depth:7.8, value:340, isRelic:true, metal:'silver', weight:1, spawnWeight:12 },
@@ -1642,7 +1642,7 @@
         { name:'Locked Shipwreck Chest', shape:'locked', vdi:99, depth:10.2, value:1650, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'tx_ranch', name:'Old West Ranch, TX', country:'USA', lat:30.3585, lon:-103.6610, reqLvl:9, reqRep:270, groundColor:0x9c7248, skyColor:0x9ac7e0, desc:'Prairie corral, timber windmill, red mesas & frontier silver.', loot:[
+      { id:'tx_ranch', name:'Old West Ranch, TX', country:'USA', lat:30.3585, lon:-103.6610, reqLvl:9, reqRep:270, groundColor:0x9c7248, skyColor:0x60c5ff, desc:'Prairie corral, timber windmill, red mesas & frontier silver.', loot:[
         { name:'Rusted Horseshoe Nail', shape:'nail', vdi:15, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1884 Morgan Silver Dollar', shape:'coin', vdi:93, depth:7.0, value:245, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Saloon Trade Token', shape:'token', vdi:67, depth:5.2, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1652,7 +1652,7 @@
         { name:'Locked Outlaw Bank Box', shape:'locked', vdi:98, depth:10.8, value:1750, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'ca_gold', name:'Sierra Gold Rush Creek, CA', country:'USA', lat:38.8005, lon:-120.8927, reqLvl:13, reqRep:570, groundColor:0x7a6542, skyColor:0x85b7d9, desc:'Endless mountain creek, snow-capped peaks, sluice camp & 1849 placer gold.', loot:[
+      { id:'ca_gold', name:'Sierra Gold Rush Creek, CA', country:'USA', lat:38.8005, lon:-120.8927, reqLvl:13, reqRep:570, groundColor:0x7a6542, skyColor:0x56bfff, desc:'Endless mountain creek, snow-capped peaks, sluice camp & 1849 placer gold.', loot:[
         { name:'Iron Pickaxe Wedge', shape:'nail', vdi:14, depth:3.4, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:16 },
         { name:'Placer Gold Nugget', shape:'nugget', vdi:54, depth:8.2, value:460, isRelic:true, metal:'gold', weight:2, spawnWeight:12 },
         { name:'1849 Assay Gold Coin', shape:'coin', vdi:57, depth:9.8, value:690, isRelic:true, metal:'gold', weight:2, spawnWeight:10 },
@@ -1662,7 +1662,7 @@
         { name:'Locked Wells Fargo Box', shape:'locked', vdi:99, depth:12.0, value:2450, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[1]
       ]},
-      { id:'mexico', name:'Yucatán Cenote Ruins, Mexico', country:'MEX', lat:20.6843, lon:-88.5678, reqLvl:4, reqRep:70, groundColor:0x496636, skyColor:0x76b8d8, desc:'Mayan stepped pyramid, turquoise cenote pool, jungle palms & Spanish colonial gold.', loot:[
+      { id:'mexico', name:'Yucatán Cenote Ruins, Mexico', country:'MEX', lat:20.6843, lon:-88.5678, reqLvl:4, reqRep:70, groundColor:0x496636, skyColor:0x3ec6ff, desc:'Mayan stepped pyramid, turquoise cenote pool, jungle palms & Spanish colonial gold.', loot:[
         { name:'Rusted Machete Rivet', shape:'nail', vdi:13, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Colonial Silver 4 Reales', shape:'coin', vdi:91, depth:6.8, value:240, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Hacienda Copper Token', shape:'token', vdi:67, depth:5.2, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:10 },
@@ -1672,7 +1672,7 @@
         { name:'Locked Cenote Relic Chest', shape:'locked', vdi:98, depth:9.6, value:1550, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.1 },
         FANTASY_LOOT[1], FANTASY_LOOT[5]
       ]},
-      { id:'italy', name:'Tuscany Olive Estate, Italy', country:'ITA', lat:43.3188, lon:11.3308, reqLvl:7, reqRep:175, groundColor:0x636e3b, skyColor:0x86bce0, desc:'Roman stone aqueduct arches, cypress hills & Renaissance gold florins.', loot:[
+      { id:'italy', name:'Tuscany Olive Estate, Italy', country:'ITA', lat:43.3188, lon:11.3308, reqLvl:7, reqRep:175, groundColor:0x636e3b, skyColor:0x54c0ff, desc:'Roman stone aqueduct arches, cypress hills & Renaissance gold florins.', loot:[
         { name:'Bent Iron Vineyard Wire', shape:'nail', vdi:14, depth:2.4, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Venetian Silver Ducat', shape:'coin', vdi:93, depth:7.2, value:295, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Renaissance Gold Florin', shape:'coin', vdi:55, depth:8.6, value:680, isRelic:true, metal:'gold', weight:2, spawnWeight:9 },
@@ -1682,7 +1682,7 @@
         { name:'Locked Medici Strongbox', shape:'locked', vdi:98, depth:10.4, value:1950, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[3]
       ]},
-      { id:'japan', name:'Kyoto Bamboo Shrine, Japan', country:'JPN', lat:35.0116, lon:135.7681, reqLvl:11, reqRep:400, groundColor:0x3e5e38, skyColor:0x9cc0d6, desc:'Vermilion Torii gate, mossy stone lanterns, bamboo grove & Edo-period gold.', loot:[
+      { id:'japan', name:'Kyoto Bamboo Shrine, Japan', country:'JPN', lat:35.0116, lon:135.7681, reqLvl:11, reqRep:400, groundColor:0x3e5e38, skyColor:0x6ec6ff, desc:'Vermilion Torii gate, mossy stone lanterns, bamboo grove & Edo-period gold.', loot:[
         { name:'Rusted Shrine Pin', shape:'nail', vdi:12, depth:2.5, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Edo Copper Mon Coin', shape:'token', vdi:68, depth:5.4, value:125, isRelic:true, metal:'copper', weight:1, spawnWeight:13 },
         { name:'Imperial Silver Ichibugin', shape:'coin', vdi:92, depth:7.8, value:390, isRelic:true, metal:'silver', weight:1, spawnWeight:11 },
@@ -1692,7 +1692,7 @@
         { name:'Locked Shogun Lacquer Box', shape:'locked', vdi:99, depth:11.6, value:2550, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[2]
       ]},
-      { id:'norway', name:'Lofoten Fjord, Norway', country:'NOR', lat:68.2086, lon:13.8826, reqLvl:14, reqRep:670, groundColor:0x4b5d47, skyColor:0x7ea2bd, desc:'Viking longhouse, carved Norse runestones, snowy fjord peaks & hack-silver hoards.', loot:[
+      { id:'norway', name:'Lofoten Fjord, Norway', country:'NOR', lat:68.2086, lon:13.8826, reqLvl:14, reqRep:670, groundColor:0x4b5d47, skyColor:0x68b5e8, desc:'Viking longhouse, carved Norse runestones, snowy fjord peaks & hack-silver hoards.', loot:[
         { name:'Forged Longship Rivet', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
         { name:'Viking Hack-Silver Fragment', shape:'nugget', vdi:90, depth:7.4, value:360, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
         { name:'Mjölnir Silver Pendant', shape:'medallion', vdi:89, depth:8.8, value:720, isRelic:true, metal:'silver', weight:2, spawnWeight:9 },
@@ -1702,7 +1702,7 @@
         { name:'Locked Jarl Sea Chest', shape:'locked', vdi:99, depth:12.4, value:2800, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.9 },
         FANTASY_LOOT[4], FANTASY_LOOT[5]
       ]},
-      { id:'peru', name:'Sacred Valley, Peru', country:'PER', lat:-13.3333, lon:-72.0833, reqLvl:18, reqRep:1220, groundColor:0x6e6840, skyColor:0x72b0db, desc:'Inca stone terraces, towering Andean peaks & ceremonial Inti gold.', loot:[
+      { id:'peru', name:'Sacred Valley, Peru', country:'PER', lat:-13.3333, lon:-72.0833, reqLvl:18, reqRep:1220, groundColor:0x6e6840, skyColor:0x4bbcff, desc:'Inca stone terraces, towering Andean peaks & ceremonial Inti gold.', loot:[
         { name:'Rusted Mule Shoe Nail', shape:'nail', vdi:14, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
         { name:'Potosí Silver Cob Piece', shape:'coin', vdi:93, depth:8.2, value:440, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
         { name:'Inca Gold Inti Sun Disc', shape:'medallion', vdi:58, depth:11.2, value:1280, isRelic:true, metal:'gold', weight:3, spawnWeight:7 },
@@ -1712,7 +1712,7 @@
         { name:'Locked Conquistador Chest', shape:'locked', vdi:99, depth:13.8, value:3350, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
         FANTASY_LOOT[1], FANTASY_LOOT[3]
       ]},
-      { id:'scotland', name:'Scottish Highlands, UK', country:'UK', lat:57.4778, lon:-4.2247, reqLvl:8, reqRep:220, groundColor:0x3f5e42, skyColor:0x869fb0, desc:'Misty Highland castle tower, heather moors, standing cairns & Jacobite silver.', loot:[
+      { id:'scotland', name:'Scottish Highlands, UK', country:'UK', lat:57.4778, lon:-4.2247, reqLvl:8, reqRep:220, groundColor:0x3f5e42, skyColor:0x6eb3db, desc:'Misty Highland castle tower, heather moors, standing cairns & Jacobite silver.', loot:[
         { name:'Rusted Iron Tartan Pin', shape:'nail', vdi:14, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'1745 Jacobite Silver Crown', shape:'coin', vdi:92, depth:7.2, value:260, isRelic:true, metal:'silver', weight:1, spawnWeight:14 },
         { name:'Clan Thistle Brass Token', shape:'token', vdi:67, depth:5.4, value:95, isRelic:true, metal:'copper', weight:1, spawnWeight:11 },
@@ -1722,7 +1722,7 @@
         { name:'Locked Clan Strongbox', shape:'locked', vdi:98, depth:10.6, value:1400, isRelic:false, isLocked:true, metal:'gold', weight:5, spawnWeight:2.0 },
         FANTASY_LOOT[0], FANTASY_LOOT[4]
       ]},
-      { id:'transylvania', name:'Transylvania Forest, Romania', country:'ROU', lat:45.5152, lon:25.3672, reqLvl:12, reqRep:480, groundColor:0x384d3b, skyColor:0x6e7f91, desc:'Gothic castle spires, iron gates, dark Carpathian pines & Dacian gold.', loot:[
+      { id:'transylvania', name:'Transylvania Forest, Romania', country:'ROU', lat:45.5152, lon:25.3672, reqLvl:12, reqRep:480, groundColor:0x384d3b, skyColor:0x567ba6, desc:'Gothic castle spires, iron gates, dark Carpathian pines & Dacian gold.', loot:[
         { name:'Bent Iron Gate Nail', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Dacian Gold Koson Coin', shape:'coin', vdi:55, depth:8.8, value:520, isRelic:true, metal:'gold', weight:1, spawnWeight:12 },
         { name:'Carpathian Silver Cross', shape:'medallion', vdi:91, depth:8.0, value:460, isRelic:true, metal:'silver', weight:2, spawnWeight:10 },
@@ -1731,7 +1731,7 @@
         { name:'Locked Crypt Reliquary', shape:'locked', vdi:99, depth:11.8, value:1850, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[2]
       ]},
-      { id:'easter_island', name:'Easter Island, Chile', country:'CHL', lat:-27.1127, lon:-109.3497, reqLvl:17, reqRep:1050, groundColor:0x5e6e3e, skyColor:0x74b7db, desc:'Towering faceted Moai stone statues, volcanic slopes & ancient Polynesian relics.', loot:[
+      { id:'easter_island', name:'Easter Island, Chile', country:'CHL', lat:-27.1127, lon:-109.3497, reqLvl:17, reqRep:1050, groundColor:0x5e6e3e, skyColor:0x42c2ff, desc:'Towering faceted Moai stone statues, volcanic slopes & ancient Polynesian relics.', loot:[
         { name:'Rusted Whaler Iron Spike', shape:'nail', vdi:14, depth:3.0, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:17 },
         { name:'Chilean Colonial Silver Peso', shape:'coin', vdi:92, depth:7.6, value:360, isRelic:true, metal:'silver', weight:1, spawnWeight:13 },
         { name:'Birdman Carved Medallion', shape:'medallion', vdi:78, depth:9.2, value:580, isRelic:true, metal:'gold', weight:2, spawnWeight:9 },
@@ -1740,7 +1740,7 @@
         { name:'Locked Expedition Chest', shape:'locked', vdi:99, depth:13.2, value:2200, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:1.8 },
         FANTASY_LOOT[3], FANTASY_LOOT[5]
       ]},
-      { id:'morocco', name:'Sahara Oasis, Morocco', country:'MAR', lat:31.1000, lon:-4.0000, reqLvl:15, reqRep:780, groundColor:0xc29863, skyColor:0x82bfe0, desc:'Adobe Kasbah arches, turquoise oasis palms, desert dunes & Moorish gold dinars.', loot:[
+      { id:'morocco', name:'Sahara Oasis, Morocco', country:'MAR', lat:31.1000, lon:-4.0000, reqLvl:15, reqRep:780, groundColor:0xc29863, skyColor:0x58c4ff, desc:'Adobe Kasbah arches, turquoise oasis palms, desert dunes & Moorish gold dinars.', loot:[
         { name:'Rusted Caravan Tent Pin', shape:'nail', vdi:12, depth:2.6, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:18 },
         { name:'Moorish Gold Dinar', shape:'coin', vdi:56, depth:8.8, value:540, isRelic:true, metal:'gold', weight:1, spawnWeight:13 },
         { name:'Berber Silver Fibula Brooch', shape:'brooch', vdi:89, depth:7.4, value:390, isRelic:true, metal:'silver', weight:2, spawnWeight:10 },
@@ -1749,7 +1749,7 @@
         { name:'Locked Silk-Road Coffer', shape:'locked', vdi:99, depth:12.0, value:1950, isRelic:false, isLocked:true, metal:'gold', weight:6, spawnWeight:2.0 },
         FANTASY_LOOT[1], FANTASY_LOOT[4]
       ]},
-      { id:'iceland', name:'Reykjavik Lava Fields, Iceland', country:'ISL', lat:64.1466, lon:-21.9426, reqLvl:19, reqRep:1420, groundColor:0x4b4f54, skyColor:0x7ea2bd, desc:'Hexagonal basalt columns, steaming geysers, volcanic moss & Viking silver hoards.', loot:[
+      { id:'iceland', name:'Reykjavik Lava Fields, Iceland', country:'ISL', lat:64.1466, lon:-21.9426, reqLvl:19, reqRep:1420, groundColor:0x4b4f54, skyColor:0x68b5e8, desc:'Hexagonal basalt columns, steaming geysers, volcanic moss & Viking silver hoards.', loot:[
         { name:'Forged Iron Drift Spike', shape:'nail', vdi:13, depth:2.8, value:0.5, isRelic:false, metal:null, weight:0, spawnWeight:16 },
         { name:'Icelandic Viking Hack-Silver', shape:'nugget', vdi:91, depth:8.4, value:480, isRelic:true, metal:'silver', weight:2, spawnWeight:13 },
         { name:'Vegvisir Runic Medallion', shape:'medallion', vdi:89, depth:9.8, value:720, isRelic:true, metal:'silver', weight:2, spawnWeight:9 },
@@ -3097,19 +3097,43 @@
 
     const worldEnvTex = createProceduralEnvMap(renderer, 'world');
     if(worldEnvTex) scene.environment = worldEnvTex;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.24;
+    scene.fog.density = 0.011;
 
-    const hemiLight=new THREE.HemisphereLight(0xdbeafe,0x3d3328,0.88); scene.add(hemiLight);
-    const dirLight=new THREE.DirectionalLight(0xfff1d0,1.85); dirLight.position.set(24,38,20); dirLight.castShadow=true;
+    const hemiLight=new THREE.HemisphereLight(0x8fd6ff,0x3d6b35,1.05); scene.add(hemiLight);
+    const dirLight=new THREE.DirectionalLight(0xfff3c4,2.10); dirLight.position.set(26,42,22); dirLight.castShadow=true;
     dirLight.shadow.mapSize.set(2048,2048);
     dirLight.shadow.camera.near=2; dirLight.shadow.camera.far=95;
     dirLight.shadow.camera.left=-26; dirLight.shadow.camera.right=26;
     dirLight.shadow.camera.top=26; dirLight.shadow.camera.bottom=-26;
     dirLight.shadow.bias=-0.0004; dirLight.shadow.normalBias=0.02;
     scene.add(dirLight); scene.add(dirLight.target);
-    const rimDirLight = new THREE.DirectionalLight(0x7dd3fc, 0.72);
-    rimDirLight.position.set(-18, 16, -20);
+    const rimDirLight = new THREE.DirectionalLight(0x67e8f9, 0.95);
+    rimDirLight.position.set(-20, 18, -22);
     scene.add(rimDirLight);
+
+    // Stylized Volumetric Drifting Clouds (Fortnite-likeness sky atmosphere!)
+    const cloudGroup = new THREE.Group();
+    scene.add(cloudGroup);
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0.0, emissive: 0xcceeff, emissiveIntensity: 0.22 });
+    const stylizedClouds = [];
+    for(let ci = 0; ci < 14; ci++){
+      const cl = new THREE.Group();
+      const ang = (ci / 14) * Math.PI * 2 + (ci % 3) * 0.2;
+      const dist = 34 + (ci % 4) * 14;
+      const h = 22 + (ci % 3) * 5;
+      const puffs = [[0,0,0,3.2],[2.6,-0.4,0.4,2.4],[-2.5,-0.5,-0.3,2.3],[1.1,0.9,-0.8,2.0],[-1.0,0.7,0.9,1.9]];
+      puffs.forEach(([px,py,pz,pr]) => {
+        const pf = new THREE.Mesh(new THREE.SphereGeometry(pr, 10, 8), cloudMat);
+        pf.scale.set(1.25, 0.72, 1.05);
+        pf.position.set(px, py, pz);
+        cl.add(pf);
+      });
+      cl.position.set(Math.cos(ang) * dist, h, Math.sin(ang) * dist);
+      cl.userData = { ox: Math.cos(ang) * dist, oz: Math.sin(ang) * dist, h, spd: 0.35 + (ci % 4) * 0.14, drift: ci * 7.3 };
+      cloudGroup.add(cl);
+      stylizedClouds.push(cl);
+    }
 
     const rainCount=450,rainGeo=new THREE.BufferGeometry(),rainPositions=new Float32Array(rainCount*3);
     for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-0.5)*32;rainPositions[i*3+1]=Math.random()*14;rainPositions[i*3+2]=(Math.random()-0.5)*32;}
@@ -3163,8 +3187,8 @@
     }
     const groundTex=createNoiseTexture('#567346','#3a4f2f',4800,512),barkTex=createNoiseTexture('#5c3d28','#2d1b10',2200,256),stoneTex=createNoiseTexture('#85827c','#524f49',2200,256),waterTex=createWaterTexture();
     const groundBumpTex=createRealisticBumpTex('terrain',256), fabricBumpTex=createRealisticBumpTex('fabric',256), skinBumpTex=createRealisticBumpTex('skin',256), hairBumpTex=createRealisticBumpTex('hair',256), leatherBumpTex=createRealisticBumpTex('leather',256);
-    const waterMat=new THREE.MeshPhysicalMaterial({map:waterTex,color:0x1e90c8,roughness:0.08,metalness:0.12,clearcoat:1.0,clearcoatRoughness:0.06,envMapIntensity:1.75,transparent:true,opacity:0.88});
-    const groundMat=new THREE.MeshStandardMaterial({map:groundTex,bumpMap:groundBumpTex,bumpScale:0.08,color:0xffffff,vertexColors:true,flatShading:false,roughness:0.86,metalness:0.02,envMapIntensity:0.95});
+    const waterMat=new THREE.MeshPhysicalMaterial({map:waterTex,color:0x0ea5e9,emissive:0x0284c7,emissiveIntensity:0.18,roughness:0.10,metalness:0.08,clearcoat:1.0,clearcoatRoughness:0.08,envMapIntensity:1.65,transparent:true,opacity:0.90});
+    const groundMat=new THREE.MeshStandardMaterial({map:createNoiseTexture('#eef5e8','#d4e6c8',1800,512),color:0xffffff,vertexColors:true,flatShading:false,roughness:0.78,metalness:0.02,envMapIntensity:1.05});
 
     function terrainY(x,z){
       if(currentRegion.isHome)return 0;
@@ -3605,26 +3629,26 @@
     function pickWeightedLoot(pool,rv){const total=pool.reduce((s,it)=>s+(it.spawnWeight||10),0);let r=rv*total;for(const it of pool){r-=(it.spawnWeight||10);if(r<=0)return it;}return pool[0];}
     // --- HIGH-FPS STYLIZED FACETED ENVIRONMENT, SHARED CACHES & THROTTLED CHUNK STREAMING ---
     const BIOME_PALETTES = {
-      park:        { g1:0x4b7537, g2:0x668f46, dirt:0x8c7051, rock:0x78746c },
-      farm:        { g1:0x6e6c38, g2:0x8a7d44, dirt:0x7c5a3c, rock:0x7d766b },
-      battlefield: { g1:0x4a5b39, g2:0x626b46, dirt:0x705842, rock:0x6e6c67 },
-      uk:          { g1:0x3c693d, g2:0x54824d, dirt:0x6b5a47, rock:0x878c84 },
-      egypt:       { g1:0xcba96e, g2:0xdcb97b, dirt:0xb28a52, rock:0xc2a26f },
-      australia:   { g1:0x9e5034, g2:0xb8623d, dirt:0x7c3923, rock:0x6e4233 },
-      va_colonial: { g1:0x4e6e39, g2:0x678848, dirt:0x7d6146, rock:0x807972 },
-      fl_beach:    { g1:0xdcc89a, g2:0xe8d8b0, dirt:0xc2ac7d, rock:0x9ea8a4 },
-      tx_ranch:    { g1:0xa67a4c, g2:0xbd8d57, dirt:0x875835, rock:0x995a3d },
-      ca_gold:     { g1:0x6e683e, g2:0x8c7c4a, dirt:0x85603e, rock:0x73797d },
-      mexico:      { g1:0x3f6b32, g2:0x55853d, dirt:0x75593c, rock:0x8a877a },
-      italy:       { g1:0x68783e, g2:0x84914a, dirt:0x9c7b54, rock:0xb5a68e },
-      japan:       { g1:0x396338, g2:0x4d7d44, dirt:0x6b5642, rock:0x7d8280 },
-      norway:      { g1:0x475e48, g2:0x637360, dirt:0x5e5850, rock:0x7e8a94 },
-      peru:        { g1:0x726e40, g2:0x8c824c, dirt:0x856a49, rock:0x857f75 },
-      scotland:    { g1:0x3f6140, g2:0x5e6e48, dirt:0x6b5848, rock:0x777c80 },
-      transylvania:{ g1:0x344a38, g2:0x4a5e44, dirt:0x5c4b3c, rock:0x61666e },
-      easter_island:{ g1:0x5f733a, g2:0x7d8a46, dirt:0x7d5e42, rock:0x6e6a64 },
-      morocco:     { g1:0xc99c63, g2:0xdcb178, dirt:0xb07d48, rock:0x9e6c45 },
-      iceland:     { g1:0x4b524d, g2:0x646e5a, dirt:0x3b3d42, rock:0x2c3036 }
+      park:        { g1:0x3da842, g2:0x66cc4a, dirt:0xc4955a, rock:0x8c97a3 },
+      farm:        { g1:0x8ab838, g2:0xb8d44a, dirt:0xb88148, rock:0x949ba3 },
+      battlefield: { g1:0x529442, g2:0x78b54c, dirt:0xa37b52, rock:0x858d96 },
+      uk:          { g1:0x329c4b, g2:0x58bf5c, dirt:0x9e7e58, rock:0x96a3a8 },
+      egypt:       { g1:0xebb85d, g2:0xf7cf77, dirt:0xd99b43, rock:0xdcb674 },
+      australia:   { g1:0xd96432, g2:0xed8247, dirt:0xb54b24, rock:0x9c4d35 },
+      va_colonial: { g1:0x47a644, g2:0x71c754, dirt:0xb88958, rock:0x949ca6 },
+      fl_beach:    { g1:0xf5dfa2, g2:0xfcedbe, dirt:0xe3c37d, rock:0x9eb8bd },
+      tx_ranch:    { g1:0xd68c45, g2:0xeba85b, dirt:0xb86a30, rock:0xc46b42 },
+      ca_gold:     { g1:0x74a33e, g2:0xa2bd4c, dirt:0xb87e42, rock:0x8a9aa8 },
+      mexico:      { g1:0x34a846, g2:0x5ec94f, dirt:0xa87a4a, rock:0x9ba698 },
+      italy:       { g1:0x79b03f, g2:0xa6cf53, dirt:0xcc975c, rock:0xc9bda6 },
+      japan:       { g1:0x349e4a, g2:0x5ec45e, dirt:0x9e7652, rock:0x8f9da3 },
+      norway:      { g1:0x48915c, g2:0x75b582, dirt:0x7c8287, rock:0x94a8ba },
+      peru:        { g1:0x82ab3f, g2:0xb2c951, dirt:0xb88652, rock:0x9aa3ab },
+      scotland:    { g1:0x3c9e54, g2:0x6ec263, dirt:0x967658, rock:0x8e9da8 },
+      transylvania:{ g1:0x377a4d, g2:0x549c64, dirt:0x7a6554, rock:0x778494 },
+      easter_island:{ g1:0x6eb53a, g2:0x9cd44c, dirt:0xb5804a, rock:0x8a9196 },
+      morocco:     { g1:0xe8aa54, g2:0xf5c470, dirt:0xcf893e, rock:0xc27b48 },
+      iceland:     { g1:0x4c8a66, g2:0x78b57c, dirt:0x4d5663, rock:0x3d4857 }
     };
 
     // Global shared material & geometry caches (eliminates shader recompilation & GC lag!)
@@ -3659,13 +3683,13 @@
     };
     const _instDummy = new THREE.Object3D();
 
-    function buildFacetedPineTree(x, z, sc=1.0, snowy=false, tintHex=0x2c5c2d){
+    function buildFacetedPineTree(x, z, sc=1.0, snowy=false, tintHex=0x268a44){
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
       t.scale.setScalar(sc);
-      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, new THREE.MeshStandardMaterial({map:barkTex,bumpMap:groundBumpTex,bumpScale:0.06,color:0x8a5e3c,roughness:0.92}));
+      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, getFlatMat(0x8c5530, 0.78));
       trunk.position.y = 1.6; trunk.castShadow = true; t.add(trunk);
-      const m1 = getFlatMat(tintHex, 0.84), m2 = getFlatMat(snowy ? 0xdbeafe : 0x3b7335, 0.82);
+      const m1 = getFlatMat(tintHex === 0x2d5e2e ? 0x1f8042 : tintHex, 0.72), m2 = getFlatMat(snowy ? 0xe0f2fe : 0x3eb852, 0.68);
       const ys = [2.25, 3.3, 4.3, 5.2];
       for(let i=0; i<4; i++){
         const cone = new THREE.Mesh(SHARED_GEOS.pineCones[i], (snowy && i >= 2) ? m2 : (i % 2 === 0 ? m1 : m2));
@@ -3676,16 +3700,17 @@
       return t;
     }
 
-    function buildFacetedOakTree(x, z, sc=1.0, leafHex=0x3f7532){
+    function buildFacetedOakTree(x, z, sc=1.0, leafHex=0x38b848){
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
       t.scale.setScalar(sc);
-      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, new THREE.MeshStandardMaterial({map:barkTex,bumpMap:groundBumpTex,bumpScale:0.06,color:0x7c5436,roughness:0.92}));
+      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, getFlatMat(0x824e2b, 0.80));
       tr.position.y = 1.25; tr.castShadow = true; t.add(tr);
-      const cMat = getFlatMat(leafHex, 0.85);
-      [[0,3.0,0,1.42],[0.72,2.65,0.42,1.02],[-0.68,2.72,-0.35,1.08]].forEach(([cx,cy,cz,r])=>{
-        const b = new THREE.Mesh(SHARED_GEOS.oakBulb, cMat);
-        b.scale.setScalar(r); b.position.set(cx, cy, cz); b.castShadow = true; t.add(b);
+      const cBase = getFlatMat(leafHex === 0x3b7330 ? 0x2ea643 : leafHex, 0.72);
+      const cHi   = getFlatMat(leafHex === 0x6b8233 ? 0xa3cc42 : 0x57d457, 0.66);
+      [[0,3.15,0,1.48,cHi],[0.78,2.68,0.44,1.08,cBase],[-0.74,2.74,-0.38,1.12,cBase],[0.2,2.55,-0.78,0.96,cBase],[-0.2,3.45,0.48,0.95,cHi]].forEach(([cx,cy,cz,r,mat])=>{
+        const b = new THREE.Mesh(SHARED_GEOS.oakBulb, mat);
+        b.scale.set(r * 1.08, r * 0.86, r * 1.08); b.position.set(cx, cy, cz); b.castShadow = true; t.add(b);
       });
       return t;
     }
@@ -4564,23 +4589,23 @@
         return eg;
       };
 
-      // Photorealistic UV-Mapped Physical PBR Materials
+      // Vibrant Stylized Hero PBR (Fortnite-likeness clean satin-painterly shading — zero muddy dark speckle!)
       const mkSkinPBR = (col) => new THREE.MeshPhysicalMaterial({
-        color: col, roughness: 0.42, metalness: 0.01, clearcoat: 0.10, clearcoatRoughness: 0.42,
-        sheen: 0.32, sheenRoughness: 0.60, sheenColor: new THREE.Color(0xffbfa0),
-        bumpMap: skinBumpTex, bumpScale: 0.004, envMapIntensity: 1.12, vertexColors: true
+        color: col, roughness: 0.48, metalness: 0.0, clearcoat: 0.06, clearcoatRoughness: 0.50,
+        sheen: 0.38, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffcdb2),
+        envMapIntensity: 1.18, vertexColors: true
       });
-      const mkFabricPBR = (col, rough=0.76, metal=0.04) => new THREE.MeshPhysicalMaterial({
-        color: col, roughness: rough, metalness: metal, sheen: 0.24, sheenRoughness: 0.78,
-        bumpMap: fabricBumpTex, bumpScale: 0.011, envMapIntensity: 0.98, vertexColors: true
+      const mkFabricPBR = (col, rough=0.68, metal=0.04) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: rough, metalness: metal, sheen: 0.30, sheenRoughness: 0.65,
+        bumpMap: fabricBumpTex, bumpScale: 0.004, envMapIntensity: 1.10, vertexColors: true
       });
-      const mkHairPBR = (col, rough=0.36) => new THREE.MeshPhysicalMaterial({
-        color: col, roughness: rough, metalness: 0.06, clearcoat: 0.28, clearcoatRoughness: 0.32,
-        bumpMap: hairBumpTex, bumpScale: 0.012, envMapIntensity: 1.38, vertexColors: true
+      const mkHairPBR = (col, rough=0.32) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: rough, metalness: 0.08, clearcoat: 0.35, clearcoatRoughness: 0.28,
+        envMapIntensity: 1.48, vertexColors: true
       });
-      const mkLeatherPBR = (col, rough=0.44) => new THREE.MeshPhysicalMaterial({
-        color: col, roughness: rough, metalness: 0.12, clearcoat: 0.20, clearcoatRoughness: 0.38,
-        bumpMap: leatherBumpTex, bumpScale: 0.011, envMapIntensity: 1.24, vertexColors: true
+      const mkLeatherPBR = (col, rough=0.40) => new THREE.MeshPhysicalMaterial({
+        color: col, roughness: rough, metalness: 0.14, clearcoat: 0.26, clearcoatRoughness: 0.34,
+        envMapIntensity: 1.32, vertexColors: true
       });
 
       const sMat = mkSkinPBR(opts.skin || '#f1c27d');
@@ -4618,21 +4643,26 @@
       const waistW    = (isFem ? 0.104 : 0.144) * bM;
       const hipW      = (isFem ? 0.196 : 0.166) * bM;
 
-      // --- 1. PHOTOREALISTIC UV-MAPPED TORSO (26x26) ---
+      // Articulated Upper Body Pivot (at waist y=0.96 for athletic counter-twist, lean & breathing!)
+      const upperBody = new THREE.Group();
+      upperBody.position.y = 0.96;
+      g.add(upperBody);
+
+      // --- 1. STYLIZED HERO TORSO (26x26) ---
       const torsoGeo = buildParametricSurfaceGeo(26, 26, (u, th) => sampleTorsoSurface(u, th, isFem, bM, shoulderW, waistW, hipW, 0), true, true);
       const torso = mkBlended(torsoGeo, tMat);
-      torso.position.y = 0.96;
-      g.add(torso);
+      torso.position.y = 0;
+      upperBody.add(torso);
 
-      const collar = mkBlended(new THREE.TorusGeometry(isFem ? 0.068 : 0.084, 0.013, 10, 24), strapMat, 0.76, 1.04);
-      collar.rotation.x = Math.PI / 2; collar.position.y = 1.49; g.add(collar);
+      const collar = mkBlended(new THREE.TorusGeometry(isFem ? 0.068 : 0.084, 0.014, 10, 24), strapMat, 0.76, 1.04);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 0.53; upperBody.add(collar);
       const neckPts = [
         new THREE.Vector2(isFem ? 0.056 : 0.070, 0.00),
         new THREE.Vector2(isFem ? 0.044 : 0.056, 0.07),
         new THREE.Vector2(isFem ? 0.046 : 0.058, 0.16)
       ];
       const neck = mkBlended(new THREE.LatheGeometry(neckPts, 20), sMat, 0.72, 0.96);
-      neck.position.y = 1.46; g.add(neck);
+      neck.position.y = 0.50; upperBody.add(neck);
 
       // --- 2. PHOTOREALISTIC UV-MAPPED PELVIS (22x26) ---
       const pelvisGeo = buildParametricSurfaceGeo(22, 26, (u, th) => {
@@ -4700,7 +4730,7 @@
       buckleIn.position.set(0, 0.992, frontBeltPt[2]); g.add(buckleIn);
 
       // --- 3. PHOTOREALISTIC SCULPTED HEAD WITH 3D SPHERICAL EYEBALLS, EYELIDS, NOSTRILS & 3D LIPS ---
-      const head = new THREE.Group(); head.position.y = 1.69; g.add(head);
+      const head = new THREE.Group(); head.position.y = 0.73; upperBody.add(head);
       const jBot = (opts.jawline==='square'?0.088:(opts.jawline==='pointed'?0.048:0.068)) * jawWidth * (isFem ? 0.86 : 1.02);
       const jMid = (opts.jawline==='square'?0.128:(opts.jawline==='pointed'?0.110:0.122)) * jawWidth;
       const headGeo = buildParametricSurfaceGeo(24, 24, (u, th) => {
@@ -5173,19 +5203,19 @@
       head.add(shadesMesh);
 
       const chestFrontPt = sampleTorsoSurface(0.56, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.022);
-      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 1.28, chestFrontPt[2]); medalMesh.visible = false;
+      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 0.32, chestFrontPt[2]); medalMesh.visible = false;
       const mDiscMat = mkOrganicPBR(0xfbbf24, 0.16, 0.92, 1.90);
       const mDisc = mkBlended(new THREE.CylinderGeometry(0.052, 0.052, 0.018, 18), mDiscMat, 0.85, 1.08); mDisc.rotation.x = Math.PI/2; medalMesh.add(mDisc);
       const mChain = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.009, 8, 20, Math.PI), mDiscMat); mChain.rotation.z = Math.PI; mChain.position.y = 0.105; medalMesh.add(mChain);
-      g.add(medalMesh);
+      upperBody.add(medalMesh);
 
       // --- 6. PHOTOREALISTIC MUSCULAR ARMS + INDIVIDUAL SCULPTED FINGERS ---
       const makeArm = (side) => {
         const sc = Math.sqrt(bM) * (isFem ? 0.80 : 1.0);
         const arm = new THREE.Group();
-        arm.position.set(side * (isFem ? 0.184 : 0.242) * bM, 1.375, 0);
-        arm.rotation.z = -side * (isFem ? 0.10 : 0.13);
-        g.add(arm);
+        arm.position.set(side * (isFem ? 0.184 : 0.242) * bM, 0.415, 0);
+        arm.rotation.z = -side * (isFem ? 0.08 : 0.10);
+        upperBody.add(arm);
 
         const sleeveGeo = buildParametricSurfaceGeo(14, 18, (u, th) => {
           const y = -0.175 + u * 0.235;
@@ -5343,16 +5373,16 @@
         }, false, false);
         const shellMat = openFrontGap > 0 ? (() => { const cm = mat.clone(); cm.side = THREE.DoubleSide; return cm; })() : mat;
         const m = new THREE.Mesh(geo, shellMat);
-        m.position.y = 0.96;
+        m.position.y = 0;
         return m;
       };
 
       if(outfit === 'recon' || outfit === 'scavenger'){
         const vestMat = outfit === 'scavenger' ? accMat : rigMat;
-        g.add(buildConformingShell(0.32, 0.78, 0.008, vestMat, 16, outfit === 'scavenger' ? 0.36 : 0.22));
-        const upperPt = sampleTorsoSurface(0.66, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.015);
-        const chestBar = mkBlended(mkRoundedBoxGeo(0.092, 0.022, 0.014, 0.004), accMat, 0.82, 1.08);
-        chestBar.position.set(0, 0.96 + 0.66 * 0.56, upperPt[2]); g.add(chestBar);
+        upperBody.add(buildConformingShell(0.32, 0.78, 0.009, vestMat, 16, outfit === 'scavenger' ? 0.36 : 0.22));
+        const upperPt = sampleTorsoSurface(0.66, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.016);
+        const chestBar = mkBlended(mkRoundedBoxGeo(0.096, 0.024, 0.016, 0.004), accMat, 0.84, 1.10);
+        chestBar.position.set(0, 0.66 * 0.56, upperPt[2]); upperBody.add(chestBar);
         [-1, 1].forEach(sd => {
           const thSide = Math.PI - sd * 1.15;
           const pt = sampleTorsoSurface(0.08, thSide, isFem, bM, shoulderW, waistW, hipW, 0.020);
@@ -5361,21 +5391,21 @@
         });
         [-1, 1].forEach(sd => {
           const pt = sampleTorsoSurface(0.82, Math.PI - sd * 0.82, isFem, bM, shoulderW, waistW, hipW, 0.010);
-          const strap = mkBlended(mkRoundedBoxGeo(0.042, 0.068, 0.115, 0.008), strapMat, 0.76, 1.06);
-          strap.position.set(pt[0], 0.96 + pt[1], pt[2] * 0.45); strap.rotation.z = -sd * 0.20; g.add(strap);
+          const strap = mkBlended(mkRoundedBoxGeo(0.044, 0.068, 0.115, 0.008), strapMat, 0.76, 1.06);
+          strap.position.set(pt[0], pt[1], pt[2] * 0.45); strap.rotation.z = -sd * 0.20; upperBody.add(strap);
         });
         [leftLegRig, rightLegRig].forEach(({ leg, knee }) => {
-          const kPad = mkBlended(mkRoundedBoxGeo((isFem ? 0.088 : 0.102) * Math.sqrt(bM), 0.096, 0.032, 0.016), plateMat, 0.76, 1.08);
+          const kPad = mkBlended(mkRoundedBoxGeo((isFem ? 0.090 : 0.104) * Math.sqrt(bM), 0.098, 0.034, 0.016), plateMat, 0.76, 1.08);
           kPad.position.set(0, 0, -0.048); knee.add(kPad);
         });
       } else if(outfit === 'ranger'){
-        g.add(buildConformingShell(0.06, 0.84, 0.009, accMat, 18, 0.46));
+        upperBody.add(buildConformingShell(0.06, 0.84, 0.009, accMat, 18, 0.46));
         const jCollar = mkBlended(new THREE.TorusGeometry(isFem ? 0.076 : 0.092, 0.018, 10, 22), accMat, 0.78, 1.06);
-        jCollar.rotation.x = Math.PI / 2; jCollar.position.y = 1.47; g.add(jCollar);
+        jCollar.rotation.x = Math.PI / 2; jCollar.position.y = 0.51; upperBody.add(jCollar);
       } else if(outfit === 'explorer'){
-        g.add(buildConformingShell(0.14, 0.80, 0.008, accMat, 16, 0.36));
+        upperBody.add(buildConformingShell(0.14, 0.80, 0.008, accMat, 16, 0.36));
         const scarf = mkBlended(new THREE.TorusGeometry(isFem ? 0.076 : 0.090, 0.020, 10, 22), accMat, 0.78, 1.08);
-        scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.46; g.add(scarf);
+        scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.50; upperBody.add(scarf);
       } else if(outfit === 'nomad'){
         const mantleGeo = buildParametricSurfaceGeo(12, 24, (u, th) => {
           const uMapped = 0.56 + u * 0.34;
@@ -5385,7 +5415,7 @@
         }, false, false);
         const mMat = accMat.clone(); mMat.side = THREE.DoubleSide;
         const mantle = new THREE.Mesh(mantleGeo, mMat);
-        mantle.position.y = 0.96; g.add(mantle);
+        mantle.position.y = 0; upperBody.add(mantle);
       }
 
       // Soft grounded contact shadow disc
@@ -5400,7 +5430,7 @@
       g.traverse(o => { if(o.isMesh && o !== shadowDisc){ o.castShadow = true; o.receiveShadow = true; } });
       g.scale.setScalar((opts.height || 1.0) * (opts.scale || 1.0));
       return {
-        group: g, head, torso, tMat, pMat, bMat, gMat, hatMesh, crownMat: crown.material,
+        group: g, head, torso, upperBody, tMat, pMat, bMat, gMat, hatMesh, crownMat: crown.material,
         shadesMesh, shadeFrameMat, medalMesh, medalMat: mDiscMat,
         armL, armR, elbowL, elbowR, legL, legR, kneeL, kneeR, auraGroup: null,
         bodyParams: { isFem, bM, shoulderW, waistW, hipW, jawWidth, earScale, noseLen, height: opts.height || 1.0 }
@@ -5614,8 +5644,8 @@
         return;
       }
       crScene = new THREE.Scene();
-      crScene.background = new THREE.Color(0x0f161f);
-      crScene.fog = new THREE.FogExp2(0x0f161f, 0.072);
+      crScene.background = new THREE.Color(0x1b3764);
+      crScene.fog = new THREE.FogExp2(0x1b3764, 0.055);
       crCam = new THREE.PerspectiveCamera(35, cw / ch, 0.1, 30);
       crCam.position.set(0, crCurY, crCurZ);
       crCam.lookAt(0, crCurLookY, 0);
@@ -5696,8 +5726,17 @@
         }
         const tBreath = performance.now() * 0.0022;
         if(crRig){
-          if(crRig.torso) crRig.torso.scale.set(1 + Math.sin(tBreath) * 0.008, 1, 1 + Math.sin(tBreath) * 0.012);
-          if(crRig.head) crRig.head.rotation.x = Math.sin(tBreath * 0.65) * 0.018;
+          if(crRig.upperBody){
+            crRig.upperBody.rotation.y = Math.sin(tBreath * 0.45) * 0.05;
+            crRig.upperBody.rotation.z = Math.sin(tBreath * 0.35) * 0.018;
+            crRig.upperBody.scale.set(1 + Math.sin(tBreath) * 0.009, 1, 1 + Math.sin(tBreath) * 0.012);
+          }
+          if(crRig.head){
+            crRig.head.rotation.x = Math.sin(tBreath * 0.65) * 0.022;
+            crRig.head.rotation.y = Math.sin(tBreath * 0.4) * 0.07;
+          }
+          if(crRig.elbowL) crRig.elbowL.rotation.x = 0.22 + Math.sin(tBreath) * 0.03;
+          if(crRig.elbowR) crRig.elbowR.rotation.x = 0.22 - Math.sin(tBreath) * 0.03;
         }
         if(crPedestalAura && crPedestalAura.visible){
           if(crPedestalAura.userData.holoPlane) crPedestalAura.userData.holoPlane.rotation.z += 0.0018;
@@ -12797,8 +12836,16 @@
       const hh=Math.floor(worldTimeHours),mm=Math.floor((worldTimeHours-hh)*60);document.getElementById('hud-time').textContent=`Day ${gameDay} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
       weatherTimer+=dt;if(weatherTimer>110){weatherTimer=0;currentWeather=WEATHERS[Math.floor(Math.random()*WEATHERS.length)];document.getElementById('hud-weather').textContent=currentWeather;}
       const sunAngle=((worldTimeHours-6)/24)*Math.PI*2,el=Math.sin(sunAngle),daylight=Math.max(0.15,Math.min(1,el*0.9+0.35));
-      const curSky=new THREE.Color(0x0b132b).lerp(new THREE.Color(currentRegion.skyColor),daylight);scene.background.copy(curSky);scene.fog.color.copy(curSky);
-      hemiLight.intensity=0.25+daylight*0.75;dirLight.intensity=0.2+daylight*1.2;headlamp.intensity=(worldTimeHours>=19||worldTimeHours<6)?2.4:0;
+      const curSky=new THREE.Color(0x13264a).lerp(new THREE.Color(currentRegion.skyColor),daylight);scene.background.copy(curSky);scene.fog.color.copy(curSky);
+      hemiLight.intensity=0.45+daylight*0.75;dirLight.intensity=0.35+daylight*1.65;headlamp.intensity=(worldTimeHours>=19||worldTimeHours<6)?2.4:0;
+      cloudGroup.visible = !currentRegion.isHome;
+      if(cloudGroup.visible){
+        stylizedClouds.forEach(cl => {
+          cl.userData.drift += dt * cl.userData.spd;
+          const wrapX = ((cl.userData.ox + cl.userData.drift + 65) % 130) - 65;
+          cl.position.set(player.position.x + wrapX, cl.userData.h, player.position.z + cl.userData.oz);
+        });
+      }
       rainPoints.visible=currentWeather==='Rain';if(rainPoints.visible){rainPoints.position.set(player.position.x,0,player.position.z);const pos=rainGeo.attributes.position.array;for(let i=1;i<pos.length;i+=3){pos[i]-=dt*16;if(pos[i]<0)pos[i]=14;}rainGeo.attributes.position.needsUpdate=true;}
     }
 
@@ -12924,18 +12971,27 @@
             const targetRot = Math.atan2(ndx, ndz) + Math.PI;
             n.rig.group.rotation.y = targetRot;
           }
-          const wt = npcTime * 4.8 + n.phase * 2.5;
-          const sL = Math.sin(wt), sR = Math.sin(wt + Math.PI);
-          n.rig.legL.rotation.x = sL * 0.44;
-          n.rig.legR.rotation.x = sR * 0.44;
-          if(n.rig.kneeL) n.rig.kneeL.rotation.x = Math.max(0, -Math.cos(wt)) * 0.58;
-          if(n.rig.kneeR) n.rig.kneeR.rotation.x = Math.max(0, -Math.cos(wt + Math.PI)) * 0.58;
-          n.rig.armL.rotation.x = sR * 0.34;
-          n.rig.armR.rotation.x = sL * 0.34;
-          if(n.rig.elbowL) n.rig.elbowL.rotation.x = 0.16 + Math.max(0, sR) * 0.28;
-          if(n.rig.elbowR) n.rig.elbowR.rotation.x = 0.16 + Math.max(0, sL) * 0.28;
-          if(n.rig.head) n.rig.head.rotation.y = Math.sin(npcTime * 0.9 + n.phase) * 0.26;
-          n.rig.group.position.set(nx, terrainY(nx, nz) + Math.abs(Math.sin(wt)) * 0.032, nz);
+          // Fluid Athletic Human Walk Cycle (knees bend BACKWARD naturally, torso counter-twists!)
+          const wt = npcTime * 5.2 + n.phase * 2.5;
+          const sL = Math.sin(wt), sR = -sL;
+          const cL = Math.cos(wt), cR = -cL;
+          n.rig.legL.rotation.x = sL * 0.48;
+          n.rig.legR.rotation.x = sR * 0.48;
+          // Negative X bends knee BACKWARD when facing -Z!
+          if(n.rig.kneeL) n.rig.kneeL.rotation.x = -(Math.max(0, cL) * 0.72 + 0.06);
+          if(n.rig.kneeR) n.rig.kneeR.rotation.x = -(Math.max(0, cR) * 0.72 + 0.06);
+          // Natural arm counter-swing + forward forearm bend on upswing
+          n.rig.armL.rotation.x = sR * 0.42;
+          n.rig.armR.rotation.x = sL * 0.42;
+          if(n.rig.elbowL) n.rig.elbowL.rotation.x = 0.20 + Math.max(0, sR) * 0.44;
+          if(n.rig.elbowR) n.rig.elbowR.rotation.x = 0.20 + Math.max(0, sL) * 0.44;
+          if(n.rig.upperBody){
+            n.rig.upperBody.rotation.y = sL * 0.12;
+            n.rig.upperBody.rotation.x = -0.05;
+            n.rig.upperBody.rotation.z = sR * 0.035;
+          }
+          if(n.rig.head) n.rig.head.rotation.y = Math.sin(npcTime * 0.9 + n.phase) * 0.24 - sL * 0.08;
+          n.rig.group.position.set(nx, terrainY(nx, nz) + Math.abs(cL) * 0.038, nz);
           if(Math.hypot(player.position.x - nx, player.position.z - nz) < 3.2) nearbyNpc = n;
         });
         const ne=document.getElementById('npc-prompt');if(nearbyNpc&&!activeTab){ne.style.display='flex';document.getElementById('npc-prompt-text').textContent=`${nearbyNpc.name} (${nearbyNpc.role})`;}else ne.style.display='none';
@@ -12960,28 +13016,64 @@
       window._pSmoothY += (targetGroundY - window._pSmoothY) * Math.min(1, dt * 16);
       player.position.y = window._pSmoothY;
       detectorPivot.rotation.y += (sweepTarget - detectorPivot.rotation.y) * 10 * dt;
-      pRig.armR.rotation.x = currentRegion.isHome ? 0 : -0.55;
-      pRig.armR.rotation.y = currentRegion.isHome ? 0 : detectorPivot.rotation.y * 0.65;
+      // Fluid Athletic Hero Locomotion (Natural backward knee bend, forward detector grip, torso counter-twist!)
       const moveSpdNorm = Math.min(1.25, Math.hypot(window._pVelX || 0, window._pVelZ || 0) / 4.0);
       if(isMoving){
-        walkAnimTime += dt * (6.5 + moveSpdNorm * 4.2);
+        walkAnimTime += dt * (6.8 + moveSpdNorm * 4.4);
         const pSL = Math.sin(walkAnimTime), pSR = -pSL;
-        pRig.legL.rotation.x = pSL * 0.52 * moveSpdNorm;
-        pRig.legR.rotation.x = pSR * 0.52 * moveSpdNorm;
-        if(pRig.kneeL) pRig.kneeL.rotation.x = Math.max(0, -Math.cos(walkAnimTime)) * 0.68 * moveSpdNorm;
-        if(pRig.kneeR) pRig.kneeR.rotation.x = Math.max(0,  Math.cos(walkAnimTime)) * 0.68 * moveSpdNorm;
-        pRig.armL.rotation.x = pSR * 0.38 * moveSpdNorm;
-        if(pRig.elbowL) pRig.elbowL.rotation.x = 0.16 + Math.max(0, pSR) * 0.34 * moveSpdNorm;
-        if(pRig.elbowR) pRig.elbowR.rotation.x = currentRegion.isHome ? (0.16 + Math.max(0, pSL) * 0.30 * moveSpdNorm) : 0.36;
-        pRig.group.position.y = Math.abs(pSL) * 0.045 * moveSpdNorm;
-        pRig.group.rotation.z += ((window._pTurnVel || 0) * 0.045 - pRig.group.rotation.z) * Math.min(1, dt * 8);
+        const pCL = Math.cos(walkAnimTime), pCR = -pCL;
+        pRig.legL.rotation.x = pSL * 0.56 * moveSpdNorm;
+        pRig.legR.rotation.x = pSR * 0.56 * moveSpdNorm;
+        // Negative X bends knees BACKWARD during stride lift (zero zombie inverted knees!)
+        if(pRig.kneeL) pRig.kneeL.rotation.x = -(Math.max(0, pCL) * 0.86 + 0.08) * moveSpdNorm;
+        if(pRig.kneeR) pRig.kneeR.rotation.x = -(Math.max(0, pCR) * 0.86 + 0.08) * moveSpdNorm;
+        // Natural athletic left arm swing
+        pRig.armL.rotation.x = pSR * 0.50 * moveSpdNorm;
+        if(pRig.elbowL) pRig.elbowL.rotation.x = 0.24 + Math.max(0, pSR) * 0.52 * moveSpdNorm;
+        // Right arm: natural swing indoors, or forward grip holding the detector outdoors!
+        if(currentRegion.isHome){
+          pRig.armR.rotation.x = pSL * 0.50 * moveSpdNorm;
+          pRig.armR.rotation.y = 0;
+          if(pRig.elbowR) pRig.elbowR.rotation.x = 0.24 + Math.max(0, pSL) * 0.52 * moveSpdNorm;
+        } else {
+          pRig.armR.rotation.x = 0.34 + pSL * 0.06 * moveSpdNorm;
+          pRig.armR.rotation.y = detectorPivot.rotation.y * 0.65;
+          if(pRig.elbowR) pRig.elbowR.rotation.x = 0.46;
+        }
+        // Athletic torso counter-twist + subtle forward sprint lean + springy stride bounce
+        if(pRig.upperBody){
+          pRig.upperBody.rotation.y = pSL * 0.14 * moveSpdNorm;
+          pRig.upperBody.rotation.x = -0.09 * moveSpdNorm;
+          pRig.upperBody.rotation.z = pSR * 0.04 * moveSpdNorm;
+        }
+        if(pRig.head) pRig.head.rotation.y = -pSL * 0.10 * moveSpdNorm;
+        pRig.group.position.y = Math.abs(pCL) * 0.052 * moveSpdNorm;
+        pRig.group.rotation.z += ((window._pTurnVel || 0) * 0.055 - pRig.group.rotation.z) * Math.min(1, dt * 9);
       } else {
-        pRig.legL.rotation.x *= 0.82; pRig.legR.rotation.x *= 0.82; pRig.armL.rotation.x *= 0.82;
-        if(pRig.kneeL) pRig.kneeL.rotation.x *= 0.82;
-        if(pRig.kneeR) pRig.kneeR.rotation.x *= 0.82;
-        if(pRig.elbowL) pRig.elbowL.rotation.x += (0.14 - pRig.elbowL.rotation.x) * 0.18;
-        if(pRig.elbowR) pRig.elbowR.rotation.x += ((currentRegion.isHome ? 0.14 : 0.34) - pRig.elbowR.rotation.x) * 0.18;
-        pRig.group.position.y = Math.sin(npcTime * 2.2) * 0.012;
+        // Lively Stylized Hero Idle Stance (relaxed knees, breathing, subtle weight shift)
+        const idT = npcTime * 2.2;
+        pRig.legL.rotation.x += (0.04 - pRig.legL.rotation.x) * 0.18;
+        pRig.legR.rotation.x += (-0.04 - pRig.legR.rotation.x) * 0.18;
+        if(pRig.kneeL) pRig.kneeL.rotation.x += (-0.08 - pRig.kneeL.rotation.x) * 0.18;
+        if(pRig.kneeR) pRig.kneeR.rotation.x += (-0.06 - pRig.kneeR.rotation.x) * 0.18;
+        pRig.armL.rotation.x += (0.04 + Math.sin(idT) * 0.025 - pRig.armL.rotation.x) * 0.18;
+        if(pRig.elbowL) pRig.elbowL.rotation.x += (0.22 - pRig.elbowL.rotation.x) * 0.18;
+        if(currentRegion.isHome){
+          pRig.armR.rotation.x += (0.04 - Math.sin(idT) * 0.025 - pRig.armR.rotation.x) * 0.18;
+          pRig.armR.rotation.y *= 0.85;
+          if(pRig.elbowR) pRig.elbowR.rotation.x += (0.22 - pRig.elbowR.rotation.x) * 0.18;
+        } else {
+          pRig.armR.rotation.x += (0.34 - pRig.armR.rotation.x) * 0.22;
+          pRig.armR.rotation.y = detectorPivot.rotation.y * 0.65;
+          if(pRig.elbowR) pRig.elbowR.rotation.x += (0.46 - pRig.elbowR.rotation.x) * 0.22;
+        }
+        if(pRig.upperBody){
+          pRig.upperBody.rotation.y += (Math.sin(idT * 0.5) * 0.04 - pRig.upperBody.rotation.y) * 0.14;
+          pRig.upperBody.rotation.x += (0 - pRig.upperBody.rotation.x) * 0.14;
+          pRig.upperBody.rotation.z += (Math.sin(idT * 0.4) * 0.015 - pRig.upperBody.rotation.z) * 0.14;
+        }
+        if(pRig.head) pRig.head.rotation.y += (Math.sin(idT * 0.45) * 0.06 - pRig.head.rotation.y) * 0.12;
+        pRig.group.position.y = Math.sin(idT) * 0.014;
         pRig.group.rotation.z *= 0.85;
       }
       coil.getWorldPosition(coilWorldPos);
