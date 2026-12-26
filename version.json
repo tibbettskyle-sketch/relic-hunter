@@ -1,5 +1,5 @@
 {
-  "version": "3.6.1",
+  "version": "3.6.2",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.6.1: True PBR rendering quality overhaul with PMREM studio/world environment maps, 2048x2048 soft shadows in Character Creation & gameplay, vertex-baked faceted ambient occlusion on characters, volumetric bunker light shafts, and crisp holographic pedestal rendering."
+  "notes": "v3.6.2: Smooth-blended LatheGeometry & CapsuleGeometry character/terrain overhaul (no more blocky segments), plus full articulated knee/elbow/limb joints and walking/swimming/trotting animations for the player, NPCs, deer, rabbits, and ducks."
 }
