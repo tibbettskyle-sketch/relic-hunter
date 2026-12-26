@@ -1,5 +1,5 @@
 {
-  "version": "3.6.0",
+  "version": "3.6.1",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.6.0 Full Wipe: Studio-grade Character Creation layout & faceted 3D character likeness overhaul, weighty velocity/sliding game physics & studio rim lighting, and full mobile/tablet landscape mode support."
+  "notes": "v3.6.1: True PBR rendering quality overhaul with PMREM studio/world environment maps, 2048x2048 soft shadows in Character Creation & gameplay, vertex-baked faceted ambient occlusion on characters, volumetric bunker light shafts, and crisp holographic pedestal rendering."
 }
