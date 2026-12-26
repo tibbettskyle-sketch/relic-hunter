@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.5.0</title>
+  <title>Relic Hunter — v3.6.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -408,6 +408,172 @@
     .wb-pips { display: flex; gap: 3px; align-items: center; }
     .wb-pip { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid #64748b; background: #0b1118; display: inline-block; }
     .wb-pip.filled { border-color: #f8fafc; box-shadow: 0 0 6px currentColor; }
+
+    /* --- v3.6.0 STUDIO CHARACTER CREATOR LIKENESS (3894_2.jpg) + LANDSCAPE LAYOUT --- */
+    #creator-panel {
+      background: radial-gradient(circle at 73% 44%, #26313c 0%, #111820 55%, #070b10 100%) !important;
+    }
+    .cc-topbar {
+      background: linear-gradient(180deg, rgba(10,15,22,0.96), rgba(14,21,30,0.88)) !important;
+      border-bottom: 1px solid rgba(125,211,252,0.22) !important;
+      padding: 8px 16px !important;
+    }
+    .cc-title {
+      font-size: clamp(1.05rem, 2.3vw, 1.48rem) !important;
+      font-weight: 900 !important;
+      letter-spacing: 2.6px !important;
+      color: #f8fafc !important;
+      text-shadow: 0 2px 12px rgba(56,189,248,0.25);
+    }
+    .cc-nav-btn {
+      position: relative;
+      padding: 4px 10px !important;
+      font-size: 0.67rem !important;
+      letter-spacing: 0.9px !important;
+      border: 1px solid rgba(100,130,160,0.32) !important;
+      border-radius: 3px;
+      background: rgba(12,18,26,0.55) !important;
+      color: #8ea7be !important;
+    }
+    .cc-nav-btn::before { content: '[ '; color: #54708a; }
+    .cc-nav-btn::after  { content: ' ]'; color: #54708a; }
+    .cc-nav-btn.active {
+      color: #ffffff !important;
+      border-color: #7dd3fc !important;
+      background: rgba(56,189,248,0.18) !important;
+      box-shadow: 0 0 12px rgba(56,189,248,0.28), inset 0 0 8px rgba(56,189,248,0.18) !important;
+    }
+    .cc-nav-btn.active::before, .cc-nav-btn.active::after { color: #7dd3fc; }
+    .cc-sex-btn {
+      padding: 6px 14px !important;
+      border-radius: 3px !important;
+      letter-spacing: 1.2px !important;
+    }
+    .cc-sex-btn::before { content: '[ '; opacity: 0.55; }
+    .cc-sex-btn::after  { content: ' ]'; opacity: 0.55; }
+    .cc-main {
+      grid-template-columns: minmax(218px, 0.88fr) minmax(242px, 0.98fr) minmax(300px, 1.42fr) !important;
+      gap: 10px !important;
+      padding: 10px 14px !important;
+    }
+    .cc-panel {
+      background: rgba(14, 21, 30, 0.86) !important;
+      border: 1px solid rgba(100, 138, 172, 0.34) !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.05);
+      border-radius: 6px !important;
+    }
+    .cc-panel-hdr {
+      color: #f1f5f9 !important;
+      letter-spacing: 1.2px !important;
+      border-bottom: 1px solid rgba(100,138,172,0.25) !important;
+    }
+    .cc-mini-card {
+      background: linear-gradient(180deg, rgba(22,33,46,0.92), rgba(14,22,31,0.95)) !important;
+      border: 1px solid rgba(90,126,158,0.38) !important;
+      padding: 5px 4px !important;
+    }
+    .cc-mini-card.selected {
+      border-color: #7dd3fc !important;
+      background: linear-gradient(180deg, rgba(30,64,96,0.62), rgba(16,38,58,0.8)) !important;
+      box-shadow: 0 0 10px rgba(56,189,248,0.34), inset 0 0 8px rgba(56,189,248,0.18) !important;
+    }
+    .cc-svg-ic { width: 32px; height: 32px; display: block; margin: 0 auto 2px; }
+    .cc-stage-col {
+      border: 1.5px solid rgba(100,145,180,0.42) !important;
+      background: radial-gradient(circle at 50% 42%, #293642 0%, #141c24 58%, #080c12 100%) !important;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.6);
+    }
+    .cc-stage-callouts {
+      position: absolute; inset: 0; pointer-events: none; z-index: 6;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+    }
+    .cc-callout-pill {
+      background: rgba(10,16,24,0.68); border: 1px solid rgba(125,211,252,0.32);
+      color: #dbe7f3; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.7px;
+      padding: 5px 8px; border-radius: 5px; text-transform: uppercase; text-align: center;
+      line-height: 1.35; backdrop-filter: blur(4px);
+    }
+    .cc-aura-callout {
+      position: absolute; right: 12px; bottom: 36px; pointer-events: none; z-index: 7;
+      background: rgba(10,16,24,0.74); border-left: 2px solid #fbbf24;
+      color: #fef08a; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.6px;
+      padding: 4px 8px; border-radius: 0 5px 5px 0; text-transform: uppercase; line-height: 1.3;
+    }
+    #creator-panel.photo-mode .cc-stage-callouts,
+    #creator-panel.photo-mode .cc-aura-callout,
+    #creator-panel.photo-mode .cc-focus-bar,
+    #creator-panel.photo-mode .cc-stage-badge,
+    #creator-panel.photo-mode #creator-3d-hint { display: none !important; }
+
+    /* --- FULL LANDSCAPE MODE LAYOUT SUPPORT (MOBILE & TABLET) --- */
+    @media (orientation: landscape) and (max-height: 560px) {
+      #start-screen { padding: 8px 14px; justify-content: flex-start; }
+      #start-screen h1 { font-size: 1.25rem; margin-bottom: 2px; }
+      #start-subtitle { font-size: 0.7rem !important; max-width: 82vw; }
+      .title-menu { margin: 8px 0; gap: 7px; flex-direction: row; flex-wrap: wrap; width: min(640px, 92vw); justify-content: center; }
+      .title-menu .btn { flex: 1 1 200px; padding: 8px 14px; font-size: 0.8rem; }
+
+      /* Character Creator stays sleek side-by-side in landscape */
+      .cc-topbar { padding: 4px 10px !important; gap: 6px; }
+      .cc-title { font-size: 0.92rem !important; letter-spacing: 1.4px !important; }
+      .cc-nav-btn { font-size: 0.56rem !important; padding: 2px 5px !important; }
+      .cc-sex-btn, .cc-pill-btn { padding: 3px 8px !important; font-size: 0.6rem !important; }
+      .cc-main {
+        grid-template-columns: minmax(195px, 0.92fr) minmax(215px, 1.0fr) minmax(220px, 1.25fr) !important;
+        padding: 5px 8px !important; gap: 6px !important; overflow: hidden !important;
+      }
+      .cc-stage-col { order: 0 !important; grid-column: auto !important; min-height: 0 !important; height: 100%; }
+      #creator-3d-wrap { min-height: 160px !important; }
+      .cc-panel { padding: 6px 7px !important; gap: 4px !important; }
+      .cc-panel-hdr { font-size: 0.62rem !important; }
+      .cc-slider-row { grid-template-columns: 78px 1fr 28px; font-size: 0.58rem; gap: 4px; }
+      .cc-svg-ic { width: 24px; height: 24px; }
+      .cc-bottombar { padding: 4px 10px !important; }
+      .cc-btn-enter { padding: 6px 14px !important; font-size: 0.72rem !important; }
+      .cc-stage-callouts, .cc-aura-callout { display: none !important; }
+
+      /* In-Game HUD neatly arranged for landscape phones (zero overlaps!) */
+      #player-hud { top: 6px; left: 8px; height: 48px; padding: 4px 8px; width: clamp(160px, 30vw, 220px); }
+      .mini-avatar { width: 30px; height: 30px; }
+      #player-hud-info { font-size: 0.66rem; }
+      #top-right-wrap { top: 6px; right: 8px; width: auto; max-width: 58vw; gap: 3px; }
+      #stats-pill { min-height: 28px; padding: 4px 8px; font-size: 0.66rem; gap: 4px 8px; flex-wrap: nowrap; }
+      .cam-btn { padding: 3px 7px; font-size: 0.64rem; }
+
+      #joystick-zone { bottom: 12px; left: 12px; width: 84px; height: 84px; }
+      #joystick-knob { width: 34px; height: 34px; top: 23px; left: 23px; }
+      #sweep-joystick-zone { bottom: 12px; right: 12px; width: 84px; height: 84px; }
+      #sweep-joystick-knob { width: 34px; height: 34px; top: 23px; left: 23px; }
+
+      #dig-shovel-btn { bottom: 14px; left: 106px; width: 78px; height: 42px; font-size: 0.72rem; gap: 4px; }
+      #turn-pad { bottom: 102px; left: 12px; gap: 6px; }
+      .turn-btn { width: 39px; height: 28px; font-size: 0.85rem; }
+
+      #detector-hud { bottom: 104px; right: 10px; width: 176px; height: 112px; padding: 5px; }
+      #vdi-screen { padding: 4px; margin-bottom: 4px; }
+      #vdi-number { font-size: 1.35rem; }
+      #vdi-top, #vdi-depth { font-size: 0.56rem; }
+      #action-row .small-btn { padding: 5px 4px; font-size: 0.62rem; }
+
+      #gather-prompt { bottom: 14px !important; right: 106px !important; min-width: 120px; max-width: 190px; min-height: 40px; padding: 4px 8px; }
+      #npc-prompt, #home-prompt { top: 58px; min-height: 36px; padding: 5px 10px; }
+      #toast { top: 60px; font-size: 0.72rem; padding: 5px 10px; }
+
+      /* Modals & 360° Inspector optimized for landscape */
+      #modal-box { width: min(780px, 96vw); max-height: 92vh; }
+      #modal-header { padding: 7px 12px; }
+      #modal-body { padding: 10px; gap: 8px; }
+      #inspect-box { width: min(740px, 96vw); max-height: 94vh; padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-items: start; }
+      #inspect-box > div:first-child, #inspect-nav-bar, #inspect-slab-banner { grid-column: 1 / -1; }
+      #inspect-canvas-wrap { height: 205px; }
+      #dig-canvas-wrap { width: min(230px, 56vh); height: min(230px, 56vh); }
+      #wash-canvas-wrap { width: 190px; height: 190px; }
+      #char-3d-stage { height: 220px !important; min-height: 220px !important; max-height: 220px !important; }
+    }
+    @media (max-width: 960px) and (orientation: landscape) and (min-height: 561px) {
+      .cc-main { grid-template-columns: minmax(210px, 0.9fr) minmax(225px, 0.98fr) minmax(260px, 1.3fr) !important; overflow: hidden !important; }
+      .cc-stage-col { order: 0 !important; grid-column: auto !important; }
+    }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 </head>
@@ -419,7 +585,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.3.0 · Full Wipe + Challenging Economy & Progression + Unique Body-Conforming 3D Wearables: Full Two-Column Studio Layout matching Reference Mockup, Overhauled SurrounDead-Style Voxel-Humanistic 3D Character + 3D Bunker Hangar Pedestal + Layered Golden/Cyan Ambient Walking Circle, Auto-Zoom Camera to Modified Body Area, Photo Mode & Presets! 3D Tailor Workshop &amp; Foliage Fibers, 3D Character Sheet with Integrated Skills, Forge Fixes, Rebalanced Economy, 5 New Regions, New Detectors &amp; Coils, and Fresh v3 Leaderboard.</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.6.0 Full Wipe · Studio-Grade Faceted 3D Character Creation &amp; Physics Overhaul, Full Landscape Mode Support, Layered Ambient Walking Circles, Raycast-Snapped 3D Relic Reliefs &amp; Talo Cloud Sync.</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -523,12 +689,12 @@
           <div class="cc-panel" id="cc-sec-hair">
             <div class="cc-panel-hdr"><span>HAIR &amp; BEARD (MALE &amp; FEMALE)</span></div>
             <div class="cc-card-grid">
-              <button type="button" class="cc-mini-card selected" id="btn-hair-short" onclick="setHairStyle('short')"><span class="cc-ic">💇‍♂️</span>Tactical Crop</button>
-              <button type="button" class="cc-mini-card" id="btn-hair-undercut" onclick="setHairStyle('undercut')"><span class="cc-ic">✂️</span>Undercut</button>
-              <button type="button" class="cc-mini-card" id="btn-hair-bun" onclick="setHairStyle('bun')"><span class="cc-ic">👱‍♀️</span>Messy Bun</button>
-              <button type="button" class="cc-mini-card" id="btn-hair-braids" onclick="setHairStyle('braids')"><span class="cc-ic">👧</span>Braids</button>
-              <button type="button" class="cc-mini-card" id="btn-hair-pompadour" onclick="setHairStyle('pompadour')"><span class="cc-ic">🧔</span>Pompadour</button>
-              <button type="button" class="cc-mini-card" id="btn-hair-shaved" onclick="setHairStyle('shaved')"><span class="cc-ic">🧑‍🦲</span>Shaved</button>
+              <button type="button" class="cc-mini-card selected" id="btn-hair-short" onclick="setHairStyle('short')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="8,16 14,6 24,6 29,14 27,20 9,20" fill="#3b82f6"/><polygon points="10,18 26,18 24,30 12,30" fill="#e5b887"/></svg>Tactical Crop</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-undercut" onclick="setHairStyle('undercut')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="11,13 18,6 26,11 25,17 11,17" fill="#92400e"/><polygon points="10,16 26,16 24,30 12,30" fill="#e5b887"/></svg>Undercut</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-bun" onclick="setHairStyle('bun')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><circle cx="18" cy="7" r="5" fill="#78350f"/><polygon points="9,16 18,10 27,16 25,21 11,21" fill="#92400e"/><polygon points="11,18 25,18 23,30 13,30" fill="#e5b887"/></svg>Messy Bun</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-braids" onclick="setHairStyle('braids')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="9,15 18,7 27,15 26,22 10,22" fill="#4a301e"/><rect x="8" y="19" width="4" height="13" rx="2" fill="#4a301e"/><rect x="24" y="19" width="4" height="13" rx="2" fill="#4a301e"/><polygon points="12,18 24,18 22,30 14,30" fill="#e5b887"/></svg>Braids</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-pompadour" onclick="setHairStyle('pompadour')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="9,15 15,4 27,7 26,18 10,18" fill="#5c3d28"/><polygon points="10,18 26,18 24,30 12,30" fill="#e5b887"/></svg>Pompadour</button>
+              <button type="button" class="cc-mini-card" id="btn-hair-shaved" onclick="setHairStyle('shaved')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="10,14 18,8 26,14 25,29 11,29" fill="#e5b887"/></svg>Shaved</button>
               <button type="button" class="cc-mini-card" id="btn-hair-ponytail" onclick="setHairStyle('ponytail')"><span class="cc-ic">👩</span>Ponytail</button>
               <button type="button" class="cc-mini-card" id="btn-hair-long" onclick="setHairStyle('long')"><span class="cc-ic">👩‍🦰</span>Long Flow</button>
               <button type="button" class="cc-mini-card" id="btn-hair-spiky" onclick="setHairStyle('spiky')"><span class="cc-ic">⚡</span>Spiky</button>
@@ -538,9 +704,9 @@
             </div>
             <div class="cc-subhdr">FACIAL HAIR</div>
             <div class="cc-card-grid">
-              <button type="button" class="cc-mini-card selected" id="btn-beard-full" onclick="setBeard('full')"><span class="cc-ic">🧔</span>Full Voxel</button>
-              <button type="button" class="cc-mini-card" id="btn-beard-stubble" onclick="setBeard('stubble')"><span class="cc-ic">👨</span>Stubble</button>
-              <button type="button" class="cc-mini-card" id="btn-beard-goatee" onclick="setBeard('goatee')"><span class="cc-ic">🧔‍♂️</span>Goatee</button>
+              <button type="button" class="cc-mini-card selected" id="btn-beard-full" onclick="setBeard('full')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="10,10 26,10 25,24 11,24" fill="#e5b887"/><polygon points="9,18 27,18 24,32 18,34 12,32" fill="#6b21a8"/></svg>Full Voxel</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-stubble" onclick="setBeard('stubble')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="10,10 26,10 24,30 12,30" fill="#e5b887"/><polygon points="11,21 25,21 23,30 13,30" fill="#475569" opacity="0.5"/></svg>Stubble</button>
+              <button type="button" class="cc-mini-card" id="btn-beard-goatee" onclick="setBeard('goatee')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><polygon points="10,10 26,10 24,30 12,30" fill="#e5b887"/><polygon points="14,22 22,22 20,31 16,31" fill="#4a301e"/></svg>Goatee</button>
               <button type="button" class="cc-mini-card" id="btn-beard-none" onclick="setBeard('none')"><span class="cc-ic">🚫</span>None</button>
               <button type="button" class="cc-mini-card" id="btn-beard-mustache" onclick="setBeard('mustache')"><span class="cc-ic">🥸</span>Mustache</button>
               <button type="button" class="cc-mini-card" id="btn-beard-handlebar" onclick="setBeard('handlebar')"><span class="cc-ic">🤠</span>Handlebar</button>
@@ -582,11 +748,11 @@
           <div class="cc-panel" id="cc-sec-body">
             <div class="cc-panel-hdr"><span>EMOTIONS (REFLECTIVE) &amp; TATTOOS</span></div>
             <div class="cc-emo-grid">
-              <button type="button" class="cc-mini-card selected" id="btn-emo-neutral" onclick="setEmotion('neutral')"><span class="cc-ic">😐</span>NEUTRAL</button>
-              <button type="button" class="cc-mini-card" id="btn-emo-determined" onclick="setEmotion('determined')"><span class="cc-ic">🤨</span>DETERM.</button>
-              <button type="button" class="cc-mini-card" id="btn-emo-grin" onclick="setEmotion('grin')"><span class="cc-ic">😁</span>GRIN</button>
-              <button type="button" class="cc-mini-card" id="btn-emo-fierce" onclick="setEmotion('fierce')"><span class="cc-ic">😠</span>FIERCE</button>
-              <button type="button" class="cc-mini-card" id="btn-emo-alert" onclick="setEmotion('alert')"><span class="cc-ic">😮</span>ALERT</button>
+              <button type="button" class="cc-mini-card selected" id="btn-emo-neutral" onclick="setEmotion('neutral')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><rect x="7" y="6" width="22" height="24" rx="4" fill="#e5b887"/><rect x="11" y="14" width="4" height="3" fill="#1e293b"/><rect x="21" y="14" width="4" height="3" fill="#1e293b"/><rect x="13" y="23" width="10" height="2" fill="#7c3f32"/></svg>NEUTRAL</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-determined" onclick="setEmotion('determined')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><rect x="7" y="6" width="22" height="24" rx="4" fill="#e5b887"/><polygon points="10,11 16,13 16,15 10,13" fill="#1e293b"/><polygon points="26,11 20,13 20,15 26,13" fill="#1e293b"/><rect x="11" y="15" width="4" height="2.5" fill="#1e293b"/><rect x="21" y="15" width="4" height="2.5" fill="#1e293b"/><rect x="13" y="23" width="10" height="2" fill="#7c3f32"/></svg>DETERM.</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-grin" onclick="setEmotion('grin')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><rect x="7" y="6" width="22" height="24" rx="4" fill="#e5b887"/><rect x="11" y="13" width="4" height="3" fill="#1e293b"/><rect x="21" y="13" width="4" height="3" fill="#1e293b"/><polygon points="12,21 24,21 22,26 14,26" fill="#ffffff"/></svg>GRIN</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-fierce" onclick="setEmotion('fierce')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><rect x="7" y="6" width="22" height="24" rx="4" fill="#e5b887"/><polygon points="10,10 17,14 16,16 9,12" fill="#1e293b"/><polygon points="26,10 19,14 20,16 27,12" fill="#1e293b"/><polygon points="13,25 18,22 23,25" fill="#7c3f32"/></svg>FIERCE</button>
+              <button type="button" class="cc-mini-card" id="btn-emo-alert" onclick="setEmotion('alert')"><svg class="cc-svg-ic" viewBox="0 0 36 36"><rect x="7" y="6" width="22" height="24" rx="4" fill="#e5b887"/><circle cx="13" cy="15" r="2.4" fill="#1e293b"/><circle cx="23" cy="15" r="2.4" fill="#1e293b"/><circle cx="18" cy="24" r="3" fill="#7c3f32"/></svg>ALERT</button>
             </div>
             <div class="cc-subhdr">SPECIAL MARKINGS &amp; TATTOOS</div>
             <div class="cc-card-grid">
@@ -642,9 +808,14 @@
           </div>
           <div class="cc-stage-badge">🔄 MANUAL SWIPE ONLY<br/>(NO AUTO-ROTATE)</div>
           <div id="creator-3d-wrap">
+            <div class="cc-stage-callouts">
+              <div class="cc-callout-pill">SWIPE TO ROTATE 360°<br/>(MANUAL ONLY)</div>
+              <div class="cc-callout-pill">SWIPE OR PINCH<br/>TO ZOOM</div>
+            </div>
+            <div class="cc-aura-callout">AMBIENT WALKING CIRCLE<br/>(BLENDED PATTERNS)</div>
             <div id="creator-3d-hint">
-              <span>◀ Swipe to Rotate 360° ▶</span>
-              <span>Pinch / Scroll to Zoom · Auto-Focus Active</span>
+              <span>◀ Manual 360° Drag ▶</span>
+              <span>Scroll / Pinch to Zoom · Auto-Focus Active</span>
             </div>
           </div>
         </div>
@@ -877,6 +1048,21 @@
   </div>
 
   <script>
+    // --- ONE-TIME FORCED FULL WIPE FOR v3.6.0 (STUDIO CHARACTER & PHYSICS OVERHAUL) ---
+    const WIPE_V36_FLAG = 'rh_wipe_v36_0_full_reset_done';
+    if (!localStorage.getItem(WIPE_V36_FLAG)) {
+      [
+        'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'relic_hunter_talo_lb_cache',
+        'rh_talo_player_session', 'rh_talo_player_id', 'rh_talo_alias_id', 'rh_talo_save_id',
+        'rh_account_email', 'rh_submitted_uids', 'rh_talo_lb_name',
+        'rh_pawn_consignment_v29', 'rh_pawn_commissions_v29', 'rh_keybinds',
+        'rh_custom_midi_v29', 'rh_feedback_history_v1'
+      ].forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('rh_locked_username_') || k.startsWith('rh_save_user_')) localStorage.removeItem(k);
+      });
+      localStorage.setItem(WIPE_V36_FLAG, '1');
+    }
     // --- ONE-TIME FORCED FULL WIPE FOR v3.3.0 (ECONOMY & PROGRESSION OVERHAUL) ---
     const WIPE_V33_FLAG = 'rh_wipe_v33_0_full_reset_done';
     if (!localStorage.getItem(WIPE_V33_FLAG)) {
@@ -940,7 +1126,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.5.0';
+    const GAME_VERSION = '3.6.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -2792,6 +2978,9 @@
     dirLight.shadow.camera.top=28; dirLight.shadow.camera.bottom=-28;
     dirLight.shadow.bias=-0.0005;
     scene.add(dirLight); scene.add(dirLight.target);
+    const rimDirLight = new THREE.DirectionalLight(0x7dd3fc, 0.55);
+    rimDirLight.position.set(-18, 16, -20);
+    scene.add(rimDirLight);
 
     const rainCount=450,rainGeo=new THREE.BufferGeometry(),rainPositions=new Float32Array(rainCount*3);
     for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-0.5)*32;rainPositions[i*3+1]=Math.random()*14;rainPositions[i*3+2]=(Math.random()-0.5)*32;}
@@ -4062,7 +4251,34 @@
         mantle.scale.set(1.08, 1, 0.84); mantle.position.y = 1.35; g.add(mantle);
       }
 
-      g.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+      // Sculpted shoulder deltoid caps, bicep contours, thigh holster & boot tread for 3894_2.jpg fidelity
+      const deltoidL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.088 * Math.sqrt(bM), 0), tMat);
+      deltoidL.scale.set(1.05, 0.92, 0.95); deltoidL.position.set(0, -0.02, 0); armL.add(deltoidL);
+      const deltoidR = deltoidL.clone(); armR.add(deltoidR);
+      const wristBandL = new THREE.Mesh(new THREE.CylinderGeometry(0.054 * Math.sqrt(bM), 0.05 * Math.sqrt(bM), 0.045, 8), strapMat);
+      wristBandL.position.set(0, -0.46, 0); armL.add(wristBandL);
+      const wristBandR = wristBandL.clone(); armR.add(wristBandR);
+
+      // Side tactical drop-leg holster + lace-up boot front detail
+      const holster = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.19, 0.13), strapMat);
+      holster.position.set(0.105 * Math.sqrt(bM), -0.18, -0.01); legR.add(holster);
+      [legL, legR].forEach(lg => {
+        for(let li = 0; li < 3; li++){
+          const lace = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.02), strapMat);
+          lace.position.set(0, -0.57 - li * 0.048, -0.072); lg.add(lace);
+        }
+      });
+
+      // Soft grounded contact shadow disc (carries crisp studio grounding into the world!)
+      const shadowDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(0.36 * Math.sqrt(bM), 20),
+        new THREE.MeshBasicMaterial({ color: 0x05080d, transparent: true, opacity: 0.34, depthWrite: false })
+      );
+      shadowDisc.rotation.x = -Math.PI / 2;
+      shadowDisc.position.y = 0.012;
+      g.add(shadowDisc);
+
+      g.traverse(o => { if(o.isMesh && o !== shadowDisc){ o.castShadow = true; o.receiveShadow = true; } });
       g.scale.setScalar((opts.height || 1.0) * (opts.scale || 1.0));
       return {
         group: g, head, tMat, pMat, bMat, gMat, hatMesh, crownMat: crown.material,
@@ -4145,28 +4361,31 @@
       [[-2.4,0.45,-2.6,1.1,0.9,0.85],[-2.3,1.25,-2.7,0.85,0.7,0.72],[2.5,0.45,-2.8,1.2,0.9,0.9]].forEach(([x,y,z,w,h,d])=>{
         const cr = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateM); cr.position.set(x, y, z); cr.rotation.y = 0.2; sc.add(cr);
       });
-      // Circular steel pedestal
-      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.08, 0.12, 24), getFlatMat(0x3a4652, 0.55, 0.45));
-      pedBase.position.y = -0.06; sc.add(pedBase);
-      const pedRim = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.028, 8, 36), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      pedRim.rotation.x = Math.PI / 2; pedRim.position.y = 0.01; sc.add(pedRim);
+      // Sculpted Beveled Metallic Stage Pedestal + Layered Golden/Cyan Ambient Walking Circle (3894_2.jpg)
+      const pedOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.34, 0.08, 24), getFlatMat(0x2d3742, 0.52, 0.52));
+      pedOuter.position.y = -0.07; sc.add(pedOuter);
+      const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.06, 0.10, 24), getFlatMat(0x465260, 0.46, 0.58));
+      pedBase.position.y = -0.04; sc.add(pedBase);
+      const pedRim = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.024, 8, 40), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      pedRim.rotation.x = Math.PI / 2; pedRim.position.y = 0.014; sc.add(pedRim);
 
-      // Layered Glowing Ambient Walking Circle on the Pedestal
       crPedestalAura = new THREE.Group();
       crPedestalAura.position.y = 0.02;
-      const r1 = new THREE.Mesh(new THREE.RingGeometry(0.76, 0.84, 36), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.62, side: THREE.DoubleSide }));
+      const glowFloor = new THREE.Mesh(new THREE.CircleGeometry(1.48, 36), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.14, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      glowFloor.rotation.x = -Math.PI / 2; crPedestalAura.add(glowFloor);
+      const r1 = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.78, 40), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
       r1.rotation.x = -Math.PI / 2; crPedestalAura.add(r1);
-      const r2 = new THREE.Mesh(new THREE.RingGeometry(1.08, 1.14, 6), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.52, side: THREE.DoubleSide }));
+      const r2 = new THREE.Mesh(new THREE.RingGeometry(1.06, 1.13, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.62, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
       r2.rotation.x = -Math.PI / 2; crPedestalAura.add(r2);
-      const r3 = new THREE.Mesh(new THREE.RingGeometry(1.26, 1.30, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
+      const r3 = new THREE.Mesh(new THREE.RingGeometry(1.26, 1.32, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
       r3.rotation.x = -Math.PI / 2; crPedestalAura.add(r3);
       const ticks = new THREE.Group();
-      const tM = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
-      for(let i=0; i<12; i++){
-        const a = (i / 12) * Math.PI * 2;
-        const tk = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.24), tM);
+      const tM = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.72, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      for(let i=0; i<16; i++){
+        const a = (i / 16) * Math.PI * 2;
+        const tk = new THREE.Mesh(new THREE.PlaneGeometry(0.032, i % 2 === 0 ? 0.34 : 0.18), tM);
         tk.rotation.x = -Math.PI / 2; tk.rotation.z = -a;
-        tk.position.set(Math.cos(a) * 0.96, 0.005, Math.sin(a) * 0.96);
+        tk.position.set(Math.cos(a) * 1.12, 0.006, Math.sin(a) * 1.12);
         ticks.add(tk);
       }
       crPedestalAura.add(ticks);
@@ -4242,6 +4461,11 @@
         if(crCam){
           crCam.position.set(0, crCurY, crCurZ);
           crCam.lookAt(0, crCurLookY, 0);
+        }
+        if(crPedestalAura && crPedestalAura.visible){
+          if(crPedestalAura.userData.r2) crPedestalAura.userData.r2.rotation.z += 0.004;
+          if(crPedestalAura.userData.r3) crPedestalAura.userData.r3.rotation.z -= 0.003;
+          if(crPedestalAura.userData.ticks) crPedestalAura.userData.ticks.rotation.y += 0.0025;
         }
         if(crRenderer && crScene && crCam) crRenderer.render(crScene, crCam);
       })();
@@ -11345,28 +11569,57 @@
       chunkWildlife.forEach(w=>{w.ang+=w.spd*dt;const wx=w.cx+Math.cos(w.ang)*w.rad,wz=w.cz+Math.sin(w.ang)*w.rad;w.mesh.rotation.y=Math.atan2(wx-w.mesh.position.x,wz-w.mesh.position.z);const hop=w.kind==='rabbit'?Math.abs(Math.sin(npcTime*6+w.ang))*0.16:0;w.mesh.position.set(wx,terrainY(wx,wz)+hop,wz);});
       if(pRig && pRig.auraGroup && pRig.auraGroup.userData.layers){ pRig.auraGroup.userData.layers.forEach(l => { l.mesh.rotation.z += l.spd * dt; }); }
       dirLight.position.set(player.position.x+22,36,player.position.z+18); dirLight.target.position.set(player.position.x,0,player.position.z); dirLight.target.updateMatrixWorld();
-      let isMoving=false;
+      rimDirLight.position.set(player.position.x-18,16,player.position.z-18);
+      if(typeof window._pVelX !== 'number'){ window._pVelX = 0; window._pVelZ = 0; window._pTurnVel = 0; window._pSmoothY = 0; }
+      let isMoving=false, wishX=0, wishZ=0, turnInput=0;
       if(!activeTab&&!excavatingTarget&&!washTargetRef&&!pendingGradeJob&&!lpTarget){
-        const bagPerks=getBagPerkTotals(),spd=(3.9+getEffSkill('endurance')*0.18)*(1+(bagPerks.speedPct||0)/100),turn=2.2;
-        if(keys[keybinds.turnLeft]||turnHoldDir===1)player.rotation.y+=turn*dt;
-        if(keys[keybinds.turnRight]||turnHoldDir===-1)player.rotation.y-=turn*dt;
+        const bagPerks=getBagPerkTotals(),spd=(4.1+getEffSkill('endurance')*0.18)*(1+(bagPerks.speedPct||0)/100),turn=2.35;
+        if(keys[keybinds.turnLeft]||turnHoldDir===1) turnInput += 1;
+        if(keys[keybinds.turnRight]||turnHoldDir===-1) turnInput -= 1;
+        if(Math.abs(joyX)>0.1) turnInput -= joyX * 0.95;
+        window._pTurnVel += (turnInput * turn - window._pTurnVel) * Math.min(1, dt * 12);
+        player.rotation.y += window._pTurnVel * dt;
+
         const fwd=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y),rgt=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-        let dx=0,dz=0;
-        if(keys['KeyW']||keys['ArrowUp']){dx+=fwd.x*spd*dt;dz+=fwd.z*spd*dt;isMoving=true;}
-        if(keys['KeyS']||keys['ArrowDown']){dx-=fwd.x*spd*dt;dz-=fwd.z*spd*dt;isMoving=true;}
-        if(keys['KeyA']||keys['ArrowLeft']){dx-=rgt.x*spd*dt;dz-=rgt.z*spd*dt;isMoving=true;}
-        if(keys['KeyD']||keys['ArrowRight']){dx+=rgt.x*spd*dt;dz+=rgt.z*spd*dt;isMoving=true;}
-        if(Math.abs(joyY)>0.1){dx-=fwd.x*joyY*spd*dt;dz-=fwd.z*joyY*spd*dt;isMoving=true;}
-        if(Math.abs(joyX)>0.1)player.rotation.y-=joyX*turn*0.95*dt;
+        if(keys['KeyW']||keys['ArrowUp']){wishX+=fwd.x;wishZ+=fwd.z;}
+        if(keys['KeyS']||keys['ArrowDown']){wishX-=fwd.x;wishZ-=fwd.z;}
+        if(keys['KeyA']||keys['ArrowLeft']){wishX-=rgt.x;wishZ-=rgt.z;}
+        if(keys['KeyD']||keys['ArrowRight']){wishX+=rgt.x;wishZ+=rgt.z;}
+        if(Math.abs(joyY)>0.1){wishX-=fwd.x*joyY;wishZ-=fwd.z*joyY;}
+        const wLen = Math.hypot(wishX, wishZ);
+        if(wLen > 0.01){
+          const scale = Math.min(1, wLen) * spd / wLen;
+          // Subtle slope-aware speed physics
+          const aheadY = terrainY(player.position.x + (wishX/wLen)*0.6, player.position.z + (wishZ/wLen)*0.6);
+          const curY = terrainY(player.position.x, player.position.z);
+          const slopeMult = Math.max(0.76, Math.min(1.14, 1.0 - (aheadY - curY) * 0.45));
+          window._pVelX += (wishX * scale * slopeMult - window._pVelX) * Math.min(1, dt * 11.5);
+          window._pVelZ += (wishZ * scale * slopeMult - window._pVelZ) * Math.min(1, dt * 11.5);
+        } else {
+          const damp = Math.exp(-10.5 * dt);
+          window._pVelX *= damp; window._pVelZ *= damp;
+          if(Math.hypot(window._pVelX, window._pVelZ) < 0.04){ window._pVelX = 0; window._pVelZ = 0; }
+        }
+        const dx = window._pVelX * dt, dz = window._pVelZ * dt;
+        isMoving = Math.hypot(window._pVelX, window._pVelZ) > 0.25;
         if(currentRegion.isHome){
           player.position.x=Math.max(-5.1,Math.min(5.1,player.position.x+dx));player.position.z=Math.max(-5.1,Math.min(5.1,player.position.z+dz));nearHomeObj=null;
           if(Math.hypot(player.position.x+3.2,player.position.z+3.8)<2.2)nearHomeObj='chest';else if(Math.hypot(player.position.x-3.2,player.position.z+3.2)<2.4)nearHomeObj='bed';else if(Math.hypot(player.position.x,player.position.z-5.5)<2.0)nearHomeObj='door';
           const hp=document.getElementById('home-prompt');if(nearHomeObj&&!activeTab){hp.style.display='flex';document.getElementById('home-prompt-text').textContent=nearHomeObj==='chest'?'Storage Chest':(nearHomeObj==='bed'?'Bed':'Front Door');document.getElementById('home-prompt-btn').textContent=nearHomeObj==='chest'?'Open':'Use';}else hp.style.display='none';
         } else {
-          const nx=player.position.x+dx,nz=player.position.z+dz;let hit=isBlocked(nx,nz);
-          if(!hit){for(const arr of chunkColliders.values()){for(const c of arr){if(c.type==='circle'&&Math.hypot(nx-c.x,nz-c.z)<c.r+0.42){hit=true;break;}}if(hit)break;}}
-          if(!hit){player.position.x=nx;player.position.z=nz;}
+          // Smooth sliding collision resolution (test X and Z independently so you glide past obstacles!)
+          const checkHit = (tx, tz) => {
+            if(isBlocked(tx, tz)) return true;
+            for(const arr of chunkColliders.values()){
+              for(const c of arr){ if(c.type==='circle'&&Math.hypot(tx-c.x,tz-c.z)<c.r+0.42) return true; }
+            }
+            return false;
+          };
+          if(!checkHit(player.position.x + dx, player.position.z)) player.position.x += dx; else window._pVelX = 0;
+          if(!checkHit(player.position.x, player.position.z + dz)) player.position.z += dz; else window._pVelZ = 0;
         }
+      } else {
+        window._pVelX *= 0.8; window._pVelZ *= 0.8; window._pTurnVel *= 0.8;
       }
       if(isMoving) playFootstep(currentRegion.isHome?'wood':'grass');
       if(!currentRegion.isHome){
@@ -11390,10 +11643,25 @@
           }
         }
       }
-      player.position.y=terrainY(player.position.x,player.position.z);
-      detectorPivot.rotation.y+=(sweepTarget-detectorPivot.rotation.y)*10*dt;
-      pRig.armR.rotation.x=currentRegion.isHome?0:-0.55; pRig.armR.rotation.y=currentRegion.isHome?0:detectorPivot.rotation.y*0.65;
-      if(isMoving){walkAnimTime+=dt*9;pRig.legL.rotation.x=Math.sin(walkAnimTime)*0.5;pRig.legR.rotation.x=-Math.sin(walkAnimTime)*0.5;pRig.armL.rotation.x=-Math.sin(walkAnimTime)*0.35;}else{pRig.legL.rotation.x*=0.85;pRig.legR.rotation.x*=0.85;}
+      const targetGroundY = terrainY(player.position.x, player.position.z);
+      window._pSmoothY += (targetGroundY - window._pSmoothY) * Math.min(1, dt * 16);
+      player.position.y = window._pSmoothY;
+      detectorPivot.rotation.y += (sweepTarget - detectorPivot.rotation.y) * 10 * dt;
+      pRig.armR.rotation.x = currentRegion.isHome ? 0 : -0.55;
+      pRig.armR.rotation.y = currentRegion.isHome ? 0 : detectorPivot.rotation.y * 0.65;
+      const moveSpdNorm = Math.min(1.25, Math.hypot(window._pVelX || 0, window._pVelZ || 0) / 4.0);
+      if(isMoving){
+        walkAnimTime += dt * (6.5 + moveSpdNorm * 4.2);
+        pRig.legL.rotation.x = Math.sin(walkAnimTime) * 0.52 * moveSpdNorm;
+        pRig.legR.rotation.x = -Math.sin(walkAnimTime) * 0.52 * moveSpdNorm;
+        pRig.armL.rotation.x = -Math.sin(walkAnimTime) * 0.36 * moveSpdNorm;
+        pRig.group.position.y = Math.abs(Math.sin(walkAnimTime)) * 0.045 * moveSpdNorm;
+        pRig.group.rotation.z += ((window._pTurnVel || 0) * 0.045 - pRig.group.rotation.z) * Math.min(1, dt * 8);
+      } else {
+        pRig.legL.rotation.x *= 0.82; pRig.legR.rotation.x *= 0.82; pRig.armL.rotation.x *= 0.82;
+        pRig.group.position.y = Math.sin(npcTime * 2.2) * 0.012;
+        pRig.group.rotation.z *= 0.85;
+      }
       coil.getWorldPosition(coilWorldPos);
       const cr=(getEffSkill('endurance')>=5?0.9:0.78)+equippedCoil.radiusBonus,ed=equippedDetector.maxDepth+equippedCoil.depthBonus;
       let closest=null,minDist=999;
@@ -11441,7 +11709,33 @@
       if(shovelBtn) shovelBtn.classList.toggle('ready', !!getDiggableTarget());
       renderer.render(scene,camera);
     }
-    window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+    function handleViewportResize(){
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      // Also keep Creator, Inspector, and Character Sheet 3D viewports crisp on orientation flip
+      const crWrap = document.getElementById('creator-3d-wrap');
+      if(crWrap && crRenderer && crCam && crWrap.clientWidth > 20 && crWrap.clientHeight > 20){
+        crRenderer.setSize(crWrap.clientWidth, crWrap.clientHeight);
+        crCam.aspect = crWrap.clientWidth / crWrap.clientHeight;
+        crCam.updateProjectionMatrix();
+      }
+      const inWrap = document.getElementById('inspect-canvas-wrap');
+      if(inWrap && typeof inspectRenderer !== 'undefined' && inspectRenderer && typeof inspectCam !== 'undefined' && inspectCam && inWrap.clientWidth > 20){
+        inspectRenderer.setSize(inWrap.clientWidth, inWrap.clientHeight);
+        inspectCam.aspect = inWrap.clientWidth / inWrap.clientHeight;
+        inspectCam.updateProjectionMatrix();
+      }
+      const chWrap = document.getElementById('char-3d-stage');
+      if(chWrap && typeof charRenderer !== 'undefined' && charRenderer && typeof charCam !== 'undefined' && charCam && chWrap.clientWidth > 20){
+        charRenderer.setSize(chWrap.clientWidth, chWrap.clientHeight);
+        charCam.aspect = chWrap.clientWidth / chWrap.clientHeight;
+        charCam.updateProjectionMatrix();
+      }
+    }
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 160));
   </script>
 </body>
 </html>
