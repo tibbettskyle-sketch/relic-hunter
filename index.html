@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.4.2</title>
+  <title>Relic Hunter — v3.5.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -176,11 +176,11 @@
     .pawn-tab-btn.active { background: linear-gradient(135deg, #b45309, #d4af37); border-color: #fef08a; color: #0f172a; }
     .turn-btn { width: 46px; height: 34px; border-radius: 8px; border: 1px solid #d4af37; background: rgba(15, 23, 18, 0.82); color: #fef08a; font-size: 1rem; font-weight: 800; cursor: pointer; }
 
-    #npc-prompt, #home-prompt, #gather-prompt { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); display: none; z-index: 85; align-items: center; justify-content: space-between; gap: 10px; width: clamp(210px, 66vw, 310px); min-height: 44px; padding: 7px 12px; }
+    #npc-prompt, #home-prompt { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); display: none; z-index: 85; align-items: center; justify-content: space-between; gap: 10px; width: clamp(210px, 66vw, 310px); min-height: 44px; padding: 7px 12px; }
     #npc-prompt { border: 1.5px solid #60a5fa; background: rgba(15, 23, 35, 0.94); }
     #home-prompt { border: 1.5px solid #d4af37; background: rgba(18, 22, 18, 0.94); }
-    #gather-prompt { border: 1.5px solid #4ade80; background: rgba(12, 28, 18, 0.95); top: 134px; }
-    #detector-hud { position: absolute; bottom: 132px; right: 12px; z-index: 60; width: clamp(168px, 44vw, 222px); height: 144px; text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 7px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: space-between; }
+    #gather-prompt { position: absolute; bottom: 132px; right: 12px; display: none; z-index: 85; align-items: center; justify-content: space-between; gap: 8px; min-width: 140px; max-width: min(222px, 52vw); min-height: 46px; padding: 6px 10px; border: 1.5px solid #4ade80 !important; background: rgba(12, 26, 22, 0.95) !important; border-radius: 10px; }
+    #detector-hud { position: absolute; bottom: 186px; right: 12px; z-index: 60; width: clamp(168px, 44vw, 222px); height: 144px; text-align: center; pointer-events: auto; background: #141c15; border: 2px solid #2f3b30; border-radius: 12px; padding: 7px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: space-between; }
     #tailor-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); min-height: 205px; flex-shrink: 0; z-index: 2; background: radial-gradient(circle at 50% 48%, #261b2e, #0c0910); border-radius: 12px; border: 1.5px solid #a855f7; overflow: hidden; cursor: pointer; }
     #tailor-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #f3e8ff; background: rgba(12,9,16,0.74); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
     .char-sheet-layout { display: grid; grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr); gap: 10px; align-items: stretch; flex-shrink: 0; width: 100%; }
@@ -940,7 +940,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.4.2';
+    const GAME_VERSION = '3.5.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1864,21 +1864,35 @@
         }
       }
 
-      // Unique 3D Raised Sculpted Design (synced 1:1 across description, 3D raised geometry, and 2D embossed art)
+      // Unique Flowing 3D Sculpted Designs for relics vs. Wearable-Specific Craftsmanship
+      const isWearShape = !!(item.isWearable || (item.shape && String(item.shape).startsWith('wear_')));
       const SCULPTED_DESIGNS = [
-        { id: 'raised_vines',      label: 'raised 3D creeping vines with sculpted leaves hugging the frame' },
-        { id: 'embossed_filigree', label: 'embossed scrollwork filigree with raised beaded rivets' },
-        { id: 'riveted_ribs',      label: 'raised fluted ribs with deep recessed shadow channels' },
-        { id: 'floral_laurel',     label: 'high-relief sculpted laurel leaf garlands framing the center' },
-        { id: 'carved_runes',      label: 'raised runic relief bars set over darkened recessed grooves' },
-        { id: 'gothic_arches',     label: 'sculpted gothic ridge tracery with raised metallic studs' }
+        { id: 'spiraling_botanical_vines', label: 'twin spiraling 3D botanical vines with blooming sculpted leaves and tendrils flowing across the body' },
+        { id: 'baroque_scrollwork',        label: 'sweeping baroque gilded scrollwork with cascading filigree arcs and raised pearl-beaded trim' },
+        { id: 'winged_serpent_crest',      label: 'sculpted high-relief serpent ridges with overlapping metallic scales and raised crest spines' },
+        { id: 'cathedral_tracery',         label: 'embossed gothic cathedral arches with fluted buttress ribs and deep recessed shadow alcoves' },
+        { id: 'celestial_sunburst',        label: 'high-relief radiant sunburst rays, crescent filigree arcs, and micro-studded star rivets' },
+        { id: 'knotwork_braid',            label: 'interwoven high-relief Celtic braid bands flowing seamlessly over darkened shadow channels' }
       ];
+      const WEARABLE_CRAFTS = {
+        wear_hat:     { id: 'hat_artisan',     label: 'hand-braided leather hatband, stitched brim welt, and a tucked brass-pinned plume' },
+        wear_gloves:  { id: 'gloves_artisan',  label: 'reinforced articulated knuckle plates, quilted leather grip ribbing, and riveted wrist cuffs' },
+        wear_boots:   { id: 'boots_artisan',   label: 'double-stitched storm-welt soles, burnished brass lace eyelets, and molded ankle guards' },
+        wear_eyewear: { id: 'eyewear_artisan', label: 'beveled metallic temple rivets, sculpted nose-bridge detailing, and anti-glare lens trim' },
+        wear_neck:    { id: 'neck_artisan',    label: 'hand-braided chain links, recessed cloisonné enamel backing, and a sculpted bail clasp' }
+      };
       let sculptedDesign = null;
-      if (!item.isCache && !item.isLocked && !isTrashItem(item)) {
+      if (isWearShape) {
+        // Wearables get their own tailored craftsmanship—NO relic engravings or generic stamps!
+        engraving = null;
+        stampEmblem = null;
+        surfaceMotif = null;
+        sculptedDesign = WEARABLE_CRAFTS[item.shape] || WEARABLE_CRAFTS.wear_hat;
+      } else if (!item.isCache && !item.isLocked && !isTrashItem(item)) {
         if (surfaceMotif && surfaceMotif.id === 'vines') sculptedDesign = SCULPTED_DESIGNS[0];
-        else if (surfaceMotif && surfaceMotif.id === 'laurel') sculptedDesign = SCULPTED_DESIGNS[3];
-        else if (surfaceMotif && surfaceMotif.id === 'runes') sculptedDesign = SCULPTED_DESIGNS[4];
         else if (surfaceMotif && surfaceMotif.id === 'filigree') sculptedDesign = SCULPTED_DESIGNS[1];
+        else if (surfaceMotif && surfaceMotif.id === 'knotwork') sculptedDesign = SCULPTED_DESIGNS[5];
+        else if (surfaceMotif && surfaceMotif.id === 'laurel') sculptedDesign = SCULPTED_DESIGNS[4];
         else sculptedDesign = SCULPTED_DESIGNS[Math.floor(rand() * SCULPTED_DESIGNS.length)];
       }
 
@@ -3617,20 +3631,49 @@
         const fRar = rollRarity(getEffSkill('luck') * 0.6);
         const fGroup = new THREE.Group();
         fGroup.position.set(fx, terrainY(fx, fz), fz);
-        const stemM = getFlatMat(0x2f7d32, 0.85);
-        const bloomM = getFlatMat(fRar.hex, 0.45, 0.1, fRar.id==='common'?0x000000:fRar.hex, fRar.id==='common'?0:0.45);
-        for(let b=0; b<5; b++){
-          const ba = (b/5)*Math.PI*2;
-          const blade = new THREE.Mesh(SHARED_GEOS.grassBlade, stemM);
-          blade.scale.set(1.6, 1.8, 1.6);
-          blade.position.set(Math.cos(ba)*0.16, 0.32, Math.sin(ba)*0.16);
-          blade.rotation.set(Math.sin(ba)*0.35, ba, Math.cos(ba)*0.35);
-          fGroup.add(blade);
+        // Natural low-lying wild shrub/fern/bush (ZERO rarity color or glow!)
+        const isArid = (rid==='egypt'||rid==='morocco'||rid==='tx_ranch'||rid==='australia');
+        const leafBaseHex = isArid ? 0x6b7c3c : (rid==='iceland'||rid==='norway' ? 0x3b5e47 : 0x36692e);
+        const leafTipHex  = isArid ? 0x879952 : (rid==='iceland'||rid==='norway' ? 0x4f7a58 : 0x4f8a3c);
+        const woodyHex    = 0x5c422c;
+        const leafM1 = getFlatMat(leafBaseHex, 0.90);
+        const leafM2 = getFlatMat(leafTipHex, 0.88);
+        const stemM  = getFlatMat(woodyHex, 0.94);
+        const shrubType = (Math.abs(cx * 5 + cz * 3 + fi) % 3);
+        if(shrubType === 0){
+          // Low sprawling leafy bush / shrub mound
+          [[0,0.22,0,0.34,0.24,0.34],[0.20,0.16,0.14,0.24,0.18,0.24],[-0.19,0.17,-0.12,0.26,0.19,0.25],[0.08,0.15,-0.20,0.22,0.17,0.22]].forEach(([bx,by,bz,sx,sy,sz], bi)=>{
+            const cl = new THREE.Mesh(SHARED_GEOS.oakBulb, bi % 2 === 0 ? leafM1 : leafM2);
+            cl.scale.set(sx, sy, sz); cl.position.set(bx, by, bz); cl.rotation.y = bi * 0.9; fGroup.add(cl);
+          });
+        } else if(shrubType === 1){
+          // Low fern rosette with arching broad fronds
+          for(let b=0; b<7; b++){
+            const ba = (b/7)*Math.PI*2 + fi * 0.4;
+            const frond = new THREE.Mesh(SHARED_GEOS.grassBlade, b % 2 === 0 ? leafM1 : leafM2);
+            frond.scale.set(2.2, 1.35, 1.2);
+            frond.position.set(Math.cos(ba)*0.22, 0.16, Math.sin(ba)*0.22);
+            frond.rotation.set(Math.sin(ba)*0.85, ba, Math.cos(ba)*0.85);
+            fGroup.add(frond);
+          }
+          const core = new THREE.Mesh(SHARED_GEOS.oakBulb, leafM1);
+          core.scale.set(0.18, 0.12, 0.18); core.position.y = 0.10; fGroup.add(core);
+        } else {
+          // Wild low woody fiber shrub with clustered leaf tufts
+          for(let b=0; b<4; b++){
+            const ba = (b/4)*Math.PI*2 + 0.3;
+            const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.36, 5), stemM);
+            twig.position.set(Math.cos(ba)*0.09, 0.16, Math.sin(ba)*0.09);
+            twig.rotation.set(Math.sin(ba)*0.32, 0, -Math.cos(ba)*0.32);
+            fGroup.add(twig);
+            const tuft = new THREE.Mesh(SHARED_GEOS.oakBulb, b % 2 === 0 ? leafM2 : leafM1);
+            tuft.scale.set(0.18, 0.13, 0.18);
+            tuft.position.set(Math.cos(ba)*0.16, 0.30, Math.sin(ba)*0.16);
+            fGroup.add(tuft);
+          }
         }
-        const bud = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), bloomM);
-        bud.position.y = 0.52; fGroup.add(bud);
         g.add(fGroup);
-        chunkFoliage.push({ key:fKey, chunkKey:key, x:fx, z:fz, name:FIBER_NAMES[rid]||'Wild Fiber Plant', rarity:fRar.id, mesh:fGroup, gathered:false });
+        chunkFoliage.push({ key:fKey, chunkKey:key, x:fx, z:fz, name:FIBER_NAMES[rid]||'Wild Fiber Shrub', rarity:fRar.id, mesh:fGroup, gathered:false });
       }
       if(hash2D(cx, cz, 777) < 0.36 && rid !== 'egypt' && rid !== 'morocco'){
         const wx = ox + hash2D(cx, cz, 778) * CHUNK_SIZE, wz = oz + hash2D(cx, cz, 779) * CHUNK_SIZE;
@@ -5337,30 +5380,82 @@
       }
     }
 
-    function createBaseMetalPatinaMaps(item, traits) {
+    // Raycast-snap helper: guarantees ZERO floating elements on ANY 3D shape!
+    function snapToItemSurface(rootGroup, originVec, dirVec, fallbackPt, targetMeshes){
+      rootGroup.updateMatrixWorld(true);
+      const rc = new THREE.Raycaster(originVec, dirVec.clone().normalize());
+      const meshes = targetMeshes || [];
+      if(!meshes.length){
+        rootGroup.traverse(o => { if(o.isMesh && !o.userData?.isOrnament) meshes.push(o); });
+      }
+      const hits = rc.intersectObjects(meshes, false);
+      if(hits && hits.length){
+        const h = hits[0];
+        const worldN = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize() : dirVec.clone().negate().normalize();
+        const localPt = rootGroup.worldToLocal(h.point.clone());
+        return { point: localPt, normal: worldN, hit: true };
+      }
+      return { point: fallbackPt.clone(), normal: dirVec.clone().negate().normalize(), hit: false };
+    }
+
+    function createRichEngravedMetalMaps(item, traits) {
       const pal = getMetalPalette(item.metal);
-      const W = 256, H = 256;
+      const W = 512, H = 512;
       const colCvs = document.createElement('canvas'); colCvs.width = W; colCvs.height = H;
       const cCtx = colCvs.getContext('2d');
       const bumpCvs = document.createElement('canvas'); bumpCvs.width = W; bumpCvs.height = H;
       const bCtx = bumpCvs.getContext('2d');
 
+      // Base metallic gradient + organic hammered patina + shadow depth
       const g = cCtx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, pal.hi); g.addColorStop(0.5, pal.base); g.addColorStop(1, pal.sh);
+      g.addColorStop(0, pal.hi); g.addColorStop(0.48, pal.base); g.addColorStop(1, pal.sh);
       cCtx.fillStyle = g; cCtx.fillRect(0, 0, W, H);
-      bCtx.fillStyle = '#888888'; bCtx.fillRect(0, 0, W, H);
+      bCtx.fillStyle = '#8e8e8e'; bCtx.fillRect(0, 0, W, H);
 
       const rand = seededRand((traits && traits.seed) || 1337);
-      // Fine brushed grain + subtle hammered dimples for realistic shadowed depth
-      for (let i = 0; i < 160; i++) {
-        const x = rand() * W, y = rand() * H, r = 3 + rand() * 9;
-        cCtx.fillStyle = rand() < 0.5 ? pal.hi : pal.sh;
-        cCtx.globalAlpha = 0.055;
+      for (let i = 0; i < 190; i++) {
+        const x = rand() * W, y = rand() * H, r = 3 + rand() * 11;
+        cCtx.fillStyle = rand() < 0.5 ? pal.hi : pal.sh; cCtx.globalAlpha = 0.055;
         cCtx.beginPath(); cCtx.arc(x, y, r, 0, Math.PI * 2); cCtx.fill();
-        bCtx.fillStyle = rand() < 0.5 ? '#a8a8a8' : '#646464';
-        bCtx.globalAlpha = 0.16;
+        bCtx.fillStyle = rand() < 0.5 ? '#b4b4b4' : '#626262'; bCtx.globalAlpha = 0.16;
         bCtx.beginPath(); bCtx.arc(x, y, r, 0, Math.PI * 2); bCtx.fill();
       }
+      cCtx.globalAlpha = 1; bCtx.globalAlpha = 1;
+
+      // Subtle continuous embossed motif bands (vines, scrollwork, knotwork, cathedral ribs) baked seamlessly into metal UV
+      const sdId = traits.sculptedDesign ? traits.sculptedDesign.id : '';
+      const motifId = sdId === 'spiraling_botanical_vines' ? 'vines'
+        : (sdId === 'knotwork_braid' ? 'knotwork'
+        : (sdId === 'celestial_sunburst' ? 'laurel'
+        : (sdId === 'cathedral_tracery' ? 'runes' : 'filigree')));
+      drawSurfaceMotifLayer(cCtx, motifId, W, H, pal.sh, pal.hi, false);
+      drawSurfaceMotifLayer(bCtx, motifId, W, H, '#141414', '#e8e8e8', true);
+
+      // Bake recessed heraldic stamp emblem + hallmark cleanly into center band (zero floating planes!)
+      if (traits.stampEmblem) {
+        drawStampEmblemIcon(cCtx, traits.stampEmblem.id, W * 0.25, H * 0.50, 38, pal.sh, pal.hi, false);
+        drawStampEmblemIcon(bCtx, traits.stampEmblem.id, W * 0.25, H * 0.50, 38, '#0c0c0c', '#f0f0f0', true);
+      }
+      if (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver')) {
+        const py = traits.stampEmblem ? H * 0.62 : H * 0.52;
+        cCtx.save(); cCtx.font = '900 22px "Courier New", monospace'; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
+        cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.65; cCtx.fillText(traits.purityStamp, W * 0.25 + 1.5, py + 1.5);
+        cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.96; cCtx.fillText(traits.purityStamp, W * 0.25, py);
+        cCtx.restore();
+        bCtx.save(); bCtx.font = '900 22px "Courier New", monospace'; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+        bCtx.fillStyle = '#080808'; bCtx.fillText(traits.purityStamp, W * 0.25, py); bCtx.restore();
+      }
+      if (traits.engraving && traits.engraving.kind !== 'design') {
+        const txt = String(traits.engraving.text || '').toUpperCase();
+        const fSz = txt.length > 18 ? 17 : (txt.length > 11 ? 21 : 25);
+        cCtx.save(); cCtx.font = `800 ${fSz}px Georgia, serif`; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
+        cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.6; cCtx.fillText(txt, W * 0.75 + 1.5, H * 0.50 + 1.5);
+        cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.95; cCtx.fillText(txt, W * 0.75, H * 0.50);
+        cCtx.restore();
+        bCtx.save(); bCtx.font = `800 ${fSz}px Georgia, serif`; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+        bCtx.fillStyle = '#0a0a0a'; bCtx.fillText(txt, W * 0.75, H * 0.50); bCtx.restore();
+      }
+
       const mapTex = new THREE.CanvasTexture(colCvs);
       mapTex.wrapS = THREE.RepeatWrapping; mapTex.wrapT = THREE.RepeatWrapping;
       mapTex.colorSpace = THREE.SRGBColorSpace;
@@ -5369,58 +5464,56 @@
       return { map: mapTex, bumpMap: bumpTex };
     }
 
-    function createEmbossedPlaqueMaps(kind, payload, metal) {
-      const pal = getMetalPalette(metal);
-      const W = kind === 'stamp' ? 256 : 512;
-      const H = kind === 'stamp' ? 256 : 128;
-      const colCvs = document.createElement('canvas'); colCvs.width = W; colCvs.height = H;
-      const cCtx = colCvs.getContext('2d');
-      const bumpCvs = document.createElement('canvas'); bumpCvs.width = W; bumpCvs.height = H;
-      const bCtx = bumpCvs.getContext('2d');
-      cCtx.clearRect(0, 0, W, H);
-      bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, W, H);
+    function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
+      const brassM = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.82, roughness: 0.28, flatShading: true });
+      const stitchM = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.75, flatShading: true });
+      const leatherDarkM = new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.82, flatShading: true });
+      const grp = new THREE.Group();
 
-      if (kind === 'stamp') {
-        const { emblemId, purityStamp } = payload;
-        if (emblemId) {
-          drawStampEmblemIcon(cCtx, emblemId, W / 2, H * 0.44, 72, pal.sh, pal.hi, false);
-          drawStampEmblemIcon(bCtx, emblemId, W / 2, H * 0.44, 72, '#101010', '#f0f0f0', true);
-        }
-        if (purityStamp) {
-          const py = emblemId ? H * 0.84 : H * 0.52;
-          cCtx.save(); cCtx.font = '900 38px "Courier New", monospace'; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
-          cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.72; cCtx.fillText(purityStamp, W / 2 + 2, py + 2);
-          cCtx.fillStyle = '#090d12'; cCtx.globalAlpha = 0.85; cCtx.fillText(purityStamp, W / 2 - 1, py - 1);
-          cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.96; cCtx.fillText(purityStamp, W / 2, py);
-          cCtx.restore();
-          bCtx.save(); bCtx.font = '900 38px "Courier New", monospace'; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
-          bCtx.fillStyle = '#080808'; bCtx.fillText(purityStamp, W / 2, py); bCtx.restore();
-        }
-      } else {
-        const eng = payload;
-        if (eng.kind === 'design') {
-          drawSurfaceMotifLayer(cCtx, eng.style === 'vines' ? 'vines' : 'runes', W, H, pal.sh, pal.hi, false);
-          drawSurfaceMotifLayer(bCtx, eng.style === 'vines' ? 'vines' : 'runes', W, H, '#101010', '#e8e8e8', true);
-        } else {
-          const txt = String(eng.text || '').toUpperCase();
-          const fSz = txt.length > 18 ? 28 : (txt.length > 11 ? 36 : 44);
-          // Deep recessed shadow + raised bottom-right catchlight for true carved depth
-          cCtx.save(); cCtx.font = `800 ${fSz}px Georgia, serif`; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
-          cCtx.fillStyle = pal.hi; cCtx.globalAlpha = 0.7; cCtx.fillText(txt, W / 2 + 2, H / 2 + 2);
-          cCtx.fillStyle = '#070a0f'; cCtx.globalAlpha = 0.75; cCtx.fillText(txt, W / 2 - 1.5, H / 2 - 1.5);
-          cCtx.fillStyle = pal.sh; cCtx.globalAlpha = 0.95; cCtx.fillText(txt, W / 2, H / 2);
-          cCtx.restore();
-          bCtx.save(); bCtx.font = `800 ${fSz}px Georgia, serif`; bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
-          bCtx.fillStyle = '#080808'; bCtx.fillText(txt, W / 2, H / 2); bCtx.restore();
-        }
+      if (shape === 'wear_hat') {
+        // Stitched brim piping + braided leather cord + tucked plume feather
+        const cord = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.016, 6, 28), brassM);
+        cord.rotation.x = Math.PI / 2; cord.position.y = -0.04; grp.add(cord);
+        const plume = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 5), new THREE.MeshStandardMaterial({ color: rarityMeta(item.rarity).hex, roughness: 0.65, flatShading: true }));
+        plume.scale.set(0.45, 1, 1.3); plume.position.set(0.36, 0.14, 0.24); plume.rotation.set(-0.2, 0.4, -0.45); grp.add(plume);
+      } else if (shape === 'wear_gloves') {
+        // Articulated knuckle plates & wrist rivets directly on each glove
+        [-0.32, 0.32].forEach((gx, gi) => {
+          const knBar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.065, 0.148), leatherDarkM);
+          knBar.position.set(gx, 0.11, 0); knBar.rotation.z = gi === 0 ? 0.14 : -0.14; grp.add(knBar);
+          for (let r = -1; r <= 1; r++) {
+            const stud = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), brassM);
+            stud.position.set(gx + r * 0.085, 0.11, 0.076); grp.add(stud);
+          }
+        });
+      } else if (shape === 'wear_boots') {
+        // Brass lace eyelets + ankle storm strap hugging boot shaft
+        [-0.24, 0.24].forEach(bx => {
+          for (let e = 0; e < 3; e++) {
+            const eyeL = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.025, 6), brassM);
+            eyeL.rotation.x = Math.PI / 2; eyeL.position.set(bx - 0.055, 0.02 + e * 0.11, 0.145); grp.add(eyeL);
+            const eyeR = eyeL.clone(); eyeR.position.x = bx + 0.055; grp.add(eyeR);
+          }
+          const cuffWelt = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.032, 0.30), stitchM);
+          cuffWelt.position.set(bx, 0.28, 0); grp.add(cuffWelt);
+        });
+      } else if (shape === 'wear_eyewear') {
+        // Temple brass rivets & sculpted nose bridge crest
+        [-0.42, 0.42].forEach(ex => {
+          const riv = new THREE.Mesh(new THREE.OctahedronGeometry(0.026, 0), brassM);
+          riv.position.set(ex, 0.04, 0.055); grp.add(riv);
+        });
+      } else if (shape === 'wear_neck') {
+        // Cloisonné recessed backing trim + sculpted bail clasp
+        const bail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.12, 6), brassM);
+        bail.position.set(0, 0.22, 0); grp.add(bail);
       }
 
-      const mapTex = new THREE.CanvasTexture(colCvs); mapTex.colorSpace = THREE.SRGBColorSpace;
-      const bumpTex = new THREE.CanvasTexture(bumpCvs);
-      return { map: mapTex, bumpMap: bumpTex };
+      grp.traverse(o => { if (o.isMesh) o.userData.isOrnament = true; });
+      g.add(grp);
     }
 
-    function buildSculpted3DRelief(g, item, traits, box, size, center) {
+    function buildSculpted3DRelief(g, item, traits, box, size, center, baseMeshes) {
       const design = traits.sculptedDesign;
       if (!design) return;
       const s = item.shape || 'coin';
@@ -5428,135 +5521,115 @@
 
       const pal = getMetalPalette(item.metal);
       const secPal = getMetalPalette((traits.details && traits.details.secondaryMetal) || item.metal);
-      const reliefMat = new THREE.MeshStandardMaterial({
-        color: secPal.hex, metalness: 0.86, roughness: 0.22, flatShading: true
-      });
-      const shadowMat = new THREE.MeshStandardMaterial({
-        color: pal.sh, metalness: 0.65, roughness: 0.55, flatShading: true
-      });
+      const reliefMat = new THREE.MeshStandardMaterial({ color: secPal.hex, metalness: 0.88, roughness: 0.20, flatShading: true });
+      const darkReliefMat = new THREE.MeshStandardMaterial({ color: pal.sh, metalness: 0.68, roughness: 0.52, flatShading: true });
+      const enamelHex = (traits.details && traits.details.enamel) ? traits.details.enamel.hex : 0x1d4ed8;
+      const accentMat = new THREE.MeshStandardMaterial({ color: enamelHex, metalness: 0.25, roughness: 0.18, flatShading: true });
       const grp = new THREE.Group();
 
-      // Helper: build a raised 3D vine strand with sculpted leaves along a local 3D curve
-      const addRaisedVineCurve = (pts, rad=0.016) => {
-        const curve = new THREE.CatmullRomCurve3(pts);
-        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, rad, 5, false), reliefMat);
-        grp.add(tube);
-        for (let i = 1; i < 6; i++) {
-          const t = i / 6;
-          const pt = curve.getPoint(t);
-          const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(rad * 2.1, 0), reliefMat);
-          leaf.scale.set(1.5, 0.55, 0.7);
-          leaf.position.copy(pt);
-          leaf.rotation.set(i * 0.5, i * 0.9, (i % 2 === 0 ? 1 : -1) * 0.6);
-          grp.add(leaf);
+      // Raycast-snapped flowing 3D vine/scrollwork/braid strand: EVERY point hugs the actual mesh surface!
+      const addSnappedFlowingStrand = (sampleSpecs, rad, withLeaves, withBeads) => {
+        const snappedPts = [];
+        const snappedNormals = [];
+        sampleSpecs.forEach(([ox, oy, oz, dx, dy, dz]) => {
+          const res = snapToItemSurface(g, new THREE.Vector3(ox, oy, oz), new THREE.Vector3(dx, dy, dz), new THREE.Vector3(center.x, center.y, center.z), baseMeshes);
+          if (res.hit) {
+            snappedPts.push(res.point.clone().addScaledVector(res.normal, rad * 0.45));
+            snappedNormals.push(res.normal);
+          }
+        });
+        if (snappedPts.length >= 3) {
+          const curve = new THREE.CatmullRomCurve3(snappedPts);
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(18, snappedPts.length * 4), rad, 6, false), reliefMat);
+          grp.add(tube);
+          const decCount = Math.min(8, snappedPts.length);
+          for (let i = 1; i < decCount; i++) {
+            const t = i / decCount;
+            const pt = curve.getPoint(t);
+            const nrm = snappedNormals[Math.min(snappedNormals.length - 1, Math.floor(t * snappedNormals.length))];
+            if (withLeaves) {
+              const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(rad * 2.3, 0), i % 2 === 0 ? reliefMat : darkReliefMat);
+              leaf.scale.set(1.6, 0.55, 0.72);
+              leaf.position.copy(pt).addScaledVector(nrm, rad * 0.3);
+              leaf.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
+              leaf.rotateZ((i % 2 === 0 ? 1 : -1) * 0.75);
+              grp.add(leaf);
+            } else if (withBeads) {
+              const bead = new THREE.Mesh(new THREE.OctahedronGeometry(rad * 1.55, 0), i % 3 === 0 ? accentMat : reliefMat);
+              bead.position.copy(pt).addScaledVector(nrm, rad * 0.35);
+              grp.add(bead);
+            }
+          }
         }
       };
 
+      const maxR = Math.max(size.x, size.y, size.z) * 1.35 + 0.6;
+      const isBotanical = (design.id === 'spiraling_botanical_vines' || design.id === 'celestial_sunburst');
+      const isScroll = (design.id === 'baroque_scrollwork' || design.id === 'knotwork_braid');
+      const isRibs = (design.id === 'cathedral_tracery' || design.id === 'winged_serpent_crest');
+
       if (s === 'sword' || s === 'proc_dagger') {
         const isHoriz = (s === 'sword');
-        if (design.id === 'raised_vines' || design.id === 'floral_laurel') {
-          // 3D raised vines/laurel hugging the blade fuller directly on the metal
-          const ptsF = [], ptsB = [];
-          for (let i = 0; i <= 6; i++) {
-            const u = -0.18 + i * 0.11;
-            const w = Math.sin(i * 1.15) * 0.032;
-            ptsF.push(isHoriz ? new THREE.Vector3(u, w, 0.025) : new THREE.Vector3(w, u + 0.12, 0.032));
-            ptsB.push(isHoriz ? new THREE.Vector3(u, -w, -0.025) : new THREE.Vector3(-w, u + 0.12, -0.032));
-          }
-          addRaisedVineCurve(ptsF, 0.012);
-          addRaisedVineCurve(ptsB, 0.012);
-        } else if (design.id === 'riveted_ribs' || design.id === 'gothic_arches') {
-          for (let i = 0; i < 5; i++) {
-            const u = -0.14 + i * 0.13;
-            const rib = new THREE.Mesh(
-              isHoriz ? new THREE.BoxGeometry(0.022, 0.11, 0.056) : new THREE.BoxGeometry(0.10, 0.022, 0.068),
-              i % 2 === 0 ? reliefMat : shadowMat
-            );
-            if (isHoriz) rib.position.set(u, 0, 0); else rib.position.set(0, u + 0.14, 0);
-            grp.add(rib);
-          }
-        } else {
-          // Embossed filigree rivets / runic bars along the fuller
-          for (let i = 0; i < 6; i++) {
-            const u = -0.16 + i * 0.11;
-            const boss = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), reliefMat);
-            if (isHoriz) boss.position.set(u, 0, 0.026); else boss.position.set(0, u + 0.14, 0.034);
-            grp.add(boss);
-          }
-        }
-      } else if (s === 'ring') {
-        // Raised 3D relief hugging the outer curve of the ring band
-        const rBand = 0.495;
-        if (design.id === 'raised_vines' || design.id === 'floral_laurel') {
-          const pts = [];
-          for (let i = 0; i <= 10; i++) {
-            const a = -Math.PI * 0.2 + (i / 10) * Math.PI * 1.4;
-            pts.push(new THREE.Vector3(Math.cos(a) * rBand, Math.sin(a) * rBand, Math.sin(i * 1.4) * 0.045));
-          }
-          addRaisedVineCurve(pts, 0.014);
-        } else {
-          const cnt = design.id === 'embossed_filigree' ? 14 : 10;
-          for (let i = 0; i < cnt; i++) {
-            const a = (i / cnt) * Math.PI * 2;
-            const stud = new THREE.Mesh(
-              design.id === 'riveted_ribs' ? new THREE.BoxGeometry(0.024, 0.024, 0.19) : new THREE.OctahedronGeometry(0.022, 0),
-              i % 2 === 0 ? reliefMat : shadowMat
-            );
-            stud.position.set(Math.cos(a) * rBand, Math.sin(a) * rBand, 0);
-            stud.rotation.z = a;
-            grp.add(stud);
-          }
-        }
-      } else if (s === 'medallion' || s === 'brooch' || s === 'buckle') {
-        const zF = s === 'brooch' ? 0.12 : (s === 'buckle' ? 0.052 : 0.058);
-        const rx = s === 'buckle' ? 0.46 : 0.36;
-        const ry = s === 'buckle' ? 0.28 : 0.36;
-        if (design.id === 'raised_vines' || design.id === 'floral_laurel') {
-          [-1, 1].forEach(side => {
-            const pts = [];
-            for (let i = 0; i <= 5; i++) {
-              const a = (side === -1 ? Math.PI * 0.65 : Math.PI * 0.35) + (side === -1 ? 1 : -1) * (i / 5) * Math.PI * 0.7;
-              pts.push(new THREE.Vector3(Math.cos(a) * rx, Math.sin(a) * ry, zF));
+        // Twin full-blade flowing 3D embellishments hugging BOTH front & back of the blade!
+        [-1, 1].forEach(sideZ => {
+          const specsA = [], specsB = [];
+          for (let i = 0; i <= 8; i++) {
+            const u = -0.22 + (i / 8) * (isHoriz ? 0.88 : 0.66);
+            const sway = Math.sin(i * 1.05) * (isHoriz ? 0.048 : 0.042);
+            if (isHoriz) {
+              specsA.push([u, sway, sideZ * maxR, 0, 0, -sideZ]);
+              specsB.push([u, -sway, sideZ * maxR, 0, 0, -sideZ]);
+            } else {
+              specsA.push([sway, u + 0.14, sideZ * maxR, 0, 0, -sideZ]);
+              specsB.push([-sway, u + 0.14, sideZ * maxR, 0, 0, -sideZ]);
             }
-            addRaisedVineCurve(pts, 0.015);
-          });
-        } else {
-          const cnt = 10;
-          for (let i = 0; i < cnt; i++) {
-            const a = (i / cnt) * Math.PI * 2;
-            const node = new THREE.Mesh(
-              design.id === 'gothic_arches' ? new THREE.ConeGeometry(0.026, 0.065, 4) : new THREE.OctahedronGeometry(0.024, 0),
-              i % 2 === 0 ? reliefMat : shadowMat
-            );
-            node.position.set(Math.cos(a) * rx, Math.sin(a) * ry, zF);
-            node.rotation.z = a - Math.PI / 2;
-            grp.add(node);
           }
+          addSnappedFlowingStrand(specsA, 0.012, isBotanical, isScroll || isRibs);
+          if (isBotanical || isScroll) addSnappedFlowingStrand(specsB, 0.009, false, true);
+        });
+      } else if (s === 'ring') {
+        // Full 360° flowing raised vine / braid / cathedral ridges hugging the entire outer ring band
+        const specsA = [], specsB = [];
+        for (let i = 0; i <= 14; i++) {
+          const a = (i / 14) * Math.PI * 2;
+          const zWob = Math.sin(i * 1.3) * 0.042;
+          specsA.push([Math.cos(a) * maxR, Math.sin(a) * maxR, zWob, -Math.cos(a), -Math.sin(a), 0]);
+          specsB.push([Math.cos(a) * maxR, Math.sin(a) * maxR, -zWob, -Math.cos(a), -Math.sin(a), 0]);
         }
+        addSnappedFlowingStrand(specsA, 0.013, isBotanical, !isBotanical);
+        if (isScroll) addSnappedFlowingStrand(specsB, 0.010, false, true);
+      } else if (s === 'medallion' || s === 'brooch' || s === 'buckle') {
+        // Full-perimeter flowing filigree/vines/arches snapped directly onto the front face
+        const rx = s === 'buckle' ? size.x * 0.36 : size.x * 0.34;
+        const ry = s === 'buckle' ? size.y * 0.34 : size.y * 0.34;
+        [-1, 1].forEach(arcSide => {
+          const specs = [];
+          for (let i = 0; i <= 7; i++) {
+            const a = (arcSide === -1 ? Math.PI * 0.58 : Math.PI * 0.42) + (arcSide === -1 ? 1 : -1) * (i / 7) * Math.PI * 0.84;
+            const px = center.x + Math.cos(a) * rx;
+            const py = center.y + Math.sin(a) * ry;
+            specs.push([px, py, maxR, 0, 0, -1]);
+          }
+          addSnappedFlowingStrand(specs, 0.014, isBotanical, !isBotanical);
+        });
       } else {
-        // Generic flush raised 3D relief anchored directly on the item's front surface (NEVER floating!)
-        const zSurf = Math.max(0.03, box.max.z - 0.012);
-        const spanX = Math.min(0.32, size.x * 0.34);
-        const spanY = Math.min(0.28, size.y * 0.28);
-        if (design.id === 'raised_vines' || design.id === 'floral_laurel') {
-          const pts = [
-            new THREE.Vector3(center.x - spanX, center.y - spanY * 0.4, zSurf),
-            new THREE.Vector3(center.x - spanX * 0.35, center.y + spanY * 0.3, zSurf),
-            new THREE.Vector3(center.x + spanX * 0.35, center.y - spanY * 0.3, zSurf),
-            new THREE.Vector3(center.x + spanX, center.y + spanY * 0.4, zSurf)
-          ];
-          addRaisedVineCurve(pts, 0.014);
-        } else {
-          for (let i = -2; i <= 2; i++) {
-            const b = new THREE.Mesh(
-              design.id === 'riveted_ribs' ? new THREE.BoxGeometry(0.024, spanY * 0.8, 0.026) : new THREE.OctahedronGeometry(0.022, 0),
-              i % 2 === 0 ? reliefMat : shadowMat
-            );
-            b.position.set(center.x + i * (spanX * 0.45), center.y, zSurf);
-            grp.add(b);
-          }
+        // Full-body 3D spiral wrapping around chalices, lanterns, idols, horns, watches, pistols, teapots, hourglasses, etc.!
+        // Uses inward radial raycasts so EVERY single point clings tightly to the actual 3D hull!
+        const specs1 = [], specs2 = [];
+        const yBot = box.min.y + size.y * 0.14;
+        const yTop = box.max.y - size.y * 0.14;
+        for (let i = 0; i <= 14; i++) {
+          const t = i / 14;
+          const a = t * Math.PI * 2.2;
+          const py = yBot + t * (yTop - yBot);
+          specs1.push([center.x + Math.cos(a) * maxR, py, center.z + Math.sin(a) * maxR, -Math.cos(a), 0, -Math.sin(a)]);
+          specs2.push([center.x + Math.cos(a + Math.PI) * maxR, py, center.z + Math.sin(a + Math.PI) * maxR, -Math.cos(a + Math.PI), 0, -Math.sin(a + Math.PI)]);
         }
+        addSnappedFlowingStrand(specs1, 0.013, isBotanical, !isBotanical);
+        if (isBotanical || isScroll || isRibs) addSnappedFlowingStrand(specs2, 0.010, isBotanical, true);
       }
+
+      grp.traverse(o => { if (o.isMesh) o.userData.isOrnament = true; });
       g.add(grp);
     }
 
@@ -5565,17 +5638,28 @@
       const det = traits.details;
       const s = item.shape || 'coin';
       const isCoinLike = (s === 'coin' || s === 'token');
+      const isWearable = !!(item.isWearable || s.startsWith('wear_'));
 
-      // 1. Apply subtle hammered/brushed patina + micro-bump to base metal (NO skewed text on random UVs!)
-      const patinaMaps = isCoinLike ? null : createBaseMetalPatinaMaps(item, traits);
-      g.traverse(obj => {
-        if (obj.isMesh && obj.material && obj.material.isMeshStandardMaterial && !obj.material.map) {
+      // Collect base geometry meshes BEFORE adding ornaments so raycasts snap cleanly to the true item body
+      const baseMeshes = [];
+      g.traverse(obj => { if (obj.isMesh) baseMeshes.push(obj); });
+
+      if (isWearable) {
+        buildWearableArtisanDetails3D(g, item, s, baseMeshes);
+        return;
+      }
+
+      // 1. Bake hammered patina, subtle continuous motif, stamp emblem & inscription directly onto metallic UV + bumpMap (ZERO floating planes!)
+      const richMaps = isCoinLike ? null : createRichEngravedMetalMaps(item, traits);
+      baseMeshes.forEach(obj => {
+        if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.map) {
           const isMetalMesh = obj.material.metalness >= 0.45 && !obj.material.transparent;
-          if (patinaMaps && isMetalMesh) {
+          if (richMaps && isMetalMesh) {
             obj.material = obj.material.clone();
-            obj.material.map = patinaMaps.map;
-            obj.material.bumpMap = patinaMaps.bumpMap;
-            obj.material.bumpScale = 0.018;
+            obj.material.color.setHex(0xffffff);
+            obj.material.map = richMaps.map;
+            obj.material.bumpMap = richMaps.bumpMap;
+            obj.material.bumpScale = 0.032;
             obj.material.needsUpdate = true;
           }
           if (det && det.finishStyle) {
@@ -5592,45 +5676,8 @@
       const size = new THREE.Vector3(); box.getSize(size);
       const center = new THREE.Vector3(); box.getCenter(center);
 
-      // 2. Build true 3D raised sculpted relief matching traits.sculptedDesign
-      buildSculpted3DRelief(g, item, traits, box, size, center);
-
-      // 3. Strategically placed embossed Stamp Emblem + Purity Hallmark (flush with bumpMap depth)
-      if (traits.stampEmblem || (traits.purityStamp && (item.metal === 'gold' || item.metal === 'silver'))) {
-        const stMaps = createEmbossedPlaqueMaps('stamp', { emblemId: traits.stampEmblem?.id, purityStamp: traits.purityStamp }, item.metal);
-        const stMat = new THREE.MeshStandardMaterial({
-          map: stMaps.map, bumpMap: stMaps.bumpMap, bumpScale: 0.04,
-          transparent: true, depthWrite: false, roughness: 0.32, metalness: 0.72,
-          polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide
-        });
-        const stMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), stMat);
-        if (s === 'sword') { stMesh.position.set(-0.22, 0, 0.027); stMesh.scale.setScalar(0.68); }
-        else if (s === 'proc_dagger') { stMesh.position.set(0, -0.18, 0.036); stMesh.scale.setScalar(0.65); }
-        else if (s === 'ring') { stMesh.position.set(0, -0.405, 0); stMesh.rotation.x = -Math.PI / 2; stMesh.scale.setScalar(0.55); }
-        else if (s === 'medallion') { stMesh.position.set(0, -0.22, -0.058); stMesh.rotation.y = Math.PI; stMesh.scale.setScalar(0.85); }
-        else if (s === 'buckle') { stMesh.position.set(0, -0.16, -0.052); stMesh.rotation.y = Math.PI; stMesh.scale.setScalar(0.82); }
-        else if (s === 'brooch') { stMesh.position.set(0, -0.14, -0.024); stMesh.rotation.y = Math.PI; stMesh.scale.setScalar(0.78); }
-        else { stMesh.position.set(center.x, center.y - size.y * 0.16, box.max.z + 0.004); stMesh.scale.setScalar(Math.min(0.85, size.x * 0.55)); }
-        g.add(stMesh);
-      }
-
-      // 4. Strategically placed recessed Engraving (flush with bumpMap depth, never skewed!)
-      if (traits.engraving) {
-        const enMaps = createEmbossedPlaqueMaps('engraving', traits.engraving, item.metal);
-        const enMat = new THREE.MeshStandardMaterial({
-          map: enMaps.map, bumpMap: enMaps.bumpMap, bumpScale: 0.038,
-          transparent: true, depthWrite: false, roughness: 0.35, metalness: 0.7,
-          polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide
-        });
-        const enMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.115), enMat);
-        if (s === 'sword') { enMesh.position.set(0.24, 0, 0.027); enMesh.scale.set(1.1, 0.7, 1); }
-        else if (s === 'proc_dagger') { enMesh.position.set(0, 0.14, 0.036); enMesh.rotation.z = Math.PI / 2; enMesh.scale.set(0.88, 0.65, 1); }
-        else if (s === 'ring') { enMesh.position.set(0, 0.405, 0); enMesh.rotation.x = Math.PI / 2; enMesh.scale.set(0.5, 0.5, 1); }
-        else if (s === 'medallion') { enMesh.position.set(0, 0.18, -0.058); enMesh.rotation.y = Math.PI; enMesh.scale.set(0.82, 0.82, 1); }
-        else if (s === 'buckle') { enMesh.position.set(0, 0.08, 0.054); enMesh.scale.set(0.92, 0.82, 1); }
-        else { enMesh.position.set(center.x, center.y + size.y * 0.12, box.max.z + 0.005); enMesh.scale.setScalar(Math.min(0.95, Math.max(0.5, size.x * 0.65))); }
-        g.add(enMesh);
-      }
+      // 2. Raycast-snapped full-item flowing 3D raised relief geometry (ZERO floating!)
+      buildSculpted3DRelief(g, item, traits, box, size, center, baseMeshes);
     }
 
     function drawIntricateItemDetails2D(ctx, item, traits) {
@@ -5704,8 +5751,8 @@
         }
       }
 
-      // Embedded 2D Raised Embossed Relief (with deep shadow + bright catchlight) matching traits.sculptedDesign
-      if (s !== 'coin' && s !== 'token') {
+      // Embedded 2D Raised Embossed Relief (skip relic engravings on wearables—wearables have their own unique detailing)
+      if (s !== 'coin' && s !== 'token' && !s.startsWith('wear_') && !item.isWearable) {
         ctx.save();
         const sdId = traits.sculptedDesign ? traits.sculptedDesign.id : (traits.surfaceMotif ? traits.surfaceMotif.id : '');
         const drawEmbossedStroke = (fn, w=2.0) => {
@@ -5752,27 +5799,49 @@
         ctx.restore();
       }
 
-      // Embedded Flush 2D Socketed Gems (recessed bezel settings directly inside the item!)
+      // Conforming, Varied-Size Detailed 2D Socketed Jewels (prongs, cuts & rarity shimmer)
       const sGems2D = Array.isArray(item.socketedGems) ? item.socketedGems : (item.socketedGem ? [item.socketedGem] : []);
       if (sGems2D.length) {
         const slots2D = (s === 'sword' || s === 'proc_dagger')
-          ? [[0, 26], [0, 8], [0, -14]]
-          : (s === 'ring' ? [[0, -24], [-18, -10], [18, -10]]
-          : (s === 'wear_hat' ? [[0, 5], [-16, 5], [16, 5]]
-          : [[0, -16], [-16, 10], [16, 10]]));
+          ? [[0, 28, 1.15], [0, 9, 0.92], [0, -14, 0.72]]
+          : (s === 'ring' ? [[0, -24, 1.1], [-18, -10, 0.72], [18, -10, 0.72]]
+          : (s === 'wear_hat' ? [[0, 5, 1.12], [-18, 5, 0.75], [18, 5, 0.75]]
+          : (s === 'wear_gloves' ? [[-20, 2, 0.88], [20, 2, 0.88], [-20, 18, 0.72]]
+          : (s === 'wear_boots' ? [[-20, -6, 0.86], [20, -6, 0.86], [-18, 12, 0.74]]
+          : (s === 'wear_eyewear' ? [[0, -4, 0.78], [-34, -4, 0.65], [34, -4, 0.65]]
+          : [[0, -14, 1.1], [-18, 10, 0.76], [18, 10, 0.76]])))));
         sGems2D.forEach((sg, gi) => {
-          const [gx, gy] = slots2D[gi % slots2D.length];
+          const [gx, gy, sc] = slots2D[gi % slots2D.length];
+          const rad = 6.2 * sc;
+          const gn = String(sg.gemName || sg.name || '').toLowerCase();
           ctx.save();
-          // Dark recessed metallic bezel
-          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = pal.hi; ctx.lineWidth = 1.3;
-          ctx.beginPath(); ctx.arc(gx, gy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Faceted diamond-cut gem embedded inside bezel
+          // Subtle rarity shimmer halo around the embedded socket
+          const shG = ctx.createRadialGradient(gx, gy, rad * 0.4, gx, gy, rad * 2.1);
+          shG.addColorStop(0, (sg.col || '#38bdf8') + '66');
+          shG.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = shG; ctx.beginPath(); ctx.arc(gx, gy, rad * 2.1, 0, Math.PI * 2); ctx.fill();
+          // Recessed metallic bezel cup
+          ctx.fillStyle = pal.sh; ctx.strokeStyle = pal.hi; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(gx, gy, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Cut shape matched to gem
           ctx.fillStyle = sg.col || '#38bdf8';
-          ctx.beginPath();
-          ctx.moveTo(gx, gy - 4.8); ctx.lineTo(gx + 4.4, gy); ctx.lineTo(gx, gy + 4.8); ctx.lineTo(gx - 4.4, gy); ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.65)';
-          ctx.beginPath(); ctx.moveTo(gx, gy - 4.2); ctx.lineTo(gx + 2, gy - 0.5); ctx.lineTo(gx - 1.5, gy - 0.5); ctx.closePath(); ctx.fill();
+          if(gn.includes('emerald') || gn.includes('topaz')){
+            ctx.fillRect(gx - rad * 0.66, gy - rad * 0.78, rad * 1.32, rad * 1.56);
+          } else if(gn.includes('ruby') || gn.includes('amethyst')){
+            ctx.beginPath(); ctx.ellipse(gx, gy, rad * 0.64, rad * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(gx, gy - rad * 0.82); ctx.lineTo(gx + rad * 0.78, gy);
+            ctx.lineTo(gx, gy + rad * 0.82); ctx.lineTo(gx - rad * 0.78, gy); ctx.closePath(); ctx.fill();
+          }
+          // Specular facet glint + 4 metallic prongs
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath(); ctx.moveTo(gx, gy - rad * 0.7); ctx.lineTo(gx + rad * 0.35, gy - rad * 0.1); ctx.lineTo(gx - rad * 0.28, gy - rad * 0.1); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = pal.hi;
+          for(let p = 0; p < 4; p++){
+            const pa = (p / 4) * Math.PI * 2 + Math.PI / 4;
+            ctx.beginPath(); ctx.arc(gx + Math.cos(pa) * rad * 0.88, gy + Math.sin(pa) * rad * 0.88, 1.35 * sc, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.restore();
         });
       }
@@ -6138,39 +6207,132 @@
         const gemN = new THREE.Mesh(new THREE.OctahedronGeometry(0.12,0),gemMat); gemN.position.set(0,-0.34,0.05); g.add(gemN);
       }
       attachIntricateItemDetails3D(g, item, traits);
-      // Embedded Flush Socketed Gems (recessed bezels anchored directly into item geometry — zero floating gems!)
+      // Conforming, Raycast-Snapped, Varied-Size Detailed Socketed Jewels + Rarity Shimmer Modification
       const sGems = Array.isArray(item.socketedGems) ? item.socketedGems : (item.socketedGem ? [item.socketedGem] : []);
       if(sGems.length){
+        const baseOnly = [];
+        g.traverse(o => { if(o.isMesh && !o.userData?.isOrnament) baseOnly.push(o); });
         const bBox = new THREE.Box3().setFromObject(g);
         const bSize = new THREE.Vector3(); bBox.getSize(bSize);
         const bCen = new THREE.Vector3(); bBox.getCenter(bCen);
-        const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.3, flatShading: true });
-        const getSocketSlot3D = (shp, gi) => {
-          if(shp === 'sword') return [[-0.58, 0, 0.032], [-0.26, 0, 0.042], [0.16, 0, 0.028]][gi % 3];
-          if(shp === 'proc_dagger') return [[0, -0.44, 0.04], [0, -0.22, 0.046], [0, 0.06, 0.034]][gi % 3];
-          if(shp === 'ring') return [[0, 0.53, 0.03], [-0.34, 0.36, 0.05], [0.34, 0.36, 0.05]][gi % 3];
-          if(shp === 'coin' || shp === 'token') return [[0, 0.28, 0.044], [-0.24, -0.14, 0.044], [0.24, -0.14, 0.044]][gi % 3];
-          if(shp === 'medallion' || shp === 'brooch' || shp === 'buckle') return [[0, 0.22, 0.062], [-0.22, -0.12, 0.062], [0.22, -0.12, 0.062]][gi % 3];
-          if(shp === 'wear_hat') return [[0, -0.08, 0.465], [-0.22, -0.08, 0.40], [0.22, -0.08, 0.40]][gi % 3];
-          if(shp === 'wear_gloves') return [[-0.32, 0.02, 0.072], [0.32, 0.02, 0.072], [-0.32, -0.18, 0.082]][gi % 3];
-          if(shp === 'wear_boots') return [[-0.24, 0.14, 0.15], [0.24, 0.14, 0.15], [0, -0.22, 0.28]][gi % 3];
-          if(shp === 'wear_eyewear') return [[0, 0.05, 0.06], [-0.36, 0.05, 0.06], [0.36, 0.05, 0.06]][gi % 3];
-          // Generic flush anchor along front surface of bounding box
-          const xOff = (gi - (sGems.length - 1) / 2) * Math.min(0.24, bSize.x * 0.32);
-          return [bCen.x + xOff, bCen.y, Math.max(0.035, bBox.max.z - 0.015)];
+        const maxR = Math.max(bSize.x, bSize.y, bSize.z) * 1.4 + 0.6;
+        const itemScaleRef = Math.max(0.55, Math.min(1.25, Math.cbrt(Math.max(0.08, bSize.x * bSize.y * bSize.z)) * 1.15));
+
+        // 1. Subtle rarity-based shimmer modification onto the item's material from its highest-rarity socketed jewel!
+        let bestGem = sGems[0];
+        sGems.forEach(sg => { if((RARITY_RANK[sg.rarity]||1) > (RARITY_RANK[bestGem.rarity]||1)) bestGem = sg; });
+        const bestGemRank = RARITY_RANK[bestGem.rarity] || 1;
+        const shimmerCol = new THREE.Color(bestGem.col || rarityMeta(bestGem.rarity).hex);
+        const shimmerAmt = Math.min(0.22, 0.04 + bestGemRank * 0.016);
+        baseOnly.forEach(obj => {
+          if(obj.material && obj.material.isMeshStandardMaterial && !obj.material.transparent){
+            obj.material = obj.material.clone();
+            obj.material.emissive = obj.material.emissive ? obj.material.emissive.clone().lerp(shimmerCol, 0.45) : shimmerCol.clone();
+            obj.material.emissiveIntensity = Math.max(obj.material.emissiveIntensity || 0, shimmerAmt);
+            obj.material.roughness = Math.max(0.14, (obj.material.roughness || 0.35) - Math.min(0.16, bestGemRank * 0.014));
+            obj.material.needsUpdate = true;
+          }
+        });
+
+        // 2. Diverse anatomical raycast targets per shape (pommel/guard/blade, hatband/crown, knuckles/cuff, etc.)
+        const getSocketRay3D = (shp, gi) => {
+          if(shp === 'sword') return [
+            [[-0.56, 0, maxR], [0, 0, -1], 1.12],
+            [[-0.24, 0, maxR], [0, 0, -1], 0.92],
+            [[ 0.16, 0, maxR], [0, 0, -1], 0.72]
+          ][gi % 3];
+          if(shp === 'proc_dagger') return [
+            [[0, -0.42, maxR], [0, 0, -1], 1.05],
+            [[0, -0.20, maxR], [0, 0, -1], 0.88],
+            [[0,  0.08, maxR], [0, 0, -1], 0.68]
+          ][gi % 3];
+          if(shp === 'ring') return [
+            [[0, maxR, 0], [0, -1, 0], 1.08],
+            [[-0.58 * maxR, 0.58 * maxR, 0], [0.7, -0.7, 0], 0.72],
+            [[ 0.58 * maxR, 0.58 * maxR, 0], [-0.7, -0.7, 0], 0.72]
+          ][gi % 3];
+          if(shp === 'wear_hat') return [
+            [[0, -0.08, maxR], [0, 0, -1], 1.15],
+            [[-maxR * 0.6, -0.06, maxR * 0.7], [0.6, 0, -0.7], 0.76],
+            [[ maxR * 0.6, -0.06, maxR * 0.7], [-0.6, 0, -0.7], 0.76]
+          ][gi % 3];
+          if(shp === 'wear_gloves') return [
+            [[-0.32, 0.04, maxR], [0, 0, -1], 0.88],
+            [[ 0.32, 0.04, maxR], [0, 0, -1], 0.88],
+            [[-0.32, -0.18, maxR], [0, 0, -1], 0.72]
+          ][gi % 3];
+          if(shp === 'wear_boots') return [
+            [[-0.24, 0.12, maxR], [0, 0, -1], 0.86],
+            [[ 0.24, 0.12, maxR], [0, 0, -1], 0.86],
+            [[-0.24, -0.18, maxR], [0, 0, -1], 0.74]
+          ][gi % 3];
+          if(shp === 'wear_eyewear') return [
+            [[0, 0.04, maxR], [0, 0, -1], 0.78],
+            [[-0.36, 0.04, maxR], [0, 0, -1], 0.66],
+            [[ 0.36, 0.04, maxR], [0, 0, -1], 0.66]
+          ][gi % 3];
+          if(shp === 'coin' || shp === 'token' || shp === 'medallion' || shp === 'brooch' || shp === 'buckle') return [
+            [[bCen.x, bCen.y + bSize.y * 0.22, maxR], [0, 0, -1], 1.05],
+            [[bCen.x - bSize.x * 0.22, bCen.y - bSize.y * 0.14, maxR], [0, 0, -1], 0.76],
+            [[bCen.x + bSize.x * 0.22, bCen.y - bSize.y * 0.14, maxR], [0, 0, -1], 0.76]
+          ][gi % 3];
+          // Diverse positions across front, upper-left, and lower-right of any 3D relic
+          return [
+            [[bCen.x, bCen.y + bSize.y * 0.12, maxR], [0, 0, -1], 1.08],
+            [[bCen.x - bSize.x * 0.24, bCen.y - bSize.y * 0.14, maxR], [0.22, 0, -0.97], 0.78],
+            [[bCen.x + bSize.x * 0.24, bCen.y - bSize.y * 0.14, maxR], [-0.22, 0, -0.97], 0.78]
+          ][gi % 3];
         };
+
+        const bezelMat = new THREE.MeshStandardMaterial({ color: pal.sh, metalness: 0.88, roughness: 0.26, flatShading: true });
+        const prongMat = new THREE.MeshStandardMaterial({ color: pal.hi, metalness: 0.92, roughness: 0.18, flatShading: true });
         sGems.forEach((sg, gi) => {
-          const [sx, sy, sz] = getSocketSlot3D(shape, gi);
+          const [origArr, dirArr, sizeMult] = getSocketRay3D(shape, gi);
+          const snap = snapToItemSurface(g, new THREE.Vector3(...origArr), new THREE.Vector3(...dirArr), bCen, baseOnly);
+          const gemScale = 0.062 * itemScaleRef * sizeMult;
           const sockG = new THREE.Group();
-          sockG.position.set(sx, sy, sz);
-          const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.095, 0.036, 6), bezelMat);
+          // Embed half the bezel cup INTO the mesh along the negative surface normal so it becomes PART of the item!
+          sockG.position.copy(snap.point).addScaledVector(snap.normal, -gemScale * 0.18);
+          sockG.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), snap.normal);
+
+          // Recessed octagonal bezel cup
+          const bezel = new THREE.Mesh(new THREE.CylinderGeometry(gemScale * 1.18, gemScale * 1.32, gemScale * 0.56, 8), bezelMat);
           bezel.rotation.x = Math.PI / 2;
           sockG.add(bezel);
-          const sgMat = new THREE.MeshStandardMaterial({ color: sg.col || '#38bdf8', emissive: sg.col || '#38bdf8', emissiveIntensity: 0.35, roughness: 0.12, metalness: 0.25, flatShading: true });
-          const sgMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.068, 0), sgMat);
-          sgMesh.scale.set(1, 1, 0.62);
-          sgMesh.position.z = 0.012;
+
+          // 4 delicate metallic prongs gripping the stone
+          for(let p = 0; p < 4; p++){
+            const pa = (p / 4) * Math.PI * 2 + Math.PI / 4;
+            const prong = new THREE.Mesh(new THREE.BoxGeometry(gemScale * 0.22, gemScale * 0.22, gemScale * 0.72), prongMat);
+            prong.position.set(Math.cos(pa) * gemScale * 0.98, Math.sin(pa) * gemScale * 0.98, gemScale * 0.18);
+            sockG.add(prong);
+          }
+
+          // Gem cut geometry matched to stone name (Emerald/Topaz step-cut, Ruby/Amethyst marquise, Diamond/Sapphire brilliant)
+          const gn = String(sg.gemName || sg.name || '').toLowerCase();
+          const sgRarRank = RARITY_RANK[sg.rarity] || 1;
+          const sgMat = new THREE.MeshStandardMaterial({
+            color: sg.col || '#38bdf8',
+            emissive: sg.col || '#38bdf8',
+            emissiveIntensity: Math.min(0.55, 0.18 + sgRarRank * 0.045),
+            roughness: 0.08, metalness: 0.22, flatShading: true
+          });
+          let gemGeo;
+          if(gn.includes('emerald') || gn.includes('topaz')){
+            gemGeo = new THREE.CylinderGeometry(gemScale * 0.74, gemScale * 0.98, gemScale * 0.58, 4);
+            gemGeo.rotateX(Math.PI / 2); gemGeo.rotateZ(Math.PI / 4);
+          } else if(gn.includes('ruby') || gn.includes('amethyst')){
+            gemGeo = new THREE.OctahedronGeometry(gemScale * 0.96, 0);
+            gemGeo.scale(0.78, 1.24, 0.58);
+          } else {
+            gemGeo = new THREE.OctahedronGeometry(gemScale * 0.98, 1);
+            gemGeo.scale(1, 1, 0.58);
+          }
+          const sgMesh = new THREE.Mesh(gemGeo, sgMat);
+          sgMesh.position.z = gemScale * 0.24;
           sockG.add(sgMesh);
+
+          sockG.traverse(o => { if(o.isMesh) o.userData.isOrnament = true; });
           g.add(sockG);
         });
       }
@@ -7802,7 +7964,33 @@
     function getAllItemsFlat(){const l=[];containers.forEach(c=>{if(c.owned)c.items.forEach((it,idx)=>l.push({item:it,containerId:c.id,index:idx}));});return l;}
     function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();if(tab!=='pawn')disposePawn3D();if(tab!=='tailor')disposeTailor3D();if(tab!=='character')disposeCharSheet3D();if(tab==='pawn'||tab==='mailbox')deliverPendingPawnCommissions();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
     function closeModal(){stopGlobeMap();disposeForge3D();disposePawn3D();disposeTailor3D();disposeCharSheet3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
-    function renderWearableCard(w,btn){const r=rarityMeta(w.rarity),sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div><div class="${r.cls}" style="font-size:0.84rem;">${w.name}</div></div></div><div class="wear-stats">${sh}</div>${btn}</div>`;}
+    function inspectOwnedWearable(uid){
+      const w = ownedWearables.find(x => x.uid === uid);
+      if(!w) return;
+      w.isWearable = true;
+      w.shape = 'wear_' + (w.slot || 'hat');
+      w.cleaned = true;
+      if(typeof w.finalValue !== 'number') w.finalValue = w.price || 120;
+      if(!w.traits) w.traits = generateVisualTraits(w);
+      if(!w.desc){
+        const craftTxt = w.traits.sculptedDesign ? ` Crafted with ${w.traits.sculptedDesign.label}.` : '';
+        const bTxt = Object.entries(w.bonuses || {}).map(([k,v]) => `+${v} ${k}`).join(', ');
+        w.desc = `Wearable [${(w.slot||'gear').toUpperCase()}] — ${w.name}.${craftTxt}${bTxt ? ' Bonuses: ' + bTxt + '.' : ''}`;
+      }
+      openInspector(w, ownedWearables, ownedWearables.indexOf(w));
+    }
+    function openForgeSocketFor(key){
+      wbSelectedItemUid = key;
+      forgeStation = 'workbench';
+      openTab('furnace');
+    }
+    function renderWearableCard(w,btn){
+      const r=rarityMeta(w.rarity);
+      const sGems = Array.isArray(w.socketedGems) ? w.socketedGems : (w.socketedGem ? [w.socketedGem] : []);
+      const sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');
+      const gemPips = sGems.length ? `<div style="display:flex;align-items:center;gap:4px;font-size:0.65rem;color:#bae6fd;">💎 ${sGems.map(g=>`<span class="alloy-swatch" style="background:${g.col};margin:0;" title="${g.name}"></span>`).join('')} (${sGems.length}/3)</div>` : '';
+      return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div style="min-width:0;flex:1;"><div class="${r.cls}" style="font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w.name}</div>${gemPips}</div></div><div class="wear-stats">${sh}</div>${btn}</div>`;
+    }
     function sortStorageContainers(mode){storageSortMode=mode;containers.forEach(c=>{if(!c.owned)return;c.items.sort((a,b)=>{if(mode==='value')return(b.finalValue||0)-(a.finalValue||0);if(mode==='name')return(a.name||'').localeCompare(b.name||'');return(RARITY_RANK[b.rarity]||0)-(RARITY_RANK[a.rarity]||0)||(b.finalValue||0)-(a.finalValue||0);});});saveGame();renderActiveTab();showToast(`Sorted by ${mode}!`);}
     function sendToHomeFromStorage(cId,idx){if(homeStash.length>=HOME_STASH_CAP){showToast('Home stash full!');return;}const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);homeStash.push(it);saveGame();renderActiveTab();showToast(`Sent ${it.name} to Home Cabin!`);}
 
@@ -8169,7 +8357,7 @@
         body.innerHTML+=`<div class="card-row"><div><h4>Walkable Cabin / Sleep</h4></div><div style="display:flex;gap:6px;"><button class="action-btn gold" onclick="travelTo('home_cabin')">Enter</button><button class="action-btn blue" onclick="sleepUntilMorning()">Sleep → Day ${gameDay+1}</button></div></div>`;
         homeStash.forEach((it,idx)=>{const r=rarityMeta(it.rarity),row=document.createElement('div');row.className='inv-item'+getAmbienceCardClass(it);row.onclick=()=>openInspector(it,homeStash,idx);row.innerHTML=`<span class="${r.cls}">[${r.label}] ${it.name}</span><button class="tiny-btn gold" onclick="event.stopPropagation();const added=addItemToInventory({...homeStash[${idx}]});if(added){homeStash.splice(${idx},1);saveGame();renderActiveTab();}else showToast('Pack full!');">Take</button>`;body.appendChild(row);});
       } else if(activeTab==='wearables'){
-        title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5)),upfront=Math.max(15,Math.round((w.price||120)*0.45));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button>${!w.grade?`<button class="action-btn" style="background:#0ea5e9;color:#fff;" onclick="gradeWearable('${w.uid}')">✨ Grade $${Math.max(15,Math.round((w.price||100)*0.18))}</button>`:`<span class="grade-pill grade-pill-${GRADE_RANK[w.grade]||1}">${w.grade}</span>`}<button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn $${upfront}</button></div>`);});body.appendChild(g);
+        title.textContent='WEARABLES';const g=document.createElement('div');g.className='wear-grid';ownedWearables.forEach(w=>{const isEq=equippedWearables[w.slot]===w.uid,rrCost=Math.max(1,Math.round((w.price||120)*0.5)),upfront=Math.max(15,Math.round((w.price||120)*0.45));g.innerHTML+=renderWearableCard(w,`<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="action-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="toggleWearable('${w.uid}')">${isEq?'Equipped':'Equip'}</button><button class="action-btn" onclick="inspectOwnedWearable('${w.uid}')">360°</button><button class="action-btn blue" onclick="openForgeSocketFor('wear:${w.uid}')">💎 Socket</button><button class="action-btn purple" onclick="rerollWearable('${w.uid}')">🎲 $${rrCost}</button>${!w.grade?`<button class="action-btn" style="background:#0ea5e9;color:#fff;" onclick="gradeWearable('${w.uid}')">✨ Grade $${Math.max(15,Math.round((w.price||100)*0.18))}</button>`:`<span class="grade-pill grade-pill-${GRADE_RANK[w.grade]||1}">${w.grade}</span>`}<button class="action-btn gold" onclick="pawnWearableConsignment('${w.uid}')">🏪 Pawn $${upfront}</button></div>`);});body.appendChild(g);
       } else if(activeTab==='map'){
         title.textContent='WORLD GLOBE — TAP A PIN TO TRAVEL';
         renderGlobeMapTab(body);
@@ -8900,7 +9088,7 @@
                 ${w.grade ? `<span class="grade-pill grade-pill-${GRADE_RANK[w.grade]||1}">${w.grade}</span>` : ''}
               </div>
               <div style="font-size:0.62rem;color:#86efac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${statsStr || 'Cosmetic'}${entry.source==='storage' ? ' · 🎒 In Bag' : ''}</div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">${entry.source==='owned' ? `<button class="tiny-btn gold" type="button" onclick="inspectOwnedWearable('${w.uid}')">360°</button><button class="tiny-btn blue" type="button" onclick="openForgeSocketFor('wear:${w.uid}')">💎 Socket</button>` : `<button class="tiny-btn gold" type="button" onclick="openInspector(containers.find(x=>x.id==='${entry.cId}').items[${entry.idx}])">360°</button><button class="tiny-btn blue" type="button" onclick="openForgeSocketFor('inv:${w.uid}')">💎 Socket</button>`}
                 <button type="button" class="tiny-btn ${isEq?'green':'blue'}" style="flex:1;" onclick="equipOrToggleWearableInCharTab('${entry.source}','${w.uid}','${entry.cId||''}',${entry.idx||0})">${isEq?'Equipped (Unequip)':'Equip'}</button>
                 ${!w.grade ? `<button type="button" class="tiny-btn gold" onclick="${gradeCall}">✨ Grade $${gFee}</button>` : ''}
               </div>
@@ -10254,11 +10442,15 @@
       const curRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (targetItem.rarity || 'common')));
       const gemRarIdx = Math.max(0, RARITIES.findIndex(r => r.id === (gem.rarity || 'common')));
       let newRarIdx = curRarIdx;
-      // Rarity can NEVER fall; only a strictly higher-rarity gem has a chance to upgrade the item's rarity!
-      if(gemRarIdx > curRarIdx){
-        const upChance = Math.min(0.75, 0.32 + (gemRarIdx - curRarIdx) * 0.08 + craftingLevel * 0.025);
+      // Rarity can NEVER fall; socketing gems gives a chance to raise rarity (higher-tier gems boost odds!)
+      if(curRarIdx < maxRarIdx){
+        const tierDiff = gemRarIdx - curRarIdx;
+        const upChance = tierDiff > 0
+          ? Math.min(0.82, 0.36 + tierDiff * 0.09 + craftingLevel * 0.025)
+          : Math.min(0.45, Math.max(0.12, 0.22 + tierDiff * 0.04 + craftingLevel * 0.02));
         if(Math.random() < upChance){
-          newRarIdx = Math.min(maxRarIdx, Math.max(curRarIdx + 1, Math.min(gemRarIdx, curRarIdx + 1 + (Math.random() < 0.2 ? 1 : 0))));
+          const jump = (tierDiff >= 2 && Math.random() < 0.25) ? 2 : 1;
+          newRarIdx = Math.min(maxRarIdx, curRarIdx + jump);
         }
       }
       newRarIdx = Math.max(curRarIdx, Math.min(maxRarIdx, newRarIdx));
@@ -10278,10 +10470,15 @@
         targetItem.radiusBonus = Math.round((targetItem.radiusBonus + 0.06) * 100) / 100;
         perkMsg = `+${dBoost}" Depth & +0.06m Radius`;
       } else if(targetEntry.kind === 'wearable'){
+        targetItem.isWearable = true;
+        targetItem.shape = 'wear_' + (targetItem.slot || 'hat');
         if(!targetItem.bonuses) targetItem.bonuses = {};
         const st = STAT_KEYS[Math.floor(Math.random() * STAT_KEYS.length)];
         targetItem.bonuses[st] = (targetItem.bonuses[st] || 0) + 1;
         targetItem.price = Math.round((targetItem.price || 120) + gem.value * 1.2);
+        targetItem.finalValue = targetItem.price;
+        targetItem.desc = (targetItem.desc || `${targetItem.name}.`) + ` Embedded with a [${rarityMeta(gem.rarity).label}] ${gem.name}.`;
+        refreshAvatarAppearance();
         perkMsg = `+1 ${st}`;
       } else if(targetEntry.kind === 'container'){
         targetItem.capacity = (targetItem.capacity || 4) + 1;
@@ -11186,9 +11383,8 @@
         const ge = document.getElementById('gather-prompt');
         if(ge){
           if(nearbyFoliage && !activeTab && !currentRegion.isHome){
-            const fr = rarityMeta(nearbyFoliage.rarity);
             ge.style.display = 'flex';
-            document.getElementById('gather-prompt-text').innerHTML = `<span class="${fr.cls}">[${fr.label}] ${nearbyFoliage.name}</span>`;
+            document.getElementById('gather-prompt-text').innerHTML = `<span style="color:#bbf7d0;">${nearbyFoliage.name}</span>`;
           } else {
             ge.style.display = 'none';
           }
