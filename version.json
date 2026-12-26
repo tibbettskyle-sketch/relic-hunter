@@ -1,5 +1,5 @@
 {
-  "version": "3.8.3",
+  "version": "3.8.4",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.3: Sleek smooth-sculpted character anatomy with reduced bulk, defined male pectorals and muscular parametric arms, slender supple female waist with natural breast and glute curvature, and tailored form-fitting outfits. Saved games preserved."
+  "notes": "v3.8.4: Full Photorealistic PBR Overhaul — removed all flat/voxel shading limits, added procedural bump-mapped physical PBR skin, woven fabric, silky hair, grained leather, glossy eyes, reflective water, and smooth high-poly terrain & foliage while keeping all fantasy elements. Saved games preserved."
 }
