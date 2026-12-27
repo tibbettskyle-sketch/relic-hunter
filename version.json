@@ -1,5 +1,5 @@
 {
   "version": "3.8.11",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.11: Ornate 3D normal-mapped embossed designs on all wearables, 100% visual parity between 360° inspector and worn character models across all 5 slots, and randomly generated rarity-tiered wearables when unearthed in the field or crafted at the Tailor & Forge. Saved characters preserved."
+  "notes": "v3.8.11: Exact Description-Compiled 3D/2D Artifact Engine (32 smooth semantic base forms, 16 sculpted relief emblems, and exact 1:1 gem/enamel/rim/add-on parity across all 250+ relics with unique Spec IDs), plus ornate 3D embossed wearables with 360° to worn character parity. Saved characters preserved."
 }
