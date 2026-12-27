@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.8</title>
+  <title>Relic Hunter — v3.8.9</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -693,7 +693,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.8 · Region-Specific Wildlife Across All 25 Areas, Seamless Realistic Water Bodies (Ripples, Reflections, Foam, Algae &amp; Aquatic Life) &amp; Full Water Collision for Player, NPCs &amp; Wildlife!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.9 · Low-Set Hats Above Eyebrows, Neck-Wrapping Chest-Flat Medallions, True 3D Normal-Mapped &amp; Flush-Sculpted Embossings, 100% 2D/3D Item Parity (Buttons, Brooches, Buckles &amp; Chests), Rarity-Tiered Cache Chests &amp; Fully Generated Sunken Pond Basins!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1194,7 +1194,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.8';
+    const GAME_VERSION = '3.8.9';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3463,7 +3463,21 @@
       let m=Math.min(1,Math.max(0,(d-16)/14));
       if(rid==='park'){const cd=Math.abs(x+19); if(cd<5.5) m*=Math.max(0,(cd-2.8)/2.7);}
       if(rid==='ca_gold'){const cd=Math.abs(x+16); if(cd<6.0) m*=Math.max(0,(cd-3.2)/2.8);}
-      return (Math.sin(x*0.08)*Math.cos(z*0.08)*0.85+Math.sin(x*0.03+z*0.04)*0.5)*m;
+      if(rid==='brazil'){const cd=Math.abs(x+18); if(cd<6.5) m*=Math.max(0,(cd-3.5)/3.0);}
+      let yVal = (Math.sin(x*0.08)*Math.cos(z*0.08)*0.85+Math.sin(x*0.03+z*0.04)*0.5)*m;
+      // Carve a full, smooth sunken basin under every generated pond/loch/cenote/oasis/pool so terrain NEVER clips through water!
+      for(const wz of waterZones){
+        if(wz.type === 'circle'){
+          const wd = Math.hypot(x - wz.x, z - wz.z);
+          if(wd < wz.r + 3.2){
+            const t = Math.max(0, Math.min(1, (wd - (wz.r - 0.35)) / 3.55));
+            const sm = t * t * (3 - 2 * t);
+            const basinY = wd < wz.r ? -0.45 * (1 - Math.pow(wd / Math.max(0.1, wz.r), 2)) - 0.08 : 0.0;
+            yVal = basinY * (1 - sm) + yVal * sm;
+          }
+        }
+      }
+      return yVal;
     }
     let staticColliders=[];
     function isOnBridge(z){const nearest=Math.round(z/48)*48; return Math.abs(z-nearest)<1.85;}
@@ -3807,8 +3821,13 @@
         transparent: true, opacity: 0.92,
         ...(isGeothermal ? { emissive: 0x0284c7, emissiveIntensity: 0.42 } : {})
       });
+      const bedMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(radius + 0.15, 48),
+        new THREE.MeshStandardMaterial({ color: isGeothermal ? 0x1e3a5f : 0x263529, roughness: 0.96 })
+      );
+      bedMesh.rotation.x = -Math.PI / 2; bedMesh.position.set(x, -0.18, z); landmarkGroup.add(bedMesh);
       const disc = new THREE.Mesh(discGeo, wMat);
-      disc.position.set(x, 0.04, z);
+      disc.position.set(x, 0.05, z);
       landmarkGroup.add(disc);
 
       // 2. Smooth sandy/stony bank collar + animated shoreline foam ring
@@ -5837,12 +5856,12 @@
         }
       }
 
-      // FITTED WEARABLE SLOTS
-      const hatMesh = new THREE.Group(); hatMesh.position.set(0, 0.20, 0); hatMesh.visible = false;
-      const brim = mkBlended(new THREE.CylinderGeometry(0.28, 0.31, 0.028, 22), mkFabricPBR(0xa1887f, 0.78), 0.8, 1.05);
-      const crown = mkBlended(new THREE.CylinderGeometry(0.145, 0.176, 0.138, 22), mkFabricPBR(0x8d6e63, 0.78), 0.8, 1.05);
-      crown.position.y = 0.072;
-      const hatBand = mkBlended(new THREE.CylinderGeometry(0.178, 0.182, 0.032, 22), bMat, 0.75, 1.05); hatBand.position.y = 0.02;
+      // FITTED WEARABLE SLOTS (Hats lowered right above eyebrows at y=0.092!)
+      const hatMesh = new THREE.Group(); hatMesh.position.set(0, 0.092, 0.004); hatMesh.visible = false;
+      const brim = mkBlended(new THREE.CylinderGeometry(0.27, 0.30, 0.024, 24), mkFabricPBR(0xa1887f, 0.78), 0.8, 1.05);
+      const crown = mkBlended(new THREE.CylinderGeometry(0.145, 0.172, 0.155, 24), mkFabricPBR(0x8d6e63, 0.78), 0.8, 1.05);
+      crown.position.y = 0.078;
+      const hatBand = mkBlended(new THREE.CylinderGeometry(0.173, 0.177, 0.030, 24), bMat, 0.75, 1.05); hatBand.position.y = 0.020;
       hatMesh.add(brim, crown, hatBand); head.add(hatMesh);
 
       const shadesMesh = new THREE.Group(); shadesMesh.position.set(0, 0.030, -0.146); shadesMesh.visible = false;
@@ -5856,11 +5875,27 @@
       const sBridge = mkBlended(new THREE.BoxGeometry(0.034, 0.016, 0.022), shadeFrameMat, 0.86, 1.06); sBridge.position.y = 0.018; shadesMesh.add(sBridge);
       head.add(shadesMesh);
 
-      const chestFrontPt = sampleTorsoSurface(0.56, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.022);
-      const medalMesh = new THREE.Group(); medalMesh.position.set(0, 0.32, chestFrontPt[2]); medalMesh.visible = false;
+      // True neck-wrapping chain & chest-flat medallion in upperBody local space
+      const medalMesh = new THREE.Group(); medalMesh.visible = false;
       const mDiscMat = mkOrganicPBR(0xfbbf24, 0.16, 0.92, 1.90);
-      const mDisc = mkBlended(new THREE.CylinderGeometry(0.052, 0.052, 0.018, 18), mDiscMat, 0.85, 1.08); mDisc.rotation.x = Math.PI/2; medalMesh.add(mDisc);
-      const mChain = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.009, 8, 20, Math.PI), mDiscMat); mChain.rotation.z = Math.PI; mChain.position.y = 0.105; medalMesh.add(mChain);
+      const mTopPt = sampleTorsoSurface(0.72, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.009);
+      const mMidPt = sampleTorsoSurface(0.62, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.011);
+      const mBotPt = sampleTorsoSurface(0.54, Math.PI, isFem, bM, shoulderW, waistW, hipW, 0.011);
+      const mSlopeX = Math.atan2(mBotPt[2] - mTopPt[2], mTopPt[1] - mBotPt[1]);
+      const neckR = isFem ? 0.064 : 0.078;
+      const mChainCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, mMidPt[1] + 0.042, mMidPt[2] - 0.004),
+        new THREE.Vector3(neckR * 0.96, 0.485, mTopPt[2] * 0.42),
+        new THREE.Vector3(neckR * 0.90, 0.518, 0.025),
+        new THREE.Vector3(0, 0.530, neckR * 0.96),
+        new THREE.Vector3(-neckR * 0.90, 0.518, 0.025),
+        new THREE.Vector3(-neckR * 0.96, 0.485, mTopPt[2] * 0.42)
+      ], true);
+      medalMesh.add(new THREE.Mesh(new THREE.TubeGeometry(mChainCurve, 32, 0.0075, 8, true), mDiscMat));
+      const mDisc = mkBlended(new THREE.CylinderGeometry(0.048, 0.048, 0.014, 22), mDiscMat, 0.85, 1.08);
+      mDisc.rotation.x = Math.PI / 2 - mSlopeX;
+      mDisc.position.set(0, mMidPt[1], mMidPt[2] - 0.006);
+      medalMesh.add(mDisc);
       upperBody.add(medalMesh);
 
       // --- 6. PHOTOREALISTIC MUSCULAR ARMS + INDIVIDUAL SCULPTED FINGERS ---
@@ -6638,34 +6673,33 @@
         const fabM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.78, flatShading: false });
         const trimM = new THREE.MeshStandardMaterial({ color: trim, roughness: 0.5, metalness: 0.35, flatShading: false });
         const hatG = new THREE.Group();
-        hatG.position.set(0, 0.195, 0);
-        const hScale = 0.96 + (bp.jawWidth - 1.0) * 0.25;
-        hatG.scale.set(hScale, 1, hScale);
+        // Sit low and snug right above the eyebrows (eyebrows are at y=0.063, crown at y=0.208)!
+        hatG.position.set(0, 0.090, 0.006);
+        const hScale = 1.00 + (bp.jawWidth - 1.0) * 0.22;
+        hatG.scale.set(hScale, 1, hScale * 1.04);
 
         if(nm.includes('cap')){
-          // Trail / Headlamp Field Cap with curved front visor
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.165, 10, 8, 0, Math.PI*2, 0, Math.PI*0.55), fabM);
-          dome.position.y = -0.01; hatG.add(dome);
-          const bill = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.024, 0.16), trimM);
-          bill.position.set(0, 0.01, -0.17); bill.rotation.x = 0.14; hatG.add(bill);
+          // Trail / Headlamp Field Cap snug above eyebrows with curved front visor
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.156, 18, 12, 0, Math.PI*2, 0, Math.PI*0.56), fabM);
+          dome.position.y = -0.008; dome.scale.set(1.0, 0.92, 1.06); hatG.add(dome);
+          const bill = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.145, 0.016, 16, 1, false, Math.PI*0.62, Math.PI*0.76), trimM);
+          bill.position.set(0, 0.004, -0.105); bill.rotation.x = 0.12; hatG.add(bill);
           if(nm.includes('headlamp')){
-            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.04), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-            lamp.position.set(0, 0.07, -0.155); hatG.add(lamp);
+            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.040, 0.036), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            lamp.position.set(0, 0.056, -0.162); hatG.add(lamp);
           }
         } else if(nm.includes('fedora')){
-          // Field Fedora with pinched crown & ribbon band
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.27, 0.025, 12), fabM); hatG.add(brim);
-          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.165, 0.15, 8), fabM); cr.position.y = 0.08; hatG.add(cr);
-          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.166, 0.17, 0.035, 10), trimM); band.position.y = 0.025; hatG.add(band);
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.020, 24), fabM); hatG.add(brim);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.162, 0.155, 20), fabM); cr.position.y = 0.080; hatG.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.167, 0.030, 20), trimM); band.position.y = 0.022; hatG.add(band);
         } else if(nm.includes('tam')){
-          // Highland Tam beret with side tilt & pom-pom
-          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.16, 0.10, 10), fabM); beret.position.set(0.02, 0.055, 0); beret.rotation.z = -0.14; hatG.add(beret);
-          const pom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.042, 0), trimM); pom.position.set(0.03, 0.125, 0); hatG.add(pom);
+          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.158, 0.11, 20), fabM); beret.position.set(0.015, 0.065, 0); beret.rotation.z = -0.12; hatG.add(beret);
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), trimM); pom.position.set(0.025, 0.135, 0); hatG.add(pom);
         } else {
-          // Explorer Boonie / Safari Sun Hat with wide brim & buckle band
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.34, 0.028, 12), fabM); hatG.add(brim);
-          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.172, 0.135, 10), fabM); cr.position.y = 0.072; hatG.add(cr);
-          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.174, 0.178, 0.032, 10), trimM); band.position.y = 0.022; hatG.add(band);
+          // Explorer Boonie / Safari Sun Hat sitting right above eyebrows
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.022, 24), fabM); hatG.add(brim);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.166, 0.150, 20), fabM); cr.position.y = 0.078; hatG.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.167, 0.171, 0.030, 20), trimM); band.position.y = 0.020; hatG.add(band);
         }
         addFitted(rig.head, hatG);
       }
@@ -6698,23 +6732,51 @@
         addFitted(rig.head, eyG);
       }
 
-      // 3. NECK / MEDALLION (Conforms to Male/Female chest depth & body build)
-      if(nO && rig.group){
+      // 3. NECK / MEDALLION (Wraps 360° around neck & lays flush flat against the chest on upperBody!)
+      if(nO && (rig.upperBody || rig.group)){
         const nm = (nO.name || '').toLowerCase();
         const col = nO.colorHex || rarityMeta(nO.rarity).hex;
-        const mM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.85, roughness: 0.22, flatShading: false });
+        const mM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.86, roughness: 0.20, flatShading: false });
         const nkG = new THREE.Group();
-        const chestZ = -(bp.isFem ? 0.195 : 0.225) * bp.bM;
-        nkG.position.set(0, 1.28, chestZ);
-        const chain = new THREE.Mesh(new THREE.TorusGeometry(0.115 * Math.sqrt(bp.bM), 0.011, 6, 16, Math.PI), mM);
-        chain.rotation.z = Math.PI; chain.position.y = 0.12; nkG.add(chain);
+        const shW = bp.shoulderW || ((bp.isFem ? 0.172 : 0.232) * bp.bM);
+        const waW = bp.waistW    || ((bp.isFem ? 0.104 : 0.144) * bp.bM);
+        const hiW = bp.hipW      || ((bp.isFem ? 0.196 : 0.166) * bp.bM);
+        const pTop = sampleTorsoSurface(0.74, Math.PI, bp.isFem, bp.bM, shW, waW, hiW, 0.009);
+        const pMid = sampleTorsoSurface(0.62, Math.PI, bp.isFem, bp.bM, shW, waW, hiW, 0.011);
+        const pBot = sampleTorsoSurface(0.54, Math.PI, bp.isFem, bp.bM, shW, waW, hiW, 0.011);
+        const slopeX = Math.atan2(pBot[2] - pTop[2], pTop[1] - pBot[1]);
+        const neckR = (bp.isFem ? 0.064 : 0.078) * Math.sqrt(bp.bM);
+
+        // Closed 3D chain wrapping around back of neck, over collarbones, down to chest medallion!
+        const chainCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, pMid[1] + 0.044, pMid[2] - 0.005),
+          new THREE.Vector3(neckR * 0.98, 0.482, pTop[2] * 0.45),
+          new THREE.Vector3(neckR * 0.92, 0.516, 0.025),
+          new THREE.Vector3(0, 0.530, neckR * 0.98),
+          new THREE.Vector3(-neckR * 0.92, 0.516, 0.025),
+          new THREE.Vector3(-neckR * 0.98, 0.482, pTop[2] * 0.45)
+        ], true);
+        nkG.add(new THREE.Mesh(new THREE.TubeGeometry(chainCurve, 36, 0.008, 8, true), mM));
+
+        const bail = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.004, 6, 12), mM);
+        bail.position.set(0, pMid[1] + 0.044, pMid[2] - 0.006);
+        nkG.add(bail);
+
+        const pendG = new THREE.Group();
+        pendG.position.set(0, pMid[1], pMid[2] - 0.007);
+        pendG.rotation.x = -slopeX; // aligns medallion completely flush with chest slope!
         if(nm.includes('amulet') || nm.includes('pendant')){
-          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.062, 0), new THREE.MeshStandardMaterial({ color: rarityMeta(nO.rarity).hex, emissive: rarityMeta(nO.rarity).hex, emissiveIntensity: 0.45 }));
-          nkG.add(gem);
+          const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.009, 8, 18), mM); pendG.add(bezel);
+          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), new THREE.MeshStandardMaterial({ color: rarityMeta(nO.rarity).hex, emissive: rarityMeta(nO.rarity).hex, emissiveIntensity: 0.45, roughness: 0.14 }));
+          gem.scale.set(1, 1, 0.42); pendG.add(gem);
         } else {
-          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.024, 8), mM); disc.rotation.x = Math.PI/2; nkG.add(disc);
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.014, 24), mM);
+          disc.rotation.x = Math.PI / 2; pendG.add(disc);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.007, 8, 24), mM);
+          rim.position.z = -0.005; pendG.add(rim);
         }
-        addFitted(rig.group, nkG);
+        nkG.add(pendG);
+        addFitted(rig.upperBody || rig.group, nkG);
       }
 
       // 4. GLOVES (Attached to articulated elbow/forearm pivots so gloves bend naturally!)
@@ -7677,12 +7739,40 @@
         drawStampEmblemIcon(bCtx, traits.stampEmblem.id, W * 0.22, H * 0.50, 36, '#141414', '#f2f2f2', true);
       }
 
+      // Generate a true tangent-space 3D Normal Map from the embossed heightfield via Sobel filter!
+      const normCvs = document.createElement('canvas'); normCvs.width = W; normCvs.height = H;
+      const nCtx = normCvs.getContext('2d');
+      const bData = bCtx.getImageData(0, 0, W, H).data;
+      const nImg = nCtx.createImageData(W, H);
+      const nOut = nImg.data;
+      const strength = 5.2;
+      const hAt = (px, py) => bData[(((py + H) % H) * W + ((px + W) % W)) * 4] / 255.0;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const tl = hAt(x-1, y-1), t = hAt(x, y-1), tr = hAt(x+1, y-1);
+          const l  = hAt(x-1, y),                    r  = hAt(x+1, y);
+          const bl = hAt(x-1, y+1), b = hAt(x, y+1), br = hAt(x+1, y+1);
+          const dx = (tr + 2*r + br) - (tl + 2*l + bl);
+          const dy = (bl + 2*b + br) - (tl + 2*t + tr);
+          let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
+          const invL = 1.0 / Math.hypot(nx, ny, nz);
+          const idx = (y * W + x) * 4;
+          nOut[idx]     = Math.round((nx * invL * 0.5 + 0.5) * 255);
+          nOut[idx + 1] = Math.round((ny * invL * 0.5 + 0.5) * 255);
+          nOut[idx + 2] = Math.round((nz * invL * 0.5 + 0.5) * 255);
+          nOut[idx + 3] = 255;
+        }
+      }
+      nCtx.putImageData(nImg, 0, 0);
+
       const map = new THREE.CanvasTexture(colCvs);
       map.wrapS = THREE.RepeatWrapping; map.wrapT = THREE.RepeatWrapping;
       map.colorSpace = THREE.SRGBColorSpace;
       const bumpMap = new THREE.CanvasTexture(bumpCvs);
       bumpMap.wrapS = THREE.RepeatWrapping; bumpMap.wrapT = THREE.RepeatWrapping;
-      return { map, bumpMap };
+      const normalMap = new THREE.CanvasTexture(normCvs);
+      normalMap.wrapS = THREE.RepeatWrapping; normalMap.wrapT = THREE.RepeatWrapping;
+      return { map, bumpMap, normalMap };
     }
 
 function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
@@ -7877,12 +7967,16 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
             obj.material.color.setHex(0xffffff);
             obj.material.map = richMaps.map;
             obj.material.bumpMap = richMaps.bumpMap;
-            obj.material.bumpScale = (item.isCache || item.isLocked) ? 0.055 : 0.044;
+            obj.material.bumpScale = (item.isCache || item.isLocked) ? 0.075 : 0.062;
+            obj.material.normalMap = richMaps.normalMap;
+            obj.material.normalScale = new THREE.Vector2(2.4, 2.4);
             obj.material.needsUpdate = true;
-          } else if (!obj.material.bumpMap) {
+          } else if (!obj.material.normalMap) {
             obj.material = obj.material.clone();
             obj.material.bumpMap = richMaps.bumpMap;
-            obj.material.bumpScale = 0.036;
+            obj.material.bumpScale = 0.052;
+            obj.material.normalMap = richMaps.normalMap;
+            obj.material.normalScale = new THREE.Vector2(2.0, 2.0);
             obj.material.needsUpdate = true;
           }
           if (det && det.finishStyle) {
@@ -8176,13 +8270,53 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const pom=new THREE.Mesh(new THREE.SphereGeometry(0.095,12,10),mMat); pom.position.x=-0.76; g.add(pom);
         g.rotation.z=0.45;
       } else if(shape==='buckle'){
-        const plate=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.09,32),mMat); plate.rotation.x=Math.PI/2; plate.scale.set(1.25,0.82,1); g.add(plate);
-        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.05,10,32),mMat); rim.scale.set(1.25,0.82,1); g.add(rim);
-        const hook=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,8,16,Math.PI),mMat); hook.position.set(-0.32,0,-0.08); g.add(hook);
+        const nmL = (item.name || '').toLowerCase();
+        if(nmL.includes('us ') || nmL.includes('u.s.') || nmL.includes('civil war')){
+          const plate=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.09,32),mMat); plate.rotation.x=Math.PI/2; plate.scale.set(1.25,0.82,1); g.add(plate);
+          const rim=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.052,10,32),mMat); rim.scale.set(1.25,0.82,1); g.add(rim);
+          const hook=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,8,16,Math.PI),mMat); hook.position.set(-0.32,0,-0.08); g.add(hook);
+        } else {
+          // Open beveled rectangular buckle frame with center crossbar & hinged tongue pin!
+          [[-0.56,0,0.14,0.84],[0.56,0,0.14,0.84],[0,0.36,1.26,0.14],[0,-0.36,1.26,0.14]].forEach(([bx,by,bw,bh])=>{
+            const bar=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,0.11),mMat); bar.position.set(bx,by,0); g.add(bar);
+          });
+          const midBar=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.72,12),mMat); g.add(midBar);
+          const prong=new THREE.Mesh(new THREE.ConeGeometry(0.032,0.58,10),mMat); prong.rotation.z=-Math.PI/2; prong.position.set(0.28,0,0.04); g.add(prong);
+        }
       } else if(shape==='brooch'){
-        const dome=new THREE.Mesh(new THREE.SphereGeometry(0.46,24,14,0,Math.PI*2,0,Math.PI/2),mMat); dome.rotation.x=Math.PI/2; dome.scale.set(1,1,0.45); g.add(dome);
-        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.46,0.045,10,28),mMat); g.add(rim);
-        const gemB=new THREE.Mesh(new THREE.OctahedronGeometry(0.16,0),gemMat); gemB.position.z=0.18; g.add(gemB);
+        const nmL = (item.name || '').toLowerCase();
+        if(nmL.includes('button')){
+          // Authentic 3D Domed Coat Button with rear wire shank loop & recessed eyelets or raised eagle relief
+          const dome=new THREE.Mesh(new THREE.SphereGeometry(0.46,28,16,0,Math.PI*2,0,Math.PI*0.48),mMat); dome.rotation.x=Math.PI/2; dome.scale.set(1,1,0.34); g.add(dome);
+          const backPlate=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.04,28),mMat); backPlate.rotation.x=Math.PI/2; backPlate.position.z=-0.01; g.add(backPlate);
+          const rim=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.042,10,32),mMat); rim.position.z=0.02; g.add(rim);
+          // Rear wire shank loop
+          const shank=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.025,8,16,Math.PI),mMat); shank.rotation.x=Math.PI; shank.position.set(0,0,-0.04); g.add(shank);
+          if(nmL.includes('eagle')){
+            const wingL=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.09,0.04),rimMat); wingL.position.set(-0.14,0.02,0.14); wingL.rotation.z=0.28; g.add(wingL);
+            const wingR=wingL.clone(); wingR.position.x=0.14; wingR.rotation.z=-0.28; g.add(wingR);
+            const crest=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.05,12),rimMat); crest.rotation.x=Math.PI/2; crest.position.set(0,0,0.15); g.add(crest);
+          } else {
+            const holeM=new THREE.MeshStandardMaterial({color:0x0f172a,roughness:0.9});
+            [[-0.12,-0.12],[0.12,-0.12],[-0.12,0.12],[0.12,0.12]].forEach(([hx,hy])=>{
+              const h=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.06,10),holeM); h.rotation.x=Math.PI/2; h.position.set(hx,hy,0.13); g.add(h);
+            });
+          }
+        } else {
+          // Authentic 3D Oval Filigree Brooch with scalloped beaded rim, prong-set centerpiece gem & rear clasp pin!
+          const plate=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.50,0.08,28),mMat); plate.rotation.x=Math.PI/2; plate.scale.set(1.18,0.88,1); g.add(plate);
+          const rim=new THREE.Mesh(new THREE.TorusGeometry(0.48,0.045,10,32),rimMat); rim.scale.set(1.18,0.88,1); rim.position.z=0.03; g.add(rim);
+          for(let bi=0; bi<14; bi++){
+            const a=(bi/14)*Math.PI*2;
+            const bead=new THREE.Mesh(new THREE.SphereGeometry(0.042,8,6),rimMat);
+            bead.position.set(Math.cos(a)*0.55, Math.sin(a)*0.41, 0.04); g.add(bead);
+          }
+          const bezel=new THREE.Mesh(new THREE.TorusGeometry(0.21,0.036,8,22),rimMat); bezel.scale.set(1.15,0.88,1); bezel.position.z=0.07; g.add(bezel);
+          const gemB=new THREE.Mesh(new THREE.OctahedronGeometry(0.20,1),gemMat); gemB.scale.set(1.15,0.88,0.52); gemB.position.z=0.09; g.add(gemB);
+          // Rear hinged clasp pin & catch hook
+          const pinBar=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.84,8),rimMat); pinBar.rotation.z=Math.PI/2; pinBar.position.set(0,0,-0.08); g.add(pinBar);
+          const claspCatch=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.018,6,12),rimMat); claspCatch.position.set(0.38,0,-0.06); g.add(claspCatch);
+        }
       } else if(shape==='nugget'){
         const geo=new THREE.IcosahedronGeometry(0.48,1), pos=geo.attributes.position, rr=seededRand(traits.seed);
         for(let i=0;i<pos.count;i++){const s=0.78+rr()*0.44; pos.setXYZ(i,pos.getX(i)*s,pos.getY(i)*s*0.85,pos.getZ(i)*s);}
@@ -8826,20 +8960,87 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         ctx.fillStyle='#5c3a21'; ctx.fillRect(-46,-6,28,12);
         ctx.fillStyle=hi; ctx.beginPath(); ctx.arc(-49,0,8,0,Math.PI*2); ctx.fill();
       } else if(s==='brooch'){
-        const mg=ctx.createRadialGradient(-12,-12,4,0,0,42); mg.addColorStop(0,hi); mg.addColorStop(0.6,base); mg.addColorStop(1,sh);
-        ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(0,0,40,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle=sh; ctx.lineWidth=3; ctx.stroke();
-        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,0,14,0,Math.PI*2); ctx.fill();
+        const nmL = (item.name || '').toLowerCase();
+        if(nmL.includes('button')){
+          // Authentic Domed Coat Button (raised beaded rim, embossed center motif or 4-hole thread eyelets, NO giant gem!)
+          const mg = ctx.createRadialGradient(-14,-14,4,0,0,42); mg.addColorStop(0,hi); mg.addColorStop(0.65,base); mg.addColorStop(1,sh);
+          ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0,0,40,0,Math.PI*2); ctx.fill();
+          ctx.strokeStyle = sh; ctx.lineWidth = 4; ctx.stroke();
+          ctx.strokeStyle = hi; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0,0,33,0,Math.PI*2); ctx.stroke();
+          if(nmL.includes('eagle')){
+            // Raised embossed heraldic eagle silhouette
+            ctx.fillStyle = sh; ctx.beginPath(); ctx.moveTo(0,-16); ctx.lineTo(22,-6); ctx.lineTo(14,4); ctx.lineTo(8,16); ctx.lineTo(0,11); ctx.lineTo(-8,16); ctx.lineTo(-14,4); ctx.lineTo(-22,-6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = hi; ctx.beginPath(); ctx.arc(0,-2,6,0,Math.PI*2); ctx.fill();
+          } else {
+            // Classic 4-hole recessed coat button eyelets
+            [[-10,-10],[10,-10],[-10,10],[10,10]].forEach(([hx,hy])=>{
+              ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(hx,hy,4.5,0,Math.PI*2); ctx.fill();
+              ctx.strokeStyle = hi; ctx.lineWidth = 1.4; ctx.stroke();
+            });
+          }
+        } else {
+          // Authentic Ornate Oval Filigree Brooch with scalloped beaded bezel, prongs & centerpiece gem!
+          const mg = ctx.createRadialGradient(-12,-14,4,0,0,46); mg.addColorStop(0,hi); mg.addColorStop(0.6,base); mg.addColorStop(1,sh);
+          ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(0,0,44,34,0,0,Math.PI*2); ctx.fill();
+          ctx.strokeStyle = sh; ctx.lineWidth = 3.5; ctx.stroke();
+          for(let bi=0; bi<14; bi++){
+            const a = (bi/14)*Math.PI*2;
+            ctx.fillStyle = hi; ctx.beginPath(); ctx.arc(Math.cos(a)*40, Math.sin(a)*30, 3.6, 0, Math.PI*2); ctx.fill();
+          }
+          ctx.strokeStyle = hi; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0,0,26,20,0,0,Math.PI*2); ctx.stroke();
+          // Bezel-set faceted gemstone matching traits.gem
+          const gg = ctx.createRadialGradient(-5,-5,2,0,0,17); gg.addColorStop(0,'#ffffff'); gg.addColorStop(0.35,traits.gem.col); gg.addColorStop(1,'#0f172a');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(0,0,18,14,0,0,Math.PI*2); ctx.fill();
+          ctx.strokeStyle = hi; ctx.lineWidth = 2.2; ctx.stroke();
+        }
       } else if(s==='cache'||s==='locked'){
-        const cg=ctx.createLinearGradient(-44,-24,44,32); cg.addColorStop(0,s==='locked'?'#44403c':'#7c4a21'); cg.addColorStop(1,s==='locked'?'#1c1917':'#3d2310');
-        ctx.fillStyle=cg; ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.5; ctx.fillRect(-46,-24,92,56); ctx.strokeRect(-46,-24,92,56);
-        ctx.fillStyle='#d4af37'; ctx.fillRect(-30,-28,10,62); ctx.fillRect(20,-28,10,62);
-        ctx.fillStyle=s==='locked'?'#f59e0b':'#facc15'; ctx.beginPath(); ctx.arc(0,-2,10,0,Math.PI*2); ctx.fill();
+        // 100% Visual Parity with the 3D Domed, Banded, Rarity-Trimmed Coffer / Vault Chest!
+        const isL = s === 'locked';
+        const rCol = rarityMeta(item.rarity || (isL ? 'legendary' : 'rare')).color;
+        // Domed arched chest lid
+        const lidG = ctx.createLinearGradient(0,-42,0,-6);
+        lidG.addColorStop(0, isL ? '#3b4252' : '#8c5a32');
+        lidG.addColorStop(1, isL ? '#1b2029' : '#4a2b14');
+        ctx.fillStyle = lidG; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-48,-8); ctx.quadraticCurveTo(-48,-42,0,-42); ctx.quadraticCurveTo(48,-42,48,-8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Lower chest base
+        const baseG = ctx.createLinearGradient(0,-8,0,38);
+        baseG.addColorStop(0, isL ? '#262b36' : '#6b4423');
+        baseG.addColorStop(1, isL ? '#11141a' : '#331d0c');
+        ctx.fillStyle = baseG; ctx.fillRect(-48,-8,96,44); ctx.strokeRect(-48,-8,96,44);
+        // 4 Metallic reinforcing bands following the dome & base
+        ctx.fillStyle = isL ? rCol : '#d4af37';
+        [-44, -20, 14, 38].forEach(bx => {
+          ctx.fillRect(bx, -36, 7, 72);
+          ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1; ctx.strokeRect(bx, -36, 7, 72);
+        });
+        // Horizontal lid seam bar
+        ctx.fillStyle = isL ? rCol : '#d4af37'; ctx.fillRect(-49,-11,98,6);
+        // Ornate center lockplate & rarity jewel core
+        ctx.fillStyle = isL ? rCol : '#fbbf24'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.fillRect(-13,-16,26,28); ctx.strokeRect(-13,-16,26,28);
+        if(isL){
+          ctx.fillStyle = rCol; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(7,-2); ctx.lineTo(0,7); ctx.lineTo(-7,-2); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        } else {
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0,-4,4,0,Math.PI*2); ctx.fill();
+          ctx.fillRect(-2,-3,4,9);
+        }
       } else if(s==='buckle'){
+        const nmL = (item.name || '').toLowerCase();
         const bg=ctx.createRadialGradient(-12,-10,4,0,0,48); bg.addColorStop(0,hi); bg.addColorStop(0.65,base); bg.addColorStop(1,sh);
-        ctx.fillStyle=bg; ctx.beginPath(); ctx.ellipse(0,0,46,30,0,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle=sh; ctx.lineWidth=4.5; ctx.stroke();
-        ctx.fillStyle=sh; ctx.font='bold 18px serif'; ctx.textAlign='center'; ctx.fillText('U.S.',0,6);
+        if(nmL.includes('us ') || nmL.includes('u.s.') || nmL.includes('civil war')){
+          ctx.fillStyle=bg; ctx.beginPath(); ctx.ellipse(0,0,46,30,0,0,Math.PI*2); ctx.fill();
+          ctx.strokeStyle=sh; ctx.lineWidth=4.5; ctx.stroke();
+          ctx.fillStyle=sh; ctx.font='bold 18px serif'; ctx.textAlign='center'; ctx.fillText('U.S.',0,6);
+        } else {
+          // Authentic open-frame belt / shoe buckle with center crossbar & hinged prong tongue!
+          ctx.strokeStyle = bg; ctx.lineWidth = 12;
+          ctx.strokeRect(-40,-26,80,52);
+          ctx.strokeStyle = sh; ctx.lineWidth = 2.5; ctx.strokeRect(-46,-32,92,64); ctx.strokeRect(-34,-20,68,40);
+          ctx.fillStyle = hi; ctx.fillRect(-4,-28,8,56);
+          ctx.fillStyle = base; ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(38,0); ctx.lineTo(0,3); ctx.closePath(); ctx.fill();
+        }
       } else if(s==='nail'){
         ctx.rotate(-0.6);
         const ng=ctx.createLinearGradient(-10,-44,10,44); ng.addColorStop(0,'#b45309'); ng.addColorStop(0.5,'#78350f'); ng.addColorStop(1,'#451a03');
@@ -10391,7 +10592,11 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       digLayersTotal=t.depth>=10?3:(t.depth>=5?2:1);digLayersRemaining=digLayersTotal;
       setDigTool('pinpointer');
       digItemPos={x:62+Math.random()*236,y:62+Math.random()*236};
-      drawAuthenticItem(digItemCtx,{...t,traits:digTraits},digItemPos.x,digItemPos.y,false,false,true,false,360,360);
+      if((t.isCache || t.isLocked) && !t.rolledRarity){
+        const minR = t.isLocked ? Math.max(0, RARITIES.findIndex(r => r.id === 'legendary')) : 1;
+        t.rolledRarity = rollRarity(getEffSkill('luck'), minR).id;
+      }
+      drawAuthenticItem(digItemCtx,{...t,rarity:t.rolledRarity||t.rarity,traits:digTraits},digItemPos.x,digItemPos.y,false,false,true,false,360,360);
       document.getElementById('dig-collect-btn').disabled=true;
       drawDirtLayer(1);
       document.getElementById('dig-status').textContent=`Layer 1/${digLayersTotal} · Sweep with Pinpointer to find target!`;
@@ -10430,7 +10635,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       document.getElementById('dig-status').textContent=`Layer ${digLayersTotal-digLayersRemaining+1}/${digLayersTotal} · Target Exposed: ${Math.min(100,dirtClearedPct)}%`;
     }
     digCanvas.addEventListener('pointerdown',e=>{isDiggingStroke=true;interactDigAt(e.clientX,e.clientY);});digCanvas.addEventListener('pointermove',e=>{if(isDiggingStroke)interactDigAt(e.clientX,e.clientY);});window.addEventListener('pointerup',()=>{isDiggingStroke=false;pingRing.style.display='none';});
-    function collectExcavatedItem(){if(!excavatingTarget)return;const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked;try{playDigSound(digScratched);}catch(e){}totalDigs++;if(!digScratched)cleanDigs++;t.dug=true;dugKeys.add(t.key);const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?rollRarity(getEffSkill('luck'),Math.max(0,RARITIES.findIndex(r=>r.id==='legendary'))).id:(trash?'common':'dirty'),cleaned:t.isLocked||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,boxStyle:t.boxStyle||'',isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isFantasy100:!!t.isFantasy100,category:t.category||'',accentCol:t.accentCol||'',accentName:t.accentName||'',flavor:t.flavor||'',isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();}
+    function collectExcavatedItem(){if(!excavatingTarget)return;const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked;try{playDigSound(digScratched);}catch(e){}totalDigs++;if(!digScratched)cleanDigs++;t.dug=true;dugKeys.add(t.key);const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?(t.rolledRarity||rollRarity(getEffSkill('luck'),Math.max(0,RARITIES.findIndex(r=>r.id==='legendary'))).id):(t.isCache?(t.rolledRarity||rollRarity(getEffSkill('luck'),1).id):(trash?'common':'dirty')),cleaned:t.isLocked||t.isCache||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,boxStyle:t.boxStyle||'',isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isFantasy100:!!t.isFantasy100,category:t.category||'',accentCol:t.accentCol||'',accentName:t.accentName||'',flavor:t.flavor||'',isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();}
 
     // --- UI, SHOP, WEARABLES & STORAGE HELPERS ---
     function generateRandomWearable(minRarityIdx=0){const tmpl=WEARABLE_TEMPLATES[Math.floor(Math.random()*WEARABLE_TEMPLATES.length)],rar=rollRarity(getEffSkill('luck'),minRarityIdx),rIdx=RARITIES.findIndex(r=>r.id===rar.id),bonuses={};bonuses[STAT_KEYS[Math.floor(Math.random()*STAT_KEYS.length)]]=1+Math.floor(Math.random()*(rIdx+1));return{uid:'w_'+Math.random().toString(36).slice(2,9),slot:tmpl.slot,name:`${rar.label} ${tmpl.name}`,icon:tmpl.icon,rarity:rar.id,bonuses,price:Math.round((tmpl.basePrice+60)*rar.mult)};}
@@ -13744,7 +13949,37 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function buyLockpicks(){if(cash<45){showToast('Need $45.');return;}cash-=45;lockpicks+=3;updateHudStats();saveGame();renderActiveTab();}
     function addXP(a){xp+=Math.round(a*(1+getEffSkill('research')*0.08));if(xp>=level*100){xp-=level*100;level++;skillPoints++;}updateHudStats();saveGame();}
     function addItemToInventory(it){if(isTrashItem(it)){it.rarity='common';it.cleaned=true;it.count=it.count||1;for(const c of containers){if(!c.owned)continue;const ex=c.items.find(x=>isTrashItem(x)&&x.name===it.name);if(ex){ex.count=(ex.count||1)+it.count;return{container:c,stacked:true};}}}const dest=containers.find(c=>c.owned&&c.items.length<c.capacity);if(!dest)return null;dest.items.push(it);return{container:dest,stacked:false};}
-    function openCache(cId,idx,isLockedBox=false){const c=containers.find(x=>x.id===cId),[cache]=c.items.splice(idx,1);cachesOpened++;const minRar=isLockedBox?3:1,bonusCash=Math.round(cache.finalValue*(isLockedBox?0.85:0.5));cash+=bonusCash;const pool=currentRegion.loot.filter(x=>!x.isCache&&!x.isLocked&&(x.isRelic||x.metal));for(let i=0;i<(isLockedBox?3:2);i++){if(!pool.length)break;const tmpl=pool[Math.floor(Math.random()*pool.length)],rar=rollRarity(getEffSkill('luck'),minRar),traits=generateVisualTraits(tmpl);const cUid=generateUniqueItemId(),cWhen=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'}),cDepth=cache.depth||tmpl.depth,cReg=cache.region||currentRegion.name;addItemToInventory({uid:cUid,name:tmpl.name,finalValue:Math.round(tmpl.value*rar.mult),baseValue:tmpl.value,cleaned:true,rarity:rar.id,shape:tmpl.shape||'coin',depth:cDepth,region:cReg,foundAt:cWhen,traits,desc:generateDetailedDescription(tmpl,cReg,cDepth,traits,cWhen,cUid),isRelic:tmpl.isRelic,metal:tmpl.metal,weight:tmpl.weight});}playDigSound(false);addXP(isLockedBox?80:40);saveGame();showToast(`Opened ${cache.name}: +$${bonusCash}!`);renderActiveTab();}
+    function openCache(cId,idx,isLockedBox=false){
+      const c=containers.find(x=>x.id===cId),[cache]=c.items.splice(idx,1);
+      cachesOpened++;
+      const cRarIdx = Math.max(1, RARITIES.findIndex(r => r.id === (cache.rarity || 'uncommon')));
+      const cRarMeta = RARITIES[cRarIdx] || RARITIES[1];
+      const minRar = isLockedBox ? Math.max(8, cRarIdx) : cRarIdx;
+      const bonusCash = Math.round((cache.finalValue || 250) * (isLockedBox ? 0.85 : 0.55) * Math.max(1, cRarMeta.mult * 0.45));
+      cash += bonusCash;
+      const pool = [
+        ...currentRegion.loot.filter(x => !x.isCache && !x.isLocked && (x.isRelic || x.metal)),
+        ...EXPANDED_HISTORICAL_CATALOG.filter(x => x.regionId === currentRegion.id)
+      ];
+      const count = isLockedBox ? 3 : (cRarIdx >= 6 ? 3 : 2);
+      for(let i = 0; i < count; i++){
+        if(!pool.length) break;
+        const tmpl = pool[Math.floor(Math.random() * pool.length)];
+        const rar = rollRarity(getEffSkill('luck') + cRarIdx * 0.35, minRar);
+        const traits = generateVisualTraits(tmpl);
+        const cUid = generateUniqueItemId(), cWhen = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
+        const cDepth = cache.depth || tmpl.depth || 6, cReg = cache.region || currentRegion.name;
+        addItemToInventory({
+          uid:cUid, name:tmpl.name, finalValue:Math.round(tmpl.value * rar.mult), baseValue:tmpl.value,
+          cleaned:true, rarity:rar.id, shape:tmpl.shape || 'coin', depth:cDepth, region:cReg, foundAt:cWhen,
+          traits, desc:generateDetailedDescription(tmpl, cReg, cDepth, traits, cWhen, cUid),
+          isRelic:tmpl.isRelic, metal:tmpl.metal, weight:tmpl.weight
+        });
+      }
+      playDigSound(false); addXP(isLockedBox ? 90 : (40 + cRarIdx * 8)); saveGame();
+      showToast(`Opened [${cRarMeta.label}] ${cache.name}: +$${bonusCash.toLocaleString()} & ${count} relics!`);
+      renderActiveTab();
+    }
     function sleepUntilMorning(){gameDay++;worldTimeHours=6.5;currentWeather=WEATHERS[Math.floor(Math.random()*WEATHERS.length)];if(gameDay>lastWearableRestockDay)rollShopWearables(false);saveGame();updateHudStats();closeModal();showToast(`Day ${gameDay}!`);}
     function pawnItem(cId,idx,o){const c=containers.find(x=>x.id===cId);const [it]=c.items.splice(idx,1);cash+=o;playDigSound(false);saveGame();updateHudStats();renderActiveTab();showToast(`Sold ${it?it.name:'item'} to Pawn Shop for $${o}!`);}
     function sellWearable(uid,o){const i=ownedWearables.findIndex(x=>x.uid===uid);if(i<0)return;const w=ownedWearables[i];if(equippedWearables[w.slot]===uid)equippedWearables[w.slot]=null;ownedWearables.splice(i,1);cash+=o;refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();}
