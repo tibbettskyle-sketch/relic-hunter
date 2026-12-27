@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.10</title>
+  <title>Relic Hunter — v3.8.11</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -693,7 +693,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.10 · Full One-Time Wipe (Future Character Saves Preserved), Unique Per-Item Random 2D/3D Generation for All 250+ Historical Relics, Deep Flowing 3D Embossings (No Repeated Stamps), Steeper Leveling, Lv. 50 Skill Cap &amp; Decimal Wearable Bonuses (5.0 Cap on Top Rarities)!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.11 · Ornate 3D Embossed Wearables (100% 360° Inspector ⇄ Equipped Character Parity), Randomly Generated Buried &amp; Crafted Wearables with Tied Rarities &amp; Decimal Skill Bonuses!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1195,7 +1195,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.10';
+    const GAME_VERSION = '3.8.11';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -2261,6 +2261,310 @@
         twistBias: Math.round(((rand() - 0.5) * 0.35) * 100) / 100
       };
     }
+    // --- v3.8.11 UNIFIED RANDOM WEARABLE GENERATOR + ORNATE 3D EMBOSSING MAPS ---
+    function hashWearableSeed(str){
+      let h = 2166136261;
+      const s = String(str || 'wear');
+      for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return Math.abs(h >>> 0) || 1337;
+    }
+
+    function buildWearableBlueprint(slot, rarityId, seedInput, overrides={}){
+      const seed = typeof seedInput === 'number' ? Math.max(1, Math.floor(seedInput)) : hashWearableSeed(seedInput || (slot + '_' + Math.random()));
+      const rand = seededRand(seed);
+      const pick = arr => arr[Math.floor(rand() * arr.length)];
+      const rMeta = rarityMeta(rarityId || 'common');
+      const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === rMeta.id));
+      const nmHint = String(overrides.name || '').toLowerCase();
+
+      const patterns = [
+        { id:'filigree', label:'baroque filigree' },
+        { id:'celtic',   label:'interlaced Celtic knotwork' },
+        { id:'vines',    label:'creeping botanical vines' },
+        { id:'sunburst', label:'radiant sunburst scrollwork' },
+        { id:'runes',    label:'chiseled runic bands' },
+        { id:'diamond',  label:'quilted diamond embossing' }
+      ];
+      const pat = pick(patterns);
+
+      const leatherPal = [0x6b4423, 0x4a2e1b, 0x3b4d3b, 0x2c3e50, 0x7c2d12, 0x581c87, 0x854d0e, 0x1e293b, 0x92400e, 0x0f766e];
+      const trimPal    = [0xd4af37, 0xe2e8f0, 0xb87333, 0xfbbf24, 0x38bdf8, 0xf43f5e, 0xa855f7];
+      const gemPal     = [0x2563eb, 0xdc2626, 0x059669, 0x9333ea, 0x38bdf8, 0xf59e0b, 0xf43f5e, 0xe2e8f0];
+
+      const colorHex = overrides.colorHex || (rIdx >= 8 ? rMeta.hex : pick(leatherPal));
+      const trimHex  = overrides.trimHex  || (rIdx >= 6 ? rMeta.hex : pick(trimPal));
+      const gemHex   = overrides.gemHex   || (rIdx >= 4 ? rMeta.hex : pick(gemPal));
+      const bandHex  = overrides.bandHex  || pick([0x2b1d14, 0x1e293b, 0x5c3a21, 0x78350f]);
+
+      let subStyle = 'boonie', crestStyle = 'buckle', styleLabel = 'Explorer';
+      if(slot === 'hat'){
+        const styles = [
+          { id:'fedora',       label:'Pinched Fedora' },
+          { id:'boonie',       label:'Wide-Brim Safari Hat' },
+          { id:'cap',          label:'Field Cap' },
+          { id:'headlamp_cap', label:'Headlamp Trail Cap' },
+          { id:'tam',          label:'Highland Tam' },
+          { id:'tricorne',     label:'Mariner Tricorne' }
+        ];
+        let chosen = pick(styles);
+        if(nmHint.includes('headlamp')) chosen = styles[3];
+        else if(nmHint.includes('cap')) chosen = styles[2];
+        else if(nmHint.includes('fedora')) chosen = styles[0];
+        else if(nmHint.includes('tam')) chosen = styles[4];
+        else if(nmHint.includes('tricorne')) chosen = styles[5];
+        subStyle = chosen.id; styleLabel = chosen.label;
+        crestStyle = pick(['buckle','plume','star_brooch','gem_medallion']);
+      } else if(slot === 'eyewear'){
+        const styles = [
+          { id:'aviator',       label:'Aviator Shades' },
+          { id:'goggles',       label:'Brass Field Goggles' },
+          { id:'visor',         label:'Tactical Visor' },
+          { id:'round_monocle', label:'Ornate Round Spectacles' }
+        ];
+        let chosen = pick(styles);
+        if(nmHint.includes('goggle')) chosen = styles[1];
+        else if(nmHint.includes('visor')) chosen = styles[2];
+        else if(nmHint.includes('monocle') || nmHint.includes('spectacle')) chosen = styles[3];
+        subStyle = chosen.id; styleLabel = chosen.label;
+        crestStyle = pick(['bridge_gem','wing_temples','rivet_scroll']);
+      } else if(slot === 'neck'){
+        const styles = [
+          { id:'round_medallion', label:'Embossed Coin Medallion' },
+          { id:'shield_crest',    label:'Heraldic Shield Medallion' },
+          { id:'star_amulet',     label:'Starburst Relic Amulet' },
+          { id:'oval_locket',     label:'Filigree Oval Locket' },
+          { id:'octagonal_seal',  label:'Octagonal Signet Pendant' }
+        ];
+        let chosen = pick(styles);
+        if(nmHint.includes('amulet') || nmHint.includes('pendant')) chosen = styles[2];
+        else if(nmHint.includes('shield')) chosen = styles[1];
+        else if(nmHint.includes('locket')) chosen = styles[3];
+        subStyle = chosen.id; styleLabel = chosen.label;
+        crestStyle = pick(['bezel_gem','filigree_halo','twin_scrolls']);
+      } else if(slot === 'gloves'){
+        const styles = [
+          { id:'gauntlet',        label:'Embossed Gauntlets' },
+          { id:'tactical',        label:'Knuckle-Plate Gloves' },
+          { id:'artisan_leather', label:'Tooled Leather Gloves' }
+        ];
+        const chosen = pick(styles);
+        subStyle = chosen.id; styleLabel = chosen.label;
+        crestStyle = pick(['knuckle_gems','filigree_plate','rivet_band']);
+      } else if(slot === 'boots'){
+        const styles = [
+          { id:'expedition',     label:'Embossed Expedition Boots' },
+          { id:'buckled_tall',   label:'Buckled Field Boots' },
+          { id:'armored_trail',  label:'Capped Trail Boots' }
+        ];
+        const chosen = pick(styles);
+        subStyle = chosen.id; styleLabel = chosen.label;
+        crestStyle = pick(['toe_cap','ankle_buckle','spur_scroll']);
+      }
+
+      return {
+        seed, slot, subStyle, styleLabel,
+        embossPattern: pat.id, embossLabel: pat.label,
+        crestStyle,
+        colorHex, trimHex, bandHex, gemHex,
+        lensHex: overrides.lensHex || pick([0x0b121a, 0x0c2d48, 0x2e1065, 0x14532d, 0x451a03]),
+        rarityId: rMeta.id
+      };
+    }
+
+    function ensureWearableBlueprint(w){
+      if(!w) return null;
+      const slot = w.slot || (w.shape && w.shape.startsWith('wear_') ? w.shape.slice(5) : 'hat');
+      if(!w.wearBlueprint){
+        w.wearBlueprint = buildWearableBlueprint(slot, w.rarity || 'common', w.uid || w.name || Math.random(), {
+          name: w.name, colorHex: w.colorHex, trimHex: w.trimHex
+        });
+      }
+      if(!w.colorHex) w.colorHex = w.wearBlueprint.colorHex;
+      if(!w.trimHex)  w.trimHex  = w.wearBlueprint.trimHex;
+      return w.wearBlueprint;
+    }
+
+    const _wearMapCache = new Map();
+    function createWearableEmbossMaps(colorHex, trimHex, patternId='filigree', seed=1337){
+      const key = `${colorHex}_${trimHex}_${patternId}_${seed % 97}`;
+      if(_wearMapCache.has(key)) return _wearMapCache.get(key);
+      const W = 256, H = 256;
+      const colC = document.createElement('canvas'); colC.width = W; colC.height = H;
+      const cCtx = colC.getContext('2d');
+      const bmpC = document.createElement('canvas'); bmpC.width = W; bmpC.height = H;
+      const bCtx = bmpC.getContext('2d');
+
+      const baseCol = new THREE.Color(colorHex || 0x6b4423);
+      const trimCol = new THREE.Color(trimHex  || 0xd4af37);
+      const hiCol   = baseCol.clone().lerp(new THREE.Color(0xffffff), 0.25);
+      const shCol   = baseCol.clone().multiplyScalar(0.55);
+      const hexS = c => '#' + c.getHexString();
+
+      const bg = cCtx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, hexS(hiCol)); bg.addColorStop(0.5, hexS(baseCol)); bg.addColorStop(1, hexS(shCol));
+      cCtx.fillStyle = bg; cCtx.fillRect(0, 0, W, H);
+      bCtx.fillStyle = '#7c7c7c'; bCtx.fillRect(0, 0, W, H);
+
+      const rand = seededRand(seed || 1337);
+      for(let i = 0; i < 420; i++){
+        const x = rand() * W, y = rand() * H, r = 1 + rand() * 3.5;
+        cCtx.fillStyle = rand() < 0.5 ? hexS(hiCol) : hexS(shCol); cCtx.globalAlpha = 0.08;
+        cCtx.beginPath(); cCtx.arc(x, y, r, 0, Math.PI * 2); cCtx.fill();
+        bCtx.fillStyle = rand() < 0.5 ? '#969696' : '#626262'; bCtx.globalAlpha = 0.18;
+        bCtx.beginPath(); bCtx.arc(x, y, r, 0, Math.PI * 2); bCtx.fill();
+      }
+      cCtx.globalAlpha = 1; bCtx.globalAlpha = 1;
+
+      const drawOrnatePattern = (ctx, isBump) => {
+        ctx.save();
+        const strokes = isBump ? [['#141414', 6.5], ['#ffffff', 3.4]] : [[hexS(shCol), 5.5], [hexS(trimCol), 2.4]];
+        strokes.forEach(([col, lw]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+          [24, H - 24].forEach(by => {
+            ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke();
+            for(let x = 16; x < W; x += 32){
+              ctx.beginPath(); ctx.arc(x, by, 7, 0, Math.PI * 2); ctx.stroke();
+            }
+          });
+          if(patternId === 'celtic'){
+            for(let row = 0; row < 3; row++){
+              const cy = 72 + row * 56;
+              for(let x = 0; x < W; x += 42){
+                ctx.beginPath(); ctx.arc(x + 14, cy, 14, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x + 28, cy, 14, 0, Math.PI * 2); ctx.stroke();
+              }
+            }
+          } else if(patternId === 'vines'){
+            for(let band = 0; band < 3; band++){
+              const by = 68 + band * 60;
+              ctx.beginPath();
+              for(let x = 0; x <= W; x += 12){
+                const wy = by + Math.sin((x / W) * Math.PI * 4 + band * 1.2) * 16;
+                if(x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+              }
+              ctx.stroke();
+              for(let x = 24; x < W; x += 48){
+                const wy = by + Math.sin((x / W) * Math.PI * 4 + band * 1.2) * 16;
+                ctx.beginPath(); ctx.ellipse(x, wy - 9, 8, 4, 0.5, 0, Math.PI * 2); ctx.stroke();
+              }
+            }
+          } else if(patternId === 'runes'){
+            for(let row = 0; row < 3; row++){
+              const cy = 72 + row * 56;
+              for(let x = 20; x < W; x += 36){
+                ctx.beginPath();
+                ctx.moveTo(x, cy - 14); ctx.lineTo(x, cy + 14);
+                ctx.moveTo(x, cy - 10); ctx.lineTo(x + 10, cy - 2); ctx.lineTo(x, cy + 6);
+                ctx.stroke();
+              }
+            }
+          } else if(patternId === 'diamond'){
+            for(let y = 56; y <= H - 56; y += 36){
+              for(let x = 18; x < W; x += 36){
+                ctx.beginPath();
+                ctx.moveTo(x, y - 14); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 14); ctx.lineTo(x - 14, y); ctx.closePath();
+                ctx.stroke();
+              }
+            }
+          } else {
+            for(let band = 0; band < 3; band++){
+              const by = 72 + band * 56;
+              for(let x = 16; x < W; x += 48){
+                ctx.beginPath(); ctx.arc(x, by, 14, Math.PI * 0.15, Math.PI * 1.45); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x + 22, by, 12, Math.PI * 1.15, Math.PI * 2.45); ctx.stroke();
+              }
+            }
+          }
+        });
+        ctx.restore();
+      };
+      drawOrnatePattern(cCtx, false);
+      drawOrnatePattern(bCtx, true);
+
+      const nCvs = document.createElement('canvas'); nCvs.width = W; nCvs.height = H;
+      const nCtx = nCvs.getContext('2d');
+      const bData = bCtx.getImageData(0, 0, W, H).data;
+      const nImg = nCtx.createImageData(W, H);
+      const nOut = nImg.data;
+      const str = 5.8;
+      const hAt = (px, py) => bData[(((py + H) % H) * W + ((px + W) % W)) * 4] / 255.0;
+      for(let y = 0; y < H; y++){
+        for(let x = 0; x < W; x++){
+          const tl=hAt(x-1,y-1), t=hAt(x,y-1), tr=hAt(x+1,y-1);
+          const l=hAt(x-1,y),                   r=hAt(x+1,y);
+          const bl=hAt(x-1,y+1), b=hAt(x,y+1), br=hAt(x+1,y+1);
+          const dx=(tr+2*r+br)-(tl+2*l+bl), dy=(bl+2*b+br)-(tl+2*t+tr);
+          let nx=-dx*str, ny=-dy*str, nz=1.0;
+          const inv=1.0/Math.hypot(nx,ny,nz);
+          const i=(y*W+x)*4;
+          nOut[i]=Math.round((nx*inv*0.5+0.5)*255);
+          nOut[i+1]=Math.round((ny*inv*0.5+0.5)*255);
+          nOut[i+2]=Math.round((nz*inv*0.5+0.5)*255);
+          nOut[i+3]=255;
+        }
+      }
+      nCtx.putImageData(nImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(colC); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace;
+      const bumpMap = new THREE.CanvasTexture(bmpC); bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      const normalMap = new THREE.CanvasTexture(nCvs); normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
+      const res = { map, bumpMap, normalMap };
+      if(_wearMapCache.size > 60) _wearMapCache.clear();
+      _wearMapCache.set(key, res);
+      return res;
+    }
+
+    function mkWearableEmbossedMat(colorHex, trimHex, patternId, seed, isMetal=false){
+      const maps = createWearableEmbossMaps(colorHex, trimHex, patternId, seed);
+      return new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: maps.map,
+        bumpMap: maps.bumpMap,
+        bumpScale: isMetal ? 0.068 : 0.052,
+        normalMap: maps.normalMap,
+        normalScale: new THREE.Vector2(isMetal ? 2.8 : 2.3, isMetal ? 2.8 : 2.3),
+        metalness: isMetal ? 0.84 : 0.16,
+        roughness: isMetal ? 0.24 : 0.62,
+        flatShading: false
+      });
+    }
+
+    function forgeFoundWearable(regionObj, seedFloat){
+      const seed = Math.max(1, Math.floor((seedFloat || Math.random()) * 999999));
+      const rand = seededRand(seed);
+      const slots = ['hat', 'eyewear', 'neck', 'gloves', 'boots'];
+      const icons = { hat:'👒', eyewear:'🕶️', neck:'🏅', gloves:'🧤', boots:'🥾' };
+      const slot = slots[Math.floor(rand() * slots.length)];
+      const rid = (regionObj && regionObj.id) || 'park';
+      const theme = GEMINI_FORGE_THEMES[rid] || GEMINI_FORGE_THEMES.park;
+      const adj = theme.adj[Math.floor(rand() * theme.adj.length)];
+      const rar = rollRarity(getEffSkill('luck'), 0);
+      const bp = buildWearableBlueprint(slot, rar.id, seed);
+      const bonuses = calcWearableStatsForRarityAndGrade(rar.id, null);
+      const baseP = slot === 'neck' ? 240 : (slot === 'boots' ? 190 : 155);
+      const price = Math.round((baseP + 60) * rar.mult);
+      return {
+        name: `${rar.label} ${adj} ${bp.styleLabel}`,
+        slot,
+        icon: icons[slot],
+        shape: 'wear_' + slot,
+        isWearable: true,
+        isRelic: true,
+        rarity: rar.id,
+        rolledRarity: rar.id,
+        colorHex: bp.colorHex,
+        trimHex: bp.trimHex,
+        wearBlueprint: bp,
+        bonuses,
+        price,
+        value: price,
+        metal: (slot === 'neck' || slot === 'eyewear') ? 'gold' : 'copper',
+        vdi: slot === 'neck' ? 86 : (slot === 'eyewear' ? 74 : 62),
+        depth: Math.round((3.4 + rand() * 4.4) * 10) / 10,
+        weight: 1
+      };
+    }
+
     function generateVisualTraits(item){
       const seed=Math.floor(Math.random()*999999)+1, rand=seededRand(seed);
       const name=(item.name||'').toLowerCase();
@@ -5012,10 +5316,11 @@
         const lockedOnly = INTRICATE_CACHE_BOXES.filter(x => x.isLocked);
         const baseLoot = (uRoll < 0.009) ? lockedOnly[Math.floor(hash2D(cx,cz,215+i) * lockedOnly.length)]
           : (uRoll < 0.048) ? cacheOnly[Math.floor(hash2D(cx,cz,220+i) * cacheOnly.length)]
-          : (uRoll < 0.095) ? UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i) * UNIQUE_GOOFY_LORE_LOOT.length)]
-          : (uRoll < 0.22) ? FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i) * FANTASY_100_CATALOG.length)]
-          : (uRoll < 0.64 && regExpanded.length) ? regExpanded[Math.floor(hash2D(cx,cz,245+i) * regExpanded.length)]
-          : (uRoll < 0.74) ? forgeProceduralRegionalRelic(currentRegion, hash2D(cx,cz,250+i))
+          : (uRoll < 0.118) ? forgeFoundWearable(currentRegion, hash2D(cx,cz,225+i))
+          : (uRoll < 0.165) ? UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i) * UNIQUE_GOOFY_LORE_LOOT.length)]
+          : (uRoll < 0.28) ? FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i) * FANTASY_100_CATALOG.length)]
+          : (uRoll < 0.68 && regExpanded.length) ? regExpanded[Math.floor(hash2D(cx,cz,245+i) * regExpanded.length)]
+          : (uRoll < 0.78) ? forgeProceduralRegionalRelic(currentRegion, hash2D(cx,cz,250+i))
           : pickWeightedLoot(currentRegion.loot, hash2D(cx,cz,90+i));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*(baseLoot.isFantasy100||baseLoot.isProcedural?0.52:0.26)*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
       // Collectible Foliage Fiber Plants (1-2 per chunk)
       const FIBER_NAMES = {
@@ -6777,78 +7082,95 @@
       const bp = rig.bodyParams || { isFem:false, bM:1.0, shoulderW:0.28, waistW:0.20, jawWidth:1.0, earScale:1.0, noseLen:1.0 };
       const addFitted = (parent, obj) => { if(parent && obj){ parent.add(obj); rig._fittedNodes.push(obj); } };
 
-      // 1. HEAD / HAT (Conforms to head width/jaw & matches exact hat description!)
+      // 1. HEAD / HAT (Matches 360° Blueprint & Ornate Embossing 1-for-1, sitting snug just above eyebrows!)
       if(hO && rig.head){
-        const nm = (hO.name || '').toLowerCase();
-        const col = hO.colorHex || rarityMeta(hO.rarity).hex;
-        const trim = hO.trimHex || 0x3b2416;
-        const fabM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.78, flatShading: false });
-        const trimM = new THREE.MeshStandardMaterial({ color: trim, roughness: 0.5, metalness: 0.35, flatShading: false });
+        const wbp = ensureWearableBlueprint(hO);
+        const fabM  = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, false);
+        const trimM = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 7, true);
+        const bandM = new THREE.MeshStandardMaterial({ color: wbp.bandHex, roughness: 0.62 });
+        const gemWM = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.35, roughness: 0.12, clearcoat: 1.0 });
         const hatG = new THREE.Group();
-        // Sit low and snug right above the eyebrows (eyebrows are at y=0.063, crown at y=0.208)!
         hatG.position.set(0, 0.090, 0.006);
         const hScale = 1.00 + (bp.jawWidth - 1.0) * 0.22;
         hatG.scale.set(hScale, 1, hScale * 1.04);
 
-        if(nm.includes('cap')){
-          // Trail / Headlamp Field Cap snug above eyebrows with curved front visor
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.156, 18, 12, 0, Math.PI*2, 0, Math.PI*0.56), fabM);
+        if(wbp.subStyle === 'cap' || wbp.subStyle === 'headlamp_cap'){
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.158, 18, 12, 0, Math.PI*2, 0, Math.PI*0.56), fabM);
           dome.position.y = -0.008; dome.scale.set(1.0, 0.92, 1.06); hatG.add(dome);
           const bill = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.145, 0.016, 16, 1, false, Math.PI*0.62, Math.PI*0.76), trimM);
           bill.position.set(0, 0.004, -0.105); bill.rotation.x = 0.12; hatG.add(bill);
-          if(nm.includes('headlamp')){
-            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.040, 0.036), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.009, 6, 20), trimM);
+          band.rotation.x = Math.PI/2; band.position.y = 0.002; hatG.add(band);
+          if(wbp.subStyle === 'headlamp_cap'){
+            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.040, 0.036), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.75 }));
             lamp.position.set(0, 0.056, -0.162); hatG.add(lamp);
           }
-        } else if(nm.includes('fedora')){
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.020, 24), fabM); hatG.add(brim);
-          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.162, 0.155, 20), fabM); cr.position.y = 0.080; hatG.add(cr);
-          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.167, 0.030, 20), trimM); band.position.y = 0.022; hatG.add(band);
-        } else if(nm.includes('tam')){
+        } else if(wbp.subStyle === 'tam'){
           const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.158, 0.11, 20), fabM); beret.position.set(0.015, 0.065, 0); beret.rotation.z = -0.12; hatG.add(beret);
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.011, 6, 20), trimM); band.rotation.x = Math.PI/2; band.position.y = 0.01; hatG.add(band);
           const pom = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), trimM); pom.position.set(0.025, 0.135, 0); hatG.add(pom);
+        } else if(wbp.subStyle === 'tricorne'){
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.020, 3), fabM); hatG.add(brim);
+          const bTrim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.010, 6, 3), trimM); bTrim.rotation.x = Math.PI/2; bTrim.position.y = 0.012; hatG.add(bTrim);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.162, 0.145, 20), fabM); cr.position.y = 0.075; hatG.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.167, 0.030, 20), bandM); band.position.y = 0.020; hatG.add(band);
         } else {
-          // Explorer Boonie / Safari Sun Hat sitting right above eyebrows
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.022, 24), fabM); hatG.add(brim);
-          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.166, 0.150, 20), fabM); cr.position.y = 0.078; hatG.add(cr);
-          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.167, 0.171, 0.030, 20), trimM); band.position.y = 0.020; hatG.add(band);
+          const isFed = wbp.subStyle === 'fedora';
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(isFed ? 0.24 : 0.28, isFed ? 0.26 : 0.32, 0.022, 24), fabM); hatG.add(brim);
+          const bTrim = new THREE.Mesh(new THREE.TorusGeometry(isFed ? 0.25 : 0.30, 0.008, 6, 24), trimM); bTrim.rotation.x = Math.PI/2; bTrim.position.y = 0.010; hatG.add(bTrim);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(isFed ? 0.132 : 0.142, 0.166, 0.150, 20), fabM); cr.position.y = 0.078; hatG.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.167, 0.171, 0.032, 20), bandM); band.position.y = 0.020; hatG.add(band);
+        }
+        if(wbp.crestStyle === 'plume'){
+          const pl = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.15, 6), gemWM);
+          pl.scale.set(0.45, 1, 1.3); pl.position.set(-0.13, 0.11, -0.08); pl.rotation.set(0.2, -0.4, 0.42); hatG.add(pl);
+        } else if(wbp.crestStyle === 'star_brooch' || wbp.crestStyle === 'gem_medallion'){
+          const bz = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.009, 6, 16), trimM); bz.position.set(0, 0.024, -0.170); hatG.add(bz);
+          const gm = new THREE.Mesh(new THREE.OctahedronGeometry(0.032, 0), gemWM); gm.position.set(0, 0.024, -0.176); hatG.add(gm);
+        } else {
+          const buck = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.042, 0.022), trimM); buck.position.set(0, 0.022, -0.170); hatG.add(buck);
         }
         addFitted(rig.head, hatG);
       }
 
-      // 2. EYEWEAR (Conforms to nose/ear width & matches description: Goggles, Aviators, Visor, Shades)
+      // 2. EYEWEAR (Matches 360° Blueprint & Ornate Embossing 1-for-1!)
       if(eO && rig.head){
-        const nm = (eO.name || '').toLowerCase();
-        const col = eO.colorHex || rarityMeta(eO.rarity).hex;
-        const frM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.72, roughness: 0.25, flatShading: false });
-        const lnM = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.92, roughness: 0.08 });
+        const wbp = ensureWearableBlueprint(eO);
+        const frM   = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, true);
+        const trimM = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 5, true);
+        const lnM   = new THREE.MeshPhysicalMaterial({ color: wbp.lensHex, metalness: 0.90, roughness: 0.06, clearcoat: 1.0 });
+        const gemWM = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.4, roughness: 0.12, clearcoat: 1.0 });
         const eyG = new THREE.Group();
         eyG.position.set(0, 0.034, -0.152 - (bp.noseLen - 1.0) * 0.014);
-        if(nm.includes('goggle') || nm.includes('monocle')){
+        if(wbp.subStyle === 'goggles'){
           [-0.056, 0.056].forEach(lx => {
-            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 0.042, 10), frM); cup.rotation.x = Math.PI/2; cup.position.x = lx; eyG.add(cup);
-            const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.046, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 })); gl.rotation.x = Math.PI/2; gl.position.x = lx; eyG.add(gl);
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 0.042, 16), frM); cup.rotation.x = Math.PI/2; cup.position.x = lx; eyG.add(cup);
+            const rng = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.007, 6, 16), trimM); rng.position.set(lx, 0, -0.021); eyG.add(rng);
+            const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.046, 16), gemWM); gl.rotation.x = Math.PI/2; gl.position.x = lx; eyG.add(gl);
           });
-          const strap = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.014, 6, 16), frM); strap.rotation.x = Math.PI/2; strap.position.z = 0.15; eyG.add(strap);
-        } else if(nm.includes('visor')){
-          const vis = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.068, 0.025), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.1 }));
-          eyG.add(vis);
+          const strap = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.014, 6, 18), frM); strap.rotation.x = Math.PI/2; strap.position.z = 0.15; eyG.add(strap);
+        } else if(wbp.subStyle === 'visor'){
+          const vis = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.068, 0.025), gemWM); eyG.add(vis);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.016, 0.030), frM); bar.position.y = 0.034; eyG.add(bar);
         } else {
+          const isRound = wbp.subStyle === 'round_monocle';
           [-0.058, 0.058].forEach(lx => {
-            const rim = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.068, 0.02), frM); rim.position.x = lx; eyG.add(rim);
-            const lens = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.052, 0.024), lnM); lens.position.set(lx, 0, -0.002); eyG.add(lens);
-            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.18), frM); arm.position.set(lx * 2.1, 0.012, 0.09); eyG.add(arm);
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.007, 8, 18), frM); rim.scale.set(isRound ? 1 : 1.14, isRound ? 1 : 0.84, 1); rim.position.x = lx; eyG.add(rim);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.008, 18), lnM); lens.rotation.x = Math.PI/2; lens.scale.set(isRound ? 0.98 : 1.12, isRound ? 0.98 : 0.82, 1); lens.position.set(lx, 0, -0.002); eyG.add(lens);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.016, 0.18), frM); arm.position.set(lx * 2.05, 0.012, 0.09); eyG.add(arm);
           });
-          const br = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.016, 0.02), frM); br.position.y = 0.016; eyG.add(br);
+          const br = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.014, 0.018), trimM); br.position.y = 0.014; eyG.add(br);
+          const bGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.011, 0), gemWM); bGem.position.set(0, 0.014, -0.010); eyG.add(bGem);
         }
         addFitted(rig.head, eyG);
       }
 
-      // 3. NECK / MEDALLION (Wraps 360° around neck & lays flush flat against the chest on upperBody!)
+      // 3. NECK / MEDALLION (Matches 360° Blueprint, Ornate Embossed, Wraps 360° Around Neck & Lays Flat on Chest!)
       if(nO && (rig.upperBody || rig.group)){
-        const nm = (nO.name || '').toLowerCase();
-        const col = nO.colorHex || rarityMeta(nO.rarity).hex;
-        const mM = new THREE.MeshStandardMaterial({ color: col, metalness: 0.86, roughness: 0.20, flatShading: false });
+        const wbp = ensureWearableBlueprint(nO);
+        const mWear = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, true);
+        const trimM = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 19, true);
+        const gemWM = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.42, roughness: 0.12, clearcoat: 1.0 });
         const nkG = new THREE.Group();
         const shW = bp.shoulderW || ((bp.isFem ? 0.172 : 0.232) * bp.bM);
         const waW = bp.waistW    || ((bp.isFem ? 0.104 : 0.144) * bp.bM);
@@ -6859,7 +7181,6 @@
         const slopeX = Math.atan2(pBot[2] - pTop[2], pTop[1] - pBot[1]);
         const neckR = (bp.isFem ? 0.064 : 0.078) * Math.sqrt(bp.bM);
 
-        // Closed 3D chain wrapping around back of neck, over collarbones, down to chest medallion!
         const chainCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, pMid[1] + 0.044, pMid[2] - 0.005),
           new THREE.Vector3(neckR * 0.98, 0.482, pTop[2] * 0.45),
@@ -6868,63 +7189,103 @@
           new THREE.Vector3(-neckR * 0.92, 0.516, 0.025),
           new THREE.Vector3(-neckR * 0.98, 0.482, pTop[2] * 0.45)
         ], true);
-        nkG.add(new THREE.Mesh(new THREE.TubeGeometry(chainCurve, 36, 0.008, 8, true), mM));
+        nkG.add(new THREE.Mesh(new THREE.TubeGeometry(chainCurve, 36, 0.008, 8, true), trimM));
 
-        const bail = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.004, 6, 12), mM);
-        bail.position.set(0, pMid[1] + 0.044, pMid[2] - 0.006);
-        nkG.add(bail);
+        const bail = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.004, 6, 12), trimM);
+        bail.position.set(0, pMid[1] + 0.044, pMid[2] - 0.006); nkG.add(bail);
 
         const pendG = new THREE.Group();
         pendG.position.set(0, pMid[1], pMid[2] - 0.007);
-        pendG.rotation.x = -slopeX; // aligns medallion completely flush with chest slope!
-        if(nm.includes('amulet') || nm.includes('pendant')){
-          const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.009, 8, 18), mM); pendG.add(bezel);
-          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), new THREE.MeshStandardMaterial({ color: rarityMeta(nO.rarity).hex, emissive: rarityMeta(nO.rarity).hex, emissiveIntensity: 0.45, roughness: 0.14 }));
-          gem.scale.set(1, 1, 0.42); pendG.add(gem);
-        } else {
-          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.014, 24), mM);
-          disc.rotation.x = Math.PI / 2; pendG.add(disc);
-          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.007, 8, 24), mM);
-          rim.position.z = -0.005; pendG.add(rim);
+        pendG.rotation.x = -slopeX;
+        const segN = wbp.subStyle === 'octagonal_seal' ? 8 : (wbp.subStyle === 'shield_crest' ? 6 : 24);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.014, segN), mWear);
+        disc.rotation.x = Math.PI / 2;
+        if(wbp.subStyle === 'oval_locket') disc.scale.set(0.84, 1.18, 1);
+        else if(wbp.subStyle === 'shield_crest') disc.scale.set(0.92, 1.12, 1);
+        pendG.add(disc);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.007, 8, segN), trimM);
+        if(wbp.subStyle === 'oval_locket') rim.scale.set(0.84, 1.18, 1);
+        else if(wbp.subStyle === 'shield_crest') rim.scale.set(0.92, 1.12, 1);
+        rim.position.z = -0.005; pendG.add(rim);
+        if(wbp.subStyle === 'star_amulet'){
+          for(let i=0; i<8; i++){
+            const a=(i/8)*Math.PI*2, ray=new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.042, 4), trimM);
+            ray.position.set(Math.cos(a)*0.052, Math.sin(a)*0.052, -0.004); ray.rotation.z=a-Math.PI/2; pendG.add(ray);
+          }
         }
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), gemWM);
+        gem.scale.set(1, 1, 0.45); gem.position.z = -0.010; pendG.add(gem);
         nkG.add(pendG);
         addFitted(rig.upperBody || rig.group, nkG);
       }
 
-      // 4. GLOVES (Attached to articulated elbow/forearm pivots so gloves bend naturally!)
-      if(rig.gMat) rig.gMat.color.set(gO ? (gO.colorHex || rarityMeta(gO.rarity).hex) : 0x262b30);
-      if(gO && rig.armL && rig.armR){
-        const col = gO.colorHex || rarityMeta(gO.rarity).hex;
-        const trim = gO.trimHex || 0xd4af37;
-        const cuffM = new THREE.MeshStandardMaterial({ color: col, roughness: 0.66, flatShading: false });
-        const plateM = new THREE.MeshStandardMaterial({ color: trim, metalness: 0.68, roughness: 0.28, flatShading: false });
-        [rig.elbowL || rig.armL, rig.elbowR || rig.armR].forEach(par => {
-          const isElb = (par === rig.elbowL || par === rig.elbowR);
-          const glG = new THREE.Group();
-          const sc = Math.sqrt(bp.bM);
-          const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.055 * sc, 0.050 * sc, 0.10, 14), cuffM);
-          cuff.position.y = isElb ? -0.20 : -0.45; glG.add(cuff);
-          const knuck = new THREE.Mesh(new THREE.CapsuleGeometry(0.022 * sc, 0.068 * sc, 5, 8), plateM);
-          knuck.rotation.z = Math.PI / 2; knuck.position.set(0, isElb ? -0.265 : -0.52, -0.028); glG.add(knuck);
-          addFitted(par, glG);
-        });
+      // 4. GLOVES (Matches 360° Blueprint & Ornate Embossed Cuffs + Knuckle Gems!)
+      if(gO){
+        const wbp = ensureWearableBlueprint(gO);
+        if(rig.gMat){
+          const gMaps = createWearableEmbossMaps(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed);
+          rig.gMat.color.setHex(0xffffff);
+          rig.gMat.map = gMaps.map; rig.gMat.bumpMap = gMaps.bumpMap; rig.gMat.bumpScale = 0.048;
+          rig.gMat.normalMap = gMaps.normalMap; rig.gMat.normalScale = new THREE.Vector2(2.2, 2.2);
+          rig.gMat.needsUpdate = true;
+        }
+        if(rig.armL && rig.armR){
+          const cuffM  = mkWearableEmbossedMat(wbp.subStyle === 'gauntlet' ? wbp.trimHex : wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, wbp.subStyle === 'gauntlet');
+          const plateM = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 11, true);
+          const gemWM  = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.35, roughness: 0.12, clearcoat: 1.0 });
+          [rig.elbowL || rig.armL, rig.elbowR || rig.armR].forEach(par => {
+            const isElb = (par === rig.elbowL || par === rig.elbowR);
+            const glG = new THREE.Group();
+            const sc = Math.sqrt(bp.bM);
+            const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.056 * sc, (wbp.subStyle === 'gauntlet' ? 0.068 : 0.052) * sc, wbp.subStyle === 'gauntlet' ? 0.13 : 0.10, 14), cuffM);
+            cuff.position.y = isElb ? -0.20 : -0.45; glG.add(cuff);
+            const strap = new THREE.Mesh(new THREE.TorusGeometry(0.056 * sc, 0.009, 6, 16), plateM);
+            strap.rotation.x = Math.PI/2; strap.position.y = isElb ? -0.235 : -0.485; glG.add(strap);
+            const knuck = new THREE.Mesh(new THREE.CapsuleGeometry(0.022 * sc, 0.068 * sc, 5, 8), plateM);
+            knuck.rotation.z = Math.PI / 2; knuck.position.set(0, isElb ? -0.265 : -0.52, -0.028); glG.add(knuck);
+            if(wbp.crestStyle === 'knuckle_gems'){
+              [-0.022, 0, 0.022].forEach(kx => { const kg = new THREE.Mesh(new THREE.OctahedronGeometry(0.011, 0), gemWM); kg.position.set(kx, isElb ? -0.265 : -0.52, -0.044); glG.add(kg); });
+            }
+            addFitted(par, glG);
+          });
+        }
+      } else if(rig.gMat){
+        rig.gMat.map = null; rig.gMat.normalMap = null; rig.gMat.color.setHex(0x262b30); rig.gMat.needsUpdate = true;
       }
 
-      // 5. BOOTS (Attached to articulated knee/shin pivots so boots bend naturally with stride!)
-      if(rig.bMat) rig.bMat.color.setHex(bO ? (bO.colorHex || rarityMeta(bO.rarity).hex) : 0x3b2c20);
-      if(bO && rig.legL && rig.legR){
-        const trim = bO.trimHex || 0xd4af37;
-        const trimM = new THREE.MeshStandardMaterial({ color: trim, metalness: 0.58, roughness: 0.32, flatShading: false });
-        const sc = Math.sqrt(bp.bM);
-        [rig.kneeL || rig.legL, rig.kneeR || rig.legR].forEach(par => {
-          const isKn = (par === rig.kneeL || par === rig.kneeR);
-          const btG = new THREE.Group();
-          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.074 * sc, 0.017, 8, 16), trimM);
-          collar.rotation.x = Math.PI/2; collar.position.y = isKn ? -0.19 : -0.52; btG.add(collar);
-          const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.072 * sc, 12, 8), trimM);
-          toeCap.scale.set(1.02, 0.58, 0.92); toeCap.position.set(0, isKn ? -0.40 : -0.74, -0.155); btG.add(toeCap);
-          addFitted(par, btG);
-        });
+      // 5. BOOTS (Matches 360° Blueprint & Ornate Embossed Leather, Collars, Straps & Toe Caps!)
+      if(bO){
+        const wbp = ensureWearableBlueprint(bO);
+        if(rig.bMat){
+          const bMaps = createWearableEmbossMaps(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed);
+          rig.bMat.color.setHex(0xffffff);
+          rig.bMat.map = bMaps.map; rig.bMat.bumpMap = bMaps.bumpMap; rig.bMat.bumpScale = 0.052;
+          rig.bMat.normalMap = bMaps.normalMap; rig.bMat.normalScale = new THREE.Vector2(2.3, 2.3);
+          rig.bMat.needsUpdate = true;
+        }
+        if(rig.legL && rig.legR){
+          const trimM = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 13, true);
+          const gemWM = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.35, roughness: 0.12, clearcoat: 1.0 });
+          const sc = Math.sqrt(bp.bM);
+          [rig.kneeL || rig.legL, rig.kneeR || rig.legR].forEach(par => {
+            const isKn = (par === rig.kneeL || par === rig.kneeR);
+            const btG = new THREE.Group();
+            const collarY = isKn ? (wbp.subStyle === 'buckled_tall' ? -0.14 : -0.19) : -0.52;
+            const collar = new THREE.Mesh(new THREE.TorusGeometry(0.076 * sc, 0.017, 8, 16), trimM);
+            collar.rotation.x = Math.PI/2; collar.position.y = collarY; btG.add(collar);
+            const strap = new THREE.Mesh(new THREE.TorusGeometry(0.072 * sc, 0.012, 6, 16), trimM);
+            strap.rotation.x = Math.PI/2; strap.position.y = collarY - 0.10; btG.add(strap);
+            const buckGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), gemWM);
+            buckGem.position.set(0, collarY - 0.10, -0.078 * sc); btG.add(buckGem);
+            if(wbp.subStyle === 'armored_trail' || wbp.crestStyle === 'toe_cap'){
+              const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.074 * sc, 12, 8), trimM);
+              toeCap.scale.set(1.02, 0.58, 0.92); toeCap.position.set(0, isKn ? -0.40 : -0.74, -0.155); btG.add(toeCap);
+            }
+            addFitted(par, btG);
+          });
+        }
+      } else if(rig.bMat){
+        rig.bMat.map = null; rig.bMat.normalMap = null; rig.bMat.color.setHex(0x3b2c20); rig.bMat.needsUpdate = true;
       }
 
       // Remove previous ambient walking circle if any
@@ -8916,63 +9277,148 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           coreGem.position.set(0, 0.05, 0.41); g.add(coreGem);
         }
       } else if(shape==='wear_hat'){
-        const fabHex = item.colorHex || rarityMeta(item.rarity).hex || 0x8d6e63;
-        const fabMat = new THREE.MeshStandardMaterial({color:fabHex,roughness:0.85,metalness:0.05});
-        const bandMat = new THREE.MeshStandardMaterial({color:0x3b2416,roughness:0.65});
-        const buckleM = new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.85,roughness:0.25});
-        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.76,0.82,0.055,28),fabMat); brim.position.y=-0.16; g.add(brim);
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.46,0.44,24),fabMat); crown.position.y=0.08; g.add(crown);
-        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.38,20,10,0,Math.PI*2,0,Math.PI*0.42),fabMat); topDome.position.y=0.25; g.add(topDome);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.455,0.468,0.09,24),bandMat); band.position.y=-0.08; g.add(band);
-        const buck = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.11,0.05),buckleM); buck.position.set(0,-0.08,0.46); g.add(buck);
+        const wbp = ensureWearableBlueprint(item);
+        const fabMat  = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, false);
+        const trimMat = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 7, true);
+        const bandMat = new THREE.MeshStandardMaterial({ color: wbp.bandHex, roughness: 0.62 });
+        const gemWM   = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.35, roughness: 0.12, metalness: 0.15, clearcoat: 1.0 });
+        if(wbp.subStyle === 'cap' || wbp.subStyle === 'headlamp_cap'){
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 14, 0, Math.PI*2, 0, Math.PI*0.56), fabMat);
+          dome.position.y = -0.06; dome.scale.set(1.0, 0.92, 1.06); g.add(dome);
+          const bill = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.045, 18, 1, false, -Math.PI*0.38, Math.PI*0.76), trimMat);
+          bill.position.set(0, -0.04, 0.32); bill.rotation.x = 0.12; g.add(bill);
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.025, 8, 28), trimMat);
+          band.rotation.x = Math.PI/2; band.position.y = -0.04; g.add(band);
+          if(wbp.subStyle === 'headlamp_cap'){
+            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.12, 0.10), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.75 }));
+            lamp.position.set(0, 0.14, 0.46); g.add(lamp);
+          }
+        } else if(wbp.subStyle === 'tam'){
+          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.44, 0.28, 24), fabMat);
+          beret.position.set(0.04, 0.06, 0); beret.rotation.z = -0.14; g.add(beret);
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.032, 8, 24), trimMat);
+          band.rotation.x = Math.PI/2; band.position.y = -0.08; g.add(band);
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), trimMat);
+          pom.position.set(0.07, 0.24, 0); g.add(pom);
+        } else if(wbp.subStyle === 'tricorne'){
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.78, 0.055, 3), fabMat); brim.position.y = -0.14; g.add(brim);
+          const trimB = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.03, 6, 3), trimMat); trimB.rotation.x = Math.PI/2; trimB.position.y = -0.11; g.add(trimB);
+          const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.40, 20), fabMat); cr.position.y = 0.06; g.add(cr);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.455, 0.09, 20), bandMat); band.position.y = -0.08; g.add(band);
+        } else {
+          const isFed = wbp.subStyle === 'fedora';
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(isFed ? 0.68 : 0.78, isFed ? 0.73 : 0.85, 0.055, 28), fabMat); brim.position.y = -0.15; g.add(brim);
+          const brimTrim = new THREE.Mesh(new THREE.TorusGeometry(isFed ? 0.70 : 0.81, 0.022, 8, 32), trimMat); brimTrim.rotation.x = Math.PI/2; brimTrim.position.y = -0.13; g.add(brimTrim);
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(isFed ? 0.34 : 0.39, 0.46, 0.44, 24), fabMat); crown.position.y = 0.08; g.add(crown);
+          const topDome = new THREE.Mesh(new THREE.SphereGeometry(isFed ? 0.34 : 0.39, 20, 10, 0, Math.PI*2, 0, Math.PI*0.42), fabMat); topDome.position.y = 0.25; g.add(topDome);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.458, 0.470, 0.095, 24), bandMat); band.position.y = -0.08; g.add(band);
+        }
+        if(wbp.crestStyle === 'plume'){
+          const pl = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 6), gemWM);
+          pl.scale.set(0.45, 1, 1.3); pl.position.set(0.36, 0.16, 0.22); pl.rotation.set(-0.2, 0.4, -0.42); g.add(pl);
+        } else if(wbp.crestStyle === 'star_brooch' || wbp.crestStyle === 'gem_medallion'){
+          const bz = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 18), trimMat); bz.position.set(0, -0.06, 0.47); g.add(bz);
+          const gm = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), gemWM); gm.position.set(0, -0.06, 0.49); g.add(gm);
+        } else {
+          const buck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.06), trimMat); buck.position.set(0, -0.07, 0.47); g.add(buck);
+        }
       } else if(shape==='wear_gloves'){
-        const fabHex = item.colorHex || rarityMeta(item.rarity).hex || 0x7c4a21;
-        const fabMat = new THREE.MeshStandardMaterial({color:fabHex,roughness:0.78,metalness:0.06});
-        const cuffMat = new THREE.MeshStandardMaterial({color:0x292524,roughness:0.85});
+        const wbp = ensureWearableBlueprint(item);
+        const fabMat  = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, false);
+        const trimMat = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 11, true);
+        const cuffMat = new THREE.MeshStandardMaterial({ color: wbp.bandHex, roughness: 0.78 });
+        const gemWM   = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.35, roughness: 0.12, clearcoat: 1.0 });
         [-0.32, 0.32].forEach((gx, gi) => {
           const gl = new THREE.Group(); gl.position.set(gx, 0, 0); gl.rotation.z = gi===0 ? 0.14 : -0.14;
-          const palm = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.38,0.13),fabMat); palm.position.y=-0.02; gl.add(palm);
-          const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.20,0.22,12),cuffMat); cuff.scale.set(1.1,1,0.65); cuff.position.y=-0.30; gl.add(cuff);
-          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.15),mMat); strap.position.y=-0.20; gl.add(strap);
-          for(let f=0;f<4;f++){
+          const palm = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.38, 0.13), fabMat); palm.position.y = -0.02; gl.add(palm);
+          const cuffH = wbp.subStyle === 'gauntlet' ? 0.30 : 0.22;
+          const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17, wbp.subStyle === 'gauntlet' ? 0.24 : 0.20, cuffH, 14), wbp.subStyle === 'gauntlet' ? trimMat : cuffMat);
+          cuff.scale.set(1.1, 1, 0.68); cuff.position.y = -0.30; gl.add(cuff);
+          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.065, 0.155), trimMat); strap.position.y = -0.20; gl.add(strap);
+          const knPlate = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.075, 0.15), trimMat); knPlate.position.set(0, 0.10, 0.01); gl.add(knPlate);
+          if(wbp.crestStyle === 'knuckle_gems'){
+            [-0.10, 0, 0.10].forEach(kx => { const kg = new THREE.Mesh(new THREE.OctahedronGeometry(0.032, 0), gemWM); kg.position.set(kx, 0.10, 0.09); gl.add(kg); });
+          }
+          for(let f=0; f<4; f++){
             const fx = -0.12 + f*0.08, fh = f===1||f===2 ? 0.30 : 0.24;
-            const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.036,fh,8),fabMat);
+            const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, fh, 8), fabMat);
             fin.position.set(fx, 0.18 + fh*0.45, 0); gl.add(fin);
           }
-          const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.04,0.22,8),fabMat);
+          const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.22, 8), fabMat);
           thumb.position.set(gi===0 ? 0.21 : -0.21, 0.04, 0.02); thumb.rotation.z = gi===0 ? -0.65 : 0.65; gl.add(thumb);
           g.add(gl);
         });
       } else if(shape==='wear_boots'){
-        const fabHex = item.colorHex || rarityMeta(item.rarity).hex || 0x5c3a21;
-        const fabMat = new THREE.MeshStandardMaterial({color:fabHex,roughness:0.72,metalness:0.08});
-        const soleMat = new THREE.MeshStandardMaterial({color:0x1c1917,roughness:0.95});
-        const laceMat = new THREE.MeshStandardMaterial({color:0xfef08a,roughness:0.8});
+        const wbp = ensureWearableBlueprint(item);
+        const fabMat  = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, false);
+        const trimMat = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 13, true);
+        const soleMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.94 });
+        const gemWM   = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.35, roughness: 0.12, clearcoat: 1.0 });
         [-0.30, 0.30].forEach((bx, bi) => {
           const bt = new THREE.Group(); bt.position.set(bx, -0.06, 0); bt.rotation.y = bi===0 ? 0.25 : -0.25;
-          const shaftB = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.18,0.52,14),fabMat); shaftB.position.set(0,0.22,-0.08); bt.add(shaftB);
-          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16,0.045,8,16),soleMat); collar.rotation.x=Math.PI/2; collar.position.set(0,0.47,-0.08); bt.add(collar);
-          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.56),fabMat); foot.position.set(0,-0.12,0.08); bt.add(foot);
-          const toe = new THREE.Mesh(new THREE.SphereGeometry(0.16,14,10),fabMat); toe.scale.set(1.0,0.72,1.15); toe.position.set(0,-0.13,0.34); bt.add(toe);
-          const sole = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.09,0.68),soleMat); sole.position.set(0,-0.25,0.11); bt.add(sole);
-          for(let l=0;l<3;l++){
-            const lace = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.024,0.04),laceMat);
-            lace.position.set(0, 0.02 + l*0.12, 0.09); bt.add(lace);
-          }
+          const shaftH = wbp.subStyle === 'buckled_tall' ? 0.62 : 0.52;
+          const shaftB = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.185, shaftH, 16), fabMat); shaftB.position.set(0, 0.22, -0.08); bt.add(shaftB);
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.036, 10, 20), trimMat); collar.rotation.x = Math.PI/2; collar.position.set(0, 0.22 + shaftH*0.48, -0.08); bt.add(collar);
+          const vamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.18, 0.48), fabMat); vamp.position.set(0, -0.04, 0.08); bt.add(vamp);
+          const toe = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 10), wbp.subStyle === 'armored_trail' || wbp.crestStyle === 'toe_cap' ? trimMat : fabMat);
+          toe.scale.set(1.0, 0.65, 1.1); toe.position.set(0, -0.06, 0.32); bt.add(toe);
+          const sole = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.07, 0.62), soleMat); sole.position.set(0, -0.15, 0.08); bt.add(sole);
+          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.24), trimMat); strap.position.set(0, 0.10, -0.06); bt.add(strap);
+          const buckGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), gemWM); buckGem.position.set(0, 0.10, 0.08); bt.add(buckGem);
           g.add(bt);
         });
       } else if(shape==='wear_eyewear'){
-        const lensMat = new THREE.MeshStandardMaterial({color:0x0f172a,metalness:0.92,roughness:0.08});
-        [-0.32, 0.32].forEach(lx => {
-          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24,0.032,10,24),mMat); rim.scale.set(1.12,0.84,1); rim.position.set(lx,0.04,0.18); g.add(rim);
-          const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.23,0.23,0.025,24),lensMat); lens.rotation.x=Math.PI/2; lens.scale.set(1.1,0.82,1); lens.position.set(lx,0.04,0.18); g.add(lens);
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.035,0.045,0.72),mMat); arm.position.set(lx*1.85,0.08,-0.16); g.add(arm);
-        });
-        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.035,0.035),mMat); bridge.position.set(0,0.12,0.18); g.add(bridge);
+        const wbp = ensureWearableBlueprint(item);
+        const frMat  = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, true);
+        const trimMat = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 5, true);
+        const lensMat = new THREE.MeshPhysicalMaterial({ color: wbp.lensHex, metalness: 0.90, roughness: 0.06, clearcoat: 1.0 });
+        const gemWM   = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.4, roughness: 0.12, clearcoat: 1.0 });
+        if(wbp.subStyle === 'goggles'){
+          [-0.28, 0.28].forEach(lx => {
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.18, 20), frMat); cup.rotation.x = Math.PI/2; cup.position.set(lx, 0.04, 0.18); g.add(cup);
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 8, 20), trimMat); ring.position.set(lx, 0.04, 0.27); g.add(ring);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20), gemWM); lens.rotation.x = Math.PI/2; lens.position.set(lx, 0.04, 0.26); g.add(lens);
+          });
+          const strap = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.042, 8, 28), frMat); strap.rotation.x = Math.PI/2; strap.position.set(0, 0.04, -0.20); g.add(strap);
+        } else if(wbp.subStyle === 'visor'){
+          const vis = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.34, 0.12), gemWM); vis.position.set(0, 0.04, 0.20); g.add(vis);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 0.15), frMat); bar.position.set(0, 0.20, 0.20); g.add(bar);
+          [-0.56, 0.56].forEach(lx => { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.72), frMat); arm.position.set(lx, 0.12, -0.14); g.add(arm); });
+        } else {
+          const isRound = wbp.subStyle === 'round_monocle';
+          [-0.32, 0.32].forEach(lx => {
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.034, 10, 24), frMat); rim.scale.set(isRound ? 1.0 : 1.14, isRound ? 1.0 : 0.84, 1); rim.position.set(lx, 0.04, 0.18); g.add(rim);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.025, 24), lensMat); lens.rotation.x = Math.PI/2; lens.scale.set(isRound ? 0.98 : 1.12, isRound ? 0.98 : 0.82, 1); lens.position.set(lx, 0.04, 0.18); g.add(lens);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.052, 0.72), frMat); arm.position.set(lx * 1.85, 0.08, -0.16); g.add(arm);
+            const stud = new THREE.Mesh(new THREE.OctahedronGeometry(0.036, 0), trimMat); stud.position.set(lx * 1.85, 0.08, 0.20); g.add(stud);
+          });
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.042, 0.042), trimMat); bridge.position.set(0, 0.12, 0.18); g.add(bridge);
+          const bGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), gemWM); bGem.position.set(0, 0.12, 0.21); g.add(bGem);
+        }
       } else if(shape==='wear_neck'){
-        const chain = new THREE.Mesh(new THREE.TorusGeometry(0.46,0.025,8,32,Math.PI*1.35),mMat); chain.rotation.z=Math.PI*0.825; chain.position.y=0.16; g.add(chain);
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.07,28),mMat); disc.rotation.x=Math.PI/2; disc.position.y=-0.34; g.add(disc);
-        const gemN = new THREE.Mesh(new THREE.OctahedronGeometry(0.12,0),gemMat); gemN.position.set(0,-0.34,0.05); g.add(gemN);
+        const wbp = ensureWearableBlueprint(item);
+        const mWear   = mkWearableEmbossedMat(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed, true);
+        const trimMat = mkWearableEmbossedMat(wbp.trimHex, wbp.colorHex, wbp.embossPattern, wbp.seed + 19, true);
+        const gemWM   = new THREE.MeshPhysicalMaterial({ color: wbp.gemHex, emissive: wbp.gemHex, emissiveIntensity: 0.42, roughness: 0.12, clearcoat: 1.0 });
+        const chain = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 8, 32, Math.PI*1.38), trimMat); chain.rotation.z = Math.PI*0.81; chain.position.y = 0.16; g.add(chain);
+        const bail = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 8, 16), trimMat); bail.position.set(0, -0.02, 0); g.add(bail);
+        const segN = wbp.subStyle === 'octagonal_seal' ? 8 : (wbp.subStyle === 'shield_crest' ? 6 : 28);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.075, segN), mWear);
+        disc.rotation.x = Math.PI/2;
+        if(wbp.subStyle === 'oval_locket') disc.scale.set(0.84, 1.18, 1);
+        else if(wbp.subStyle === 'shield_crest') disc.scale.set(0.92, 1.12, 1);
+        disc.position.y = -0.34; g.add(disc);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.032, 8, segN), trimMat);
+        if(wbp.subStyle === 'oval_locket') rim.scale.set(0.84, 1.18, 1);
+        else if(wbp.subStyle === 'shield_crest') rim.scale.set(0.92, 1.12, 1);
+        rim.position.set(0, -0.34, 0.02); g.add(rim);
+        if(wbp.subStyle === 'star_amulet'){
+          for(let i=0; i<8; i++){
+            const a=(i/8)*Math.PI*2, ray=new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 5), trimMat);
+            ray.position.set(Math.cos(a)*0.30, -0.34+Math.sin(a)*0.30, 0.02); ray.rotation.z=a-Math.PI/2; g.add(ray);
+          }
+        }
+        const gemN = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), gemWM); gemN.scale.set(1, 1, 0.55); gemN.position.set(0, -0.34, 0.06); g.add(gemN);
       }
       attachIntricateItemDetails3D(g, item, traits);
       // Conforming, Raycast-Snapped, Varied-Size Detailed Socketed Jewels + Rarity Shimmer Modification
@@ -11234,10 +11680,51 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       document.getElementById('dig-status').textContent=`Layer ${digLayersTotal-digLayersRemaining+1}/${digLayersTotal} · Target Exposed: ${Math.min(100,dirtClearedPct)}%`;
     }
     digCanvas.addEventListener('pointerdown',e=>{isDiggingStroke=true;interactDigAt(e.clientX,e.clientY);});digCanvas.addEventListener('pointermove',e=>{if(isDiggingStroke)interactDigAt(e.clientX,e.clientY);});window.addEventListener('pointerup',()=>{isDiggingStroke=false;pingRing.style.display='none';});
-    function collectExcavatedItem(){if(!excavatingTarget)return;const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked;try{playDigSound(digScratched);}catch(e){}totalDigs++;if(!digScratched)cleanDigs++;t.dug=true;dugKeys.add(t.key);const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?(t.rolledRarity||rollRarity(getEffSkill('luck'),Math.max(0,RARITIES.findIndex(r=>r.id==='legendary'))).id):(t.isCache?(t.rolledRarity||rollRarity(getEffSkill('luck'),1).id):(trash?'common':'dirty')),cleaned:t.isLocked||t.isCache||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,boxStyle:t.boxStyle||'',isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isFantasy100:!!t.isFantasy100,category:t.category||'',accentCol:t.accentCol||'',accentName:t.accentName||'',flavor:t.flavor||'',isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();}
+    function collectExcavatedItem(){
+      if(!excavatingTarget)return;
+      const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked&&!t.isWearable;
+      try{playDigSound(digScratched);}catch(e){}
+      totalDigs++; if(!digScratched)cleanDigs++;
+      t.dug=true; dugKeys.add(t.key);
+      const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});
+      if(t.isWearable){
+        const wRar = rarityMeta(t.rolledRarity || t.rarity || rollRarity(getEffSkill('luck'), 0).id);
+        const wBp = t.wearBlueprint || buildWearableBlueprint(t.slot || 'hat', wRar.id, newUid, { name: t.name, colorHex: t.colorHex, trimHex: t.trimHex });
+        const wBonuses = t.bonuses || calcWearableStatsForRarityAndGrade(wRar.id, null);
+        const wPrice = Math.max(45, Math.round(t.price || t.value || 140));
+        const bTxt = Object.entries(wBonuses).map(([k,v]) => `+${fmtSkillVal(v)} ${k}`).join(', ');
+        addItemToInventory({
+          uid: newUid, name: t.name, slot: t.slot || 'hat', icon: t.icon || '👒',
+          isWearable: true, isRelic: true, cleaned: true,
+          rarity: wRar.id, bonuses: wBonuses, price: wPrice, finalValue: wPrice, baseValue: wPrice,
+          colorHex: wBp.colorHex, trimHex: wBp.trimHex, wearBlueprint: wBp,
+          shape: 'wear_' + (t.slot || 'hat'), depth: t.depth, region: currentRegion.name, foundAt: foundStr,
+          traits: digTraits, metal: t.metal || 'gold', weight: t.weight || 1, count: 1,
+          desc: `Catalog ID ${newUid} [FOUND WEARABLE · ${wRar.label.toUpperCase()}] — Unearthed on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Ornately embossed with ${wBp.embossLabel} in a ${wBp.styleLabel} silhouette.${bTxt ? ' Bonuses: ' + bTxt + '.' : ''} Equip from Storage or Character Sheet!`
+        });
+      } else {
+        addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?(t.rolledRarity||rollRarity(getEffSkill('luck'),Math.max(0,RARITIES.findIndex(r=>r.id==='legendary'))).id):(t.isCache?(t.rolledRarity||rollRarity(getEffSkill('luck'),1).id):(trash?'common':'dirty')),cleaned:t.isLocked||t.isCache||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,boxStyle:t.boxStyle||'',isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isFantasy100:!!t.isFantasy100,category:t.category||'',accentCol:t.accentCol||'',accentName:t.accentName||'',flavor:t.flavor||'',isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,isExpanded250:!!t.isExpanded250,baseForm:t.baseForm||'',catalogIdx:t.catalogIdx||0,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});
+      }
+      excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();
+    }
 
     // --- UI, SHOP, WEARABLES & STORAGE HELPERS ---
-    function generateRandomWearable(minRarityIdx=0){const tmpl=WEARABLE_TEMPLATES[Math.floor(Math.random()*WEARABLE_TEMPLATES.length)],rar=rollRarity(getEffSkill('luck'),minRarityIdx),bonuses=calcWearableStatsForRarityAndGrade(rar.id,null);return{uid:'w_'+Math.random().toString(36).slice(2,9),slot:tmpl.slot,name:`${rar.label} ${tmpl.name}`,icon:tmpl.icon,rarity:rar.id,bonuses,price:Math.round((tmpl.basePrice+60)*rar.mult)};}
+    function generateRandomWearable(minRarityIdx=0){
+      const tmpl = WEARABLE_TEMPLATES[Math.floor(Math.random()*WEARABLE_TEMPLATES.length)];
+      const rar = rollRarity(getEffSkill('luck'), minRarityIdx);
+      const uid = 'w_' + Math.random().toString(36).slice(2, 9);
+      const bp = buildWearableBlueprint(tmpl.slot, rar.id, uid);
+      const bonuses = calcWearableStatsForRarityAndGrade(rar.id, null);
+      const price = Math.round((tmpl.basePrice + 60) * rar.mult);
+      const bTxt = Object.entries(bonuses).map(([k,v]) => `+${fmtSkillVal(v)} ${k}`).join(', ');
+      return {
+        uid, slot: tmpl.slot, shape: 'wear_' + tmpl.slot, isWearable: true, cleaned: true,
+        name: `${rar.label} ${bp.styleLabel}`, icon: tmpl.icon, rarity: rar.id,
+        colorHex: bp.colorHex, trimHex: bp.trimHex, wearBlueprint: bp,
+        bonuses, price, finalValue: price,
+        desc: `Wearable [${tmpl.slot.toUpperCase()} · ${rar.label}] — Randomly crafted ${bp.styleLabel} ornately embossed with ${bp.embossLabel}.${bTxt ? ' Bonuses: ' + bTxt + '.' : ''}`
+      };
+    }
     function rollShopWearables(paid=false){if(paid){if(cash<75){showToast('Need $75.');return;}cash-=75;updateHudStats();}shopWearables=[generateRandomWearable(0),generateRandomWearable(1),generateRandomWearable(0)];lastWearableRestockDay=gameDay;if(activeTab==='shop')renderActiveTab();}
     function getWearableSkillBonus(stat){
       let b=0;
@@ -12070,16 +12557,19 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       const price = Math.max(50, Math.round((85 + rIdx * 24) * finalRar.mult));
       const trimPool = [0xd4af37, 0x94a3b8, 0xb86b3a, 0x38bdf8, 0xf43f5e, 0x4ade80, 0xa855f7];
       const trimHex = trimPool[Math.floor(Math.random() * trimPool.length)];
+      const wUid = 'w_tl_' + Math.random().toString(36).slice(2, 9);
+      const wBp = buildWearableBlueprint(category, finalRar.id, wUid, { colorHex: cloth.colorHex || finalRar.hex, trimHex });
       const wearable = {
-        uid: 'w_tl_' + Math.random().toString(36).slice(2, 9),
+        uid: wUid,
         slot: category,
-        style: pat.name.toLowerCase(),
+        style: wBp.subStyle,
         fabric: cloth.fabric || 'Woven',
-        name: `${finalRar.label} ${cloth.fabric || ''} ${pat.name}`.replace(/\s+/g,' '),
+        name: `${finalRar.label} ${cloth.fabric || ''} ${wBp.styleLabel}`.replace(/\s+/g,' '),
         icon: pat.icon,
         rarity: finalRar.id,
-        colorHex: cloth.colorHex || finalRar.hex,
-        trimHex,
+        colorHex: wBp.colorHex,
+        trimHex: wBp.trimHex,
+        wearBlueprint: wBp,
         bonuses,
         price,
         isCrafted: true,
@@ -12097,7 +12587,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         depth: 0,
         region: '3D Tailor Workshop',
         foundAt: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }),
-        desc: `Sewed at the 3D Tailor Workshop. Equip from Storage to wear on your character and gain stat bonuses.`
+        desc: `Sewed at the 3D Tailor Workshop [${finalRar.label}] — Ornately embossed with ${wBp.embossLabel} in a ${wBp.styleLabel} silhouette. Equip from Storage or Character Sheet to wear!`
       };
       if(!addItemToInventory(invWearable)){
         tailorChest.cloths.splice(idx, 0, cloth);
@@ -13636,12 +14126,16 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       const bonuses = calcWearableStatsForRarityAndGrade(finalRar.id, null);
       const price = Math.max(60, Math.round((tmpl.basePrice * 0.7 + alloy.value * 0.45) * finalRar.mult));
 
+      const wUid = 'w_fg_' + Math.random().toString(36).slice(2, 9);
+      const wBp = buildWearableBlueprint(slotType, finalRar.id, wUid, { colorHex: (alloy.palette && alloy.palette.hex) || finalRar.hex });
       const wearable = {
-        uid: 'w_fg_' + Math.random().toString(36).slice(2, 9),
+        uid: wUid,
         slot: slotType,
-        style: tmpl.style,
-        colorHex: (alloy.palette && alloy.palette.hex) || finalRar.hex,
-        name: `${finalRar.label} ${alloy.baseName} ${tmpl.name}`,
+        style: wBp.subStyle,
+        colorHex: wBp.colorHex,
+        trimHex: wBp.trimHex,
+        wearBlueprint: wBp,
+        name: `${finalRar.label} ${alloy.baseName} ${wBp.styleLabel}`,
         icon: tmpl.icon,
         rarity: finalRar.id,
         bonuses,
@@ -13661,7 +14155,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         depth: 0,
         region: '3D Forge Anvil',
         foundAt: new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' }),
-        desc: `Crafted at the 3D Forge Anvil. Equip from Storage to wear on your character and gain stat bonuses.`
+        desc: `Forged at the 3D Forge Anvil [${finalRar.label}] — Ornately embossed with ${wBp.embossLabel} in a ${wBp.styleLabel} design. Equip from Storage or Character Sheet to wear!`
       };
       if(!addItemToInventory(invWearable)){
         forgeChest.alloys.splice(idx, 0, alloy);
