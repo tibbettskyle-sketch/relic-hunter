@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.9</title>
+  <title>Relic Hunter — v3.8.10</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -693,7 +693,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.9 · Low-Set Hats Above Eyebrows, Neck-Wrapping Chest-Flat Medallions, True 3D Normal-Mapped &amp; Flush-Sculpted Embossings, 100% 2D/3D Item Parity (Buttons, Brooches, Buckles &amp; Chests), Rarity-Tiered Cache Chests &amp; Fully Generated Sunken Pond Basins!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.10 · Full One-Time Wipe (Future Character Saves Preserved), Unique Per-Item Random 2D/3D Generation for All 250+ Historical Relics, Deep Flowing 3D Embossings (No Repeated Stamps), Steeper Leveling, Lv. 50 Skill Cap &amp; Decimal Wearable Bonuses (5.0 Cap on Top Rarities)!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1175,9 +1175,9 @@
   </div>
 
   <script>
-    // --- ONE-TIME FORCED FULL WIPE FOR v3.8.0 (HUMANISTIC HEXILATED OVERHAUL + UPDATE-SAFE SAVES) ---
-    const WIPE_V38_FLAG = 'rh_wipe_v38_0_full_reset_done';
-    if (!localStorage.getItem(WIPE_V38_FLAG)) {
+    // --- ONE-TIME FORCED FULL WIPE FOR v3.8.10 (SAVES ALL CHARACTERS CREATED AFTERWARDS!) ---
+    const WIPE_V3810_FLAG = 'rh_wipe_v38_10_full_reset_done';
+    if (!localStorage.getItem(WIPE_V3810_FLAG)) {
       [
         'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'rh_persistent_save_backup_v3',
         'relic_hunter_talo_lb_cache', 'rh_talo_player_session', 'rh_talo_player_id',
@@ -1190,11 +1190,12 @@
           localStorage.removeItem(k);
         }
       });
-      localStorage.setItem(WIPE_V38_FLAG, '1');
+      localStorage.setItem('rh_wipe_v38_0_full_reset_done', '1');
+      localStorage.setItem(WIPE_V3810_FLAG, '1');
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.9';
+    const GAME_VERSION = '3.8.10';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1661,14 +1662,41 @@
         const list = regNouns[rk] || regNouns.park;
         list.forEach((n, idx) => {
           const p = prefixes[idx % prefixes.length];
+          const nl = n.toLowerCase();
+          let bespokeShape = p[2];
+          if(nl.includes('spoon')) bespokeShape = 'relic_spoon';
+          else if(nl.includes('thimble')) bespokeShape = 'relic_thimble';
+          else if(nl.includes('spur')) bespokeShape = 'relic_spur';
+          else if(nl.includes('whistle') || nl.includes('pipe')) bespokeShape = 'relic_whistle';
+          else if(nl.includes('pin') || nl.includes('hairpin') || nl.includes('hatpin')) bespokeShape = 'relic_hatpin';
+          else if(nl.includes('cufflink') || nl.includes('stud') || nl.includes('concho')) bespokeShape = 'relic_cufflink';
+          else if(nl.includes('locket') || nl.includes('fob') || nl.includes('chronometer') || nl.includes('watch')) bespokeShape = 'relic_locket';
+          else if(nl.includes('bell') || nl.includes('censer')) bespokeShape = 'relic_bell';
+          else if(nl.includes('torc') || nl.includes('armband') || nl.includes('arm-ring') || nl.includes('bracelet') || nl.includes('lunula')) bespokeShape = 'relic_torc';
+          else if(nl.includes('tsuba') || nl.includes('guard')) bespokeShape = 'relic_tsuba';
+          else if(nl.includes('scale') || nl.includes('weight') || nl.includes('divider')) bespokeShape = 'relic_scales';
+          else if(nl.includes('sextant') || nl.includes('astrolabe') || nl.includes('compass') || nl.includes('barometer')) bespokeShape = 'relic_sextant';
+          else if(nl.includes('cross') || nl.includes('ankh') || nl.includes('chakana')) bespokeShape = 'relic_cross';
+          else if(nl.includes('fibula') || nl.includes('clasp') || nl.includes('penannular')) bespokeShape = 'relic_fibula';
+          else if(nl.includes('cartouche') || nl.includes('rune stone') || nl.includes('ingot') || nl.includes('hack-silver') || nl.includes('assay bar')) bespokeShape = 'relic_cartouche';
+          else if(nl.includes('vessel') || nl.includes('amphora') || nl.includes('goblet') || nl.includes('cup') || nl.includes('lamp') || nl.includes('sconce')) bespokeShape = 'relic_amphora';
+          else if(nl.includes('key')) bespokeShape = 'fantasy_key';
+          else if(nl.includes('button')) bespokeShape = 'brooch';
+          else if(nl.includes('buckle')) bespokeShape = 'buckle';
+          else if(nl.includes('ring') || nl.includes('signet')) bespokeShape = 'ring';
+          else if(nl.includes('blade') || nl.includes('dagger') || nl.includes('dirk') || nl.includes('tumi') || nl.includes('knife')) bespokeShape = 'proc_dagger';
+          else if(nl.includes('figurine') || nl.includes('idol') || nl.includes('tunjos') || nl.includes('menuki')) bespokeShape = 'proc_idol';
+          else if(nl.includes('seal') || nl.includes('stamp') || nl.includes('matrix')) bespokeShape = 'proc_seal';
           out.push({
             name: `${p[0]} ${n}`,
             regionId: rk,
             eraHint: p[1],
-            shape: p[2],
+            shape: 'exp250_unique',
+            baseForm: bespokeShape,
+            catalogIdx: out.length + 1,
             metal: p[3],
             vdi: Math.min(96, Math.max(22, p[4] + ((idx * 3) % 9) - 4)),
-            depth: Math.round((p[5] + (idx % 4) * 1.1) * 10) / 10,
+            depth: Math.round((Math.min(rk==='park'||rk==='farm'?5.6:10.5, p[5]) + (idx % 3) * 0.7) * 10) / 10,
             value: Math.round(p[6] * (0.85 + (idx % 5) * 0.12)),
             isRelic: true,
             isExpanded250: true,
@@ -2152,6 +2180,87 @@
       }
       return `RH-${Date.now().toString().slice(-6)}`;
     }
+    function buildExpanded250Blueprint(item, seed){
+      const rand = seededRand((seed || 1337) ^ ((item.catalogIdx || 1) * 7919));
+      const pick = arr => arr[Math.floor(rand() * arr.length)];
+      const silhouettes = [
+        { id:'flared',     label:'flared' },
+        { id:'tapered',    label:'tapered' },
+        { id:'octagonal',  label:'octagonal' },
+        { id:'scalloped',  label:'scalloped' },
+        { id:'teardrop',   label:'teardrop' },
+        { id:'hexagonal',  label:'hexagonal' },
+        { id:'stepped',    label:'stepped' },
+        { id:'fluted',     label:'fluted' }
+      ];
+      const rims = [
+        { id:'beaded_pearl',     label:'beaded pearl rim' },
+        { id:'twisted_rope',     label:'twisted rope border' },
+        { id:'notched_gear',     label:'notched coin-edge rim' },
+        { id:'double_bevel',     label:'double-beveled flange' },
+        { id:'scalloped_petals', label:'scalloped petal collar' },
+        { id:'hammered_lip',     label:'hand-hammered lip' }
+      ];
+      const crowns = [
+        { id:'fleur_triad',   label:'a fleur-de-lis triad crest' },
+        { id:'twin_horns',    label:'twin curved horn finials' },
+        { id:'ring_bail',     label:'a forged suspension bail' },
+        { id:'lotus_bud',     label:'a sculpted lotus-bud finial' },
+        { id:'spiked_star',   label:'a spiked star crown' },
+        { id:'stepped_cap',   label:'a stepped architectural cap' },
+        { id:'cabochon_dome', label:'a domed cabochon finial' }
+      ];
+      const sides = [
+        { id:'scroll_handles',   label:'twin scrolled side handles' },
+        { id:'wing_lugs',        label:'flared winged side lugs' },
+        { id:'rivet_bolts',      label:'forged lateral rivet studs' },
+        { id:'filigree_volutes', label:'openwork filigree volutes' },
+        { id:'shoulder_gems',    label:'paired shoulder-set gemstones' },
+        { id:'chain_loops',      label:'braided side attachment loops' }
+      ];
+      const centers = [
+        { id:'faceted_gem',        label:'a bezel-set faceted gemstone' },
+        { id:'relief_boss',        label:'a high-relief raised boss' },
+        { id:'cloisonne_enamel',   label:'a recessed cloisonné enamel medallion' },
+        { id:'concentric_rings',   label:'concentric turned relief rings' },
+        { id:'starburst_filigree', label:'a radiating starburst filigree rosette' },
+        { id:'heraldic_bars',      label:'crossed heraldic relief bars' },
+        { id:'openwork_cutout',    label:'a pierced geometric openwork center' }
+      ];
+      const enamels = [
+        { name:'cobalt blue', hex:'#1d4ed8' },
+        { name:'imperial crimson', hex:'#991b1b' },
+        { name:'emerald green', hex:'#047857' },
+        { name:'royal amethyst', hex:'#6d28d9' },
+        { name:'turquoise', hex:'#0891b2' },
+        { name:'amber lacquer', hex:'#b45309' },
+        { name:'obsidian black', hex:'#1e293b' },
+        { name:'ivory pearl', hex:'#e2e8f0' }
+      ];
+      const sil = pick(silhouettes);
+      const rim = pick(rims);
+      const crown = pick(crowns);
+      const side = pick(sides);
+      const center = pick(centers);
+      const enamel = pick(enamels);
+      const secMetal = pick(['gold','silver','copper'].filter(m => m !== item.metal)) || 'gold';
+      return {
+        baseForm: item.baseForm || 'medallion',
+        silhouette: sil.id, silhouetteLabel: sil.label,
+        rimStyle: rim.id, rimLabel: rim.label,
+        crownFinial: crown.id, crownLabel: crown.label,
+        sideOrnament: side.id, sideLabel: side.label,
+        centerPiece: center.id, centerLabel: center.label,
+        enamelName: enamel.name, enamelHex: enamel.hex,
+        secMetal,
+        wScale: Math.round((0.84 + rand() * 0.34) * 100) / 100,
+        hScale: Math.round((0.84 + rand() * 0.34) * 100) / 100,
+        depthScale: Math.round((0.82 + rand() * 0.38) * 100) / 100,
+        subSegments: 5 + Math.floor(rand() * 8),
+        gemCount: pick([1, 2, 3, 5]),
+        twistBias: Math.round(((rand() - 0.5) * 0.35) * 100) / 100
+      };
+    }
     function generateVisualTraits(item){
       const seed=Math.floor(Math.random()*999999)+1, rand=seededRand(seed);
       const name=(item.name||'').toLowerCase();
@@ -2332,8 +2441,9 @@
         else sculptedDesign = SCULPTED_DESIGNS[Math.floor(rand() * SCULPTED_DESIGNS.length)];
       }
 
+      const expBlueprint = (item.isExpanded250 || item.shape === 'exp250_unique') ? buildExpanded250Blueprint(item, seed) : null;
       return {
-        seed, gem, prefix, patinaNote, soilNote, serial, procEra, procMotif, procCountry,
+        seed, gem, prefix, patinaNote, soilNote, serial, procEra, procMotif, procCountry, expBlueprint,
         purityStamp, details, engraving, surfaceMotif, stampEmblem, sculptedDesign,
         country, year, coinDesign,
         tokenPurpose: tokenSpec.purpose, tokenShort: tokenSpec.short, tokenSub: tokenSpec.sub, tokenCutout, tokenRim,
@@ -2385,6 +2495,12 @@
         lore_watch: 'An engraved explorer pocket watch frozen at 11:42, its Roman numeral dial preserved behind thick crystal.',
         lore_spyglass: 'A telescoping brass captain spyglass wrapped in weathered leather, still focusing cleanly across distant horizons.'
       };
+      if (s === 'exp250_unique' || (item.isExpanded250 && t.expBlueprint)) {
+        const bp = t.expBlueprint || buildExpanded250Blueprint(item, t.seed);
+        const eraTxt = item.eraHint || t.year;
+        const mTxt = (item.metal || 'gold').toLowerCase();
+        return `Catalog ID ${idStr} [UNIQUE RELIC #${item.catalogIdx || t.serial} · ${t.country} c. ${eraTxt}] — Unearthed on ${when} from ${t.soilNote} at ${dStr}" deep in ${where}. Individually forged in ${mTxt} with ${bp.secMetal} trim in a ${bp.silhouetteLabel} profile, featuring a ${bp.rimLabel}, ${bp.crownLabel}, ${bp.sideLabel}, and ${bp.centerLabel} accented in ${bp.enamelName} and ${t.gem.name.toLowerCase()}. Exhibits ${t.patinaNote}.${dSuf}`;
+      }
       if (item.isProcedural || s.startsWith('proc_')) {
         const eraTxt = t.procEra || t.year;
         const ctryTxt = t.procCountry || t.country;
@@ -2726,11 +2842,7 @@
         const tmpl = WEARABLE_TEMPLATES[Math.floor(Math.random() * WEARABLE_TEMPLATES.length)];
         const prefixes = ['Champion', 'Gilded', 'Mythic', 'Master', 'Royal'];
         const pref = prefixes[Math.floor(Math.random() * prefixes.length)];
-        const bonuses = {};
-        const shuffled = [...STAT_KEYS].sort(() => Math.random() - 0.5);
-        bonuses[shuffled[0]] = 3 + Math.floor(Math.random() * 3);
-        bonuses[shuffled[1]] = 2 + Math.floor(Math.random() * 3);
-        if (Math.random() < 0.5) bonuses[shuffled[2]] = 1 + Math.floor(Math.random() * 2);
+        const bonuses = calcWearableStatsForRarityAndGrade('legendary', 'Very Fine');
         const wearable = {
           uid: 'w_wk_' + Math.random().toString(36).slice(2, 9),
           slot: tmpl.slot,
@@ -4898,12 +5010,12 @@
         const regExpanded = EXPANDED_HISTORICAL_CATALOG.filter(x => x.regionId === rid);
         const cacheOnly = INTRICATE_CACHE_BOXES.filter(x => x.isCache);
         const lockedOnly = INTRICATE_CACHE_BOXES.filter(x => x.isLocked);
-        const baseLoot = (uRoll < 0.0085) ? lockedOnly[Math.floor(hash2D(cx,cz,215+i) * lockedOnly.length)]
-          : (uRoll < 0.042) ? cacheOnly[Math.floor(hash2D(cx,cz,220+i) * cacheOnly.length)]
+        const baseLoot = (uRoll < 0.009) ? lockedOnly[Math.floor(hash2D(cx,cz,215+i) * lockedOnly.length)]
+          : (uRoll < 0.048) ? cacheOnly[Math.floor(hash2D(cx,cz,220+i) * cacheOnly.length)]
           : (uRoll < 0.095) ? UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i) * UNIQUE_GOOFY_LORE_LOOT.length)]
-          : (uRoll < 0.28) ? FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i) * FANTASY_100_CATALOG.length)]
-          : (uRoll < 0.56 && regExpanded.length) ? regExpanded[Math.floor(hash2D(cx,cz,245+i) * regExpanded.length)]
-          : (uRoll < 0.68) ? forgeProceduralRegionalRelic(currentRegion, hash2D(cx,cz,250+i))
+          : (uRoll < 0.22) ? FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i) * FANTASY_100_CATALOG.length)]
+          : (uRoll < 0.64 && regExpanded.length) ? regExpanded[Math.floor(hash2D(cx,cz,245+i) * regExpanded.length)]
+          : (uRoll < 0.74) ? forgeProceduralRegionalRelic(currentRegion, hash2D(cx,cz,250+i))
           : pickWeightedLoot(currentRegion.loot, hash2D(cx,cz,90+i));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*(baseLoot.isFantasy100||baseLoot.isProcedural?0.52:0.26)*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
       // Collectible Foliage Fiber Plants (1-2 per chunk)
       const FIBER_NAMES = {
@@ -7634,7 +7746,7 @@
       return { motif:'vines', eraTag:'HERITAGE', code:'RELIC', emblem:'crest' };
     }
 
-    function createRichEngravedMetalMaps(item, traits) {
+    function createRichEngravedMetalMaps(item, traits, includeFocalMark=false) {
       const pal = item.isCache ? { hi:'#d9b27c', base:'#8c5e34', sh:'#3d2410' }
         : (item.isLocked ? { hi:'#cbd5e1', base:'#475569', sh:'#0f172a' } : getMetalPalette(item.metal));
       const W = 512, H = 512;
@@ -7697,6 +7809,29 @@
       drawSurfaceMotifLayer(cCtx, mappedMotif, W, H, pal.sh, pal.hi, false);
       drawSurfaceMotifLayer(bCtx, mappedMotif, W, H, '#121212', '#f0f0f0', true);
 
+      // Flowing deep organic relief curves across the entire texture (high 3D contrast!)
+      const drawFlowingEmboss = (ctx, isBump) => {
+        ctx.save();
+        const strokes = isBump ? [['#121212', 9], ['#ffffff', 5]] : [[pal.sh, 8], [pal.hi, 3.5]];
+        strokes.forEach(([col, lw]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+          for(let band = 0; band < 3; band++){
+            const by = 118 + band * 138;
+            ctx.beginPath();
+            for(let x = 0; x <= W; x += 16){
+              const wy = by + Math.sin((x / W) * Math.PI * 4 + band * 1.4) * 26;
+              if(x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+            }
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      };
+      drawFlowingEmboss(cCtx, false);
+      drawFlowingEmboss(bCtx, true);
+
+      // Stamps, Era Seals & Engravings are ONLY rendered on the single non-repeating focal map (ZERO repeats!)
+      if (includeFocalMark) {
       const drawEraSeal = (ctx, isBump) => {
         ctx.save();
         ctx.translate(W * 0.5, H * 0.5);
@@ -7739,13 +7874,14 @@
         drawStampEmblemIcon(bCtx, traits.stampEmblem.id, W * 0.22, H * 0.50, 36, '#141414', '#f2f2f2', true);
       }
 
+      }
       // Generate a true tangent-space 3D Normal Map from the embossed heightfield via Sobel filter!
       const normCvs = document.createElement('canvas'); normCvs.width = W; normCvs.height = H;
       const nCtx = normCvs.getContext('2d');
       const bData = bCtx.getImageData(0, 0, W, H).data;
       const nImg = nCtx.createImageData(W, H);
       const nOut = nImg.data;
-      const strength = 5.2;
+      const strength = 7.4;
       const hAt = (px, py) => bData[(((py + H) % H) * W + ((px + W) % W)) * 4] / 255.0;
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -7765,13 +7901,14 @@
       }
       nCtx.putImageData(nImg, 0, 0);
 
+      const wrapMode = includeFocalMark ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       const map = new THREE.CanvasTexture(colCvs);
-      map.wrapS = THREE.RepeatWrapping; map.wrapT = THREE.RepeatWrapping;
+      map.wrapS = wrapMode; map.wrapT = wrapMode;
       map.colorSpace = THREE.SRGBColorSpace;
       const bumpMap = new THREE.CanvasTexture(bumpCvs);
-      bumpMap.wrapS = THREE.RepeatWrapping; bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.wrapS = wrapMode; bumpMap.wrapT = wrapMode;
       const normalMap = new THREE.CanvasTexture(normCvs);
-      normalMap.wrapS = THREE.RepeatWrapping; normalMap.wrapT = THREE.RepeatWrapping;
+      normalMap.wrapS = wrapMode; normalMap.wrapT = wrapMode;
       return { map, bumpMap, normalMap };
     }
 
@@ -7958,25 +8095,41 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         return;
       }
 
-      // Bake unique region-specific & era-specific 3D embossings + integrated purity stamp DIRECTLY onto the item's mesh material (ZERO floating layers!)
-      const richMaps = createRichEngravedMetalMaps(item, traits);
+      // 1. Seamless flowing 3D embossment pattern (NO repeated stamps or engravings!) for all body meshes
+      // 2. Single non-repeating focal map (with stamp & engraving placed ONCE, cleanly centered) ONLY on the single largest primary mesh!
+      const patternMaps = createRichEngravedMetalMaps(item, traits, false);
+      const focalMaps = createRichEngravedMetalMaps(item, traits, true);
+      let primaryMesh = null, bestVol = -1;
+      baseMeshes.forEach(obj => {
+        if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.transparent && !obj.material.map) {
+          if (obj.geometry) {
+            obj.geometry.computeBoundingBox();
+            const sz = new THREE.Vector3();
+            obj.geometry.boundingBox.getSize(sz);
+            const vol = (sz.x * obj.scale.x + 0.05) * (sz.y * obj.scale.y + 0.05) * (sz.z * obj.scale.z + 0.05);
+            if (vol > bestVol) { bestVol = vol; primaryMesh = obj; }
+          }
+        }
+      });
+
       baseMeshes.forEach(obj => {
         if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.transparent) {
+          const mapsToUse = (obj === primaryMesh) ? focalMaps : patternMaps;
           if (!obj.material.map) {
             obj.material = obj.material.clone();
             obj.material.color.setHex(0xffffff);
-            obj.material.map = richMaps.map;
-            obj.material.bumpMap = richMaps.bumpMap;
-            obj.material.bumpScale = (item.isCache || item.isLocked) ? 0.075 : 0.062;
-            obj.material.normalMap = richMaps.normalMap;
-            obj.material.normalScale = new THREE.Vector2(2.4, 2.4);
+            obj.material.map = mapsToUse.map;
+            obj.material.bumpMap = mapsToUse.bumpMap;
+            obj.material.bumpScale = (item.isCache || item.isLocked) ? 0.090 : 0.080;
+            obj.material.normalMap = mapsToUse.normalMap;
+            obj.material.normalScale = new THREE.Vector2(3.1, 3.1);
             obj.material.needsUpdate = true;
           } else if (!obj.material.normalMap) {
             obj.material = obj.material.clone();
-            obj.material.bumpMap = richMaps.bumpMap;
-            obj.material.bumpScale = 0.052;
-            obj.material.normalMap = richMaps.normalMap;
-            obj.material.normalScale = new THREE.Vector2(2.0, 2.0);
+            obj.material.bumpMap = patternMaps.bumpMap;
+            obj.material.bumpScale = 0.068;
+            obj.material.normalMap = patternMaps.normalMap;
+            obj.material.normalScale = new THREE.Vector2(2.6, 2.6);
             obj.material.needsUpdate = true;
           }
           if (det && det.finishStyle) {
@@ -8317,6 +8470,260 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           const pinBar=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.84,8),rimMat); pinBar.rotation.z=Math.PI/2; pinBar.position.set(0,0,-0.08); g.add(pinBar);
           const claspCatch=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.018,6,12),rimMat); claspCatch.position.set(0.38,0,-0.06); g.add(claspCatch);
         }
+      } else if(shape==='exp250_unique'){
+        const bp = (traits && traits.expBlueprint) || buildExpanded250Blueprint(item, (traits && traits.seed) || 1337);
+        const bf = bp.baseForm || 'medallion';
+        const secPal = getMetalPalette(bp.secMetal || 'gold');
+        const secMat = new THREE.MeshStandardMaterial({ color: secPal.base, metalness: 0.88, roughness: 0.22 });
+        const enMat  = new THREE.MeshPhysicalMaterial({ color: bp.enamelHex || '#1d4ed8', roughness: 0.14, metalness: 0.10, clearcoat: 1.0 });
+        const segN = bp.silhouette === 'hexagonal' ? 6 : (bp.silhouette === 'octagonal' ? 8 : (bp.silhouette === 'fluted' ? 12 : 24));
+        const bodyG = new THREE.Group();
+
+        // A. Semantic Base Form scaled by this item's unique random proportions & silhouette
+        if(bf === 'relic_spoon'){
+          const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.28 * bp.wScale, segN, 12, 0, Math.PI*2, Math.PI*0.48, Math.PI*0.52), mMat);
+          bowl.scale.set(0.85, 0.42 * bp.depthScale, 1.22); bowl.position.set(0, -0.40 * bp.hScale, 0); bodyG.add(bowl);
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.048, 0.90 * bp.hScale, Math.min(12, segN)), mMat);
+          stem.position.set(0, 0.18 * bp.hScale, 0.02); bodyG.add(stem);
+        } else if(bf === 'relic_thimble' || bf === 'relic_bell' || bf === 'relic_amphora' || bf === 'proc_chalice'){
+          const isAmp = (bf === 'relic_amphora'), isCup = (bf === 'proc_chalice'), isBell = (bf === 'relic_bell');
+          const rTop = isBell ? 0.20 : (isCup ? 0.36 : 0.22);
+          const rBot = isBell ? 0.44 : (isCup ? 0.18 : 0.32);
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(rTop * bp.wScale, rBot * bp.wScale, 0.62 * bp.hScale, segN), mMat);
+          body.position.y = isCup ? 0.12 : -0.02; bodyG.add(body);
+          if(isAmp){
+            const belly = new THREE.Mesh(new THREE.SphereGeometry(0.35 * bp.wScale, segN, 14), mMat);
+            belly.scale.set(1, 1.15 * bp.hScale, 1); belly.position.y = -0.08; bodyG.add(belly);
+          } else if(isCup){
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.38 * bp.hScale, segN), secMat); stem.position.y = -0.30; bodyG.add(stem);
+            const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26 * bp.wScale, 0.08, segN), secMat); foot.position.y = -0.50; bodyG.add(foot);
+          } else if(isBell){
+            const clap = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), secMat); clap.position.y = -0.38 * bp.hScale; bodyG.add(clap);
+          }
+        } else if(bf === 'proc_dagger' || bf === 'relic_hatpin'){
+          const isPin = (bf === 'relic_hatpin');
+          const blade = new THREE.Mesh(isPin ? new THREE.CylinderGeometry(0.022, 0.008, 1.25 * bp.hScale, 10) : new THREE.ConeGeometry(0.13 * bp.wScale, 1.05 * bp.hScale, 4), isPin ? secMat : mMat);
+          blade.rotation.z = Math.PI; blade.position.y = -0.18; bodyG.add(blade);
+          const guard = new THREE.Mesh(new THREE.BoxGeometry((isPin ? 0.28 : 0.56) * bp.wScale, 0.09, 0.12), secMat);
+          guard.position.y = 0.34; bodyG.add(guard);
+          if(!isPin){
+            const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.34, 10), enMat); grip.position.y = 0.54; bodyG.add(grip);
+          }
+        } else if(bf === 'ring' || bf === 'relic_torc' || bf === 'relic_spur' || bf === 'relic_fibula'){
+          const arcSpan = bf === 'ring' ? Math.PI * 2 : (bf === 'relic_torc' ? Math.PI * 1.66 : Math.PI * 1.15);
+          const tor = new THREE.Mesh(new THREE.TorusGeometry(0.44 * bp.wScale, 0.072 * bp.depthScale, 12, segN + 8, arcSpan), mMat);
+          if(bf === 'relic_torc') tor.rotation.z = Math.PI * 0.67;
+          if(bf === 'relic_spur'){ tor.rotation.z = -Math.PI * 0.08; const rowel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, bp.subSegments), secMat); rowel.rotation.z = Math.PI / 2; rowel.position.y = -0.58; bodyG.add(rowel); }
+          if(bf === 'relic_fibula'){ const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.015, 0.92 * bp.wScale, 8), secMat); pin.rotation.z = Math.PI / 2; pin.position.y = -0.06; bodyG.add(pin); }
+          bodyG.add(tor);
+        } else if(bf === 'relic_cross'){
+          bodyG.add(new THREE.Mesh(new THREE.BoxGeometry(0.22 * bp.wScale, 0.98 * bp.hScale, 0.10 * bp.depthScale), mMat));
+          const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.76 * bp.wScale, 0.22 * bp.hScale, 0.10 * bp.depthScale), mMat); hBar.position.y = 0.14; bodyG.add(hBar);
+        } else if(bf === 'relic_scales' || bf === 'relic_sextant'){
+          if(bf === 'relic_scales'){
+            bodyG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.065, 0.88 * bp.hScale, 10), mMat));
+            const beam = new THREE.Mesh(new THREE.BoxGeometry(0.92 * bp.wScale, 0.06, 0.06), secMat); beam.position.y = 0.38 * bp.hScale; bodyG.add(beam);
+            [-0.42 * bp.wScale, 0.42 * bp.wScale].forEach(px => {
+              const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.06, segN), mMat); pan.position.set(px, 0.02, 0); bodyG.add(pan);
+            });
+          } else {
+            const arc = new THREE.Mesh(new THREE.TorusGeometry(0.50 * bp.wScale, 0.055, 10, 24, Math.PI * 0.65), mMat);
+            arc.rotation.z = -Math.PI * 0.82; arc.position.y = 0.20; bodyG.add(arc);
+            const idxArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68 * bp.hScale, 0.06), secMat); idxArm.rotation.z = bp.twistBias; bodyG.add(idxArm);
+          }
+        } else if(bf === 'relic_whistle' || bf === 'proc_seal' || bf === 'proc_idol'){
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * bp.wScale, 0.30 * bp.wScale, 0.68 * bp.hScale, segN), mMat);
+          bodyG.add(core);
+          if(bf === 'relic_whistle'){ const mp = new THREE.Mesh(new THREE.BoxGeometry(0.52 * bp.wScale, 0.15, 0.16), secMat); mp.position.set(0.24, 0.10, 0); bodyG.add(mp); }
+          if(bf === 'proc_idol'){ const hd = new THREE.Mesh(new THREE.SphereGeometry(0.18 * bp.wScale, 14, 12), secMat); hd.position.y = 0.48 * bp.hScale; bodyG.add(hd); }
+        } else if(bf === 'buckle' || bf === 'relic_cartouche'){
+          const isCart = (bf === 'relic_cartouche');
+          const plate = new THREE.Mesh(new THREE.BoxGeometry((isCart ? 0.56 : 0.92) * bp.wScale, (isCart ? 0.92 : 0.62) * bp.hScale, 0.11 * bp.depthScale), mMat);
+          bodyG.add(plate);
+          if(!isCart){ const prong = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.52, 8), secMat); prong.rotation.z = -Math.PI/2; prong.position.set(0.22, 0, 0.08); bodyG.add(prong); }
+        } else {
+          // Coin, Medallion, Brooch, Locket, Cufflink, Tsuba, Token — sculpted with unique silhouette!
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * bp.wScale, 0.48 * bp.wScale, 0.11 * bp.depthScale, segN), mMat);
+          disc.rotation.x = Math.PI / 2;
+          if(bp.silhouette === 'teardrop') disc.scale.set(0.88, 1.18 * bp.hScale, 1);
+          else if(bp.silhouette === 'flared') disc.scale.set(1.14, 0.90 * bp.hScale, 1);
+          else disc.scale.set(1, bp.hScale, 1);
+          bodyG.add(disc);
+        }
+
+        // B. Unique Rim Style
+        const rimR = 0.46 * bp.wScale;
+        if(bp.rimStyle === 'beaded_pearl' || bp.rimStyle === 'scalloped_petals'){
+          const cnt = bp.subSegments + 4;
+          for(let i = 0; i < cnt; i++){
+            const a = (i / cnt) * Math.PI * 2;
+            const bead = new THREE.Mesh(new THREE.SphereGeometry(bp.rimStyle === 'scalloped_petals' ? 0.068 : 0.044, 8, 6), secMat);
+            bead.position.set(Math.cos(a) * rimR, Math.sin(a) * rimR * bp.hScale * 0.85, 0.04);
+            bodyG.add(bead);
+          }
+        } else if(bp.rimStyle === 'twisted_rope' || bp.rimStyle === 'double_bevel'){
+          const rTor = new THREE.Mesh(new THREE.TorusGeometry(rimR * 0.96, 0.042, 10, 28), secMat);
+          rTor.scale.set(1, bp.hScale * 0.92, 1); rTor.position.z = 0.03; bodyG.add(rTor);
+        } else if(bp.rimStyle === 'notched_gear'){
+          for(let i = 0; i < bp.subSegments + 4; i++){
+            const a = (i / (bp.subSegments + 4)) * Math.PI * 2;
+            const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), secMat);
+            tooth.position.set(Math.cos(a) * (rimR + 0.03), Math.sin(a) * (rimR + 0.03) * bp.hScale * 0.85, 0.02);
+            tooth.rotation.z = a; bodyG.add(tooth);
+          }
+        }
+
+        // C. Unique Crown / Top Finial
+        const topY = 0.50 * bp.hScale;
+        if(bp.crownFinial === 'fleur_triad'){
+          [-0.14, 0, 0.14].forEach((fx, fi) => {
+            const p = new THREE.Mesh(new THREE.ConeGeometry(0.065, fi === 1 ? 0.24 : 0.16, 6), secMat);
+            p.position.set(fx, topY + (fi === 1 ? 0.10 : 0.05), 0); p.rotation.z = -fx * 2.2; bodyG.add(p);
+          });
+        } else if(bp.crownFinial === 'twin_horns'){
+          [-0.18, 0.18].forEach(hx => {
+            const h = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 7), secMat);
+            h.position.set(hx, topY + 0.08, 0); h.rotation.z = hx < 0 ? 0.45 : -0.45; bodyG.add(h);
+          });
+        } else if(bp.crownFinial === 'ring_bail'){
+          const bail = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.030, 8, 18), secMat);
+          bail.position.y = topY + 0.10; bodyG.add(bail);
+        } else if(bp.crownFinial === 'lotus_bud' || bp.crownFinial === 'cabochon_dome'){
+          const bud = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), bp.crownFinial === 'cabochon_dome' ? gemMat : secMat);
+          bud.scale.set(1, 1.3, 0.75); bud.position.y = topY + 0.08; bodyG.add(bud);
+        } else if(bp.crownFinial === 'spiked_star'){
+          const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), secMat); st.position.y = topY + 0.10; bodyG.add(st);
+        } else if(bp.crownFinial === 'stepped_cap'){
+          const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.14), secMat); c1.position.y = topY + 0.04; bodyG.add(c1);
+          const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.12), secMat); c2.position.y = topY + 0.12; bodyG.add(c2);
+        }
+
+        // D. Unique Side Ornaments
+        const sideX = 0.48 * bp.wScale;
+        if(bp.sideOrnament === 'scroll_handles' || bp.sideOrnament === 'chain_loops'){
+          [-sideX, sideX].forEach(sx => {
+            const lp = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.028, 8, 16, Math.PI * 1.4), secMat);
+            lp.rotation.z = sx < 0 ? Math.PI * 0.3 : -Math.PI * 1.1; lp.position.set(sx, 0, 0); bodyG.add(lp);
+          });
+        } else if(bp.sideOrnament === 'wing_lugs'){
+          [-sideX, sideX].forEach(sx => {
+            const wg = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 4), secMat);
+            wg.rotation.z = sx < 0 ? Math.PI / 2 : -Math.PI / 2; wg.position.set(sx * 1.05, 0.04, 0); bodyG.add(wg);
+          });
+        } else if(bp.sideOrnament === 'shoulder_gems' || bp.sideOrnament === 'rivet_bolts'){
+          [-sideX * 0.92, sideX * 0.92].forEach(sx => {
+            const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), bp.sideOrnament === 'shoulder_gems' ? gemMat : secMat);
+            st.position.set(sx, 0, 0.06); bodyG.add(st);
+          });
+        }
+
+        // E. Unique Centerpiece
+        if(bp.centerPiece === 'faceted_gem'){
+          const gC = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 1), gemMat); gC.scale.set(1, 1.1, 0.55); gC.position.z = 0.10; bodyG.add(gC);
+        } else if(bp.centerPiece === 'cloisonne_enamel'){
+          const eD = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * bp.wScale, 0.24 * bp.wScale, 0.05, 20), enMat);
+          eD.rotation.x = Math.PI / 2; eD.position.z = 0.07; bodyG.add(eD);
+          const eR = new THREE.Mesh(new THREE.TorusGeometry(0.24 * bp.wScale, 0.025, 8, 20), secMat); eR.position.z = 0.09; bodyG.add(eR);
+        } else if(bp.centerPiece === 'concentric_rings'){
+          [0.14, 0.26].forEach(rr => { const tr = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.022, 8, 22), secMat); tr.position.z = 0.08; bodyG.add(tr); });
+        } else if(bp.centerPiece === 'starburst_filigree'){
+          for(let i = 0; i < 8; i++){
+            const a = (i / 8) * Math.PI * 2;
+            const ray = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.26, 5), secMat);
+            ray.position.set(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.09); ray.rotation.z = a - Math.PI / 2; bodyG.add(ray);
+          }
+        } else if(bp.centerPiece === 'heraldic_bars'){
+          [-0.55, 0.55].forEach(rot => {
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.065, 0.06), secMat);
+            bar.rotation.z = rot; bar.position.z = 0.09; bodyG.add(bar);
+          });
+        } else if(bp.centerPiece === 'relief_boss'){
+          const boss = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12, 0, Math.PI*2, 0, Math.PI/2), secMat);
+          boss.rotation.x = Math.PI / 2; boss.position.z = 0.06; bodyG.add(boss);
+        }
+        g.add(bodyG);
+      } else if(shape==='relic_spoon'){
+        const bowl=new THREE.Mesh(new THREE.SphereGeometry(0.28,22,14,0,Math.PI*2,Math.PI*0.48,Math.PI*0.52),mMat);
+        bowl.scale.set(0.85,0.42,1.25); bowl.position.set(0,-0.42,0); g.add(bowl);
+        const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.045,0.92,14),mMat); stem.position.set(0,0.22,0.02); g.add(stem);
+        const finial=new THREE.Mesh(new THREE.SphereGeometry(0.11,14,10),rimMat); finial.scale.set(1.1,1.35,0.45); finial.position.set(0,0.72,0.02); g.add(finial);
+        const gemS=new THREE.Mesh(new THREE.OctahedronGeometry(0.06,0),gemMat); gemS.position.set(0,0.72,0.08); g.add(gemS);
+      } else if(shape==='relic_thimble'){
+        const cup=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.30,0.52,24,1,true),mMat); cup.position.y=-0.02; g.add(cup);
+        const dome=new THREE.Mesh(new THREE.SphereGeometry(0.22,22,12,0,Math.PI*2,0,Math.PI/2),mMat); dome.position.y=0.24; g.add(dome);
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.30,0.04,10,24),rimMat); rim.rotation.x=Math.PI/2; rim.position.y=-0.27; g.add(rim);
+      } else if(shape==='relic_spur'){
+        const yoke=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.055,10,24,Math.PI*1.18),mMat); yoke.rotation.z=-Math.PI*0.09; yoke.position.y=0.06; g.add(yoke);
+        const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.055,0.34,10),mMat); neck.position.set(0,-0.46,0); g.add(neck);
+        const rowel=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.03,8),rimMat); rowel.rotation.z=Math.PI/2; rowel.position.set(0,-0.66,0); g.add(rowel);
+        for(let i=0;i<8;i++){const a=(i/8)*Math.PI*2,sp=new THREE.Mesh(new THREE.ConeGeometry(0.028,0.14,6),rimMat);sp.position.set(0,-0.66+Math.cos(a)*0.19,Math.sin(a)*0.19);sp.rotation.x=a;g.add(sp);}
+      } else if(shape==='relic_whistle'){
+        const cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.22,22),mMat); cyl.rotation.x=Math.PI/2; cyl.position.set(-0.14,-0.04,0); g.add(cyl);
+        const mouth=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.16,0.18),mMat); mouth.position.set(0.22,0.06,0); g.add(mouth);
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.026,8,16),rimMat); ring.position.set(-0.42,-0.04,0); g.add(ring);
+      } else if(shape==='relic_hatpin'){
+        const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.008,1.35,10),rimMat); pin.position.y=-0.16; g.add(pin);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(0.20,18,14),mMat); head.scale.set(1.0,1.15,0.72); head.position.y=0.56; g.add(head);
+        const halo=new THREE.Mesh(new THREE.TorusGeometry(0.23,0.03,8,20),rimMat); halo.position.y=0.56; g.add(halo);
+        const gemH=new THREE.Mesh(new THREE.OctahedronGeometry(0.11,0),gemMat); gemH.position.set(0,0.56,0.15); g.add(gemH);
+      } else if(shape==='relic_cufflink'){
+        const face=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.09,24),mMat); face.rotation.x=Math.PI/2; face.position.z=0.14; g.add(face);
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.038,10,24),rimMat); rim.position.z=0.16; g.add(rim);
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.36,10),mMat); post.rotation.x=Math.PI/2; post.position.z=-0.04; g.add(post);
+        const tbar=new THREE.Mesh(new THREE.CapsuleGeometry(0.045,0.28,6,10),rimMat); tbar.rotation.z=Math.PI/2; tbar.position.z=-0.22; g.add(tbar);
+      } else if(shape==='relic_locket'){
+        const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,24,18),mMat); body.scale.set(0.86,1.12,0.38); g.add(body);
+        const seam=new THREE.Mesh(new THREE.TorusGeometry(0.41,0.025,8,28),rimMat); seam.scale.set(0.86,1.12,1); g.add(seam);
+        const bail=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.026,8,16),rimMat); bail.position.y=0.54; g.add(bail);
+        const gemL=new THREE.Mesh(new THREE.OctahedronGeometry(0.13,0),gemMat); gemL.scale.set(1,1.2,0.5); gemL.position.z=0.17; g.add(gemL);
+      } else if(shape==='relic_bell'){
+        const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.44,0.54,24),mMat); skirt.position.y=-0.05; g.add(skirt);
+        const dome=new THREE.Mesh(new THREE.SphereGeometry(0.22,20,12,0,Math.PI*2,0,Math.PI/2),mMat); dome.position.y=0.22; g.add(dome);
+        const lip=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.045,10,28),rimMat); lip.rotation.x=Math.PI/2; lip.position.y=-0.32; g.add(lip);
+        const handle=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.032,8,16),rimMat); handle.position.y=0.50; g.add(handle);
+        const clap=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),rimMat); clap.position.y=-0.38; g.add(clap);
+      } else if(shape==='relic_torc'){
+        const arc=new THREE.Mesh(new THREE.TorusGeometry(0.50,0.068,14,36,Math.PI*1.68),mMat); arc.rotation.z=Math.PI*0.66; g.add(arc);
+        [-0.26,0.26].forEach(tx=>{const term=new THREE.Mesh(new THREE.SphereGeometry(0.115,14,10),rimMat);term.position.set(tx,-0.42,0);g.add(term);});
+      } else if(shape==='relic_tsuba'){
+        const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.50,0.50,0.08,32),mMat); disc.rotation.x=Math.PI/2; disc.scale.set(0.92,1.08,1); g.add(disc);
+        const rim=new THREE.Mesh(new THREE.TorusGeometry(0.49,0.045,10,32),rimMat); rim.scale.set(0.92,1.08,1); g.add(rim);
+        const slotM=new THREE.MeshStandardMaterial({color:0x0f172a,roughness:0.9});
+        const tang=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.34,0.10),slotM); g.add(tang);
+        [-0.24,0.24].forEach(sx=>{const sd=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.10,12),slotM);sd.rotation.x=Math.PI/2;sd.scale.set(0.75,1.5,1);sd.position.x=sx;g.add(sd);});
+      } else if(shape==='relic_scales'){
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(0.038,0.06,0.92,12),mMat); post.position.y=0.05; g.add(post);
+        const base=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.30,0.08,18),rimMat); base.position.y=-0.42; g.add(base);
+        const beam=new THREE.Mesh(new THREE.BoxGeometry(0.96,0.055,0.055),rimMat); beam.position.y=0.44; g.add(beam);
+        [-0.44,0.44].forEach(px=>{
+          const cord=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.38,6),rimMat); cord.position.set(px,0.24,0); g.add(cord);
+          const pan=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.12,0.05,16),mMat); pan.position.set(px,0.04,0); g.add(pan);
+        });
+      } else if(shape==='relic_sextant'){
+        const arc=new THREE.Mesh(new THREE.TorusGeometry(0.54,0.05,10,24,Math.PI*0.62),mMat); arc.rotation.z=-Math.PI*0.81; arc.position.y=0.22; g.add(arc);
+        [-0.30,0.30].forEach(sx=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.62,0.05),mMat);arm.position.set(sx*0.55,-0.02,0);arm.rotation.z=sx<0?0.48:-0.48;g.add(arm);});
+        const idxArm=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.68,0.06),rimMat); idxArm.position.set(0.04,-0.04,0.03); idxArm.rotation.z=-0.18; g.add(idxArm);
+        const lens=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.22,14),gemMat); lens.rotation.z=Math.PI/2; lens.position.set(0,0.26,0.04); g.add(lens);
+      } else if(shape==='relic_cross'){
+        const vBar=new THREE.Mesh(new THREE.BoxGeometry(0.22,1.02,0.09),mMat); g.add(vBar);
+        const hBar=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.22,0.09),mMat); hBar.position.y=0.14; g.add(hBar);
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.038,8,24),rimMat); ring.position.y=0.14; g.add(ring);
+        const gemC=new THREE.Mesh(new THREE.OctahedronGeometry(0.12,0),gemMat); gemC.position.set(0,0.14,0.08); g.add(gemC);
+      } else if(shape==='relic_fibula'){
+        const bow=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.065,12,24,Math.PI),mMat); bow.position.y=0.06; g.add(bow);
+        const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.015,0.88,8),rimMat); pin.rotation.z=Math.PI/2; pin.position.y=-0.04; g.add(pin);
+        const spring=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.024,8,14),rimMat); spring.position.set(-0.38,0.02,0); g.add(spring);
+        const catchP=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.08),rimMat); catchP.position.set(0.38,-0.02,0); g.add(catchP);
+      } else if(shape==='relic_cartouche'){
+        const slab=new THREE.Mesh(new THREE.CapsuleGeometry(0.30,0.58,8,20),mMat); slab.scale.set(1.0,1.0,0.28); g.add(slab);
+        const frame=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.04,8,24),rimMat); frame.scale.set(0.95,1.65,0.5); frame.position.z=0.05; g.add(frame);
+        const baseBar=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.09,0.12),rimMat); baseBar.position.y=-0.58; g.add(baseBar);
+      } else if(shape==='relic_amphora'){
+        const body=new THREE.Mesh(new THREE.SphereGeometry(0.36,22,16),mMat); body.scale.set(0.92,1.25,0.92); body.position.y=-0.04; g.add(body);
+        const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.14,0.34,18),mMat); neck.position.y=0.44; g.add(neck);
+        const lip=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.036,8,18),rimMat); lip.rotation.x=Math.PI/2; lip.position.y=0.60; g.add(lip);
+        const foot=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.20,0.12,16),rimMat); foot.position.y=-0.50; g.add(foot);
+        [-0.28,0.28].forEach(hx=>{const h=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,8,16,Math.PI),rimMat);h.rotation.z=hx<0?Math.PI/2:-Math.PI/2;h.position.set(hx,0.26,0);g.add(h);});
       } else if(shape==='nugget'){
         const geo=new THREE.IcosahedronGeometry(0.48,1), pos=geo.attributes.position, rr=seededRand(traits.seed);
         for(let i=0;i<pos.count;i++){const s=0.78+rr()*0.44; pos.setXYZ(i,pos.getX(i)*s,pos.getY(i)*s*0.85,pos.getZ(i)*s);}
@@ -9041,6 +9448,198 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           ctx.fillStyle = hi; ctx.fillRect(-4,-28,8,56);
           ctx.fillStyle = base; ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(38,0); ctx.lineTo(0,3); ctx.closePath(); ctx.fill();
         }
+      } else if(s==='exp250_unique'){
+        const bp = (traits && traits.expBlueprint) || buildExpanded250Blueprint(item, (traits && traits.seed) || 1337);
+        const bf = bp.baseForm || 'medallion';
+        const secPal = getMetalPalette(bp.secMetal || 'gold');
+        ctx.save();
+        const rx = 38 * bp.wScale, ry = 38 * bp.hScale;
+
+        // A. Semantic Base Form matching 3D geometry
+        const grad = ctx.createRadialGradient(-rx*0.3, -ry*0.3, 4, 0, 0, Math.max(rx, ry) * 1.1);
+        grad.addColorStop(0, hi); grad.addColorStop(0.58, base); grad.addColorStop(1, sh);
+        ctx.fillStyle = grad; ctx.strokeStyle = sh; ctx.lineWidth = 3;
+
+        if(bf === 'relic_spoon'){
+          ctx.beginPath(); ctx.ellipse(0, 28, 18 * bp.wScale, 24 * bp.hScale, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = hi; ctx.fillRect(-4, -40 * bp.hScale, 8, 52); ctx.strokeRect(-4, -40 * bp.hScale, 8, 52);
+        } else if(bf === 'proc_dagger' || bf === 'relic_hatpin'){
+          ctx.beginPath(); ctx.moveTo(0, 48 * bp.hScale); ctx.lineTo(-11 * bp.wScale, -18); ctx.lineTo(11 * bp.wScale, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = secPal.base; ctx.fillRect(-26 * bp.wScale, -24, 52 * bp.wScale, 9); ctx.strokeRect(-26 * bp.wScale, -24, 52 * bp.wScale, 9);
+          ctx.fillStyle = bp.enamelHex; ctx.fillRect(-6, -46 * bp.hScale, 12, 22);
+        } else if(bf === 'relic_cross'){
+          ctx.fillRect(-10 * bp.wScale, -44 * bp.hScale, 20 * bp.wScale, 88 * bp.hScale); ctx.strokeRect(-10 * bp.wScale, -44 * bp.hScale, 20 * bp.wScale, 88 * bp.hScale);
+          ctx.fillRect(-34 * bp.wScale, -20 * bp.hScale, 68 * bp.wScale, 20 * bp.hScale); ctx.strokeRect(-34 * bp.wScale, -20 * bp.hScale, 68 * bp.wScale, 20 * bp.hScale);
+        } else if(bf === 'ring' || bf === 'relic_torc' || bf === 'relic_spur' || bf === 'relic_fibula'){
+          ctx.strokeStyle = base; ctx.lineWidth = 11 * bp.depthScale;
+          const a0 = bf === 'ring' ? 0 : (bf === 'relic_torc' ? Math.PI * 0.72 : Math.PI);
+          const a1 = bf === 'ring' ? Math.PI * 2 : (bf === 'relic_torc' ? Math.PI * 2.28 : Math.PI * 2);
+          ctx.beginPath(); ctx.arc(0, 4, 32 * bp.wScale, a0, a1); ctx.stroke();
+          ctx.strokeStyle = hi; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 4, 36 * bp.wScale, a0, a1); ctx.stroke();
+        } else if(bf === 'relic_bell' || bf === 'relic_thimble' || bf === 'relic_amphora' || bf === 'proc_chalice'){
+          ctx.beginPath();
+          if(bf === 'proc_chalice'){
+            ctx.moveTo(-28 * bp.wScale, -32 * bp.hScale); ctx.quadraticCurveTo(-24 * bp.wScale, 6, 0, 8); ctx.quadraticCurveTo(24 * bp.wScale, 6, 28 * bp.wScale, -32 * bp.hScale); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = secPal.base; ctx.fillRect(-5, 8, 10, 32); ctx.fillRect(-20 * bp.wScale, 38, 40 * bp.wScale, 8);
+          } else {
+            ctx.moveTo(-32 * bp.wScale, 32 * bp.hScale); ctx.quadraticCurveTo(-22 * bp.wScale, -24 * bp.hScale, 0, -34 * bp.hScale); ctx.quadraticCurveTo(22 * bp.wScale, -24 * bp.hScale, 32 * bp.wScale, 32 * bp.hScale); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        } else if(bf === 'buckle' || bf === 'relic_cartouche'){
+          const bw = (bf === 'relic_cartouche' ? 48 : 76) * bp.wScale, bh = (bf === 'relic_cartouche' ? 76 : 52) * bp.hScale;
+          ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, 14); ctx.fill(); ctx.stroke();
+        } else {
+          // Unique polygon or curved silhouette
+          const sidesN = bp.silhouette === 'hexagonal' ? 6 : (bp.silhouette === 'octagonal' ? 8 : 0);
+          ctx.beginPath();
+          if(sidesN > 0){
+            for(let i = 0; i < sidesN; i++){
+              const a = (i / sidesN) * Math.PI * 2 - Math.PI / 2;
+              const px = Math.cos(a) * rx, py = Math.sin(a) * ry;
+              if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else {
+            ctx.ellipse(0, 0, rx, ry * (bp.silhouette === 'teardrop' ? 1.14 : 0.94), 0, 0, Math.PI * 2);
+          }
+          ctx.fill(); ctx.stroke();
+        }
+
+        // B. Unique Rim Style
+        if(bp.rimStyle === 'beaded_pearl' || bp.rimStyle === 'scalloped_petals'){
+          const cnt = bp.subSegments + 4;
+          for(let i = 0; i < cnt; i++){
+            const a = (i / cnt) * Math.PI * 2;
+            ctx.fillStyle = secPal.hi;
+            ctx.beginPath(); ctx.arc(Math.cos(a) * rx * 0.96, Math.sin(a) * ry * 0.88, bp.rimStyle === 'scalloped_petals' ? 4.8 : 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if(bp.rimStyle === 'twisted_rope' || bp.rimStyle === 'double_bevel'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.92, ry * 0.86, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // C. Unique Crown Finial
+        const ty = -ry * 1.02;
+        ctx.fillStyle = secPal.hi; ctx.strokeStyle = sh; ctx.lineWidth = 1.8;
+        if(bp.crownFinial === 'ring_bail'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, ty - 7, 8, 0, Math.PI * 2); ctx.stroke();
+        } else if(bp.crownFinial === 'fleur_triad' || bp.crownFinial === 'spiked_star'){
+          [-10, 0, 10].forEach((fx, fi) => {
+            ctx.beginPath(); ctx.moveTo(fx - 5, ty + 4); ctx.lineTo(fx, ty - (fi === 1 ? 16 : 10)); ctx.lineTo(fx + 5, ty + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          });
+        } else if(bp.crownFinial === 'twin_horns'){
+          [-14, 14].forEach(hx => { ctx.beginPath(); ctx.moveTo(hx - 4, ty + 4); ctx.lineTo(hx * 1.25, ty - 13); ctx.lineTo(hx + 4, ty + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+        } else {
+          ctx.fillStyle = bp.crownFinial === 'cabochon_dome' ? traits.gem.col : secPal.hi;
+          ctx.beginPath(); ctx.arc(0, ty - 4, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+
+        // D. Unique Side Ornaments
+        if(bp.sideOrnament === 'scroll_handles' || bp.sideOrnament === 'chain_loops'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.5;
+          [-rx * 0.98, rx * 0.98].forEach(sx => { ctx.beginPath(); ctx.arc(sx, 0, 9, 0, Math.PI * 2); ctx.stroke(); });
+        } else if(bp.sideOrnament === 'shoulder_gems' || bp.sideOrnament === 'rivet_bolts'){
+          [-rx * 0.88, rx * 0.88].forEach(sx => {
+            ctx.fillStyle = bp.sideOrnament === 'shoulder_gems' ? traits.gem.col : secPal.hi;
+            ctx.beginPath(); ctx.arc(sx, 0, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+        }
+
+        // E. Unique Centerpiece
+        if(bp.centerPiece === 'faceted_gem'){
+          ctx.fillStyle = traits.gem.col; ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(13, 0); ctx.lineTo(0, 15); ctx.lineTo(-13, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if(bp.centerPiece === 'cloisonne_enamel'){
+          ctx.fillStyle = bp.enamelHex; ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if(bp.centerPiece === 'concentric_rings'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2.2;
+          [10, 20].forEach(rr => { ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke(); });
+        } else if(bp.centerPiece === 'starburst_filigree'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2.2;
+          for(let i = 0; i < 8; i++){ const a = (i / 8) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20); ctx.stroke(); }
+        } else if(bp.centerPiece === 'heraldic_bars'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.moveTo(-16, -14); ctx.lineTo(16, 14); ctx.moveTo(16, -14); ctx.lineTo(-16, 14); ctx.stroke();
+        } else if(bp.centerPiece === 'relief_boss'){
+          ctx.fillStyle = secPal.hi; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      } else if(s==='relic_spoon'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.ellipse(0,30,19,26,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=hi; ctx.fillRect(-4,-42,8,52); ctx.strokeRect(-4,-42,8,52);
+        ctx.fillStyle=base; ctx.beginPath(); ctx.arc(0,-46,10,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,-46,4.5,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_thimble'){
+        const tg=ctx.createLinearGradient(-26,0,26,0); tg.addColorStop(0,sh); tg.addColorStop(0.5,hi); tg.addColorStop(1,sh);
+        ctx.fillStyle=tg; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(-26,34); ctx.lineTo(-20,-18); ctx.arc(0,-18,20,Math.PI,0); ctx.lineTo(26,34); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=sh; for(let r=-16;r<=16;r+=8){for(let c=-14;c<=14;c+=7){ctx.beginPath();ctx.arc(c,r,1.8,0,Math.PI*2);ctx.fill();}}
+      } else if(s==='relic_spur'){
+        ctx.strokeStyle=base; ctx.lineWidth=11; ctx.beginPath(); ctx.arc(0,-8,32,Math.PI*1.12,Math.PI*1.88,true); ctx.stroke();
+        ctx.fillStyle=base; ctx.fillRect(-5,20,10,22);
+        ctx.fillStyle=hi; ctx.strokeStyle=sh; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,44,13,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      } else if(s==='relic_whistle'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.arc(-14,4,22,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(0,-14,46,16); ctx.strokeRect(0,-14,46,16);
+        ctx.strokeStyle=hi; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(-42,4,9,0,Math.PI*2); ctx.stroke();
+      } else if(s==='relic_hatpin'){
+        ctx.strokeStyle=hi; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(0,52); ctx.stroke();
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(0,-30,18,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,-30,9,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_cufflink'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,-8,28,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle=hi; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,-8,21,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle=sh; ctx.fillRect(-4,20,8,16); ctx.fillStyle=hi; ctx.fillRect(-20,34,40,8);
+      } else if(s==='relic_locket'){
+        ctx.strokeStyle=hi; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,-42,8,0,Math.PI*2); ctx.stroke();
+        const lg=ctx.createRadialGradient(-10,-12,4,0,0,42); lg.addColorStop(0,hi); lg.addColorStop(0.6,base); lg.addColorStop(1,sh);
+        ctx.fillStyle=lg; ctx.strokeStyle=sh; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(0,2,32,40,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,2,11,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_bell'){
+        const bg=ctx.createLinearGradient(-34,0,34,0); bg.addColorStop(0,sh); bg.addColorStop(0.45,hi); bg.addColorStop(1,sh);
+        ctx.fillStyle=bg; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(-36,30); ctx.quadraticCurveTo(-24,-24,0,-32); ctx.quadraticCurveTo(24,-24,36,30); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle=hi; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,-38,8,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle=hi; ctx.beginPath(); ctx.arc(0,36,7,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_torc'){
+        ctx.strokeStyle=base; ctx.lineWidth=11; ctx.beginPath(); ctx.arc(0,0,36,Math.PI*0.72,Math.PI*2.28); ctx.stroke();
+        ctx.strokeStyle=hi; ctx.lineWidth=2.5; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.arc(0,0,36,Math.PI*0.72,Math.PI*2.28); ctx.stroke(); ctx.setLineDash([]);
+        [-22,22].forEach(tx=>{ctx.fillStyle=hi;ctx.strokeStyle=sh;ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,29,9,0,Math.PI*2);ctx.fill();ctx.stroke();});
+      } else if(s==='relic_tsuba'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(0,0,38,44,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#0f172a'; ctx.fillRect(-5,-18,10,36);
+        [-20,20].forEach(sx=>{ctx.beginPath();ctx.ellipse(sx,0,6,14,0,0,Math.PI*2);ctx.fill();});
+      } else if(s==='relic_scales'){
+        ctx.strokeStyle=hi; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,-38); ctx.lineTo(0,40); ctx.moveTo(-22,40); ctx.lineTo(22,40); ctx.moveTo(-38,-24); ctx.lineTo(38,-24); ctx.stroke();
+        [-34,34].forEach(px=>{ctx.strokeStyle=sh;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(px,-24);ctx.lineTo(px-12,8);ctx.moveTo(px,-24);ctx.lineTo(px+12,8);ctx.stroke();ctx.fillStyle=base;ctx.beginPath();ctx.arc(px,8,13,0,Math.PI);ctx.fill();});
+      } else if(s==='relic_sextant'){
+        ctx.strokeStyle=base; ctx.lineWidth=9; ctx.beginPath(); ctx.arc(0,-24,52,Math.PI*0.22,Math.PI*0.78); ctx.stroke();
+        ctx.strokeStyle=hi; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,-24); ctx.lineTo(-34,18); ctx.moveTo(0,-24); ctx.lineTo(34,18); ctx.moveTo(0,-24); ctx.lineTo(6,28); ctx.stroke();
+        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,-24,8,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_cross'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.fillRect(-10,-46,20,92); ctx.strokeRect(-10,-46,20,92);
+        ctx.fillRect(-36,-22,72,20); ctx.strokeRect(-36,-22,72,20);
+        ctx.strokeStyle=hi; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(0,-12,22,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,-12,8,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_fibula'){
+        ctx.strokeStyle=base; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(0,6,34,Math.PI,0); ctx.stroke();
+        ctx.strokeStyle=hi; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(-36,12); ctx.lineTo(38,12); ctx.stroke();
+        ctx.fillStyle=hi; ctx.beginPath(); ctx.arc(-34,8,8,0,Math.PI*2); ctx.fill();
+      } else if(s==='relic_cartouche'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=3.5;
+        ctx.beginPath(); ctx.roundRect(-24,-44,48,84,22); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle=hi; ctx.lineWidth=2.5; ctx.beginPath(); ctx.roundRect(-18,-38,36,72,16); ctx.stroke();
+        ctx.fillStyle=hi; ctx.fillRect(-30,40,60,8);
+      } else if(s==='relic_amphora'){
+        ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.ellipse(0,8,26,34,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-11,-40,22,22); ctx.strokeRect(-11,-40,22,22);
+        ctx.strokeStyle=hi; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.arc(-22,-18,12,Math.PI*0.5,Math.PI*1.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22,-18,12,-Math.PI*0.5,Math.PI*0.5); ctx.stroke();
       } else if(s==='nail'){
         ctx.rotate(-0.6);
         const ng=ctx.createLinearGradient(-10,-44,10,44); ng.addColorStop(0,'#b45309'); ng.addColorStop(0.5,'#78350f'); ng.addColorStop(1,'#451a03');
@@ -10638,7 +11237,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function collectExcavatedItem(){if(!excavatingTarget)return;const t=excavatingTarget,trash=!t.isRelic&&!t.metal&&!t.isCache&&!t.isLocked;try{playDigSound(digScratched);}catch(e){}totalDigs++;if(!digScratched)cleanDigs++;t.dug=true;dugKeys.add(t.key);const newUid=generateUniqueItemId(),foundStr=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});addItemToInventory({uid:newUid,name:t.name,finalValue:t.value,baseValue:t.value,rarity:t.isLocked?(t.rolledRarity||rollRarity(getEffSkill('luck'),Math.max(0,RARITIES.findIndex(r=>r.id==='legendary'))).id):(t.isCache?(t.rolledRarity||rollRarity(getEffSkill('luck'),1).id):(trash?'common':'dirty')),cleaned:t.isLocked||t.isCache||trash,isLocked:!!t.isLocked,isCache:!!t.isCache,boxStyle:t.boxStyle||'',isRelic:!!t.isRelic,isFantasy:!!t.isFantasy,isFantasy100:!!t.isFantasy100,category:t.category||'',accentCol:t.accentCol||'',accentName:t.accentName||'',flavor:t.flavor||'',isUnique:!!t.isUnique,uniqueCat:t.uniqueCat||'',isProcedural:!!t.isProcedural,procMeta:t.procMeta||null,shape:t.shape||'coin',depth:t.depth,region:currentRegion.name,foundAt:foundStr,traits:digTraits,desc:t.isLocked?`Catalog ID ${newUid} — Locked box found on ${foundStr} at ${t.depth.toFixed(1)}" in ${currentRegion.name}. Pick the lock in Storage!`:generateDetailedDescription(t,currentRegion.name,t.depth,digTraits,foundStr,newUid),metal:t.metal,weight:t.weight,count:1});excavatingTarget=null;currentTarget=null;document.getElementById('dig-backdrop').style.display='none';document.getElementById('dig-collect-btn').disabled=true;addXP(25);showToast(`Collected ${t.name}!`);saveGame();}
 
     // --- UI, SHOP, WEARABLES & STORAGE HELPERS ---
-    function generateRandomWearable(minRarityIdx=0){const tmpl=WEARABLE_TEMPLATES[Math.floor(Math.random()*WEARABLE_TEMPLATES.length)],rar=rollRarity(getEffSkill('luck'),minRarityIdx),rIdx=RARITIES.findIndex(r=>r.id===rar.id),bonuses={};bonuses[STAT_KEYS[Math.floor(Math.random()*STAT_KEYS.length)]]=1+Math.floor(Math.random()*(rIdx+1));return{uid:'w_'+Math.random().toString(36).slice(2,9),slot:tmpl.slot,name:`${rar.label} ${tmpl.name}`,icon:tmpl.icon,rarity:rar.id,bonuses,price:Math.round((tmpl.basePrice+60)*rar.mult)};}
+    function generateRandomWearable(minRarityIdx=0){const tmpl=WEARABLE_TEMPLATES[Math.floor(Math.random()*WEARABLE_TEMPLATES.length)],rar=rollRarity(getEffSkill('luck'),minRarityIdx),bonuses=calcWearableStatsForRarityAndGrade(rar.id,null);return{uid:'w_'+Math.random().toString(36).slice(2,9),slot:tmpl.slot,name:`${rar.label} ${tmpl.name}`,icon:tmpl.icon,rarity:rar.id,bonuses,price:Math.round((tmpl.basePrice+60)*rar.mult)};}
     function rollShopWearables(paid=false){if(paid){if(cash<75){showToast('Need $75.');return;}cash-=75;updateHudStats();}shopWearables=[generateRandomWearable(0),generateRandomWearable(1),generateRandomWearable(0)];lastWearableRestockDay=gameDay;if(activeTab==='shop')renderActiveTab();}
     function getWearableSkillBonus(stat){
       let b=0;
@@ -10647,14 +11246,14 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const w=ownedWearables.find(x=>x.uid===uid);
         if(w&&w.bonuses&&w.bonuses[stat])b+=w.bonuses[stat];
       });
-      return b;
+      return Math.round(b * 10) / 10;
     }
     function getWearableSourcesForSkill(stat){
       const list=[];
       Object.values(equippedWearables).forEach(uid=>{
         if(!uid)return;
         const w=ownedWearables.find(x=>x.uid===uid);
-        if(w&&w.bonuses&&w.bonuses[stat])list.push(`${w.icon} ${w.name} (+${w.bonuses[stat]})`);
+        if(w&&w.bonuses&&w.bonuses[stat])list.push(`${w.icon} ${w.name} (+${fmtSkillVal(w.bonuses[stat])})`);
       });
       return list;
     }
@@ -10679,7 +11278,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function getEffSkill(stat){return (skills[stat]||0)+getWearableSkillBonus(stat);}
     let nearHomeObj=null,nearbyNpc=null,toastTimer=null;
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;},3400);}
-    function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/(level*100))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
+    function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/xpForNextLevel(level))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
     function getAllItemsFlat(){const l=[];containers.forEach(c=>{if(c.owned)c.items.forEach((it,idx)=>l.push({item:it,containerId:c.id,index:idx}));});return l;}
     function openTab(tab){if(tab!=='map')stopGlobeMap();if(tab!=='furnace')disposeForge3D();if(tab!=='pawn')disposePawn3D();if(tab!=='tailor')disposeTailor3D();if(tab!=='character')disposeCharSheet3D();if(tab==='pawn'||tab==='mailbox')deliverPendingPawnCommissions();activeTab=tab;rebindingAction=null;document.getElementById('modal-backdrop').style.display='flex';document.getElementById('modal-back').style.display=tab==='hub'?'none':'inline-block';renderActiveTab();}
     function closeModal(){stopGlobeMap();disposeForge3D();disposePawn3D();disposeTailor3D();disposeCharSheet3D();activeTab=null;activeNpc=null;rebindingAction=null;document.getElementById('modal-backdrop').style.display='none';}
@@ -10706,7 +11305,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function renderWearableCard(w,btn){
       const r=rarityMeta(w.rarity);
       const sGems = Array.isArray(w.socketedGems) ? w.socketedGems : (w.socketedGem ? [w.socketedGem] : []);
-      const sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${v} ${k}</span>`).join('');
+      const sh=Object.entries(w.bonuses||{}).map(([k,v])=>`<span class="stat-pill">+${fmtSkillVal(v)} ${k}</span>`).join('');
       const gemPips = sGems.length ? `<div style="display:flex;align-items:center;gap:4px;font-size:0.65rem;color:#bae6fd;">💎 ${sGems.map(g=>`<span class="alloy-swatch" style="background:${g.col};margin:0;" title="${g.name}"></span>`).join('')} (${sGems.length}/3)</div>` : '';
       return`<div class="wear-card rar-${w.rarity}"><div class="wear-top"><div class="wear-icon">${w.icon}</div><div style="min-width:0;flex:1;"><div class="${r.cls}" style="font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w.name}</div>${gemPips}</div></div><div class="wear-stats">${sh}</div>${btn}</div>`;
     }
@@ -10910,10 +11509,10 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         skillDefs.forEach(s=>{
           const base=skills[s.id]||0, wBonus=getWearableSkillBonus(s.id), eff=base+wBonus;
           const srcs=getWearableSourcesForSkill(s.id);
-          const bonusHtml=wBonus>0?` <span style="color:#4ade80;font-weight:800;">(+${wBonus} Gear → ${eff})</span>`:'';
+          const bonusHtml=wBonus>0?` <span style="color:#4ade80;font-weight:800;">(+${fmtSkillVal(wBonus)} Gear → ${fmtSkillVal(eff)})</span>`:'';
           const srcLine=srcs.length?`<br/><span style="color:#86efac;">Added by: ${srcs.join(', ')}</span>`:'';
           const row=document.createElement('div');row.className='card-row';
-          row.innerHTML=`<div><h4>${s.name} — Lv. ${base}/10${bonusHtml}</h4><p>${s.desc}${srcLine}</p></div><button class="action-btn green" ${(skillPoints<=0||base>=10)?'disabled':''} onclick="upgradeSkill('${s.id}')">+1</button>`;
+          row.innerHTML=`<div><h4>${s.name} — Lv. ${base}/${MAX_SKILL_LEVEL}${bonusHtml}</h4><p>${s.desc}${srcLine}</p></div><button class="action-btn green" ${(skillPoints<=0||base>=MAX_SKILL_LEVEL)?'disabled':''} onclick="upgradeSkill('${s.id}')">+1</button>`;
           body.appendChild(row);
         });
 
@@ -13001,12 +13600,25 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function calcWearableStatsForRarityAndGrade(rarityId, gradeLabel){
       const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === rarityId));
       const gIdx = gradeLabel ? (GRADE_RANK[gradeLabel] || 0) : 0;
-      const statCount = rIdx >= 9 ? 3 : (rIdx >= 4 ? 2 : 1);
-      const basePts = 1 + Math.floor(rIdx * 0.55) + Math.floor(gIdx * 0.6);
+      const maxIdx = Math.max(1, RARITIES.length - 1);
+      const norm = rIdx / maxIdx; // 0.0 (Common) .. 1.0 (Omnipotent)
+      // Hard cap of 5.0 skills total/per-stat; ONLY the highest rarity wearables (Ethereal Paragon / Transcendent / Omnipotent, rIdx >= 17) can reach 4.2-5.0!
+      const isTopRarity = rIdx >= 17;
+      const statCount = rIdx >= 14 ? 3 : (rIdx >= 6 ? 2 : 1);
+      const rawTotal = 0.2 + Math.pow(norm, 1.55) * 4.3 + gIdx * 0.1;
+      const tierCap = isTopRarity ? 5.0 : Math.min(3.6, 0.4 + norm * 3.4);
+      let budget = Math.min(tierCap, Math.round(rawTotal * 10) / 10);
       const bonuses = {};
       const shuffled = [...STAT_KEYS].sort(() => Math.random() - 0.5);
       for(let i = 0; i < statCount; i++){
-        bonuses[shuffled[i]] = Math.max(1, basePts - (i === 2 ? 1 : 0));
+        const remSlots = statCount - i;
+        let share = (i === statCount - 1) ? budget : Math.round((budget / remSlots) * (0.85 + Math.random() * 0.3) * 10) / 10;
+        share = Math.max(0.1, Math.min(isTopRarity ? 5.0 : 3.6, share));
+        if(share > budget) share = Math.round(budget * 10) / 10;
+        if(share >= 0.1){
+          bonuses[shuffled[i]] = Math.round(share * 10) / 10;
+          budget = Math.max(0, Math.round((budget - share) * 10) / 10);
+        }
       }
       return bonuses;
     }
@@ -13945,9 +14557,26 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       loopGlobe();
     }
 
-    function upgradeSkill(id){if(skillPoints<=0||skills[id]>=10)return;skills[id]++;skillPoints--;updateHudStats();saveGame();renderActiveTab();showToast(`${id} Lv.${skills[id]}!`);}
+    const MAX_SKILL_LEVEL = 50;
+    function xpForNextLevel(lvl){ return Math.round(180 * Math.pow(Math.max(1, lvl), 1.48)); }
+    function fmtSkillVal(v){
+      const n = Math.round((Number(v) || 0) * 10) / 10;
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+    function upgradeSkill(id){if(skillPoints<=0||skills[id]>=MAX_SKILL_LEVEL)return;skills[id]++;skillPoints--;updateHudStats();saveGame();renderActiveTab();showToast(`${id} Lv.${skills[id]}/${MAX_SKILL_LEVEL}!`);}
     function buyLockpicks(){if(cash<45){showToast('Need $45.');return;}cash-=45;lockpicks+=3;updateHudStats();saveGame();renderActiveTab();}
-    function addXP(a){xp+=Math.round(a*(1+getEffSkill('research')*0.08));if(xp>=level*100){xp-=level*100;level++;skillPoints++;}updateHudStats();saveGame();}
+    function addXP(a){
+      xp += Math.round(a * (1 + getEffSkill('research') * 0.03));
+      let leveled = false;
+      while(xp >= xpForNextLevel(level)){
+        xp -= xpForNextLevel(level);
+        level++;
+        skillPoints++;
+        leveled = true;
+      }
+      updateHudStats(); saveGame();
+      if(leveled) showToast(`⭐ Level Up! Now Lv. ${level} (+1 Skill Point)`);
+    }
     function addItemToInventory(it){if(isTrashItem(it)){it.rarity='common';it.cleaned=true;it.count=it.count||1;for(const c of containers){if(!c.owned)continue;const ex=c.items.find(x=>isTrashItem(x)&&x.name===it.name);if(ex){ex.count=(ex.count||1)+it.count;return{container:c,stacked:true};}}}const dest=containers.find(c=>c.owned&&c.items.length<c.capacity);if(!dest)return null;dest.items.push(it);return{container:dest,stacked:false};}
     function openCache(cId,idx,isLockedBox=false){
       const c=containers.find(x=>x.id===cId),[cache]=c.items.splice(idx,1);
@@ -13992,7 +14621,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function rerollDetector(id){const d=detectors.find(x=>x.id===id);if(!d||!d.owned||d.price<=0)return;const cost=Math.max(1,Math.round(d.price*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'detector');d.rarity=rar.id;d.maxDepth=Math.round(((d.baseMaxDepth||d.maxDepth)+st.depthBoost)*10)/10;d.jitter=Math.max(0,(d.baseJitter??d.jitter)-st.jitterCut);playDigSound(false);updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled [${rar.label}] ${d.name} (${d.maxDepth}" | ±${d.jitter} VDI)!`);}
     function rerollCoil(id){const cl=coils.find(x=>x.id===id);if(!cl||!cl.owned||cl.price<=0)return;const cost=Math.max(1,Math.round(cl.price*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'coil');cl.rarity=rar.id;cl.depthBonus=Math.round(((cl.baseDepthBonus||0)+st.depthBoost*0.6)*10)/10;cl.jitterMod=(cl.baseJitterMod||0)-st.jitterCut;playDigSound(false);updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled [${rar.label}] ${cl.name}!`);}
     function rerollContainer(id){const c=containers.find(x=>x.id===id);if(!c||!c.owned||c.price<=0)return;const cost=Math.max(1,Math.round(c.price*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'container');c.rarity=rar.id;c.capacity=Math.max(c.items.length,(c.baseCapacity||4)+st.extraSlots);c.bonusPerk=st.perk;playDigSound(false);updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled [${rar.label}] ${c.name} (${c.capacity} slots, ${st.perk})!`);}
-    function rerollWearable(uid){const w=ownedWearables.find(x=>x.uid===uid);if(!w)return;const cost=Math.max(1,Math.round((w.price||120)*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),rIdx=RARITIES.findIndex(r=>r.id===rar.id),bonuses={};bonuses[STAT_KEYS[Math.floor(Math.random()*STAT_KEYS.length)]]=1+Math.floor(Math.random()*(rIdx+1));if(rIdx>=2)bonuses[STAT_KEYS[Math.floor(Math.random()*STAT_KEYS.length)]]=1+Math.floor(Math.random()*rIdx);const baseName=w.name.replace(/^(Common|Uncommon|Rare|Epic|Legendary|Mythic)\s+/,'');w.rarity=rar.id;w.name=`${rar.label} ${baseName}`;w.bonuses=bonuses;playDigSound(false);refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled ${w.name}!`);}
+    function rerollWearable(uid){const w=ownedWearables.find(x=>x.uid===uid);if(!w)return;const cost=Math.max(1,Math.round((w.price||120)*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),bonuses=calcWearableStatsForRarityAndGrade(rar.id,w.grade||null);const baseName=w.name.replace(/^(Common|Peculiar|Uncommon|Cursed-Chic|Rare|Bizarre|Epic|Fever-Dream|Legendary|Unhinged|Mythic|Eldritch-Absurd|Cosmic Soup|Reality Glitch|Celestial|Astral Sovereign|Primordial|Ethereal Paragon|Transcendent|Omnipotent)\s+/i,'');w.rarity=rar.id;w.name=`${rar.label} ${baseName}`;w.bonuses=bonuses;playDigSound(false);refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled ${w.name}!`);}
     function sellSingleTrash(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);cash+=Math.max(1,Math.round(it.finalValue*(it.count||1)));trashRecycled++;renderActiveTab();}
     function recycleAllTrash(){let e=0;containers.forEach(c=>{if(!c.owned)return;const k=[];c.items.forEach(it=>{if(isTrashItem(it)){e+=Math.max(1,Math.round(it.finalValue*(it.count||1)));trashRecycled++;}else k.push(it);});c.items=k;});cash+=e;renderActiveTab();}
     function claimDailyQuest(id){const q=dailyQuests.find(x=>x.id===id);if(!q||q.claimed||(getQuestProgress(q.type)-q.startVal)<q.goal)return;q.claimed=true;cash+=q.rewardCash;reputation+=q.rewardRep;addXP(q.rewardXP);renderActiveTab();}
