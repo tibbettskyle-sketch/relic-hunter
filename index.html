@@ -693,7 +693,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.11 · Ornate 3D Embossed Wearables (100% 360° Inspector ⇄ Equipped Character Parity), Randomly Generated Buried &amp; Crafted Wearables with Tied Rarities &amp; Decimal Skill Bonuses!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.11 · Exact Description-Compiled 3D/2D Artifact Engine (32 Semantic Smooth Forms × 16 Sculpted Emblems × Exact Gem/Rim/Enamel/Handle Parity Across All 250+ Relics) + Ornate 3D Embossed Wearables!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -2181,86 +2181,203 @@
       return `RH-${Date.now().toString().slice(-6)}`;
     }
     function buildExpanded250Blueprint(item, seed){
-      const rand = seededRand((seed || 1337) ^ ((item.catalogIdx || 1) * 7919));
+      const nameStr = String((item && item.name) || 'Relic');
+      let nameHash = 2166136261;
+      for(let i = 0; i < nameStr.length; i++){ nameHash ^= nameStr.charCodeAt(i); nameHash = Math.imul(nameHash, 16777619); }
+      const rawSeed = (((seed || 1337) ^ (nameHash >>> 0) ^ ((item.catalogIdx || 1) * 2654435761)) >>> 0);
+      const rand = seededRand((rawSeed % 2147483640) || 1337);
       const pick = arr => arr[Math.floor(rand() * arr.length)];
-      const silhouettes = [
-        { id:'flared',     label:'flared' },
-        { id:'tapered',    label:'tapered' },
-        { id:'octagonal',  label:'octagonal' },
-        { id:'scalloped',  label:'scalloped' },
-        { id:'teardrop',   label:'teardrop' },
-        { id:'hexagonal',  label:'hexagonal' },
-        { id:'stepped',    label:'stepped' },
-        { id:'fluted',     label:'fluted' }
+      const nl = nameStr.toLowerCase();
+
+      // 1. EXACT SEMANTIC BASE FORM PARSER (32 distinct smooth topologies matching EVERY one of the 250+ items!)
+      const FORMS = [
+        ['ankh',      'ANK', 'sacred looped ankh'],
+        ['mjolnir',   'MJL', 'Norse Mjölnir hammer pendant'],
+        ['scarab',    'SCB', 'sculpted winged scarab'],
+        ['spur',      'SPR', 'roweled riding spur'],
+        ['scales',    'SCL', 'balanced assay scales'],
+        ['sextant',   'SXT', 'graduated arc sextant'],
+        ['compass',   'CMP', 'hinged expedition compass'],
+        ['oil_lamp',  'LMP', 'spouted oil lamp'],
+        ['thimble',   'THM', 'dimpled sewing thimble'],
+        ['spoon',     'SPN', 'S-curved heirloom spoon'],
+        ['whistle',   'WHS', 'cylindrical field whistle'],
+        ['pin',       'PIN', 'ornate finial dress pin'],
+        ['cufflink',  'CFL', 'toggle-backed cufflink'],
+        ['locket',    'LCK', 'sculpted hinged locket'],
+        ['bell',      'BEL', 'flared temple resonance bell'],
+        ['censer',    'CNS', 'pierced dome incense censer'],
+        ['chalice',   'CHL', 'turned ceremonial goblet'],
+        ['torc',      'TRC', 'sweeping open neck torc'],
+        ['tsuba',     'TSB', 'pierced samurai sword guard'],
+        ['cross',     'CRS', 'flared ceremonial cross'],
+        ['fibula',    'FIB', 'arched bow cloak fibula'],
+        ['ingot',     'ING', 'beveled assay bullion bar'],
+        ['cartouche', 'CRT', 'oval inscribed cartouche tablet'],
+        ['key',       'KEY', 'ornate warded skeleton key'],
+        ['blade',     'BLD', 'swept-profile ceremonial blade'],
+        ['figurine',  'FIG', 'sculpted standing statuette'],
+        ['seal',      'SEL', 'turned baluster wax seal'],
+        ['buckle',    'BCK', 'framed tongue belt buckle'],
+        ['ring',      'RNG', 'sculpted signet band ring'],
+        ['prism',     'PRS', 'faceted crystal prism relic'],
+        ['coin',      'CON', 'struck historical coin'],
+        ['medallion', 'MDL', 'beveled relief medallion']
       ];
-      const rims = [
-        { id:'beaded_pearl',     label:'beaded pearl rim' },
-        { id:'twisted_rope',     label:'twisted rope border' },
-        { id:'notched_gear',     label:'notched coin-edge rim' },
-        { id:'double_bevel',     label:'double-beveled flange' },
-        { id:'scalloped_petals', label:'scalloped petal collar' },
-        { id:'hammered_lip',     label:'hand-hammered lip' }
+      let formId = 'medallion';
+      if(nl.includes('ankh')) formId = 'ankh';
+      else if(nl.includes('mjölnir') || nl.includes('mjolnir')) formId = 'mjolnir';
+      else if(nl.includes('scarab')) formId = 'scarab';
+      else if(nl.includes('spur')) formId = 'spur';
+      else if(nl.includes('scale') || nl.includes('divider')) formId = 'scales';
+      else if(nl.includes('sextant') || nl.includes('astrolabe')) formId = 'sextant';
+      else if(nl.includes('compass') || nl.includes('barometer')) formId = 'compass';
+      else if(nl.includes('lamp') || nl.includes('sconce') || nl.includes('lantern')) formId = 'oil_lamp';
+      else if(nl.includes('thimble')) formId = 'thimble';
+      else if(nl.includes('spoon')) formId = 'spoon';
+      else if(nl.includes('whistle') || nl.includes('pipe') || nl.includes('ferrule')) formId = 'whistle';
+      else if(nl.includes('hatpin') || nl.includes('hairpin') || nl.includes('harpoon') || nl.includes('pin') || nl.includes('tripod')) formId = 'pin';
+      else if(nl.includes('cufflink') || nl.includes('stud') || nl.includes('earring') || nl.includes('ear spool')) formId = 'cufflink';
+      else if(nl.includes('locket') || nl.includes('fob') || nl.includes('chronometer') || nl.includes('watch') || nl.includes('inro')) formId = 'locket';
+      else if(nl.includes('bell')) formId = 'bell';
+      else if(nl.includes('censer')) formId = 'censer';
+      else if(nl.includes('chalice') || nl.includes('goblet') || nl.includes('cup') || nl.includes('vessel') || nl.includes('amphora')) formId = 'chalice';
+      else if(nl.includes('torc') || nl.includes('armband') || nl.includes('arm-ring') || nl.includes('bracelet') || nl.includes('lunula') || nl.includes('wreath')) formId = 'torc';
+      else if(nl.includes('tsuba') || nl.includes('guard') || nl.includes('helmet crest') || nl.includes('kabuto')) formId = 'tsuba';
+      else if(nl.includes('cross') || nl.includes('chakana')) formId = 'cross';
+      else if(nl.includes('fibula') || nl.includes('clasp') || nl.includes('penannular')) formId = 'fibula';
+      else if(nl.includes('ingot') || nl.includes('assay bar') || nl.includes('hack-silver') || nl.includes('slug') || nl.includes('weight')) formId = 'ingot';
+      else if(nl.includes('cartouche') || nl.includes('rune stone') || nl.includes('ticket') || nl.includes('tag') || nl.includes('scrip') || nl.includes('strap-end')) formId = 'cartouche';
+      else if(nl.includes('key')) formId = 'key';
+      else if(nl.includes('blade') || nl.includes('dagger') || nl.includes('dirk') || nl.includes('knife') || nl.includes('tumi') || nl.includes('kozuka') || nl.includes('sword')) formId = 'blade';
+      else if(nl.includes('figurine') || nl.includes('idol') || nl.includes('tunjos') || nl.includes('moai') || nl.includes('menuki') || nl.includes('staff cap') || nl.includes('pommel') || nl.includes('horn')) formId = 'figurine';
+      else if(nl.includes('seal') || nl.includes('stamp') || nl.includes('matrix')) formId = 'seal';
+      else if(nl.includes('buckle') || nl.includes('canteen')) formId = 'buckle';
+      else if(nl.includes('ring') || nl.includes('signet')) formId = 'ring';
+      else if(nl.includes('prism') || nl.includes('nugget') || nl.includes('bead')) formId = 'prism';
+      else if(nl.includes('coin') || nl.includes('token') || nl.includes('penny') || nl.includes('groat') || nl.includes('cob') || nl.includes('escudo') || nl.includes('reale') || nl.includes('florin') || nl.includes('sestertius') || nl.includes('koban') || nl.includes('bu') || nl.includes('crown') || nl.includes('koson') || nl.includes('ducat') || nl.includes('peso') || nl.includes('dinar') || nl.includes('tetradrachm') || nl.includes('stater') || nl.includes('sovereign')) formId = 'coin';
+      else formId = 'medallion';
+
+      const formTuple = FORMS.find(f => f[0] === formId) || FORMS[FORMS.length - 1];
+
+      // 2. EXACT SCULPTED RELIEF EMBLEM PARSER (16 distinct 3D/2D sculpted motifs!)
+      const EMBLEMS = [
+        ['sun',          'a radiating sun-disc motif'],
+        ['star',         'a sharp five-pointed star emblem'],
+        ['crescent',     'a swept lunar crescent emblem'],
+        ['crown',        'a three-point royal crown crest'],
+        ['wings',        'spread heraldic wings'],
+        ['lotus',        'a sculpted multi-petal blossom'],
+        ['serpent',      'a coiled serpent relief'],
+        ['triskelion',   'an interlaced triple-spiral knot'],
+        ['anchor',       'a fouled nautical anchor'],
+        ['cross_emblem', 'a stepped ceremonial cross'],
+        ['harp',         'a stringed Gaelic harp relief'],
+        ['zellige',      'an eight-point geometric star'],
+        ['shell',        'a fluted coastal scallop shell'],
+        ['compass_rose', 'a four-point compass rose'],
+        ['shield_bar',   'crossed heraldic relief bars'],
+        ['rosette',      'a fluted floral rosette']
       ];
-      const crowns = [
-        { id:'fleur_triad',   label:'a fleur-de-lis triad crest' },
-        { id:'twin_horns',    label:'twin curved horn finials' },
-        { id:'ring_bail',     label:'a forged suspension bail' },
-        { id:'lotus_bud',     label:'a sculpted lotus-bud finial' },
-        { id:'spiked_star',   label:'a spiked star crown' },
-        { id:'stepped_cap',   label:'a stepped architectural cap' },
-        { id:'cabochon_dome', label:'a domed cabochon finial' }
+      let embId = pick(EMBLEMS)[0];
+      if(nl.includes('sun') || nl.includes('solar') || nl.includes('inti') || nl.includes('aurora')) embId = 'sun';
+      else if(nl.includes('star') || nl.includes('marshal') || nl.includes('ranger')) embId = 'star';
+      else if(nl.includes('crescent') || nl.includes('moon') || nl.includes('lunula')) embId = 'crescent';
+      else if(nl.includes('crown') || nl.includes('sovereign') || nl.includes('royal') || nl.includes('king') || nl.includes('shogun')) embId = 'crown';
+      else if(nl.includes('wing') || nl.includes('eagle') || nl.includes('condor') || nl.includes('raven') || nl.includes('owl') || nl.includes('bat') || nl.includes('birdman')) embId = 'wings';
+      else if(nl.includes('lotus') || nl.includes('rose') || nl.includes('lily') || nl.includes('orchid') || nl.includes('chrysanthemum') || nl.includes('thistle') || nl.includes('shamrock') || nl.includes('oak') || nl.includes('laurel') || nl.includes('bamboo')) embId = 'lotus';
+      else if(nl.includes('serpent') || nl.includes('dragon') || nl.includes('naga') || nl.includes('jaguar') || nl.includes('lion') || nl.includes('longhorn') || nl.includes('llama') || nl.includes('bull')) embId = 'serpent';
+      else if(nl.includes('triskelion') || nl.includes('celtic') || nl.includes('knot') || nl.includes('viking') || nl.includes('vegvisir') || nl.includes('runic')) embId = 'triskelion';
+      else if(nl.includes('anchor') || nl.includes('galleon') || nl.includes('mariner') || nl.includes('harbor') || nl.includes('whaler')) embId = 'anchor';
+      else if(nl.includes('cross') || nl.includes('chakana') || nl.includes('ankh')) embId = 'cross_emblem';
+      else if(nl.includes('harp')) embId = 'harp';
+      else if(nl.includes('zellige') || nl.includes('mayan') || nl.includes('octagonal')) embId = 'zellige';
+      else if(nl.includes('shell') || nl.includes('coral') || nl.includes('tide')) embId = 'shell';
+      else if(nl.includes('compass') || nl.includes('astrolabe') || nl.includes('sextant') || nl.includes('survey')) embId = 'compass_rose';
+      else if(nl.includes('regimental') || nl.includes('brigade') || nl.includes('artillery') || nl.includes('infantry') || nl.includes('knight')) embId = 'shield_bar';
+      const embTuple = EMBLEMS.find(e => e[0] === embId) || EMBLEMS[15];
+
+      // 3. EXACT GEMSTONE LAYOUT (Exact count & exact positions — rendered 1:1 in 3D & 2D!)
+      const GEM_LAYOUTS = [
+        { id:'none',         count:0, desc:'' },
+        { id:'single_center',count:1, desc:'a single bezel-set {G} at its center' },
+        { id:'twin_flank',   count:2, desc:'twin flanking {G} stones' },
+        { id:'triad_arc',    count:3, desc:'a three-stone {G} triad' },
+        { id:'quad_compass', count:4, desc:'four cardinal-set {G} accents' }
       ];
-      const sides = [
-        { id:'scroll_handles',   label:'twin scrolled side handles' },
-        { id:'wing_lugs',        label:'flared winged side lugs' },
-        { id:'rivet_bolts',      label:'forged lateral rivet studs' },
-        { id:'filigree_volutes', label:'openwork filigree volutes' },
-        { id:'shoulder_gems',    label:'paired shoulder-set gemstones' },
-        { id:'chain_loops',      label:'braided side attachment loops' }
+      // Force gems if item name mentions a stone
+      let gemObj = pick(GEMS);
+      if(nl.includes('jade') || nl.includes('emerald')) gemObj = { name:'Emerald', col:'#059669' };
+      else if(nl.includes('turquoise')) gemObj = { name:'Turquoise', col:'#0891b2' };
+      else if(nl.includes('garnet') || nl.includes('bloodstone') || nl.includes('ruby')) gemObj = { name:'Ruby', col:'#dc2626' };
+      else if(nl.includes('quartz') || nl.includes('crystal') || nl.includes('diamond')) gemObj = { name:'Diamond', col:'#e2e8f0' };
+      else if(nl.includes('amethyst')) gemObj = { name:'Amethyst', col:'#9333ea' };
+      const forcedGem = nl.includes('jade') || nl.includes('emerald') || nl.includes('turquoise') || nl.includes('garnet') || nl.includes('bloodstone') || nl.includes('quartz') || nl.includes('crystal');
+      const gemLayout = forcedGem ? pick(GEM_LAYOUTS.slice(1)) : pick(GEM_LAYOUTS);
+
+      // 4. EXACT ENAMEL, RIM & ACCESSORY ADD-ONS (Every single one rendered 1:1!)
+      const ENAMELS = [
+        { name:'cobalt blue', hex:'#1d4ed8' }, { name:'imperial crimson', hex:'#991b1b' },
+        { name:'emerald green', hex:'#047857' }, { name:'royal amethyst', hex:'#6d28d9' },
+        { name:'turquoise', hex:'#0891b2' }, { name:'amber lacquer', hex:'#b45309' },
+        { name:'obsidian black', hex:'#1e293b' }, { name:'ivory pearl', hex:'#e2e8f0' }
       ];
-      const centers = [
-        { id:'faceted_gem',        label:'a bezel-set faceted gemstone' },
-        { id:'relief_boss',        label:'a high-relief raised boss' },
-        { id:'cloisonne_enamel',   label:'a recessed cloisonné enamel medallion' },
-        { id:'concentric_rings',   label:'concentric turned relief rings' },
-        { id:'starburst_filigree', label:'a radiating starburst filigree rosette' },
-        { id:'heraldic_bars',      label:'crossed heraldic relief bars' },
-        { id:'openwork_cutout',    label:'a pierced geometric openwork center' }
+      const hasEnamel = nl.includes('enamel') || nl.includes('cloisonn') || nl.includes('lacquer') || rand() < 0.45;
+      const enamel = hasEnamel ? pick(ENAMELS) : null;
+
+      const RIMS = [
+        { id:'smooth_bevel',    label:'smoothly beveled rim' },
+        { id:'beaded_milgrain', label:'beaded milgrain border' },
+        { id:'twisted_rope',    label:'braided rope edge' },
+        { id:'scalloped',       label:'scalloped petal rim' }
       ];
-      const enamels = [
-        { name:'cobalt blue', hex:'#1d4ed8' },
-        { name:'imperial crimson', hex:'#991b1b' },
-        { name:'emerald green', hex:'#047857' },
-        { name:'royal amethyst', hex:'#6d28d9' },
-        { name:'turquoise', hex:'#0891b2' },
-        { name:'amber lacquer', hex:'#b45309' },
-        { name:'obsidian black', hex:'#1e293b' },
-        { name:'ivory pearl', hex:'#e2e8f0' }
+      const rim = pick(RIMS);
+
+      const ADDONS = [
+        { id:'none',        label:'' },
+        { id:'top_bail',    label:'a forged top suspension bail' },
+        { id:'twin_scroll', label:'twin scrolled side volutes' },
+        { id:'crown_cap',   label:'a sculpted finial cap' }
       ];
-      const sil = pick(silhouettes);
-      const rim = pick(rims);
-      const crown = pick(crowns);
-      const side = pick(sides);
-      const center = pick(centers);
-      const enamel = pick(enamels);
+      const addon = (formId === 'coin' || formId === 'ring' || formId === 'ingot') ? ADDONS[0] : pick(ADDONS);
+
       const secMetal = pick(['gold','silver','copper'].filter(m => m !== item.metal)) || 'gold';
+      const wScale = Math.round((0.84 + rand() * 0.32) * 100) / 100;
+      const hScale = Math.round((0.84 + rand() * 0.32) * 100) / 100;
+      const depthScale = Math.round((0.84 + rand() * 0.32) * 100) / 100;
+      const curveBend = Math.round(((rand() - 0.5) * 0.72) * 100) / 100;
+      const fluteCount = 6 + Math.floor(rand() * 7);
+      const aspectWord = wScale > hScale + 0.10 ? 'broad' : (hScale > wScale + 0.10 ? 'slender' : 'balanced');
+
+      // Unique Artifact Specification Identifier
+      const idChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let sig = '';
+      for(let i = 0; i < 4; i++) sig += idChars[Math.floor(rand() * idChars.length)];
+      const regTag = String((item && item.regionId) || (currentRegion && currentRegion.id) || 'FD').slice(0, 2).toUpperCase();
+      const uniqueSpecId = `${formTuple[1]}-${regTag}-${sig}-${String((rawSeed % 89) + 10)}`;
+
       return {
-        baseForm: item.baseForm || 'medallion',
-        silhouette: sil.id, silhouetteLabel: sil.label,
-        rimStyle: rim.id, rimLabel: rim.label,
-        crownFinial: crown.id, crownLabel: crown.label,
-        sideOrnament: side.id, sideLabel: side.label,
-        centerPiece: center.id, centerLabel: center.label,
-        enamelName: enamel.name, enamelHex: enamel.hex,
+        archType: formTuple[0],
+        archLabel: formTuple[2],
+        emblemId: embTuple[0],
+        emblemLabel: embTuple[1],
+        gemLayoutId: gemLayout.id,
+        gemCount: gemLayout.count,
+        gemName: gemObj.name,
+        gemHex: gemObj.col,
+        gemDesc: gemLayout.desc ? gemLayout.desc.replace('{G}', gemObj.name) : '',
+        enamelName: enamel ? enamel.name : '',
+        enamelHex: enamel ? enamel.hex : '',
+        rimId: rim.id,
+        rimLabel: rim.label,
+        addonId: addon.id,
+        addonLabel: addon.label,
         secMetal,
-        wScale: Math.round((0.84 + rand() * 0.34) * 100) / 100,
-        hScale: Math.round((0.84 + rand() * 0.34) * 100) / 100,
-        depthScale: Math.round((0.82 + rand() * 0.38) * 100) / 100,
-        subSegments: 5 + Math.floor(rand() * 8),
-        gemCount: pick([1, 2, 3, 5]),
-        twistBias: Math.round(((rand() - 0.5) * 0.35) * 100) / 100
+        wScale, hScale, depthScale, curveBend, fluteCount, aspectWord,
+        uniqueSpecId
       };
     }
+
     // --- v3.8.11 UNIFIED RANDOM WEARABLE GENERATOR + ORNATE 3D EMBOSSING MAPS ---
     function hashWearableSeed(str){
       let h = 2166136261;
@@ -2803,7 +2920,12 @@
         const bp = t.expBlueprint || buildExpanded250Blueprint(item, t.seed);
         const eraTxt = item.eraHint || t.year;
         const mTxt = (item.metal || 'gold').toLowerCase();
-        return `Catalog ID ${idStr} [UNIQUE RELIC #${item.catalogIdx || t.serial} · ${t.country} c. ${eraTxt}] — Unearthed on ${when} from ${t.soilNote} at ${dStr}" deep in ${where}. Individually forged in ${mTxt} with ${bp.secMetal} trim in a ${bp.silhouetteLabel} profile, featuring a ${bp.rimLabel}, ${bp.crownLabel}, ${bp.sideLabel}, and ${bp.centerLabel} accented in ${bp.enamelName} and ${t.gem.name.toLowerCase()}. Exhibits ${t.patinaNote}.${dSuf}`;
+        const feats = [bp.emblemLabel, `a ${bp.rimLabel} in ${bp.secMetal}`];
+        if(bp.enamelName) feats.push(`a recessed ${bp.enamelName} enamel inlay`);
+        if(bp.gemCount > 0 && bp.gemDesc) feats.push(bp.gemDesc);
+        if(bp.addonLabel) feats.push(bp.addonLabel);
+        if(t.purityStamp) feats.push(`a "${t.purityStamp}" hallmark stamp`);
+        return `Registry ${idStr} · Spec ${bp.uniqueSpecId} [${t.country} c. ${eraTxt}] — Unearthed on ${when} at ${dStr}" deep in ${where}. A ${bp.aspectWord} ${mTxt} ${bp.archLabel} featuring ${feats.join(', ')}.`;
       }
       if (item.isProcedural || s.startsWith('proc_')) {
         const eraTxt = t.procEra || t.year;
@@ -5319,8 +5441,9 @@
           : (uRoll < 0.118) ? forgeFoundWearable(currentRegion, hash2D(cx,cz,225+i))
           : (uRoll < 0.165) ? UNIQUE_GOOFY_LORE_LOOT[Math.floor(hash2D(cx,cz,230+i) * UNIQUE_GOOFY_LORE_LOOT.length)]
           : (uRoll < 0.28) ? FANTASY_100_CATALOG[Math.floor(hash2D(cx,cz,240+i) * FANTASY_100_CATALOG.length)]
-          : (uRoll < 0.68 && regExpanded.length) ? regExpanded[Math.floor(hash2D(cx,cz,245+i) * regExpanded.length)]
-          : (uRoll < 0.78) ? forgeProceduralRegionalRelic(currentRegion, hash2D(cx,cz,250+i))
+          : (uRoll < 0.50 && regExpanded.length) ? regExpanded[Math.floor(hash2D(cx,cz,245+i) * regExpanded.length)]
+          : (uRoll < 0.68) ? EXPANDED_HISTORICAL_CATALOG[Math.floor(hash2D(cx,cz,247+i) * EXPANDED_HISTORICAL_CATALOG.length)]
+          : (uRoll < 0.80) ? forgeProceduralRegionalRelic(currentRegion, hash2D(cx,cz,250+i))
           : pickWeightedLoot(currentRegion.loot, hash2D(cx,cz,90+i));const dJitter=(hash2D(cx,cz,130+i)-0.5)*2.4;const rDepth=Math.round(Math.max(1.0,Math.min(24.0,(baseLoot.depth||4)+dJitter))*10)/10;const vJitter=0.85+hash2D(cx,cz,170+i)*0.30;const rVal=Math.max(0.25,Math.round(baseLoot.value*(baseLoot.isFantasy100||baseLoot.isProcedural?0.52:0.26)*vJitter*100)/100);targets.push({...baseLoot,depth:rDepth,value:rVal,x:txL,z:tzL,key:tKey,chunkKey:key,dug:false});}
       // Collectible Foliage Fiber Plants (1-2 per chunk)
       const FIBER_NAMES = {
@@ -8833,175 +8956,330 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         }
       } else if(shape==='exp250_unique'){
         const bp = (traits && traits.expBlueprint) || buildExpanded250Blueprint(item, (traits && traits.seed) || 1337);
-        const bf = bp.baseForm || 'medallion';
         const secPal = getMetalPalette(bp.secMetal || 'gold');
-        const secMat = new THREE.MeshStandardMaterial({ color: secPal.base, metalness: 0.88, roughness: 0.22 });
-        const enMat  = new THREE.MeshPhysicalMaterial({ color: bp.enamelHex || '#1d4ed8', roughness: 0.14, metalness: 0.10, clearcoat: 1.0 });
-        const segN = bp.silhouette === 'hexagonal' ? 6 : (bp.silhouette === 'octagonal' ? 8 : (bp.silhouette === 'fluted' ? 12 : 24));
+        const secMat = new THREE.MeshStandardMaterial({ color: secPal.base, metalness: 0.88, roughness: 0.20, flatShading: false });
+        const enMat  = bp.enamelHex ? new THREE.MeshPhysicalMaterial({ color: bp.enamelHex, roughness: 0.14, metalness: 0.10, clearcoat: 1.0, flatShading: false }) : null;
+        const exactGemMat = new THREE.MeshPhysicalMaterial({ color: bp.gemHex || '#38bdf8', emissive: bp.gemHex || '#38bdf8', emissiveIntensity: 0.28, roughness: 0.08, metalness: 0.12, clearcoat: 1.0 });
         const bodyG = new THREE.Group();
 
-        // A. Semantic Base Form scaled by this item's unique random proportions & silhouette
-        if(bf === 'relic_spoon'){
-          const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.28 * bp.wScale, segN, 12, 0, Math.PI*2, Math.PI*0.48, Math.PI*0.52), mMat);
-          bowl.scale.set(0.85, 0.42 * bp.depthScale, 1.22); bowl.position.set(0, -0.40 * bp.hScale, 0); bodyG.add(bowl);
-          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.048, 0.90 * bp.hScale, Math.min(12, segN)), mMat);
-          stem.position.set(0, 0.18 * bp.hScale, 0.02); bodyG.add(stem);
-        } else if(bf === 'relic_thimble' || bf === 'relic_bell' || bf === 'relic_amphora' || bf === 'proc_chalice'){
-          const isAmp = (bf === 'relic_amphora'), isCup = (bf === 'proc_chalice'), isBell = (bf === 'relic_bell');
-          const rTop = isBell ? 0.20 : (isCup ? 0.36 : 0.22);
-          const rBot = isBell ? 0.44 : (isCup ? 0.18 : 0.32);
-          const body = new THREE.Mesh(new THREE.CylinderGeometry(rTop * bp.wScale, rBot * bp.wScale, 0.62 * bp.hScale, segN), mMat);
-          body.position.y = isCup ? 0.12 : -0.02; bodyG.add(body);
-          if(isAmp){
-            const belly = new THREE.Mesh(new THREE.SphereGeometry(0.35 * bp.wScale, segN, 14), mMat);
-            belly.scale.set(1, 1.15 * bp.hScale, 1); belly.position.y = -0.08; bodyG.add(belly);
-          } else if(isCup){
-            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.38 * bp.hScale, segN), secMat); stem.position.y = -0.30; bodyG.add(stem);
-            const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26 * bp.wScale, 0.08, segN), secMat); foot.position.y = -0.50; bodyG.add(foot);
-          } else if(isBell){
-            const clap = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), secMat); clap.position.y = -0.38 * bp.hScale; bodyG.add(clap);
-          }
-        } else if(bf === 'proc_dagger' || bf === 'relic_hatpin'){
-          const isPin = (bf === 'relic_hatpin');
-          const blade = new THREE.Mesh(isPin ? new THREE.CylinderGeometry(0.022, 0.008, 1.25 * bp.hScale, 10) : new THREE.ConeGeometry(0.13 * bp.wScale, 1.05 * bp.hScale, 4), isPin ? secMat : mMat);
-          blade.rotation.z = Math.PI; blade.position.y = -0.18; bodyG.add(blade);
-          const guard = new THREE.Mesh(new THREE.BoxGeometry((isPin ? 0.28 : 0.56) * bp.wScale, 0.09, 0.12), secMat);
-          guard.position.y = 0.34; bodyG.add(guard);
-          if(!isPin){
-            const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.34, 10), enMat); grip.position.y = 0.54; bodyG.add(grip);
-          }
-        } else if(bf === 'ring' || bf === 'relic_torc' || bf === 'relic_spur' || bf === 'relic_fibula'){
-          const arcSpan = bf === 'ring' ? Math.PI * 2 : (bf === 'relic_torc' ? Math.PI * 1.66 : Math.PI * 1.15);
-          const tor = new THREE.Mesh(new THREE.TorusGeometry(0.44 * bp.wScale, 0.072 * bp.depthScale, 12, segN + 8, arcSpan), mMat);
-          if(bf === 'relic_torc') tor.rotation.z = Math.PI * 0.67;
-          if(bf === 'relic_spur'){ tor.rotation.z = -Math.PI * 0.08; const rowel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, bp.subSegments), secMat); rowel.rotation.z = Math.PI / 2; rowel.position.y = -0.58; bodyG.add(rowel); }
-          if(bf === 'relic_fibula'){ const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.015, 0.92 * bp.wScale, 8), secMat); pin.rotation.z = Math.PI / 2; pin.position.y = -0.06; bodyG.add(pin); }
-          bodyG.add(tor);
-        } else if(bf === 'relic_cross'){
-          bodyG.add(new THREE.Mesh(new THREE.BoxGeometry(0.22 * bp.wScale, 0.98 * bp.hScale, 0.10 * bp.depthScale), mMat));
-          const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.76 * bp.wScale, 0.22 * bp.hScale, 0.10 * bp.depthScale), mMat); hBar.position.y = 0.14; bodyG.add(hBar);
-        } else if(bf === 'relic_scales' || bf === 'relic_sextant'){
-          if(bf === 'relic_scales'){
-            bodyG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.065, 0.88 * bp.hScale, 10), mMat));
-            const beam = new THREE.Mesh(new THREE.BoxGeometry(0.92 * bp.wScale, 0.06, 0.06), secMat); beam.position.y = 0.38 * bp.hScale; bodyG.add(beam);
-            [-0.42 * bp.wScale, 0.42 * bp.wScale].forEach(px => {
-              const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.06, segN), mMat); pan.position.set(px, 0.02, 0); bodyG.add(pan);
-            });
-          } else {
-            const arc = new THREE.Mesh(new THREE.TorusGeometry(0.50 * bp.wScale, 0.055, 10, 24, Math.PI * 0.65), mMat);
-            arc.rotation.z = -Math.PI * 0.82; arc.position.y = 0.20; bodyG.add(arc);
-            const idxArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68 * bp.hScale, 0.06), secMat); idxArm.rotation.z = bp.twistBias; bodyG.add(idxArm);
-          }
-        } else if(bf === 'relic_whistle' || bf === 'proc_seal' || bf === 'proc_idol'){
-          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * bp.wScale, 0.30 * bp.wScale, 0.68 * bp.hScale, segN), mMat);
-          bodyG.add(core);
-          if(bf === 'relic_whistle'){ const mp = new THREE.Mesh(new THREE.BoxGeometry(0.52 * bp.wScale, 0.15, 0.16), secMat); mp.position.set(0.24, 0.10, 0); bodyG.add(mp); }
-          if(bf === 'proc_idol'){ const hd = new THREE.Mesh(new THREE.SphereGeometry(0.18 * bp.wScale, 14, 12), secMat); hd.position.y = 0.48 * bp.hScale; bodyG.add(hd); }
-        } else if(bf === 'buckle' || bf === 'relic_cartouche'){
-          const isCart = (bf === 'relic_cartouche');
-          const plate = new THREE.Mesh(new THREE.BoxGeometry((isCart ? 0.56 : 0.92) * bp.wScale, (isCart ? 0.92 : 0.62) * bp.hScale, 0.11 * bp.depthScale), mMat);
-          bodyG.add(plate);
-          if(!isCart){ const prong = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.52, 8), secMat); prong.rotation.z = -Math.PI/2; prong.position.set(0.22, 0, 0.08); bodyG.add(prong); }
+        const mkLathe = (pts2, mat, segs=36) => {
+          const geo = new THREE.LatheGeometry(pts2.map(([r,y]) => new THREE.Vector2(Math.max(0.004, r), y)), segs);
+          geo.computeVertexNormals(); return new THREE.Mesh(geo, mat);
+        };
+        const mkExtrude = (shp, depth, mat, bev=0.025) => {
+          const geo = new THREE.ExtrudeGeometry(shp, { depth, bevelEnabled:true, bevelThickness:bev, bevelSize:bev*0.82, bevelSegments:4, curveSegments:22 });
+          geo.center(); geo.computeVertexNormals(); return new THREE.Mesh(geo, mat);
+        };
+        const mkTube = (pts3, rad, mat, tSegs=32, rSegs=12, closed=false) => {
+          const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts3.map(p => new THREE.Vector3(p[0], p[1], p[2])), closed), tSegs, rad, rSegs, closed);
+          geo.computeVertexNormals(); return new THREE.Mesh(geo, mat);
+        };
+
+        const at = bp.archType || 'medallion';
+        let embZ = 0.085, embY = 0, embScale = 1.0, rimR = 0.44 * bp.wScale, topY = 0.48 * bp.hScale;
+
+        // A. EXACT SEMANTIC BASE FORM (32 distinct smooth geometries!)
+        if(at === 'ankh'){
+          const loop = new THREE.Mesh(new THREE.TorusGeometry(0.20 * bp.wScale, 0.048, 14, 32), mMat);
+          loop.scale.set(0.82, 1.25 * bp.hScale, 1); loop.position.y = 0.30; bodyG.add(loop);
+          bodyG.add(mkTube([[0, 0.08, 0], [0, -0.52 * bp.hScale, 0]], 0.052, mMat, 16, 12));
+          bodyG.add(mkTube([[-0.34 * bp.wScale, 0.06, 0], [0.34 * bp.wScale, 0.06, 0]], 0.048, mMat, 16, 12));
+          embY = 0.06; embZ = 0.065; embScale = 0.65; topY = 0.56 * bp.hScale;
+        } else if(at === 'mjolnir'){
+          const headShp = new THREE.Shape();
+          headShp.moveTo(-0.42 * bp.wScale, -0.14); headShp.quadraticCurveTo(-0.48 * bp.wScale, -0.34, -0.34 * bp.wScale, -0.38);
+          headShp.lineTo(0.34 * bp.wScale, -0.38); headShp.quadraticCurveTo(0.48 * bp.wScale, -0.34, 0.42 * bp.wScale, -0.14);
+          headShp.quadraticCurveTo(0, -0.04, -0.42 * bp.wScale, -0.14);
+          const hm = mkExtrude(headShp, 0.16, mMat, 0.03); hm.position.y = -0.22; bodyG.add(hm);
+          bodyG.add(mkLathe([[0.055, -0.10], [0.048, 0.20], [0.065, 0.42], [0.005, 0.48]], secMat, 24));
+          embY = -0.22; embZ = 0.115; embScale = 0.72; topY = 0.48;
+        } else if(at === 'scarab'){
+          const shell = new THREE.Mesh(new THREE.SphereGeometry(0.32 * bp.wScale, 28, 18), mMat);
+          shell.scale.set(0.92, 1.25 * bp.hScale, 0.46); bodyG.add(shell);
+          [-1, 1].forEach(sd => {
+            const wShp = new THREE.Shape();
+            wShp.moveTo(0, 0.12); wShp.quadraticCurveTo(sd * 0.45, 0.24, sd * 0.56, 0.02);
+            wShp.quadraticCurveTo(sd * 0.38, -0.16, 0, -0.06); wShp.closePath();
+            const wm = mkExtrude(wShp, 0.03, secMat, 0.012); wm.position.set(sd * 0.34, 0.04, -0.02); bodyG.add(wm);
+          });
+          embY = 0.02; embZ = 0.16; embScale = 0.75; topY = 0.42 * bp.hScale;
+        } else if(at === 'spur'){
+          bodyG.add(mkTube([[-0.38, 0.42, 0], [-0.42, 0.04, 0], [0, -0.18, 0], [0.42, 0.04, 0], [0.38, 0.42, 0]], 0.046, mMat, 36, 12));
+          bodyG.add(mkTube([[0, -0.18, 0], [0, -0.46, 0]], 0.042, mMat, 10, 12));
+          const rowel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.035, 16), secMat); rowel.rotation.z = Math.PI/2; rowel.position.y = -0.58; bodyG.add(rowel);
+          for(let i=0;i<8;i++){ const a=(i/8)*Math.PI*2, sp=new THREE.Mesh(new THREE.ConeGeometry(0.024,0.14,6),secMat); sp.position.set(0,-0.58+Math.cos(a)*0.19,Math.sin(a)*0.19); sp.rotation.x=a; bodyG.add(sp); }
+          embY = -0.18; embZ = 0.06; embScale = 0.55; topY = 0.42;
+        } else if(at === 'scales'){
+          bodyG.add(mkLathe([[0.005,-0.46],[0.24,-0.46],[0.18,-0.38],[0.045,-0.28],[0.038,0.44],[0.005,0.48]], mMat, 28));
+          bodyG.add(mkTube([[-0.46*bp.wScale,0.34,0],[0,0.40,0],[0.46*bp.wScale,0.34,0]], 0.024, secMat, 20, 10));
+          [-0.44*bp.wScale, 0.44*bp.wScale].forEach(px => {
+            bodyG.add(mkTube([[px,0.34,0],[px,0.02,0]], 0.010, secMat, 8, 8));
+            const pan = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 10, 0, Math.PI*2, Math.PI*0.58, Math.PI*0.42), mMat);
+            pan.position.set(px, 0.06, 0); bodyG.add(pan);
+          });
+          embY = 0.40; embZ = 0.05; embScale = 0.5; topY = 0.48;
+        } else if(at === 'sextant'){
+          const arc = new THREE.Mesh(new THREE.TorusGeometry(0.50*bp.wScale, 0.040, 12, 32, Math.PI*0.64), mMat);
+          arc.rotation.z = -Math.PI*0.82; arc.position.y = 0.22; bodyG.add(arc);
+          bodyG.add(mkTube([[-0.42,-0.14,0],[0,0.24,0],[0.42,-0.14,0]], 0.026, mMat, 20, 10));
+          bodyG.add(mkTube([[0,0.24,0.03],[bp.curveBend*0.24,-0.32,0.03]], 0.024, secMat, 10, 10));
+          const sc = mkLathe([[0.045,-0.16],[0.06,0],[0.075,0.16]], secMat, 20); sc.rotation.z = Math.PI/2; sc.position.set(0.05,0.10,0.06); bodyG.add(sc);
+          embY = 0.24; embZ = 0.06; embScale = 0.52; topY = 0.34;
+        } else if(at === 'compass'){
+          const caseM = new THREE.Mesh(new THREE.CylinderGeometry(0.42*bp.wScale, 0.42*bp.wScale, 0.12, 36), mMat); caseM.rotation.x = Math.PI/2; bodyG.add(caseM);
+          const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.42*bp.wScale, 0.038, 12, 36), secMat); bezel.position.z = 0.05; bodyG.add(bezel);
+          const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.36*bp.wScale, 0.36*bp.wScale, 0.02, 32), enMat || new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+          dial.rotation.x = Math.PI/2; dial.position.z = 0.055; bodyG.add(dial);
+          const needle = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.56*bp.wScale, 4), new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.3 }));
+          needle.rotation.z = bp.curveBend; needle.position.z = 0.08; bodyG.add(needle);
+          embY = 0; embZ = 0.085; embScale = 0.8; topY = 0.46 * bp.wScale;
+        } else if(at === 'oil_lamp'){
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.30*bp.wScale, 28, 16), mMat); body.scale.set(1.35, 0.62, 0.85); bodyG.add(body);
+          bodyG.add(mkTube([[0.28*bp.wScale,0.02,0],[0.52*bp.wScale,0.14,0]], 0.055, mMat, 14, 12));
+          bodyG.add(mkTube([[-0.28*bp.wScale,0.08,0],[-0.46*bp.wScale,0.22,0],[-0.38*bp.wScale,-0.06,0],[-0.22*bp.wScale,-0.08,0]], 0.028, secMat, 22, 10));
+          const foot = mkLathe([[0.005,-0.26],[0.20,-0.26],[0.14,-0.16]], secMat, 24); bodyG.add(foot);
+          embY = 0.04; embZ = 0.25; embScale = 0.65; topY = 0.24;
+        } else if(at === 'thimble'){
+          bodyG.add(mkLathe([[0.005,0.34],[0.14,0.33],[0.21,0.24],[0.25,-0.06],[0.30,-0.32],[0.26,-0.32]], mMat, 36));
+          const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.032, 10, 32), secMat); rimT.rotation.x = Math.PI/2; rimT.position.y = -0.32; bodyG.add(rimT);
+          embY = 0.04; embZ = 0.25; embScale = 0.6; topY = 0.36;
+        } else if(at === 'spoon'){
+          const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.25*bp.wScale, 28, 16, 0, Math.PI*2, Math.PI*0.52, Math.PI*0.48), mMat);
+          bowl.scale.set(0.84, 0.42, 1.32); bowl.position.set(0, -0.42, 0.04); bodyG.add(bowl);
+          bodyG.add(mkTube([[0,-0.22,0.02],[0.05*bp.curveBend,0.04,-0.03],[-0.05*bp.curveBend,0.32,0.04],[0,0.58,0.02]], 0.028, mMat, 32, 12));
+          embY = 0.58; embZ = 0.06; embScale = 0.55; topY = 0.64;
+        } else if(at === 'whistle'){
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.24, 28), mMat); cyl.rotation.x = Math.PI/2; cyl.position.set(-0.14, -0.02, 0); bodyG.add(cyl);
+          const mouth = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.44, 8, 14), mMat); mouth.rotation.z = Math.PI/2; mouth.position.set(0.22, 0.08, 0); bodyG.add(mouth);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 10, 20), secMat); ring.position.set(-0.42, -0.02, 0); bodyG.add(ring);
+          embY = -0.02; embZ = 0.13; embScale = 0.62; topY = 0.22;
+        } else if(at === 'pin'){
+          bodyG.add(mkLathe([[0.004,-0.62],[0.020,0.28]], secMat, 14));
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.22*bp.wScale, 24, 16), mMat); head.scale.set(1.0, 1.15, 0.62); head.position.y = 0.42; bodyG.add(head);
+          embY = 0.42; embZ = 0.15; embScale = 0.68; topY = 0.66;
+        } else if(at === 'cufflink'){
+          const face = new THREE.Mesh(new THREE.CylinderGeometry(0.34*bp.wScale, 0.34*bp.wScale, 0.09, 32), mMat); face.rotation.x = Math.PI/2; face.position.z = 0.14; bodyG.add(face);
+          bodyG.add(mkTube([[0,0,0.12],[0,0,-0.18]], 0.036, secMat, 8, 10));
+          const tbar = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.28, 6, 12), secMat); tbar.rotation.z = Math.PI/2; tbar.position.z = -0.20; bodyG.add(tbar);
+          embY = 0; embZ = 0.195; embScale = 0.85; topY = 0.36;
+        } else if(at === 'locket'){
+          const sh = new THREE.Shape();
+          const rx = 0.36*bp.wScale, ry = 0.46*bp.hScale;
+          sh.moveTo(0, ry); sh.bezierCurveTo(rx*1.12, ry*0.12, rx*0.98, -ry*0.95, 0, -ry);
+          sh.bezierCurveTo(-rx*0.98, -ry*0.95, -rx*1.12, ry*0.12, 0, ry);
+          bodyG.add(mkExtrude(sh, 0.12, mMat, 0.038));
+          embY = -0.02; embZ = 0.105; embScale = 0.88; topY = ry + 0.04;
+        } else if(at === 'bell'){
+          bodyG.add(mkLathe([[0.005,0.44],[0.12,0.40],[0.18,0.22],[0.24,-0.02],[0.38*bp.wScale,-0.34],[0.34*bp.wScale,-0.38],[0.30*bp.wScale,-0.30]], mMat, 40));
+          const clap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), secMat); clap.position.y = -0.38; bodyG.add(clap);
+          embY = 0.02; embZ = 0.25; embScale = 0.65; topY = 0.46;
+        } else if(at === 'censer'){
+          bodyG.add(mkLathe([[0.005,-0.46],[0.22,-0.46],[0.10,-0.30],[0.34*bp.wScale,-0.06],[0.36*bp.wScale,0.08],[0.26*bp.wScale,0.28],[0.08,0.42],[0.005,0.48]], mMat, 36));
+          for(let i=0;i<6;i++){ const a=(i/6)*Math.PI*2; bodyG.add(mkTube([[Math.cos(a)*0.34*bp.wScale,0.06,Math.sin(a)*0.34*bp.wScale],[0,0.54,0]], 0.012, secMat, 10, 6)); }
+          embY = 0.02; embZ = 0.36 * bp.wScale; embScale = 0.62; topY = 0.54;
+        } else if(at === 'chalice'){
+          const bR = 0.32 * bp.wScale;
+          bodyG.add(mkLathe([[0.005,-0.50],[0.22,-0.50],[0.18,-0.43],[0.055,-0.28],[0.065,-0.08],[bR,0.14],[bR*1.08,0.44],[bR*0.92,0.46],[bR*0.78,0.14]], mMat, 40));
+          embY = 0.22; embZ = bR + 0.02; embScale = 0.68; topY = 0.48;
+        } else if(at === 'torc'){
+          const pts = [];
+          for(let i=0;i<=22;i++){ const t=i/22, a=Math.PI*0.68+t*Math.PI*1.64; pts.push([Math.cos(a)*0.45*bp.wScale, Math.sin(a)*0.45*bp.hScale, Math.sin(t*Math.PI*5)*0.02]); }
+          bodyG.add(mkTube(pts, 0.054, mMat, 44, 14));
+          [pts[0], pts[pts.length-1]].forEach(ep => { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 14), secMat); cap.position.set(ep[0], ep[1], ep[2]); bodyG.add(cap); });
+          embY = 0.45 * bp.hScale; embZ = 0.06; embScale = 0.52; topY = 0.52 * bp.hScale;
+        } else if(at === 'tsuba'){
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.46*bp.wScale, 0.46*bp.wScale, 0.075, 36), mMat); disc.rotation.x = Math.PI/2; disc.scale.set(0.92, 1.08, 1); bodyG.add(disc);
+          const slotM = new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.92 });
+          const tang = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.30, 0.09), slotM); bodyG.add(tang);
+          [-0.22, 0.22].forEach(sx => { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.09, 14), slotM); sd.rotation.x = Math.PI/2; sd.scale.set(0.75, 1.5, 1); sd.position.x = sx; bodyG.add(sd); });
+          embY = 0.26; embZ = 0.05; embScale = 0.58; topY = 0.50;
+        } else if(at === 'cross'){
+          const sh = new THREE.Shape();
+          const a = 0.11 * bp.wScale, b = 0.46 * bp.hScale, c = 0.38 * bp.wScale;
+          sh.moveTo(-a, b); sh.lineTo(a, b); sh.lineTo(a*0.8, a); sh.lineTo(c, a*1.1); sh.lineTo(c, -a*1.1);
+          sh.lineTo(a*0.8, -a); sh.lineTo(a, -b); sh.lineTo(-a, -b); sh.lineTo(-a*0.8, -a);
+          sh.lineTo(-c, -a*1.1); sh.lineTo(-c, a*1.1); sh.lineTo(-a*0.8, a); sh.closePath();
+          bodyG.add(mkExtrude(sh, 0.07, mMat, 0.025));
+          embY = 0; embZ = 0.065; embScale = 0.65; topY = b + 0.04;
+        } else if(at === 'fibula'){
+          bodyG.add(mkTube([[-0.44,-0.08,0],[-0.28,0.26*bp.hScale,0.05],[0,0.34*bp.hScale,0.08],[0.28,0.24*bp.hScale,0.04],[0.46,-0.06,0]], 0.055, mMat, 36, 14));
+          bodyG.add(mkTube([[-0.44,-0.14,0],[0.48,-0.12,0]], 0.016, secMat, 14, 8));
+          embY = 0.34 * bp.hScale; embZ = 0.13; embScale = 0.55; topY = 0.42 * bp.hScale;
+        } else if(at === 'ingot'){
+          const sh = new THREE.Shape();
+          const w = 0.46 * bp.wScale, h = 0.24 * bp.hScale;
+          sh.moveTo(-w, -h); sh.lineTo(w, -h); sh.lineTo(w*0.84, h); sh.lineTo(-w*0.84, h); sh.closePath();
+          bodyG.add(mkExtrude(sh, 0.18 * bp.depthScale, mMat, 0.036));
+          embY = 0; embZ = 0.125 * bp.depthScale; embScale = 0.72; topY = h + 0.05;
+        } else if(at === 'cartouche'){
+          const sh = new THREE.Shape();
+          const w = 0.28 * bp.wScale, h = 0.46 * bp.hScale;
+          sh.absarc(0, h*0.52, w, 0, Math.PI, false); sh.absarc(0, -h*0.52, w, Math.PI, Math.PI*2, false); sh.closePath();
+          bodyG.add(mkExtrude(sh, 0.08, mMat, 0.028));
+          const bar = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, w*2.0, 6, 12), secMat); bar.rotation.z = Math.PI/2; bar.position.y = -h*0.92; bodyG.add(bar);
+          embY = 0.04; embZ = 0.075; embScale = 0.78; topY = h + 0.06;
+        } else if(at === 'key'){
+          bodyG.add(mkLathe([[0.032,-0.52],[0.038,0.18]], mMat, 24));
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.028, 12, 32), secMat); bow.position.y = 0.36; bodyG.add(bow);
+          const bitShp = new THREE.Shape();
+          bitShp.moveTo(0,0); bitShp.lineTo(0.22,0); bitShp.lineTo(0.22,0.06); bitShp.lineTo(0.14,0.06); bitShp.lineTo(0.14,0.14); bitShp.lineTo(0.24,0.14); bitShp.lineTo(0.24,0.22); bitShp.lineTo(0,0.22); bitShp.closePath();
+          const bitM = mkExtrude(bitShp, 0.026, mMat, 0.008); bitM.position.set(0.12, -0.36, 0); bodyG.add(bitM);
+          embY = 0.36; embZ = 0.04; embScale = 0.58; topY = 0.56;
+        } else if(at === 'blade'){
+          const bend = bp.curveBend * 0.24;
+          const bShp = new THREE.Shape();
+          bShp.moveTo(-0.075, 0.18); bShp.quadraticCurveTo(-0.08 + bend*0.5, -0.18, bend, -0.62);
+          bShp.quadraticCurveTo(0.08 + bend*0.4, -0.18, 0.075, 0.18); bShp.closePath();
+          const bM = mkExtrude(bShp, 0.024, mMat, 0.012); bM.position.y = -0.16; bodyG.add(bM);
+          bodyG.add(mkTube([[-0.28,0.18,0],[0,0.21,0],[0.28,0.18,0]], 0.028, secMat, 20, 10));
+          bodyG.add(mkLathe([[0.036,0.20],[0.052,0.34],[0.045,0.48],[0.085,0.56],[0.005,0.62]], enMat || secMat, 24));
+          embY = 0.20; embZ = 0.045; embScale = 0.52; topY = 0.62;
+        } else if(at === 'figurine'){
+          bodyG.add(mkLathe([[0.005,-0.50],[0.24,-0.50],[0.20,-0.42],[0.15,-0.10],[0.20,0.14],[0.10,0.24],[0.16,0.38],[0.12,0.50],[0.005,0.54]], mMat, 32));
+          [-0.20, 0.20].forEach(ax => { bodyG.add(mkTube([[ax*0.8,0.14,0],[ax*1.25,-0.04,0.06],[ax*0.95,-0.22,0.08]], 0.042, secMat, 14, 10)); });
+          embY = 0.02; embZ = 0.19; embScale = 0.62; topY = 0.54;
+        } else if(at === 'seal'){
+          bodyG.add(mkLathe([[0.005,-0.44],[0.30*bp.wScale,-0.44],[0.30*bp.wScale,-0.36],[0.14,-0.24],[0.08,-0.08],[0.15,0.12],[0.09,0.28],[0.16,0.44],[0.005,0.52]], mMat, 36));
+          embY = 0.44; embZ = 0.15; embScale = 0.55; topY = 0.54;
+        } else if(at === 'buckle'){
+          const sh = new THREE.Shape();
+          const w = 0.46*bp.wScale, h = 0.32*bp.hScale;
+          sh.moveTo(-w,-h); sh.lineTo(w,-h); sh.lineTo(w,h); sh.lineTo(-w,h); sh.closePath();
+          const hole = new THREE.Path(); hole.moveTo(-w*0.62,-h*0.56); hole.lineTo(w*0.62,-h*0.56); hole.lineTo(w*0.62,h*0.56); hole.lineTo(-w*0.62,h*0.56); hole.closePath();
+          sh.holes.push(hole);
+          bodyG.add(mkExtrude(sh, 0.07, mMat, 0.022));
+          bodyG.add(mkTube([[-w*0.58,0,0],[w*0.42,0,0.03]], 0.026, secMat, 10, 10));
+          embY = 0; embZ = 0.06; embScale = 0.6; topY = h + 0.04;
+        } else if(at === 'ring'){
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.36*bp.wScale, 0.068, 16, 40), mMat); bodyG.add(band);
+          const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.10, 24), secMat); bezel.position.set(0, 0.39*bp.wScale, 0); bodyG.add(bezel);
+          embY = 0.39 * bp.wScale; embZ = 0.08; embScale = 0.55; topY = 0.48 * bp.wScale;
+        } else if(at === 'prism'){
+          const pr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.32*bp.wScale, 0.52*bp.hScale, 6), mMat); pr.position.y = 0.26*bp.hScale; bodyG.add(pr);
+          const pr2 = new THREE.Mesh(new THREE.CylinderGeometry(0.32*bp.wScale, 0.02, 0.52*bp.hScale, 6), mMat); pr2.position.y = -0.26*bp.hScale; bodyG.add(pr2);
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.33*bp.wScale, 0.026, 10, 6), secMat); band.rotation.x = Math.PI/2; bodyG.add(band);
+          embY = 0; embZ = 0.30 * bp.wScale; embScale = 0.68; topY = 0.54 * bp.hScale;
+        } else if(at === 'coin'){
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.45*bp.wScale, 0.45*bp.wScale, 0.068, 40), mMat); disc.rotation.x = Math.PI/2; bodyG.add(disc);
+          embY = 0; embZ = 0.042; embScale = 0.92; topY = 0.46 * bp.wScale;
         } else {
-          // Coin, Medallion, Brooch, Locket, Cufflink, Tsuba, Token — sculpted with unique silhouette!
-          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.46 * bp.wScale, 0.48 * bp.wScale, 0.11 * bp.depthScale, segN), mMat);
-          disc.rotation.x = Math.PI / 2;
-          if(bp.silhouette === 'teardrop') disc.scale.set(0.88, 1.18 * bp.hScale, 1);
-          else if(bp.silhouette === 'flared') disc.scale.set(1.14, 0.90 * bp.hScale, 1);
-          else disc.scale.set(1, bp.hScale, 1);
-          bodyG.add(disc);
+          // medallion / brooch
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.44*bp.wScale, 0.45*bp.wScale, 0.095, 36), mMat);
+          disc.rotation.x = Math.PI/2; disc.scale.set(1, bp.hScale, 1); bodyG.add(disc);
+          embY = 0; embZ = 0.060; embScale = 0.92; topY = 0.46 * bp.hScale;
         }
 
-        // B. Unique Rim Style
-        const rimR = 0.46 * bp.wScale;
-        if(bp.rimStyle === 'beaded_pearl' || bp.rimStyle === 'scalloped_petals'){
-          const cnt = bp.subSegments + 4;
-          for(let i = 0; i < cnt; i++){
-            const a = (i / cnt) * Math.PI * 2;
-            const bead = new THREE.Mesh(new THREE.SphereGeometry(bp.rimStyle === 'scalloped_petals' ? 0.068 : 0.044, 8, 6), secMat);
-            bead.position.set(Math.cos(a) * rimR, Math.sin(a) * rimR * bp.hScale * 0.85, 0.04);
-            bodyG.add(bead);
+        // B. EXACT ENAMEL FIELD (Only rendered if bp.enamelHex is set — exact match to description!)
+        if(enMat && at !== 'compass' && at !== 'blade'){
+          const enDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * embScale, 0.24 * embScale, 0.022, 28), enMat);
+          enDisc.rotation.x = Math.PI / 2; enDisc.position.set(0, embY, embZ - 0.008); bodyG.add(enDisc);
+        }
+
+        // C. EXACT SCULPTED 3D RELIEF EMBLEM (All 16 emblems literally modeled on the front face!)
+        const embG = new THREE.Group();
+        embG.position.set(0, embY, embZ);
+        embG.scale.setScalar(embScale);
+        const eId = bp.emblemId || 'rosette';
+        if(eId === 'sun' || eId === 'star' || eId === 'zellige' || eId === 'compass_rose'){
+          const rays = eId === 'sun' ? 12 : (eId === 'zellige' ? 8 : (eId === 'star' ? 5 : 4));
+          for(let i=0;i<rays;i++){
+            const a = (i / rays) * Math.PI * 2 + Math.PI / 2;
+            const rMesh = new THREE.Mesh(new THREE.ConeGeometry(0.032, eId === 'star' ? 0.24 : 0.20, 4), secMat);
+            rMesh.position.set(Math.cos(a) * 0.11, Math.sin(a) * 0.11, 0.01); rMesh.rotation.z = a - Math.PI / 2; embG.add(rMesh);
           }
-        } else if(bp.rimStyle === 'twisted_rope' || bp.rimStyle === 'double_bevel'){
-          const rTor = new THREE.Mesh(new THREE.TorusGeometry(rimR * 0.96, 0.042, 10, 28), secMat);
-          rTor.scale.set(1, bp.hScale * 0.92, 1); rTor.position.z = 0.03; bodyG.add(rTor);
-        } else if(bp.rimStyle === 'notched_gear'){
-          for(let i = 0; i < bp.subSegments + 4; i++){
-            const a = (i / (bp.subSegments + 4)) * Math.PI * 2;
-            const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), secMat);
-            tooth.position.set(Math.cos(a) * (rimR + 0.03), Math.sin(a) * (rimR + 0.03) * bp.hScale * 0.85, 0.02);
-            tooth.rotation.z = a; bodyG.add(tooth);
+          embG.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), secMat));
+        } else if(eId === 'crescent'){
+          const cr = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 10, 24, Math.PI * 1.35), secMat);
+          cr.rotation.z = Math.PI * 0.35; embG.add(cr);
+        } else if(eId === 'crown'){
+          [-0.11, 0, 0.11].forEach((cx, ci) => {
+            const p = new THREE.Mesh(new THREE.ConeGeometry(0.042, ci===1?0.18:0.13, 5), secMat);
+            p.position.set(cx, 0.04, 0.01); p.rotation.z = -cx * 1.8; embG.add(p);
+          });
+          const cb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.035), secMat); cb.position.y = -0.05; embG.add(cb);
+        } else if(eId === 'wings'){
+          [-1, 1].forEach(sd => {
+            embG.add(mkTube([[0,0,0.01],[sd*0.14,0.08,0.02],[sd*0.26,0.02,0.01]], 0.024, secMat, 14, 8));
+            embG.add(mkTube([[0,-0.04,0.01],[sd*0.12,-0.02,0.015],[sd*0.21,-0.08,0.01]], 0.018, secMat, 12, 8));
+          });
+        } else if(eId === 'lotus' || eId === 'rosette'){
+          const pets = eId === 'lotus' ? 7 : Math.min(10, bp.fluteCount || 8);
+          for(let i=0;i<pets;i++){
+            const a = (i / pets) * Math.PI * 2;
+            const pet = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), secMat);
+            pet.scale.set(0.65, 1.45, 0.45); pet.position.set(Math.cos(a)*0.12, Math.sin(a)*0.12, 0.01); pet.rotation.z = a - Math.PI/2; embG.add(pet);
+          }
+        } else if(eId === 'serpent'){
+          const sPts = [];
+          for(let i=0;i<=16;i++){ const t=i/16; sPts.push([Math.sin(t*Math.PI*2.5)*0.14, -0.18+t*0.36, 0.018]); }
+          embG.add(mkTube(sPts, 0.024, secMat, 24, 8));
+        } else if(eId === 'triskelion'){
+          for(let i=0;i<3;i++){
+            const a = (i / 3) * Math.PI * 2;
+            const sp = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.020, 8, 18, Math.PI*1.5), secMat);
+            sp.position.set(Math.cos(a)*0.08, Math.sin(a)*0.08, 0.01); sp.rotation.z = a; embG.add(sp);
+          }
+        } else if(eId === 'anchor'){
+          embG.add(mkTube([[0,0.16,0.01],[0,-0.16,0.01]], 0.022, secMat, 8, 8));
+          embG.add(mkTube([[-0.10,0.10,0.01],[0.10,0.10,0.01]], 0.018, secMat, 8, 8));
+          embG.add(mkTube([[-0.16,-0.04,0.01],[0,-0.18,0.01],[0.16,-0.04,0.01]], 0.022, secMat, 14, 8));
+        } else if(eId === 'cross_emblem' || eId === 'shield_bar'){
+          const rot = eId === 'shield_bar' ? Math.PI / 4 : 0;
+          [0, Math.PI/2].forEach(r => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.055, 0.03), secMat); b.rotation.z = r + rot; embG.add(b); });
+        } else if(eId === 'harp'){
+          embG.add(mkTube([[-0.10,-0.15,0.01],[-0.10,0.15,0.01],[0.12,0.08,0.01],[0.02,-0.15,0.01]], 0.020, secMat, 18, 8, true));
+        } else {
+          // shell
+          for(let i=-3;i<=3;i++){
+            const a = i * 0.24;
+            const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.24, 8), secMat);
+            rib.position.set(Math.sin(a)*0.11, Math.cos(a)*0.08 - 0.04, 0.01); rib.rotation.z = -a; embG.add(rib);
+          }
+        }
+        bodyG.add(embG);
+
+        // D. EXACT RIM DETAIL (Rendered on flat/disc/locket/compass/coin/cartouche forms!)
+        if(['coin','medallion','compass','locket','tsuba','cufflink'].includes(at)){
+          if(bp.rimId === 'beaded_milgrain' || bp.rimId === 'scalloped'){
+            const nB = bp.rimId === 'scalloped' ? 12 : 20;
+            const rr = at === 'cufflink' ? 0.34 * bp.wScale : rimR;
+            for(let i=0;i<nB;i++){
+              const a = (i / nB) * Math.PI * 2;
+              const bd = new THREE.Mesh(new THREE.SphereGeometry(bp.rimId === 'scalloped' ? 0.055 : 0.028, 10, 8), secMat);
+              bd.position.set(Math.cos(a)*rr, Math.sin(a)*rr*(at==='medallion'?bp.hScale:1), embZ - 0.01); bodyG.add(bd);
+            }
+          } else {
+            const rr = at === 'cufflink' ? 0.34 * bp.wScale : rimR;
+            const rTor = new THREE.Mesh(new THREE.TorusGeometry(rr, bp.rimId === 'twisted_rope' ? 0.038 : 0.026, 12, 36), secMat);
+            if(at === 'medallion') rTor.scale.set(1, bp.hScale, 1);
+            rTor.position.z = embZ - 0.01; bodyG.add(rTor);
           }
         }
 
-        // C. Unique Crown / Top Finial
-        const topY = 0.50 * bp.hScale;
-        if(bp.crownFinial === 'fleur_triad'){
-          [-0.14, 0, 0.14].forEach((fx, fi) => {
-            const p = new THREE.Mesh(new THREE.ConeGeometry(0.065, fi === 1 ? 0.24 : 0.16, 6), secMat);
-            p.position.set(fx, topY + (fi === 1 ? 0.10 : 0.05), 0); p.rotation.z = -fx * 2.2; bodyG.add(p);
-          });
-        } else if(bp.crownFinial === 'twin_horns'){
-          [-0.18, 0.18].forEach(hx => {
-            const h = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 7), secMat);
-            h.position.set(hx, topY + 0.08, 0); h.rotation.z = hx < 0 ? 0.45 : -0.45; bodyG.add(h);
-          });
-        } else if(bp.crownFinial === 'ring_bail'){
-          const bail = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.030, 8, 18), secMat);
-          bail.position.y = topY + 0.10; bodyG.add(bail);
-        } else if(bp.crownFinial === 'lotus_bud' || bp.crownFinial === 'cabochon_dome'){
-          const bud = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), bp.crownFinial === 'cabochon_dome' ? gemMat : secMat);
-          bud.scale.set(1, 1.3, 0.75); bud.position.y = topY + 0.08; bodyG.add(bud);
-        } else if(bp.crownFinial === 'spiked_star'){
-          const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), secMat); st.position.y = topY + 0.10; bodyG.add(st);
-        } else if(bp.crownFinial === 'stepped_cap'){
-          const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.14), secMat); c1.position.y = topY + 0.04; bodyG.add(c1);
-          const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.12), secMat); c2.position.y = topY + 0.12; bodyG.add(c2);
-        }
-
-        // D. Unique Side Ornaments
-        const sideX = 0.48 * bp.wScale;
-        if(bp.sideOrnament === 'scroll_handles' || bp.sideOrnament === 'chain_loops'){
-          [-sideX, sideX].forEach(sx => {
-            const lp = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.028, 8, 16, Math.PI * 1.4), secMat);
-            lp.rotation.z = sx < 0 ? Math.PI * 0.3 : -Math.PI * 1.1; lp.position.set(sx, 0, 0); bodyG.add(lp);
-          });
-        } else if(bp.sideOrnament === 'wing_lugs'){
-          [-sideX, sideX].forEach(sx => {
-            const wg = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 4), secMat);
-            wg.rotation.z = sx < 0 ? Math.PI / 2 : -Math.PI / 2; wg.position.set(sx * 1.05, 0.04, 0); bodyG.add(wg);
-          });
-        } else if(bp.sideOrnament === 'shoulder_gems' || bp.sideOrnament === 'rivet_bolts'){
-          [-sideX * 0.92, sideX * 0.92].forEach(sx => {
-            const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), bp.sideOrnament === 'shoulder_gems' ? gemMat : secMat);
-            st.position.set(sx, 0, 0.06); bodyG.add(st);
+        // E. EXACT GEMSTONE PLACEMENT (Matches bp.gemCount & bp.gemLayoutId 1-for-1!)
+        if(bp.gemCount > 0){
+          const gPos = bp.gemLayoutId === 'single_center' ? [[0, embY, embZ + 0.035]]
+            : (bp.gemLayoutId === 'twin_flank' ? [[-0.22 * embScale, embY, embZ + 0.028], [0.22 * embScale, embY, embZ + 0.028]]
+            : (bp.gemLayoutId === 'triad_arc' ? [[-0.18 * embScale, embY + 0.06, embZ + 0.028], [0, embY + 0.14 * embScale, embZ + 0.034], [0.18 * embScale, embY + 0.06, embZ + 0.028]]
+            : [[0, embY + 0.22*embScale, embZ + 0.028], [0, embY - 0.22*embScale, embZ + 0.028], [-0.22*embScale, embY, embZ + 0.028], [0.22*embScale, embY, embZ + 0.028]]));
+          gPos.forEach(([gx, gy, gz]) => {
+            const bz = new THREE.Mesh(new THREE.TorusGeometry(0.056 * embScale, 0.014, 8, 16), secMat); bz.position.set(gx, gy, gz - 0.01); bodyG.add(bz);
+            const gm = new THREE.Mesh(new THREE.OctahedronGeometry(0.055 * embScale, 1), exactGemMat); gm.scale.set(1, 1, 0.58); gm.position.set(gx, gy, gz); bodyG.add(gm);
           });
         }
 
-        // E. Unique Centerpiece
-        if(bp.centerPiece === 'faceted_gem'){
-          const gC = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 1), gemMat); gC.scale.set(1, 1.1, 0.55); gC.position.z = 0.10; bodyG.add(gC);
-        } else if(bp.centerPiece === 'cloisonne_enamel'){
-          const eD = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * bp.wScale, 0.24 * bp.wScale, 0.05, 20), enMat);
-          eD.rotation.x = Math.PI / 2; eD.position.z = 0.07; bodyG.add(eD);
-          const eR = new THREE.Mesh(new THREE.TorusGeometry(0.24 * bp.wScale, 0.025, 8, 20), secMat); eR.position.z = 0.09; bodyG.add(eR);
-        } else if(bp.centerPiece === 'concentric_rings'){
-          [0.14, 0.26].forEach(rr => { const tr = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.022, 8, 22), secMat); tr.position.z = 0.08; bodyG.add(tr); });
-        } else if(bp.centerPiece === 'starburst_filigree'){
-          for(let i = 0; i < 8; i++){
-            const a = (i / 8) * Math.PI * 2;
-            const ray = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.26, 5), secMat);
-            ray.position.set(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.09); ray.rotation.z = a - Math.PI / 2; bodyG.add(ray);
-          }
-        } else if(bp.centerPiece === 'heraldic_bars'){
-          [-0.55, 0.55].forEach(rot => {
-            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.065, 0.06), secMat);
-            bar.rotation.z = rot; bar.position.z = 0.09; bodyG.add(bar);
+        // F. EXACT STRUCTURAL ADD-ON (Matches bp.addonId 1-for-1!)
+        if(bp.addonId === 'top_bail'){
+          const bail = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.024, 10, 22), secMat); bail.position.y = topY + 0.07; bodyG.add(bail);
+        } else if(bp.addonId === 'twin_scroll'){
+          [-1, 1].forEach(sd => {
+            const sc = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 10, 18, Math.PI * 1.4), secMat);
+            sc.position.set(sd * (rimR + 0.04), embY, 0); sc.rotation.z = sd < 0 ? Math.PI*0.3 : -Math.PI*1.1; bodyG.add(sc);
           });
-        } else if(bp.centerPiece === 'relief_boss'){
-          const boss = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12, 0, Math.PI*2, 0, Math.PI/2), secMat);
-          boss.rotation.x = Math.PI / 2; boss.position.z = 0.06; bodyG.add(boss);
+        } else if(bp.addonId === 'crown_cap'){
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.20, 12), secMat); cap.position.y = topY + 0.09; bodyG.add(cap);
         }
+
         g.add(bodyG);
       } else if(shape==='relic_spoon'){
         const bowl=new THREE.Mesh(new THREE.SphereGeometry(0.28,22,14,0,Math.PI*2,Math.PI*0.48,Math.PI*0.52),mMat);
@@ -9896,119 +10174,209 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         }
       } else if(s==='exp250_unique'){
         const bp = (traits && traits.expBlueprint) || buildExpanded250Blueprint(item, (traits && traits.seed) || 1337);
-        const bf = bp.baseForm || 'medallion';
         const secPal = getMetalPalette(bp.secMetal || 'gold');
+        const at = bp.archType || 'medallion';
         ctx.save();
-        const rx = 38 * bp.wScale, ry = 38 * bp.hScale;
-
-        // A. Semantic Base Form matching 3D geometry
-        const grad = ctx.createRadialGradient(-rx*0.3, -ry*0.3, 4, 0, 0, Math.max(rx, ry) * 1.1);
+        const grad = ctx.createRadialGradient(-16, -18, 4, 0, 0, 56);
         grad.addColorStop(0, hi); grad.addColorStop(0.58, base); grad.addColorStop(1, sh);
-        ctx.fillStyle = grad; ctx.strokeStyle = sh; ctx.lineWidth = 3;
+        ctx.fillStyle = grad; ctx.strokeStyle = sh; ctx.lineWidth = 2.6;
 
-        if(bf === 'relic_spoon'){
-          ctx.beginPath(); ctx.ellipse(0, 28, 18 * bp.wScale, 24 * bp.hScale, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = hi; ctx.fillRect(-4, -40 * bp.hScale, 8, 52); ctx.strokeRect(-4, -40 * bp.hScale, 8, 52);
-        } else if(bf === 'proc_dagger' || bf === 'relic_hatpin'){
-          ctx.beginPath(); ctx.moveTo(0, 48 * bp.hScale); ctx.lineTo(-11 * bp.wScale, -18); ctx.lineTo(11 * bp.wScale, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = secPal.base; ctx.fillRect(-26 * bp.wScale, -24, 52 * bp.wScale, 9); ctx.strokeRect(-26 * bp.wScale, -24, 52 * bp.wScale, 9);
-          ctx.fillStyle = bp.enamelHex; ctx.fillRect(-6, -46 * bp.hScale, 12, 22);
-        } else if(bf === 'relic_cross'){
-          ctx.fillRect(-10 * bp.wScale, -44 * bp.hScale, 20 * bp.wScale, 88 * bp.hScale); ctx.strokeRect(-10 * bp.wScale, -44 * bp.hScale, 20 * bp.wScale, 88 * bp.hScale);
-          ctx.fillRect(-34 * bp.wScale, -20 * bp.hScale, 68 * bp.wScale, 20 * bp.hScale); ctx.strokeRect(-34 * bp.wScale, -20 * bp.hScale, 68 * bp.wScale, 20 * bp.hScale);
-        } else if(bf === 'ring' || bf === 'relic_torc' || bf === 'relic_spur' || bf === 'relic_fibula'){
-          ctx.strokeStyle = base; ctx.lineWidth = 11 * bp.depthScale;
-          const a0 = bf === 'ring' ? 0 : (bf === 'relic_torc' ? Math.PI * 0.72 : Math.PI);
-          const a1 = bf === 'ring' ? Math.PI * 2 : (bf === 'relic_torc' ? Math.PI * 2.28 : Math.PI * 2);
-          ctx.beginPath(); ctx.arc(0, 4, 32 * bp.wScale, a0, a1); ctx.stroke();
-          ctx.strokeStyle = hi; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 4, 36 * bp.wScale, a0, a1); ctx.stroke();
-        } else if(bf === 'relic_bell' || bf === 'relic_thimble' || bf === 'relic_amphora' || bf === 'proc_chalice'){
-          ctx.beginPath();
-          if(bf === 'proc_chalice'){
-            ctx.moveTo(-28 * bp.wScale, -32 * bp.hScale); ctx.quadraticCurveTo(-24 * bp.wScale, 6, 0, 8); ctx.quadraticCurveTo(24 * bp.wScale, 6, 28 * bp.wScale, -32 * bp.hScale); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = secPal.base; ctx.fillRect(-5, 8, 10, 32); ctx.fillRect(-20 * bp.wScale, 38, 40 * bp.wScale, 8);
-          } else {
-            ctx.moveTo(-32 * bp.wScale, 32 * bp.hScale); ctx.quadraticCurveTo(-22 * bp.wScale, -24 * bp.hScale, 0, -34 * bp.hScale); ctx.quadraticCurveTo(22 * bp.wScale, -24 * bp.hScale, 32 * bp.wScale, 32 * bp.hScale); ctx.closePath(); ctx.fill(); ctx.stroke();
-          }
-        } else if(bf === 'buckle' || bf === 'relic_cartouche'){
-          const bw = (bf === 'relic_cartouche' ? 48 : 76) * bp.wScale, bh = (bf === 'relic_cartouche' ? 76 : 52) * bp.hScale;
-          ctx.beginPath(); ctx.roundRect(-bw/2, -bh/2, bw, bh, 14); ctx.fill(); ctx.stroke();
+        let embY = 0, embS = 1.0, topY = -42 * bp.hScale;
+
+        // A. Exact 2D Semantic Form matching 3D 1-for-1
+        if(at === 'ankh'){
+          ctx.strokeStyle = base; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(0, -24, 15*bp.wScale, 20*bp.hScale, 0, 0, Math.PI*2); ctx.stroke();
+          ctx.fillStyle = grad; ctx.fillRect(-5, -4, 10, 48*bp.hScale); ctx.fillRect(-30*bp.wScale, -6, 60*bp.wScale, 10);
+          embY = -2; embS = 0.65; topY = -46*bp.hScale;
+        } else if(at === 'mjolnir'){
+          ctx.beginPath(); ctx.roundRect(-36*bp.wScale, 6, 72*bp.wScale, 30, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = secPal.base; ctx.fillRect(-6, -40, 12, 46); ctx.strokeRect(-6, -40, 12, 46);
+          embY = 20; embS = 0.72; topY = -42;
+        } else if(at === 'scarab'){
+          ctx.fillStyle = secPal.base; ctx.beginPath(); ctx.ellipse(-34, -2, 22, 10, -0.2, 0, Math.PI*2); ctx.ellipse(34, -2, 22, 10, 0.2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.ellipse(0, 0, 26*bp.wScale, 36*bp.hScale, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          embY = 0; embS = 0.75;
+        } else if(at === 'spur'){
+          ctx.strokeStyle = base; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, -8, 32, Math.PI*1.12, Math.PI*1.88, true); ctx.stroke();
+          ctx.fillStyle = base; ctx.fillRect(-5, 18, 10, 22);
+          ctx.fillStyle = secPal.hi; ctx.beginPath(); ctx.arc(0, 44, 13, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          embY = 16; embS = 0.55;
+        } else if(at === 'scales'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0,-38); ctx.lineTo(0,40); ctx.moveTo(-22,40); ctx.lineTo(22,40); ctx.moveTo(-38,-24); ctx.lineTo(38,-24); ctx.stroke();
+          [-34, 34].forEach(px => { ctx.beginPath(); ctx.moveTo(px,-24); ctx.lineTo(px,8); ctx.stroke(); ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(px,8,13,0,Math.PI); ctx.fill(); ctx.stroke(); });
+          embY = -24; embS = 0.5;
+        } else if(at === 'sextant'){
+          ctx.strokeStyle = base; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, -24, 52, Math.PI*0.22, Math.PI*0.78); ctx.stroke();
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0,-24); ctx.lineTo(-34,18); ctx.moveTo(0,-24); ctx.lineTo(34,18); ctx.moveTo(0,-24); ctx.lineTo(bp.curveBend*22,28); ctx.stroke();
+          embY = -24; embS = 0.52;
+        } else if(at === 'compass'){
+          ctx.beginPath(); ctx.arc(0, 0, 38*bp.wScale, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = bp.enamelHex || '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, 30*bp.wScale, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-16, 12); ctx.lineTo(16, -12); ctx.stroke();
+          embY = 0; embS = 0.78;
+        } else if(at === 'oil_lamp'){
+          ctx.beginPath(); ctx.ellipse(0, 4, 32*bp.wScale, 18, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-32*bp.wScale, 0, 11, 0, Math.PI*2); ctx.stroke();
+          embY = 4; embS = 0.62;
+        } else if(at === 'thimble'){
+          ctx.beginPath(); ctx.moveTo(-26,34); ctx.lineTo(-19,-18); ctx.arc(0,-18,19,Math.PI,0); ctx.lineTo(26,34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          embY = 4; embS = 0.6;
+        } else if(at === 'spoon'){
+          ctx.beginPath(); ctx.ellipse(0, 30, 18*bp.wScale, 24, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = base; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(0,8); ctx.bezierCurveTo(8,-12,-8,-24,0,-44); ctx.stroke();
+          embY = -44; embS = 0.55;
+        } else if(at === 'whistle'){
+          ctx.beginPath(); ctx.arc(-14, 4, 21, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillRect(0, -14, 44, 15); ctx.strokeRect(0, -14, 44, 15);
+          embY = 4; embS = 0.6;
+        } else if(at === 'pin'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0,-20); ctx.lineTo(0,50); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -30, 18*bp.wScale, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          embY = -30; embS = 0.65; topY = -48;
+        } else if(at === 'cufflink'){
+          ctx.beginPath(); ctx.arc(0, -8, 28*bp.wScale, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = secPal.base; ctx.fillRect(-4, 20, 8, 16); ctx.fillRect(-20, 34, 40, 8);
+          embY = -8; embS = 0.8;
+        } else if(at === 'locket'){
+          ctx.beginPath(); ctx.moveTo(0,-38*bp.hScale); ctx.bezierCurveTo(36*bp.wScale,-4,34*bp.wScale,40*bp.hScale,0,42*bp.hScale); ctx.bezierCurveTo(-34*bp.wScale,40*bp.hScale,-36*bp.wScale,-4,0,-38*bp.hScale); ctx.closePath(); ctx.fill(); ctx.stroke();
+          embY = 4; embS = 0.85;
+        } else if(at === 'bell' || at === 'censer'){
+          ctx.beginPath(); ctx.moveTo(-34*bp.wScale,32); ctx.bezierCurveTo(-22,6,-18,-28,0,-34); ctx.bezierCurveTo(18,-28,22,6,34*bp.wScale,32); ctx.closePath(); ctx.fill(); ctx.stroke();
+          embY = 2; embS = 0.65;
+        } else if(at === 'chalice'){
+          ctx.beginPath(); ctx.moveTo(-28*bp.wScale,-34); ctx.quadraticCurveTo(-24*bp.wScale,4,0,8); ctx.quadraticCurveTo(24*bp.wScale,4,28*bp.wScale,-34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = secPal.base; ctx.fillRect(-5,8,10,32); ctx.fillRect(-20,38,40,8);
+          embY = -14; embS = 0.65;
+        } else if(at === 'torc'){
+          ctx.strokeStyle = base; ctx.lineWidth = 11; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 0, 36*bp.wScale, Math.PI*0.72, Math.PI*2.28); ctx.stroke();
+          [-23*bp.wScale, 23*bp.wScale].forEach(tx => { ctx.fillStyle = secPal.hi; ctx.beginPath(); ctx.arc(tx, 28, 9, 0, Math.PI*2); ctx.fill(); });
+          embY = -36*bp.wScale; embS = 0.5;
+        } else if(at === 'tsuba'){
+          ctx.beginPath(); ctx.ellipse(0, 0, 36*bp.wScale, 42*bp.hScale, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-5, -16, 10, 32);
+          [-19, 19].forEach(sx => { ctx.beginPath(); ctx.ellipse(sx, 0, 5.5, 13, 0, 0, Math.PI*2); ctx.fill(); });
+          embY = -24; embS = 0.55;
+        } else if(at === 'cross'){
+          ctx.fillRect(-10*bp.wScale,-44*bp.hScale,20*bp.wScale,88*bp.hScale); ctx.strokeRect(-10*bp.wScale,-44*bp.hScale,20*bp.wScale,88*bp.hScale);
+          ctx.fillRect(-34*bp.wScale,-12,68*bp.wScale,20); ctx.strokeRect(-34*bp.wScale,-12,68*bp.wScale,20);
+          embY = -2; embS = 0.62;
+        } else if(at === 'fibula'){
+          ctx.strokeStyle = base; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-38,12); ctx.bezierCurveTo(-24,-34,24,-34,38,12); ctx.stroke();
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(-38,18); ctx.lineTo(40,16); ctx.stroke();
+          embY = -22; embS = 0.55;
+        } else if(at === 'ingot'){
+          ctx.beginPath(); ctx.roundRect(-38*bp.wScale, -22*bp.hScale, 76*bp.wScale, 44*bp.hScale, 8); ctx.fill(); ctx.stroke();
+          embY = 0; embS = 0.72;
+        } else if(at === 'cartouche'){
+          ctx.beginPath(); ctx.roundRect(-24*bp.wScale, -42*bp.hScale, 48*bp.wScale, 80*bp.hScale, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = secPal.hi; ctx.fillRect(-30*bp.wScale, 38*bp.hScale, 60*bp.wScale, 8);
+          embY = -2; embS = 0.75;
+        } else if(at === 'key'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0,-32,16,0,Math.PI*2); ctx.stroke();
+          ctx.fillStyle = grad; ctx.fillRect(-4,-16,8,62); ctx.fillRect(4,24,18,8); ctx.fillRect(4,36,14,8);
+          embY = -32; embS = 0.55;
+        } else if(at === 'blade'){
+          const bd = bp.curveBend * 18;
+          ctx.beginPath(); ctx.moveTo(-8,-14); ctx.quadraticCurveTo(-9+bd*0.5,18,bd,50); ctx.quadraticCurveTo(9+bd*0.4,18,8,-14); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-28,-16); ctx.lineTo(28,-16); ctx.stroke();
+          ctx.fillStyle = bp.enamelHex || secPal.base; ctx.fillRect(-6,-44,12,26);
+          embY = -16; embS = 0.5;
+        } else if(at === 'figurine'){
+          ctx.beginPath(); ctx.ellipse(0, 6, 18*bp.wScale, 32*bp.hScale, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -32*bp.hScale, 13, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          embY = 4; embS = 0.6;
+        } else if(at === 'seal'){
+          ctx.beginPath(); ctx.moveTo(-28*bp.wScale,38); ctx.lineTo(28*bp.wScale,38); ctx.quadraticCurveTo(10,14,9,-6); ctx.bezierCurveTo(18,-18,16,-36,0,-42); ctx.bezierCurveTo(-16,-36,-18,-18,-9,-6); ctx.quadraticCurveTo(-10,14,-28*bp.wScale,38); ctx.closePath(); ctx.fill(); ctx.stroke();
+          embY = -28; embS = 0.55;
+        } else if(at === 'buckle'){
+          ctx.strokeStyle = base; ctx.lineWidth = 10; ctx.strokeRect(-34*bp.wScale, -22*bp.hScale, 68*bp.wScale, 44*bp.hScale);
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-34*bp.wScale, 0); ctx.lineTo(24*bp.wScale, 0); ctx.stroke();
+          embY = 0; embS = 0.58;
+        } else if(at === 'ring'){
+          ctx.strokeStyle = base; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 8, 30*bp.wScale, 0, Math.PI*2); ctx.stroke();
+          ctx.fillStyle = secPal.base; ctx.beginPath(); ctx.arc(0, -24*bp.wScale, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          embY = -24*bp.wScale; embS = 0.52;
+        } else if(at === 'prism'){
+          ctx.beginPath(); ctx.moveTo(0,-46*bp.hScale); ctx.lineTo(28*bp.wScale,0); ctx.lineTo(0,46*bp.hScale); ctx.lineTo(-28*bp.wScale,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          embY = 0; embS = 0.65;
         } else {
-          // Unique polygon or curved silhouette
-          const sidesN = bp.silhouette === 'hexagonal' ? 6 : (bp.silhouette === 'octagonal' ? 8 : 0);
-          ctx.beginPath();
-          if(sidesN > 0){
-            for(let i = 0; i < sidesN; i++){
-              const a = (i / sidesN) * Math.PI * 2 - Math.PI / 2;
-              const px = Math.cos(a) * rx, py = Math.sin(a) * ry;
-              if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
-            ctx.closePath();
-          } else {
-            ctx.ellipse(0, 0, rx, ry * (bp.silhouette === 'teardrop' ? 1.14 : 0.94), 0, 0, Math.PI * 2);
-          }
-          ctx.fill(); ctx.stroke();
+          // coin or medallion
+          ctx.beginPath(); ctx.ellipse(0, 0, 38*bp.wScale, 38*(at==='coin'?bp.wScale:bp.hScale), 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          embY = 0; embS = 0.88;
         }
 
-        // B. Unique Rim Style
-        if(bp.rimStyle === 'beaded_pearl' || bp.rimStyle === 'scalloped_petals'){
-          const cnt = bp.subSegments + 4;
-          for(let i = 0; i < cnt; i++){
-            const a = (i / cnt) * Math.PI * 2;
-            ctx.fillStyle = secPal.hi;
-            ctx.beginPath(); ctx.arc(Math.cos(a) * rx * 0.96, Math.sin(a) * ry * 0.88, bp.rimStyle === 'scalloped_petals' ? 4.8 : 3.2, 0, Math.PI * 2); ctx.fill();
-          }
-        } else if(bp.rimStyle === 'twisted_rope' || bp.rimStyle === 'double_bevel'){
-          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.2;
-          ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.92, ry * 0.86, 0, 0, Math.PI * 2); ctx.stroke();
+        // B. Exact Enamel Inlay (only if bp.enamelHex is present!)
+        if(bp.enamelHex && at !== 'compass' && at !== 'blade'){
+          ctx.fillStyle = bp.enamelHex; ctx.strokeStyle = secPal.hi; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(0, embY, 19 * embS, 0, Math.PI*2); ctx.fill(); ctx.stroke();
         }
 
-        // C. Unique Crown Finial
-        const ty = -ry * 1.02;
-        ctx.fillStyle = secPal.hi; ctx.strokeStyle = sh; ctx.lineWidth = 1.8;
-        if(bp.crownFinial === 'ring_bail'){
-          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, ty - 7, 8, 0, Math.PI * 2); ctx.stroke();
-        } else if(bp.crownFinial === 'fleur_triad' || bp.crownFinial === 'spiked_star'){
-          [-10, 0, 10].forEach((fx, fi) => {
-            ctx.beginPath(); ctx.moveTo(fx - 5, ty + 4); ctx.lineTo(fx, ty - (fi === 1 ? 16 : 10)); ctx.lineTo(fx + 5, ty + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
-          });
-        } else if(bp.crownFinial === 'twin_horns'){
-          [-14, 14].forEach(hx => { ctx.beginPath(); ctx.moveTo(hx - 4, ty + 4); ctx.lineTo(hx * 1.25, ty - 13); ctx.lineTo(hx + 4, ty + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+        // C. Exact Sculpted 2D Emblem matching 3D 1-for-1
+        ctx.save(); ctx.translate(0, embY); ctx.scale(embS, embS);
+        ctx.strokeStyle = secPal.hi; ctx.fillStyle = secPal.hi; ctx.lineWidth = 2.4;
+        const eId = bp.emblemId || 'rosette';
+        if(eId === 'sun' || eId === 'star' || eId === 'zellige' || eId === 'compass_rose'){
+          const rays = eId === 'sun' ? 12 : (eId === 'zellige' ? 8 : (eId === 'star' ? 5 : 4));
+          for(let i=0;i<rays;i++){ const a=(i/rays)*Math.PI*2-Math.PI/2; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*19, Math.sin(a)*19); ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill();
+        } else if(eId === 'crescent'){
+          ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0,0,13,0.4,Math.PI*1.6); ctx.stroke();
+        } else if(eId === 'crown'){
+          ctx.beginPath(); ctx.moveTo(-13,8); ctx.lineTo(-13,-6); ctx.lineTo(-5,0); ctx.lineTo(0,-12); ctx.lineTo(5,0); ctx.lineTo(13,-6); ctx.lineTo(13,8); ctx.closePath(); ctx.fill();
+        } else if(eId === 'wings'){
+          ctx.beginPath(); ctx.moveTo(-22,-4); ctx.quadraticCurveTo(-10,-12,0,0); ctx.quadraticCurveTo(10,-12,22,-4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-16,5); ctx.quadraticCurveTo(-8,-2,0,4); ctx.quadraticCurveTo(8,-2,16,5); ctx.stroke();
+        } else if(eId === 'lotus' || eId === 'rosette'){
+          for(let i=0;i<6;i++){ const a=(i/6)*Math.PI*2; ctx.beginPath(); ctx.ellipse(Math.cos(a)*10, Math.sin(a)*10, 6, 3, a, 0, Math.PI*2); ctx.stroke(); }
+        } else if(eId === 'triskelion'){
+          for(let i=0;i<3;i++){ const a=(i/3)*Math.PI*2; ctx.beginPath(); ctx.arc(Math.cos(a)*7, Math.sin(a)*7, 7, a, a+Math.PI*1.3); ctx.stroke(); }
+        } else if(eId === 'anchor'){
+          ctx.beginPath(); ctx.moveTo(0,-14); ctx.lineTo(0,14); ctx.moveTo(-9,-8); ctx.lineTo(9,-8); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0,4,12,0.2,Math.PI-0.2); ctx.stroke();
+        } else if(eId === 'cross_emblem' || eId === 'shield_bar'){
+          if(eId === 'shield_bar') ctx.rotate(Math.PI/4);
+          ctx.fillRect(-14,-3,28,6); ctx.fillRect(-3,-14,6,28);
         } else {
-          ctx.fillStyle = bp.crownFinial === 'cabochon_dome' ? traits.gem.col : secPal.hi;
-          ctx.beginPath(); ctx.arc(0, ty - 4, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*2); ctx.stroke();
+        }
+        ctx.restore();
+
+        // D. Exact Rim Detail on disc/medallion/coin/locket/compass forms
+        if(['coin','medallion','compass','locket','tsuba','cufflink'].includes(at)){
+          const rr = at === 'cufflink' ? 28*bp.wScale : 36*bp.wScale;
+          if(bp.rimId === 'beaded_milgrain' || bp.rimId === 'scalloped'){
+            const nB = bp.rimId === 'scalloped' ? 12 : 18;
+            for(let i=0;i<nB;i++){ const a=(i/nB)*Math.PI*2; ctx.fillStyle = secPal.hi; ctx.beginPath(); ctx.arc(Math.cos(a)*rr, embY+Math.sin(a)*rr*(at==='medallion'?bp.hScale:1), bp.rimId==='scalloped'?4.2:2.4, 0, Math.PI*2); ctx.fill(); }
+          } else {
+            ctx.strokeStyle = secPal.hi; ctx.lineWidth = bp.rimId === 'twisted_rope' ? 3.5 : 2.2;
+            ctx.beginPath(); ctx.ellipse(0, embY, rr, rr*(at==='medallion'?bp.hScale:1), 0, 0, Math.PI*2); ctx.stroke();
+          }
         }
 
-        // D. Unique Side Ornaments
-        if(bp.sideOrnament === 'scroll_handles' || bp.sideOrnament === 'chain_loops'){
-          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.5;
-          [-rx * 0.98, rx * 0.98].forEach(sx => { ctx.beginPath(); ctx.arc(sx, 0, 9, 0, Math.PI * 2); ctx.stroke(); });
-        } else if(bp.sideOrnament === 'shoulder_gems' || bp.sideOrnament === 'rivet_bolts'){
-          [-rx * 0.88, rx * 0.88].forEach(sx => {
-            ctx.fillStyle = bp.sideOrnament === 'shoulder_gems' ? traits.gem.col : secPal.hi;
-            ctx.beginPath(); ctx.arc(sx, 0, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // E. Exact Gemstone Placement (Exact count & exact positions matching 3D & description!)
+        if(bp.gemCount > 0){
+          const gPos = bp.gemLayoutId === 'single_center' ? [[0, embY]]
+            : (bp.gemLayoutId === 'twin_flank' ? [[-19*embS, embY], [19*embS, embY]]
+            : (bp.gemLayoutId === 'triad_arc' ? [[-15*embS, embY-5], [0, embY-12*embS], [15*embS, embY-5]]
+            : [[0, embY-18*embS], [0, embY+18*embS], [-18*embS, embY], [18*embS, embY]]));
+          gPos.forEach(([gx, gy]) => {
+            ctx.fillStyle = bp.gemHex || '#38bdf8'; ctx.strokeStyle = secPal.hi; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(gx, gy-6*embS); ctx.lineTo(gx+6*embS, gy); ctx.lineTo(gx, gy+6*embS); ctx.lineTo(gx-6*embS, gy); ctx.closePath(); ctx.fill(); ctx.stroke();
           });
         }
 
-        // E. Unique Centerpiece
-        if(bp.centerPiece === 'faceted_gem'){
-          ctx.fillStyle = traits.gem.col; ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(13, 0); ctx.lineTo(0, 15); ctx.lineTo(-13, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if(bp.centerPiece === 'cloisonne_enamel'){
-          ctx.fillStyle = bp.enamelHex; ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else if(bp.centerPiece === 'concentric_rings'){
-          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2.2;
-          [10, 20].forEach(rr => { ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke(); });
-        } else if(bp.centerPiece === 'starburst_filigree'){
-          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 2.2;
-          for(let i = 0; i < 8; i++){ const a = (i / 8) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20); ctx.stroke(); }
-        } else if(bp.centerPiece === 'heraldic_bars'){
-          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 4.5;
-          ctx.beginPath(); ctx.moveTo(-16, -14); ctx.lineTo(16, 14); ctx.moveTo(16, -14); ctx.lineTo(-16, 14); ctx.stroke();
-        } else if(bp.centerPiece === 'relief_boss'){
-          ctx.fillStyle = secPal.hi; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // F. Exact Structural Add-on
+        if(bp.addonId === 'top_bail'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.8; ctx.beginPath(); ctx.arc(0, topY - 6, 8, 0, Math.PI*2); ctx.stroke();
+        } else if(bp.addonId === 'twin_scroll'){
+          ctx.strokeStyle = secPal.hi; ctx.lineWidth = 3.4;
+          [-38*bp.wScale, 38*bp.wScale].forEach(sx => { ctx.beginPath(); ctx.arc(sx, embY, 8, 0, Math.PI*2); ctx.stroke(); });
+        } else if(bp.addonId === 'crown_cap'){
+          ctx.fillStyle = secPal.hi; ctx.beginPath(); ctx.moveTo(-8, topY+2); ctx.lineTo(0, topY-14); ctx.lineTo(8, topY+2); ctx.closePath(); ctx.fill();
         }
+
         ctx.restore();
       } else if(s==='relic_spoon'){
         ctx.fillStyle=base; ctx.strokeStyle=sh; ctx.lineWidth=2.5;
@@ -10642,7 +11010,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       document.getElementById('inspect-backdrop').style.display='flex';const r=rarityMeta(item.rarity),tEl=document.getElementById('inspect-title');tEl.textContent=item.name;tEl.style.color=r.color;
       const sb=document.getElementById('inspect-slab-banner');if(item.sealed){sb.style.display='block';sb.textContent=`🛡️ SEALED SLAB · ${r.label.toUpperCase()} · ${item.grade||'GRADED'}`;}else sb.style.display='none';
       if(!item.uid) item.uid = generateUniqueItemId();
-      document.getElementById('inspect-uid').textContent=item.uid;
+      const _specTag=(item.traits&&item.traits.expBlueprint&&item.traits.expBlueprint.uniqueSpecId)?` · ${item.traits.expBlueprint.uniqueSpecId}`:(item.wearBlueprint?` · WR-${item.wearBlueprint.seed.toString(36).toUpperCase().slice(0,5)}`:'');document.getElementById('inspect-uid').textContent=item.uid+_specTag;
       document.getElementById('inspect-date').textContent=item.foundAt||'Unknown';
       document.getElementById('inspect-site').textContent=item.region||'Field';
       document.getElementById('inspect-depth').textContent=item.depth?`${Number(item.depth).toFixed(1)}"`:'--';
