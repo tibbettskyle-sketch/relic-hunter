@@ -1,5 +1,5 @@
 {
-  "version": "3.8.10",
+  "version": "3.8.11",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.10 (Updated): Full one-time wipe (all new character saves preserved afterwards), unique per-item random 2D/3D procedural generation for all 250+ historical relics, deep flowing 3D embossings with no repeated stamps, steeper leveling curve, Lv. 50 skill cap, and decimal wearable skill bonuses capped at 5.0 on top rarities."
+  "notes": "v3.8.11: Ornate 3D normal-mapped embossed designs on all wearables, 100% visual parity between 360° inspector and worn character models across all 5 slots, and randomly generated rarity-tiered wearables when unearthed in the field or crafted at the Tailor & Forge. Saved characters preserved."
 }
