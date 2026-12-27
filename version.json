@@ -1,5 +1,5 @@
 {
-  "version": "3.8.9",
+  "version": "3.8.10",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.9: Hats lowered right above eyebrows, neck-wrapping chest-flat medallions, true 3D Sobel normal-mapped embossings, 2D/3D parity for buttons, brooches, buckles & dig mini-game chests, rarity-tiered non-lockpick cache chests, and fully generated sunken pond basins. Saved games preserved."
+  "notes": "v3.8.10 (Updated): Full one-time wipe (all new character saves preserved afterwards), unique per-item random 2D/3D procedural generation for all 250+ historical relics, deep flowing 3D embossings with no repeated stamps, steeper leveling curve, Lv. 50 skill cap, and decimal wearable skill bonuses capped at 5.0 on top rarities."
 }
