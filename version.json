@@ -1,5 +1,5 @@
 {
-  "version": "3.8.6",
+  "version": "3.8.7",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.6: Fixed zombie walk animations (natural backward knee bend, forward detector grip, articulated torso counter-twist & athletic idle) and overhauled graphics into a vibrant stylized Fortnite-likeness aesthetic with drifting clouds, lush painterly biomes, and a bright hero lobby. Saved games and fantasy relics preserved."
+  "notes": "v3.8.7: Integrated region & era 3D embossings and flush purity stamps, 275+ new relics & intricate cache boxes, 6 new ultra-high rarities (Celestial through Omnipotent), 5 new world map areas (Greece, Cambodia, Ireland, Brazil, Antarctica), 3D multi-stage gear-lock chest mini-game with blinding-light 3D loot reveal, and Forge Gemstone Fusion. Saved games preserved."
 }
