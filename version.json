@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
+  "version": "4.0.1",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v4.0.0 (Updated): Fixed Town NPC spawn crash on load/continue and added a clean one-time v4.0 full wipe for fresh seed-tied worlds, procedural towns, fog-of-war mini-map with $25 fast travel, realistic terrain/wind/foliage, precision spot-zoom, and engraved quotes & stamps."
+  "notes": "v4.0.1: Realistic biome-matched area boundaries (forest walls, mountain ranges, waterways) with Map Explored % tracking, Village Centers with distinct Forge & Tailor booths, behind-counter merchants, adjacent living cabins, and wandering quest-giving villagers, plus varied regional waterways and realistic walkable bridges & boat docks (fixed feet/detector sinking). Saved characters preserved."
 }
