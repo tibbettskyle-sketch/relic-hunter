@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v4.0.2</title>
+  <title>Relic Hunter — v4.0.3</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -751,7 +751,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.2 · Realistic Magnet Fishing (Secondary Carry Slot, Interactive Press-Hold-Release Casting with Rope-Length 3D Range Indicator, Drag &amp; Reel Physics, Magnet &amp; Rope Shop with Random Rarities, Magnet Fishing Level/Rep &amp; 28 Creative Water-Only Finds)!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.3 · Full Performance Overhaul (Instanced Boundaries &amp; Optimized Foliage), Fixed Village Plazas &amp; NPC Facing, Realistic Underwater Depth Magnet Fishing (1–5 Item Rig Cap, Metallic Clink Audio, 3D Attached Catch Visuals, Zero-Stuck Retrieve) &amp; 250+ Randomly Generated Water-Only Finds!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1072,8 +1072,12 @@
         <span id="mag-lvl-lbl">MF Lv.1 · 0 Rep</span>
       </div>
       <div id="mag-status-txt" style="font-size:0.70rem;color:#e2e8f0;font-weight:700;min-height:16px;">Face any waterway &amp; hold to cast</div>
+      <div id="mag-attached-badge" style="display:none;font-size:0.68rem;font-weight:900;color:#fef08a;background:rgba(22,163,74,0.28);border:1px solid #4ade80;border-radius:6px;padding:3px 6px;">🧲 ON MAGNET: 0 / 1</div>
       <div id="mag-power-bg"><div id="mag-power-fill"></div></div>
-      <button id="mag-cast-btn" type="button">HOLD TO CAST MAGNET</button>
+      <div style="display:flex;gap:5px;">
+        <button id="mag-cast-btn" type="button" style="flex:1;">HOLD TO CAST MAGNET</button>
+        <button id="mag-reset-btn" type="button" class="tiny-btn red" style="display:none;padding:0 8px;font-size:0.68rem;" onclick="forceRetrieveMagnet()">↩ Pull</button>
+      </div>
     </div>
 
     <div id="detector-hud">
@@ -1274,9 +1278,9 @@
   </div>
 
   <script>
-    // --- ONE-TIME FORCED FULL WIPE FOR v4.0.0 (SAVES ALL CHARACTERS CREATED AFTERWARDS!) ---
-    const WIPE_V400_FLAG = 'rh_wipe_v4_0_0_full_reset_done';
-    if (!localStorage.getItem(WIPE_V400_FLAG)) {
+    // --- ONE-TIME FORCED FULL WIPE FOR v4.0.3 (REQUIRED FOR AREA BOUNDARIES; PRESERVES ALL SAVES AFTERWARDS!) ---
+    const WIPE_V403_FLAG = 'rh_wipe_v4_0_3_full_reset_done';
+    if (!localStorage.getItem(WIPE_V403_FLAG)) {
       [
         'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'rh_persistent_save_backup_v3',
         'relic_hunter_talo_lb_cache', 'rh_talo_player_session', 'rh_talo_player_id',
@@ -1291,11 +1295,12 @@
       });
       localStorage.setItem('rh_wipe_v38_0_full_reset_done', '1');
       localStorage.setItem('rh_wipe_v38_10_full_reset_done', '1');
-      localStorage.setItem(WIPE_V400_FLAG, '1');
+      localStorage.setItem('rh_wipe_v4_0_0_full_reset_done', '1');
+      localStorage.setItem(WIPE_V403_FLAG, '1');
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '4.0.2';
+    const GAME_VERSION = '4.0.3';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -3940,7 +3945,7 @@
     const scene=new THREE.Scene(); scene.background=new THREE.Color(currentRegion.skyColor); scene.fog=new THREE.FogExp2(currentRegion.skyColor,0.018);
     const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,130);
     const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-    renderer.domElement.className='game-canvas'; renderer.setSize(window.innerWidth,window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    renderer.domElement.className='game-canvas'; renderer.setSize(window.innerWidth,window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1; renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.setClearColor(currentRegion.skyColor, 1);
@@ -4046,7 +4051,7 @@
 
     const hemiLight=new THREE.HemisphereLight(0x8fd6ff,0x3d6b35,1.05); scene.add(hemiLight);
     const dirLight=new THREE.DirectionalLight(0xfff3c4,2.10); dirLight.position.set(26,42,22); dirLight.castShadow=true;
-    dirLight.shadow.mapSize.set(2048,2048);
+    dirLight.shadow.mapSize.set(1024,1024);
     dirLight.shadow.camera.near=2; dirLight.shadow.camera.far=95;
     dirLight.shadow.camera.left=-26; dirLight.shadow.camera.right=26;
     dirLight.shadow.camera.top=26; dirLight.shadow.camera.bottom=-26;
@@ -4286,6 +4291,12 @@
     function getWalkableSurfaceY(x, z){
       let bestY = null;
       for(const ws of walkableSurfaces){
+        if(ws.isCircle){
+          if(Math.hypot(x - ws.cx, z - ws.cz) <= ws.r){
+            if(bestY === null || ws.y > bestY) bestY = ws.y;
+          }
+          continue;
+        }
         if(x >= ws.minX && x <= ws.maxX && z >= ws.minZ && z <= ws.maxZ){
           let y = ws.y;
           if(ws.archRise){
@@ -5222,21 +5233,13 @@
       const leafCol = snowy ? 0xdbeafe : (tintHex === 0x2d5e2e ? 0x6ee7b7 : 0x86efac);
       const lMat = getLeafCanopyMat('pine', leafCol);
       const coreMat = getFlatMat(snowy ? 0xcbd5e1 : 0x1e5c34, 0.85);
-      const ys = [2.15, 3.15, 4.10, 4.95];
-      for(let i=0; i<4; i++){
-        // Inner shaded pine core + 3 radiating actual needle-leaf cards per tier!
-        const core = new THREE.Mesh(SHARED_GEOS.pineCones[i], coreMat);
-        core.scale.set(0.76, 0.82, 0.76); core.position.y = ys[i]; if(i < 2) core.castShadow = true; t.add(core);
-        const rad = 1.25 - i * 0.24;
-        for(let k=0; k<3; k++){
-          const a = (k / 3) * Math.PI * 2 + i * 0.7;
-          const card = new THREE.Mesh(LEAF_CARD_GEO, lMat);
-          card.scale.setScalar(0.95 - i * 0.16);
-          card.position.set(Math.cos(a) * rad * 0.45, ys[i] - 0.15, Math.sin(a) * rad * 0.45);
-          card.rotation.set(0.55, a, 0.15);
-          t.add(card);
-        }
-      }
+      // Lightweight 5-mesh pine: 2 shaded cores + 2 crossed needle-leaf canopy planes (75% less GPU load!)
+      const c1 = new THREE.Mesh(SHARED_GEOS.pineCones[0], coreMat); c1.position.y = 2.45; c1.castShadow = true; t.add(c1);
+      const c2 = new THREE.Mesh(SHARED_GEOS.pineCones[2], coreMat); c2.position.y = 4.15; t.add(c2);
+      [0, Math.PI / 2].forEach(ry => {
+        const card = new THREE.Mesh(LEAF_CARD_GEO, lMat);
+        card.scale.set(1.65, 2.05, 1.0); card.position.y = 3.45; card.rotation.y = ry; t.add(card);
+      });
       return t;
     }
 
@@ -5246,22 +5249,15 @@
       t.scale.setScalar(sc);
       const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, REAL_BARK_MAT);
       tr.position.y = 1.25; tr.castShadow = true; t.add(tr);
-      // Visible textured bark boughs reaching into the canopy
-      [[0.38,2.15,0.22,-0.55,0.4],[-0.42,2.20,-0.18,0.52,-0.35],[0.08,2.25,-0.38,0.15,0.55]].forEach(([bx,by,bz,rz,rx])=>{
-        const br = new THREE.Mesh(BRANCH_GEO, REAL_BARK_MAT);
-        br.position.set(bx, by, bz); br.rotation.set(rx, 0, rz); t.add(br);
-      });
       const tint = leafHex === 0x6b8233 ? 0xd9f99d : 0xbbf7d0;
       const lMat = getLeafCanopyMat('oak', tint);
       const cCore = getFlatMat(leafHex === 0x3b7330 ? 0x266e35 : leafHex, 0.86);
-      // Soft inner volume + 7 crossed actual-leaf foliage clusters!
+      // Lightweight 5-mesh oak: textured bark trunk + inner core + 3 crossed full-leaf canopy planes!
       const core = new THREE.Mesh(SHARED_GEOS.oakBulb, cCore);
-      core.scale.set(1.22, 0.92, 1.22); core.position.set(0, 3.05, 0); core.castShadow = true; t.add(core);
-      [[0,3.25,0,1.25,0],[0.95,2.82,0.52,1.05,0.6],[-0.92,2.88,-0.46,1.08,1.3],[0.25,2.75,-0.92,0.98,2.1],[-0.25,3.55,0.55,0.96,2.8],[0.65,3.42,-0.45,0.94,0.9],[-0.72,3.15,0.68,0.98,1.8]].forEach(([cx,cy,cz,r,ry])=>{
-        const c1 = new THREE.Mesh(LEAF_CARD_GEO, lMat);
-        c1.scale.setScalar(r); c1.position.set(cx, cy, cz); c1.rotation.set(0.25, ry, 0.1); t.add(c1);
-        const c2 = new THREE.Mesh(LEAF_CARD_GEO, lMat);
-        c2.scale.setScalar(r); c2.position.set(cx, cy, cz); c2.rotation.set(-0.22, ry + Math.PI / 2, -0.1); t.add(c2);
+      core.scale.set(1.35, 1.0, 1.35); core.position.set(0, 3.05, 0); core.castShadow = true; t.add(core);
+      [0, Math.PI / 3, (2 * Math.PI) / 3].forEach((ry, idx) => {
+        const card = new THREE.Mesh(LEAF_CARD_GEO, lMat);
+        card.scale.set(1.95, 1.65, 1.0); card.position.set(0, 3.1 + (idx - 1) * 0.14, 0); card.rotation.y = ry; t.add(card);
       });
       return t;
     }
@@ -5730,10 +5726,10 @@
 
       // SINGLE-DRAW-CALL INSTANCED GRASS (replaces 90 separate meshes per chunk with 1 InstancedMesh!)
       const grassCol = (rid==='egypt'||rid==='tx_ranch'||rid==='australia') ? 0x9e8c52 : (rid==='norway' ? 0x5c7560 : 0x5a8f34);
-      const bladeCount = rid === 'fl_beach' ? 24 : 72;
+      const bladeCount = rid === 'fl_beach' ? 16 : 44;
       const grassInst = new THREE.InstancedMesh(SHARED_GEOS.grassBlade, getFlatMat(grassCol, 0.88, 0, 0, 0, true), bladeCount);
       let bIdx = 0;
-      for(let i=0; i<18 && bIdx < bladeCount; i++){
+      for(let i=0; i<11 && bIdx < bladeCount; i++){
         const gx=ox+hash2D(cx,cz,300+i)*CHUNK_SIZE, gz=oz+hash2D(cx,cz,320+i)*CHUNK_SIZE;
         if(rid==='fl_beach' && gz < 2) continue;
         const gy=terrainY(gx,gz), sc=0.75+hash2D(cx,cz,350+i)*0.65;
@@ -8046,6 +8042,21 @@
     let lastStepTime=0;
     function playFootstep(surface='grass'){if(!audioCtx||soundMuted||!noiseBuffer)return;const nowMs=performance.now();if(nowMs-lastStepTime<390)return;lastStepTime=nowMs;const now=audioCtx.currentTime,src=audioCtx.createBufferSource();src.buffer=noiseBuffer;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=surface==='wood'?320:480;const g=audioCtx.createGain();g.gain.setValueAtTime(0.055*masterVolume*sfxVolume,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.075);src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(now);src.stop(now+0.09);}
     function playSoilCrunch(isBrush=false){if(!audioCtx||soundMuted||!noiseBuffer)return;const src=audioCtx.createBufferSource();src.buffer=noiseBuffer;const f=audioCtx.createBiquadFilter();f.type=isBrush?'bandpass':'lowpass';f.frequency.value=isBrush?1800:620;const g=audioCtx.createGain();g.gain.setValueAtTime((isBrush?0.06:0.14)*masterVolume*sfxVolume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.15);src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();src.stop(audioCtx.currentTime+0.18);}
+    function playMagnetClinkSound(count=1){
+      if(!audioCtx || soundMuted) return;
+      const now = audioCtx.currentTime;
+      const baseF = 1150 + Math.min(5, count) * 180;
+      [baseF, baseF * 1.48, baseF * 2.15].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = idx === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(freq, now + idx * 0.018);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.92, now + 0.16);
+        g.gain.setValueAtTime((idx === 0 ? 0.16 : 0.08) * masterVolume * sfxVolume, now + idx * 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18 + idx * 0.03);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.018); o.stop(now + 0.22 + idx * 0.03);
+      });
+    }
     function playDigSound(scratched){if(!audioCtx||soundMuted)return;const now=audioCtx.currentTime;(scratched?[880,620]:[523.25,659.25,783.99]).forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=scratched?'sawtooth':'triangle';o.frequency.setValueAtTime(f,now+i*0.06);g.gain.setValueAtTime(0.12*masterVolume*sfxVolume,now+i*0.06);g.gain.exponentialRampToValueAtTime(0.001,now+i*0.06+0.25);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*0.06);o.stop(now+i*0.06+0.27);});}
 
     // --- UNIFIED 2D & TRUE-3D ITEM ART ENGINE (100% MATCHED TO DESCRIPTIONS) ---
@@ -12810,11 +12821,15 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const ab = new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?0.55:wid+0.3, 0.42, axis==='x'?wid+0.3:0.55), stoneM);
         ab.position.set(axis==='x'?cx+eOff:cx, 0.08, axis==='x'?cz:cz+eOff); g.add(ab);
       });
-      walkableSurfaces.push({
-        minX: cx - (axis==='x'?len/2:wid/2), maxX: cx + (axis==='x'?len/2:wid/2),
-        minZ: cz - (axis==='x'?wid/2:len/2), maxZ: cz + (axis==='x'?wid/2:len/2),
-        y: baseDeckY + 0.02, archRise, axis
-      });
+      const _bKey = `br_${Math.round(cx)}_${Math.round(cz)}`;
+      if(!walkableSurfaces.some(w => w._k === _bKey)){
+        walkableSurfaces.push({
+          _k: _bKey,
+          minX: cx - (axis==='x'?len/2:wid/2), maxX: cx + (axis==='x'?len/2:wid/2),
+          minZ: cz - (axis==='x'?wid/2:len/2), maxZ: cz + (axis==='x'?wid/2:len/2),
+          y: baseDeckY + 0.02, archRise, axis
+        });
+      }
       return g;
     }
 
@@ -12908,21 +12923,29 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           }
         }
       } else {
-        // Impenetrable dense forest wall + mossy boulders around perimeter
-        const nTrees = 76;
-        const rockM = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x6b7268, roughness: 0.95 });
+        // Impenetrable dense forest wall + mossy boulders using 3 INSTANCED draw calls (zero lag!)
+        const nTrees = 72;
+        const trunkInst = new THREE.InstancedMesh(SHARED_GEOS.pineTrunk, REAL_BARK_MAT, nTrees);
+        const coneInst  = new THREE.InstancedMesh(SHARED_GEOS.pineCones[0], getFlatMat(0x1f6e38, 0.82), nTrees);
+        const rockInst  = new THREE.InstancedMesh(SHARED_GEOS.rock, new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x6b7268, roughness: 0.95 }), 24);
+        let rIdx = 0;
         for(let i = 0; i < nTrees; i++){
           const a = (i / nTrees) * Math.PI * 2;
           const rr = R + 1.8 + (i % 3) * 2.2;
           const tx = Math.cos(a) * rr, tz = Math.sin(a) * rr;
-          const sc = 1.25 + (i % 4) * 0.22;
-          landmarkGroup.add(i % 2 === 0 ? buildFacetedPineTree(tx, tz, sc, false) : buildFacetedOakTree(tx, tz, sc));
-          if(i % 3 === 0){
-            const bld = new THREE.Mesh(SHARED_GEOS.rock, rockM);
-            bld.scale.set(2.2, 1.5, 2.0); bld.position.set(Math.cos(a)*(R+0.5), 0.7, Math.sin(a)*(R+0.5));
-            landmarkGroup.add(bld);
+          const ty = terrainY(tx, tz), sc = 1.30 + (i % 4) * 0.24;
+          _instDummy.position.set(tx, ty + 1.65 * sc, tz); _instDummy.rotation.set(0, a, 0); _instDummy.scale.setScalar(sc);
+          _instDummy.updateMatrix(); trunkInst.setMatrixAt(i, _instDummy.matrix);
+          _instDummy.position.set(tx, ty + 3.25 * sc, tz); _instDummy.scale.set(sc * 1.25, sc * 1.85, sc * 1.25);
+          _instDummy.updateMatrix(); coneInst.setMatrixAt(i, _instDummy.matrix);
+          if(i % 3 === 0 && rIdx < 24){
+            const rx = Math.cos(a) * (R + 0.4), rz = Math.sin(a) * (R + 0.4);
+            _instDummy.position.set(rx, terrainY(rx, rz) + 0.7, rz); _instDummy.rotation.set(0, i, 0); _instDummy.scale.set(2.2, 1.5, 2.0);
+            _instDummy.updateMatrix(); rockInst.setMatrixAt(rIdx++, _instDummy.matrix);
           }
         }
+        trunkInst.instanceMatrix.needsUpdate = true; coneInst.instanceMatrix.needsUpdate = true; rockInst.instanceMatrix.needsUpdate = true;
+        landmarkGroup.add(trunkInst); landmarkGroup.add(coneInst); landmarkGroup.add(rockInst);
       }
     }
 
@@ -13181,7 +13204,9 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const tGrp = new THREE.Group();
         const py = terrainY(tw.x, tw.z);
         const plaza = new THREE.Mesh(new THREE.CircleGeometry(11.5, 32), plazaMat);
-        plaza.rotation.x = -Math.PI / 2; plaza.position.set(tw.x, py + 0.04, tw.z); tGrp.add(plaza);
+        plaza.rotation.x = -Math.PI / 2; plaza.position.set(tw.x, py + 0.05, tw.z); plaza.receiveShadow = true; tGrp.add(plaza);
+        // Register village plaza as a walkable deck so feet & detector ALWAYS stay cleanly on top!
+        walkableSurfaces.push({ isCircle: true, cx: tw.x, cz: tw.z, r: 11.6, y: py + 0.06 });
 
         // Central Village Lantern Post
         const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 3.4, 8), woodM);
@@ -13209,7 +13234,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const mkBoothNpc = (name, role, kind, nx, nz, shirtCol, hairCol) => {
           const rig = buildLifelikeAvatar({ skin: '#e0ac69', hair: hairCol, shirt: shirtCol, pants: 0x1e293b, isFem: kind === 'tailor', gender: kind === 'tailor' ? 'Female' : 'Male', beard: kind === 'forge' ? 'full' : 'none', scale: 0.96 });
           rig.group.position.set(nx, terrainY(nx, nz), nz);
-          rig.group.rotation.y = 0; // Facing out over the counter toward the village square
+          rig.group.rotation.y = Math.PI; // buildLifelikeAvatar faces -Z, so Math.PI faces +Z out over the counter!
           scene.add(rig.group);
           activeTownNpcs.push({ name, role, townKind: kind, townId: tw.id, townName: tw.name, x: nx, z: nz, isBoothNpc: true, rig, lines: [kind==='forge' ? `Welcome to the ${tw.name} Forge! Step up to the counter for today's rare ingots & gems, or use my anvil.` : `Welcome to ${tw.name} Tailor! Browse today's rare fabrics at my booth or use the loom.`] });
         };
@@ -13236,12 +13261,17 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
 
     // --- FOG-OF-WAR EXPLORATION, DISCOVERED LOCATIONS & $25 FAST TRAVEL ---
     const FOG_CELL_SIZE = 6;
+    let _lastExpKey = '';
+    const _regionTownCache = {};
     function recordExploration(px, pz){
       if(!currentRegion || currentRegion.isHome) return;
       const rid = currentRegion.id;
+      const gx = Math.round(px / FOG_CELL_SIZE), gz = Math.round(pz / FOG_CELL_SIZE);
+      const cellKey = `${rid}:${gx},${gz}`;
+      if(cellKey === _lastExpKey) return;
+      _lastExpKey = cellKey;
       if(!exploredCells[rid]) exploredCells[rid] = {};
       if(!discoveredLocations[rid]) discoveredLocations[rid] = [];
-      const gx = Math.round(px / FOG_CELL_SIZE), gz = Math.round(pz / FOG_CELL_SIZE);
       // Reveal 3x3 cells around player (~18u sight radius)
       for(let dx = -2; dx <= 2; dx++){
         for(let dz = -2; dz <= 2; dz++){
@@ -13435,46 +13465,139 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     }
 
     // =========================================================================
-    // v4.0.2 INTERACTIVE 3D MAGNET FISHING ENGINE (CAST, ROPE INDICATOR & REEL)
-    // =========================================================================
-    let magState = 'idle'; // 'idle' | 'charging' | 'flying' | 'sunk' | 'reeling'
-    let magCharge = 0, magChargeDir = 1, magFlightT = 0;
+    // v4.0.3 REALISTIC MAGNET FISHING ENGINE (DEPTH, CLINK AUDIO, 1-5 RIG CAP, 3D ATTACHED CATCHES & 250+ WATER ITEMS)
+    let magState = 'idle'; // 'idle' | 'charging' | 'flying' | 'sinking' | 'sunk' | 'reeling'
+    let magCharge = 0, magChargeDir = 1, magFlightT = 0, magSinkT = 0;
     let magStartPos = new THREE.Vector3(), magTargetPos = new THREE.Vector3(), magCurPos = new THREE.Vector3();
-    let magSnaggedTarget = null, magWaterTargets = [], magHoldReeling = false, magHudBound = false;
+    let magAttachedList = [], magWaterTargets = [], magHoldReeling = false, magHudBound = false;
+    let _lastMagHudKey = '', _magCastDist = 6.0;
 
-    // 3D Magnet Puck + Dynamic Braided Rope + Max-Range Arc & Landing Reticle
+    // 250+ Region-Specific & Procedurally Generated Water-Only Items (Lost by time in waterways!)
+    const WATER_REGIONAL_NOUNS = {
+      park: ['Park Bench Bolt','Antique Bicycle Bell','Lost Brass Keyring','Sunken Fishing Knife','1940s Roller Skate','Cast-Iron Park Lamp Bracket','Vintage Pocket Flask','Pond Dredge Hook','Steel Lunchbox','Lost Padlock & Chain'],
+      farm: ['Forged Plowshare Blade','Iron Tractor Hitch Pin','Barn Door Strap Hinge','Antique Milk Can Lid','Well Bucket Bail','Forged Ox Shoe','Blacksmith Tongs','Hay Hook','Cast-Iron Dinner Bell','Homestead Strongbox'],
+      battlefield: ['Civil War Socket Bayonet','12-lb Iron Cannonball','Cavalry Stirrup Iron','Artillery Friction Primer Box','Forged Saber Scabbard','Camp Skillet','Wagon Wheel Hub Band','Musket Lockplate','Officer Spur','Paymaster Iron Chest'],
+      uk: ['Victorian Canal Boat Cleat','Medieval Iron Dagger','Tudor Bridge Spike','Forged Abbey Gate Key','Antique Cast-Iron Teapot','Yorkshire Miner Lamp','Roman Iron Pilum Tip','Canal Lock Windlass','Knightly Stirrup','Sunken Iron Coffer'],
+      egypt: ['Nile Felucca Anchor','Forged Iron Chisel','Expedition Canteen','1920s Survey Compass Case','Bronze-Bound Iron Chest','Caravan Lantern Frame','Antique Iron Adze','River Dredge Shackle','Brass-Trimmed Steel Trunk','Colonial Revolver'],
+      australia: ['Ballarat Gold Pan Rim','Miner Pickaxe Head','Outback Saddle Stirrup','Assay Balance Beam','Sluice Riffle Bar','Prospector Camp Oven','Vintage Revolver Cylinder','Borehole Casing Clamp','Bushranger Padlock','Sunken Gold-Camp Safe'],
+      va_colonial: ['1700s Boat Anchor','Colonial Musket Barrel','Plantation Gate Latch','Hand-Forged Fireplace Crane','River Ferry Chain Link','Antique Iron Flatiron','Shipwright Caulking Mallet','Harbor Mooring Ring','Tidewater Cutlass Guard','Colonial Iron Strongbox'],
+      fl_beach: ['Galleon Iron Canon Shot','Shipwreck Fluke Anchor','Corroded Cutlass Hilt','Steel Dive Knife','Lost Fishing Gaff Hook','Outboard Prop Shaft','Vintage Shark Hook','Sunken Mariner Lantern','Heavy Anchor Shackle','Armada Iron Chest'],
+      tx_ranch: ['Ranch Branding Iron','Frontier Six-Shooter','Vaquero Iron Spur','Wagon Axle Pin','Chuckwagon Dutch Oven','Barbed-Wire Stretcher','Saloon Cash Drawer','Windmill Gear Wheel','Railroad Tie Plate','Outlaw Bank Strongbox'],
+      ca_gold: ['49er Gold-Panning Shovel','Sluice-Box Iron Gate','Miner Candle Holder','Assayer Stamp Die','Sierra Ore Cart Wheel','Stagecoach Brake Lever','Prospector Hatchet Head','Creek Dredge Nozzle','1850s Revolver Frame','Wells Fargo Iron Box'],
+      mexico: ['Hacienda Iron Gate Key','Cenote Rope Grapple','Conquistador Stirrup','Antique Machete Blade','Spanish Anchor Fluke','Colonial Iron Bell','River Boat Rudder Pintle','Forged Agave Knife','Oil Lantern Cage','Sunken Colonial Coffer'],
+      italy: ['Venetian Gondola Ferro','Roman Iron Gladius','Tuscan Wine-Press Screw','Renaissance Iron Key','Canal Mooring Ring','Antique Olive Press Plate','Medici Iron Strongbox','Bridge Lantern Bracket','Vintage Vespa Frame','Sunken Marble Clamp'],
+      japan: ['Edo Iron Tsuba Guard','Samurai Kabuto Visor','Shrine Bronze-Iron Bell','Canal Boat Iron Anchor','Forged Carpenter Chisel','Antique Matchlock Barrel','Kyoto Lantern Hook','Vintage Fishing Spear','Iron Tea Kettle (Tetsubin)','Shogun Lacquer-Iron Box'],
+      norway: ['Viking Iron Axe Head','Longship Anchor Chain','Fjord Cod-Fishing Gaff','Norse Shield Boss','Forged Spearhead','Whaler Harpoon Head','Lofoten Boat Cleat','Ice-Climbing Crampon','Arctic Compass Housing','Jarl Ironbound Chest'],
+      peru: ['Andean Mule Stirrup','Colonial Silver-Mine Pick','River Crossing Pulley','Forged Bridge Chain','Incan-Era Copper-Iron Chisel','Potosí Assay Weight','Conquistador Helmet Rim','Mountain Lantern Frame','Expedition Ice Axe','Conquistador Iron Trunk'],
+      scotland: ['Highland Dirk Blade','Loch Boat Iron Anchor','Clan Gate Padlock','Jacobite Basket Hilt','Peat-Cutting Spade','Stone-Bridge Iron Clamp','Vintage Fly-Reel Frame','Forged Thistle Finial','Caledonian Canal Key','Clan Iron Strongbox'],
+      transylvania: ['Gothic Iron Gate Finial','Citadel Dungeon Key','Carpathian Broadsword','Forged Wolf Trap','Antique Carriage Lantern','Medieval Morning-Star Head','Iron Chalice Stand','Blacksmith Anvil Hardy','Voivode Helmet Cheekplate','Crypt Iron Reliquary'],
+      easter_island: ['1800s Whaler Harpoon','Shipwreck Anchor Ring','Pacific Sextant Case','Volcanic Dredge Hook','Steel Boat Cleat','Expedition Machete','Mariner Belaying Pin','Naval Signal Cannonball','Rusted Dive Weight Belt','Expedition Steel Trunk'],
+      morocco: ['Oasis Well Pulley Wheel','Berber Iron Dagger','Caravan Stirrup','Kasbah Gate Knocker','Forged Tea-Kettle Stand','Desert Survey Chain','Moorish Lantern Frame','Antique Flintlock Lockplate','Silk-Road Balance Beam','Caravan Iron Coffer'],
+      iceland: ['Viking Broadaxe Head','Basalt-Mine Sledgehammer','Trawler Iron Shackle','Harbor Mooring Bollard','Forged Whale Flensing Knife','Norse Cloak Pin','Glacier Ice Piton','Fisherman Grappling Hook','Saga Helmet Nasal Guard','Chieftain Iron Sea-Chest'],
+      greece: ['Aegean Boat Anchor','Harbor Chain Shackle','Spartan Iron Spearhead','Antique Dive Helmet Weight','Fishing Trawler Winch Gear','Marble-Quarry Iron Wedge','Hellenic Oil-Lamp Stand','Shipwreck Rudder Gudgeon','Vintage Marine Compass','Olympian Iron Vault'],
+      cambodia: ['Mekong Boat Anchor','Khmer Iron Chisel','Jungle Machete Blade','Temple Gate Hinge','River Dredge Grapple','Antique Cyclo Frame','Monsoon Lantern Frame','Forged Rice-Harvest Sickle','Colonial Riverboat Bell','Khmer Iron Reliquary'],
+      ireland: ['Emerald Canal Lock Key','Celtic Iron Spearhead','Ringfort Gate Hinge','Shannon River Anchor','Vintage Peat Spade','Forged Horseshoe Cluster','Irish Fishing Gaff','Antique Pub Cash Box','Medieval Broadsword Hilt','High-King Iron Coffer'],
+      brazil: ['Amazon Riverboat Anchor','Jungle Expedition Machete','Rubber-Tapper Iron Knife','Outboard Motor Prop','Gold-Dredge Sluice Grate','Colonial Cutlass Blade','Harbor Winch Hook','Antique Brass-Iron Compass','Sunken Cargo Padlock','El Dorado Iron Vault'],
+      antarctica: ['1911 Ice-Axe Head','Polar Sled Runner Iron','Endurance Ship Shackle','Glacial Survey Piton','Whaler Harpoon Barb','Expedition Stove Burner','Steel Chronometer Case','Ice-Core Drill Bit','Antarctic Anchor Fluke','Polar Expedition Iron Vault']
+    };
+    const WATER_CONDITIONS = ['Silt-Caked','Barnacle-Crusted','River-Worn','Algae-Coated','Rust-Pitted','Mud-Preserved','Submerged','Waterlogged'];
+    const WATER_SHAPES_POOL = ['mag_wrench','mag_padlock','mag_horseshoe','mag_skillet','mag_helmet','mag_bike','mag_anchor','mag_propeller','mag_safe','proc_dagger','proc_lantern','lore_compass','pistol','ring'];
+
+    function getMaxMagnetItems(){
+      const idx = fishingMagnets.findIndex(m => m.id === equippedMagnet.id);
+      // Realistic progression: Starter=1, 550/1000lb=2, 1400lb=3, 2200lb=4, 3200/5000lb=5 (HARD CAP 5!)
+      if(idx <= 0) return 1;
+      if(idx <= 2) return 2;
+      if(idx === 3) return 3;
+      if(idx === 4) return 4;
+      return 5;
+    }
+
+    function forgeRandomWaterItem(rid, rand){
+      if(rand() < 0.35){
+        return WATER_MAGNET_LOOT[Math.floor(rand() * WATER_MAGNET_LOOT.length)];
+      }
+      const nouns = WATER_REGIONAL_NOUNS[rid] || WATER_REGIONAL_NOUNS.park;
+      const baseNoun = nouns[Math.floor(rand() * nouns.length)];
+      const cond = WATER_CONDITIONS[Math.floor(rand() * WATER_CONDITIONS.length)];
+      const nl = baseNoun.toLowerCase();
+      let shape = WATER_SHAPES_POOL[Math.floor(rand() * WATER_SHAPES_POOL.length)];
+      if(nl.includes('anchor') || nl.includes('grapple') || nl.includes('hook') || nl.includes('chain') || nl.includes('harpoon')) shape = 'mag_anchor';
+      else if(nl.includes('bike') || nl.includes('bicycle') || nl.includes('vespa') || nl.includes('cyclo') || nl.includes('wheel')) shape = 'mag_bike';
+      else if(nl.includes('padlock') || nl.includes('key') || nl.includes('latch')) shape = 'mag_padlock';
+      else if(nl.includes('skillet') || nl.includes('oven') || nl.includes('pan') || nl.includes('kettle')) shape = 'mag_skillet';
+      else if(nl.includes('helmet') || nl.includes('cannonball') || nl.includes('shot') || nl.includes('bell')) shape = 'mag_helmet';
+      else if(nl.includes('prop') || nl.includes('gear') || nl.includes('reel') || nl.includes('pulley')) shape = 'mag_propeller';
+      else if(nl.includes('box') || nl.includes('chest') || nl.includes('safe') || nl.includes('vault') || nl.includes('coffer') || nl.includes('trunk') || nl.includes('drawer')) shape = (nl.includes('vault') || nl.includes('safe') || nl.includes('chest')) ? 'locked' : 'mag_safe';
+      else if(nl.includes('dagger') || nl.includes('knife') || nl.includes('bayonet') || nl.includes('sword') || nl.includes('machete') || nl.includes('axe') || nl.includes('blade') || nl.includes('spear')) shape = 'proc_dagger';
+      else if(nl.includes('lantern') || nl.includes('lamp')) shape = 'proc_lantern';
+      else if(nl.includes('compass') || nl.includes('sextant')) shape = 'lore_compass';
+      else if(nl.includes('revolver') || nl.includes('six-shooter') || nl.includes('musket') || nl.includes('barrel')) shape = 'pistol';
+      else if(nl.includes('shoe') || nl.includes('stirrup')) shape = 'mag_horseshoe';
+      else if(nl.includes('ring')) shape = 'ring';
+      else shape = 'mag_wrench';
+
+      const isLocked = shape === 'locked';
+      const pullReq = isLocked ? (900 + Math.floor(rand() * 1400)) : (65 + Math.floor(rand() * 680));
+      const baseVal = isLocked ? (950 + Math.floor(rand() * 1200)) : (24 + Math.floor(rand() * 260));
+      const metal = isLocked ? 'gold' : (rand() < 0.16 ? 'gold' : (rand() < 0.55 ? 'silver' : 'copper'));
+      return {
+        name: `${cond} ${baseNoun}`,
+        shape, metal, value: baseVal, pullReq,
+        isLocked, boxStyle: isLocked ? 'riveted' : undefined,
+        magXP: Math.max(16, Math.round(14 + pullReq * 0.06)),
+        magRep: Math.max(2, Math.round(2 + pullReq * 0.012)),
+        flavor: `${cond.toLowerCase()} ${baseNoun.toLowerCase()} lost by time beneath the waters of ${currentRegion.name}`
+      };
+    }
+
+    // 3D Magnet Puck + Attached 3D Catch Cluster + Pre-allocated Rope & Arc Buffers (ZERO GC lag!)
     const magGroup3D = new THREE.Group(); scene.add(magGroup3D);
     const magPuck = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.13, 0.13, 0.08, 18),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.18 })
+      new THREE.CylinderGeometry(0.14, 0.14, 0.09, 14),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.90, roughness: 0.18 })
     );
     const magEye = new THREE.Mesh(
-      new THREE.TorusGeometry(0.05, 0.015, 8, 14),
+      new THREE.TorusGeometry(0.055, 0.016, 6, 12),
       new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.25 })
     );
-    magEye.position.y = 0.06; magPuck.add(magEye);
+    magEye.position.y = 0.065; magPuck.add(magEye);
+    // Visual 3D metallic cluster attached directly to the magnet when catches latch on!
+    const magCatchCluster = new THREE.Group();
+    const _catchMatA = new THREE.MeshStandardMaterial({ color: 0x7c4a21, metalness: 0.72, roughness: 0.45 });
+    const _catchMatB = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.30 });
+    const magCatchSlots = [];
+    [[0.12,-0.08,0.06,0.22,0.07,0.10],[-0.11,-0.10,-0.05,0.18,0.12,0.12],[0.02,-0.14,0.12,0.15,0.15,0.15],[-0.08,-0.12,0.09,0.24,0.06,0.08],[0.10,-0.15,-0.08,0.16,0.10,0.18]].forEach(([cx,cy,cz,sx,sy,sz], idx) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), idx % 2 === 0 ? _catchMatA : _catchMatB);
+      m.position.set(cx, cy, cz); m.rotation.set(idx * 0.5, idx * 0.9, idx * 0.4); m.visible = false;
+      magCatchCluster.add(m); magCatchSlots.push(m);
+    });
+    magPuck.add(magCatchCluster);
     magPuck.visible = false; magGroup3D.add(magPuck);
 
-    const magRopeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-    const magRopeLine = new THREE.Line(magRopeGeo, new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 2 }));
-    magRopeLine.visible = false; magGroup3D.add(magRopeLine);
+    const _ropeArr = new Float32Array(6);
+    const magRopeGeo = new THREE.BufferGeometry();
+    magRopeGeo.setAttribute('position', new THREE.BufferAttribute(_ropeArr, 3));
+    const magRopeLine = new THREE.Line(magRopeGeo, new THREE.LineBasicMaterial({ color: 0xf97316 }));
+    magRopeLine.frustumCulled = false; magRopeLine.visible = false; magGroup3D.add(magRopeLine);
 
-    // Max Rope Throw Distance Ring + Live Aim Landing Ring
     const magMaxRangeRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.96, 1.0, 48),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.RingGeometry(0.96, 1.0, 40),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false })
     );
     magMaxRangeRing.rotation.x = -Math.PI / 2; magMaxRangeRing.visible = false; magGroup3D.add(magMaxRangeRing);
 
     const magAimReticle = new THREE.Mesh(
-      new THREE.RingGeometry(0.28, 0.44, 24),
+      new THREE.RingGeometry(0.28, 0.44, 20),
       new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
     );
     magAimReticle.rotation.x = -Math.PI / 2; magAimReticle.visible = false; magGroup3D.add(magAimReticle);
 
+    const _arcArr = new Float32Array(15 * 3);
     const magArcGeo = new THREE.BufferGeometry();
+    magArcGeo.setAttribute('position', new THREE.BufferAttribute(_arcArr, 3));
     const magArcLine = new THREE.Line(magArcGeo, new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.72 }));
-    magArcLine.visible = false; magGroup3D.add(magArcLine);
+    magArcLine.frustumCulled = false; magArcLine.visible = false; magGroup3D.add(magArcLine);
 
     function generateWaterMagnetTargets(rid){
       magWaterTargets = [];
@@ -13483,43 +13606,53 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       for(let i = 0; i < rid.length; i++) h = Math.imul(h ^ rid.charCodeAt(i), 16777619);
       const rand = seededRand(Math.abs(h >>> 0) || 2026);
       const addTargetAt = (x, z) => {
-        const tmpl = WATER_MAGNET_LOOT[Math.floor(rand() * WATER_MAGNET_LOOT.length)];
-        magWaterTargets.push({
-          id: `mw_${rid}_${magWaterTargets.length}`,
-          x, z, caught: false, tmpl
-        });
+        magWaterTargets.push({ id: `mw_${rid}_${magWaterTargets.length}`, x, z, caught: false, tmpl: forgeRandomWaterItem(rid, rand) });
       };
-      // Populate every registered circular & elliptical waterway
       waterZones.forEach(wz => {
         const rx = wz.type === 'circle' ? wz.r : wz.rx;
         const rz = wz.type === 'circle' ? wz.r : wz.rz;
-        const cnt = Math.max(4, Math.min(10, Math.round((rx + rz) * 0.75)));
+        const cnt = Math.max(5, Math.min(14, Math.round((rx + rz) * 0.95)));
         for(let i = 0; i < cnt; i++){
-          const a = rand() * Math.PI * 2, d = 0.25 + rand() * 0.65;
+          const a = rand() * Math.PI * 2, d = 0.22 + rand() * 0.68;
           addTargetAt(wz.x + Math.cos(a) * rx * d, wz.z + Math.sin(a) * rz * d);
         }
       });
-      // Populate rivers/creeks along playable span
       if(rid === 'park' || rid === 'ca_gold' || rid === 'brazil'){
         const rx = rid === 'park' ? -19 : (rid === 'ca_gold' ? -16 : -18);
-        for(let z = -96; z <= 96; z += 7){
-          addTargetAt(rx + (rand() - 0.5) * 3.2, z + (rand() - 0.5) * 3.0);
+        for(let z = -98; z <= 98; z += 5.5){
+          addTargetAt(rx + (rand() - 0.5) * 3.4, z + (rand() - 0.5) * 2.8);
         }
       }
-      // Populate ocean coastlines (FL Beach, Greece, Easter Island, Antarctica)
       if(rid === 'fl_beach' || rid === 'greece' || rid === 'easter_island' || rid === 'antarctica'){
         const baseZ = rid === 'fl_beach' ? -12 : -26;
-        for(let x = -80; x <= 80; x += 8){
-          addTargetAt(x + (rand() - 0.5) * 4, baseZ - 1.5 - rand() * 14);
+        for(let x = -88; x <= 88; x += 6.5){
+          addTargetAt(x + (rand() - 0.5) * 3.5, baseZ - 1.5 - rand() * 15);
         }
       }
     }
 
+    function syncAttachedCatchVisuals(){
+      const cnt = magAttachedList.length;
+      magCatchSlots.forEach((m, i) => { m.visible = i < cnt; });
+    }
+
     function resetMagnetCast(){
-      magState = 'idle'; magCharge = 0; magSnaggedTarget = null; magHoldReeling = false;
+      magState = 'idle'; magCharge = 0; magAttachedList = []; magHoldReeling = false;
+      syncAttachedCatchVisuals();
       magPuck.visible = false; magRopeLine.visible = false; magAimReticle.visible = false; magArcLine.visible = false;
       const pf = document.getElementById('mag-power-fill'); if(pf) pf.style.width = '0%';
+      _lastMagHudKey = '';
       updateMagnetHud();
+    }
+
+    function forceRetrieveMagnet(){
+      if(magState === 'idle') return;
+      if(magAttachedList.length > 0){
+        completeMagnetHaul(magAttachedList);
+      } else {
+        showToast('Magnet pulled back cleanly.');
+      }
+      resetMagnetCast();
     }
 
     function toggleCarryTool(forceMode=null){
@@ -13538,37 +13671,54 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         magMaxRangeRing.visible = false;
       } else {
         bindMagnetHudEvents();
+        _lastMagHudKey = '';
         updateMagnetHud();
       }
     }
 
-    function updateMagnetHud(){
+    function updateMagnetHud(force=false){
+      const maxCap = getMaxMagnetItems();
+      const attCnt = magAttachedList.length;
+      const distFt = magState === 'charging' ? Math.round(magCharge * equippedRope.lengthFt) : 0;
+      const hKey = `${magState}|${attCnt}|${maxCap}|${distFt}|${magnetLevel}|${magnetRep}|${equippedMagnet.id}|${equippedRope.id}`;
+      if(!force && hKey === _lastMagHudKey) return;
+      _lastMagHudKey = hKey;
+
       const gl = document.getElementById('mag-gear-lbl');
       const ll = document.getElementById('mag-lvl-lbl');
       const st = document.getElementById('mag-status-txt');
       const bt = document.getElementById('mag-cast-btn');
+      const rb = document.getElementById('mag-reset-btn');
+      const ab = document.getElementById('mag-attached-badge');
       if(gl) gl.textContent = `🧲 ${equippedMagnet.pullForce} lb · ${equippedRope.lengthFt} ft`;
       if(ll) ll.textContent = `MF Lv.${magnetLevel} · ${magnetRep} Rep`;
+      if(rb) rb.style.display = magState === 'idle' ? 'none' : 'inline-block';
+      if(ab){
+        ab.style.display = attCnt > 0 ? 'block' : 'none';
+        ab.textContent = `🧲 ON MAGNET: ${attCnt} / ${maxCap} item${attCnt===1?'':'s'}`;
+      }
       if(!bt || !st) return;
       bt.classList.remove('charging','reeling','snagged');
       if(magState === 'idle'){
-        st.textContent = `Max Cast: ${equippedRope.lengthFt} ft · Hold to aim & throw`;
+        st.textContent = `Max Cast: ${equippedRope.lengthFt} ft · Max Haul: ${maxCap} item${maxCap===1?'':'s'}`;
         bt.textContent = 'HOLD TO CAST MAGNET';
       } else if(magState === 'charging'){
-        const distFt = Math.round(magCharge * equippedRope.lengthFt);
-        st.textContent = `Aiming: ${distFt} / ${equippedRope.lengthFt} ft — Release to throw!`;
+        st.textContent = `Aiming: ${distFt} / ${equippedRope.lengthFt} ft — Release!`;
         bt.textContent = 'RELEASE TO THROW!';
         bt.classList.add('charging');
       } else if(magState === 'flying'){
-        st.textContent = 'Magnet flying through the air…';
+        st.textContent = 'Magnet sailing toward water…';
         bt.textContent = 'CASTING…';
+      } else if(magState === 'sinking'){
+        st.textContent = '💦 Sinking into the depths…';
+        bt.textContent = 'SINKING…';
       } else if(magState === 'sunk' || magState === 'reeling'){
-        if(magSnaggedTarget){
-          st.textContent = `⚡ HEAVY TUG! Snagged something metallic!`;
-          bt.textContent = 'HOLD TO HAUL IN CATCH!';
+        if(attCnt > 0){
+          st.textContent = `⚡ METAL CONNECTED! Draw it ashore!`;
+          bt.textContent = `HOLD TO HAUL (${attCnt}/${maxCap})`;
           bt.classList.add('snagged');
         } else {
-          st.textContent = 'On bottom — Hold to drag & reel along bed';
+          st.textContent = 'Submerged — Hold to drag along riverbed';
           bt.textContent = 'HOLD TO REEL IN';
           bt.classList.add('reeling');
         }
@@ -13585,20 +13735,19 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         if(activeCarryTool !== 'magnet' || currentRegion.isHome) return;
         if(magState === 'idle'){
           magState = 'charging'; magCharge = 0.08; magChargeDir = 1;
-          updateMagnetHud();
-        } else if(magState === 'sunk' || magState === 'reeling'){
+          updateMagnetHud(true);
+        } else if(magState === 'sunk' || magState === 'reeling' || magState === 'sinking'){
           magState = 'reeling'; magHoldReeling = true;
-          updateMagnetHud();
+          updateMagnetHud(true);
         }
       };
       const onUp = e => {
-        if(e){ e.preventDefault(); e.stopPropagation(); }
         if(magState === 'charging'){
           launchMagnetCast();
         } else if(magState === 'reeling'){
           magHoldReeling = false;
           magState = 'sunk';
-          updateMagnetHud();
+          updateMagnetHud(true);
         }
       };
       btn.addEventListener('pointerdown', onDown);
@@ -13607,8 +13756,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     }
 
     function getMagnetThrowTarget(chargeRatio){
-      const dist = 2.0 + chargeRatio * Math.max(2.5, equippedRope.maxThrow - 2.0);
-      // Forward direction matches player facing (-sin(ry), -cos(ry))
+      const dist = 2.2 + chargeRatio * Math.max(2.5, equippedRope.maxThrow - 2.2);
       const fx = -Math.sin(player.rotation.y), fz = -Math.cos(player.rotation.y);
       return new THREE.Vector3(player.position.x + fx * dist, 0.06, player.position.z + fz * dist);
     }
@@ -13616,43 +13764,51 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function launchMagnetCast(){
       magStartPos.set(player.position.x, player.position.y + 1.15, player.position.z);
       magTargetPos.copy(getMagnetThrowTarget(magCharge));
+      _magCastDist = Math.max(2.5, Math.hypot(magTargetPos.x - player.position.x, magTargetPos.z - player.position.z));
       magCurPos.copy(magStartPos);
-      magFlightT = 0;
+      magFlightT = 0; magSinkT = 0; magAttachedList = [];
+      syncAttachedCatchVisuals();
       magState = 'flying';
-      magPuck.visible = true;
-      magRopeLine.visible = true;
-      magAimReticle.visible = false;
-      magArcLine.visible = false;
+      magPuck.visible = true; magRopeLine.visible = true;
+      magAimReticle.visible = false; magArcLine.visible = false;
       playDigSound(false);
-      updateMagnetHud();
+      updateMagnetHud(true);
     }
 
-    function completeMagnetCatch(targetObj){
-      targetObj.caught = true;
-      const tmpl = targetObj.tmpl;
-      const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.4), 0);
-      const val = Math.max(8, Math.round(tmpl.value * rar.mult));
+    function completeMagnetHaul(caughtTargets){
+      if(!caughtTargets || !caughtTargets.length) return;
+      const names = [];
+      let totalVal = 0, totalXP = 0, totalRep = 0, salvaged = 0;
       const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
-      const uid = generateUniqueItemId();
-      const baseItem = {
-        uid, name: tmpl.name, shape: tmpl.shape, metal: tmpl.metal,
-        value: tmpl.value, finalValue: val, baseValue: tmpl.value,
-        rarity: rar.id, rolledRarity: rar.id, cleaned: true,
-        isRelic: !tmpl.isLocked, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
-        isWaterFind: true, weight: Math.max(1, Math.round(tmpl.pullReq / 250)),
-        depth: Math.round((4 + Math.random() * 12) * 10) / 10,
-        region: `${currentRegion.name} (Waterway)`, foundAt: nowStr
-      };
-      baseItem.traits = generateVisualTraits(baseItem);
-      baseItem.desc = `Catalog ID ${uid} [MAGNET FISHING CATCH] — Hauled from ${baseItem.region} on ${nowStr} using ${equippedMagnet.name}. A ${tmpl.flavor}.`;
 
-      const added = addItemToInventory(baseItem);
-      // Award Magnet Fishing XP, Magnet Rep & General XP!
-      magnetCatches++;
-      magnetXP += tmpl.magXP;
-      magnetRep += tmpl.magRep;
-      reputation += Math.max(1, Math.floor(tmpl.magRep * 0.5));
-      gainXP(Math.round(tmpl.magXP * 0.8));
+      caughtTargets.forEach(targetObj => {
+        targetObj.caught = true;
+        const tmpl = targetObj.tmpl;
+        const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.4), 0);
+        const val = Math.max(8, Math.round(tmpl.value * rar.mult));
+        const uid = generateUniqueItemId();
+        const baseItem = {
+          uid, name: tmpl.name, shape: tmpl.shape, metal: tmpl.metal,
+          value: tmpl.value, finalValue: val, baseValue: tmpl.value,
+          rarity: rar.id, rolledRarity: rar.id, cleaned: true,
+          isRelic: !tmpl.isLocked, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
+          isWaterFind: true, weight: Math.max(1, Math.round(tmpl.pullReq / 250)),
+          depth: Math.round((4 + Math.random() * 12) * 10) / 10,
+          region: `${currentRegion.name} (Waterway)`, foundAt: nowStr
+        };
+        baseItem.traits = generateVisualTraits(baseItem);
+        baseItem.desc = `Catalog ID ${uid} [MAGNET FISHING CATCH] — Hauled from ${baseItem.region} on ${nowStr} using ${equippedMagnet.name}. A ${tmpl.flavor}.`;
+
+        if(!addItemToInventory(baseItem)){ cash += val; salvaged++; }
+        names.push(`[${rar.label}] ${tmpl.name}`);
+        totalVal += val; totalXP += tmpl.magXP; totalRep += tmpl.magRep;
+        magnetCatches++;
+      });
+
+      magnetXP += totalXP;
+      magnetRep += totalRep;
+      reputation += Math.max(1, Math.floor(totalRep * 0.5));
+      gainXP(Math.round(totalXP * 0.8));
       while(magnetXP >= magnetLevel * 100){
         magnetXP -= magnetLevel * 100;
         magnetLevel++;
@@ -13661,12 +13817,8 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       playDigSound(false);
       updateHudStats();
       saveGame();
-      if(added){
-        showToast(`🧲 Pulled up [${rar.label}] ${tmpl.name} ($${val})! +${tmpl.magXP} MF XP, +${tmpl.magRep} MagRep`);
-      } else {
-        cash += val;
-        showToast(`🧲 Bag full — salvaged [${rar.label}] ${tmpl.name} for $${val}! +${tmpl.magRep} MagRep`);
-      }
+      const summary = names.length === 1 ? names[0] : `${names.length} items (${names[0]} + ${names.length - 1} more)`;
+      showToast(`🧲 Hauled ${summary} ($${totalVal})! +${totalXP} MF XP, +${totalRep} MagRep${salvaged?' (some auto-sold)':''}`);
     }
 
     function updateMagnetFishing(dt){
@@ -13674,12 +13826,11 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         magMaxRangeRing.visible = false;
         return;
       }
-      // Show translucent rope-length indicator ring centered on player
       magMaxRangeRing.visible = true;
       magMaxRangeRing.position.set(player.position.x, player.position.y + 0.08, player.position.z);
       magMaxRangeRing.scale.setScalar(equippedRope.maxThrow);
 
-      const handPos = new THREE.Vector3(player.position.x, player.position.y + 1.05, player.position.z);
+      const hx = player.position.x, hy = player.position.y + 1.05, hz = player.position.z;
 
       if(magState === 'charging'){
         magCharge += dt * 0.95 * magChargeDir;
@@ -13692,78 +13843,99 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         magAimReticle.visible = true;
         magAimReticle.position.set(tgt.x, 0.10, tgt.z);
         magAimReticle.material.color.setHex(overWater ? 0x4ade80 : 0xef4444);
-        // Parabolic throw preview arc
-        const pts = [];
-        for(let i = 0; i <= 14; i++){
+        for(let i = 0; i < 15; i++){
           const t = i / 14;
-          const p = new THREE.Vector3().lerpVectors(handPos, tgt, t);
-          p.y += Math.sin(t * Math.PI) * (1.4 + magCharge * 2.4);
-          pts.push(p);
+          _arcArr[i*3]   = hx + (tgt.x - hx) * t;
+          _arcArr[i*3+1] = hy + (tgt.y - hy) * t + Math.sin(t * Math.PI) * (1.4 + magCharge * 2.4);
+          _arcArr[i*3+2] = hz + (tgt.z - hz) * t;
         }
-        magArcGeo.setFromPoints(pts);
+        magArcGeo.attributes.position.needsUpdate = true;
         magArcLine.visible = true;
         updateMagnetHud();
       } else if(magState === 'flying'){
-        magFlightT += dt * 1.65;
+        magFlightT += dt * 1.75;
         const t = Math.min(1, magFlightT);
         magCurPos.lerpVectors(magStartPos, magTargetPos, t);
         magCurPos.y += Math.sin(t * Math.PI) * (1.4 + magCharge * 2.4);
         magPuck.position.copy(magCurPos);
-        magRopeGeo.setFromPoints([handPos, magCurPos]);
+        _ropeArr[0]=hx; _ropeArr[1]=hy; _ropeArr[2]=hz; _ropeArr[3]=magCurPos.x; _ropeArr[4]=magCurPos.y; _ropeArr[5]=magCurPos.z;
+        magRopeGeo.attributes.position.needsUpdate = true;
         if(t >= 1){
-          const landedInWater = isWaterAt(magTargetPos.x, magTargetPos.z, 0.0, false);
-          if(!landedInWater){
+          if(!isWaterAt(magTargetPos.x, magTargetPos.z, 0.0, false)){
             showToast('Landed on dry ground — aim for a waterway!');
             resetMagnetCast();
           } else {
-            magState = 'sunk';
-            magCurPos.y = 0.04;
-            magPuck.position.copy(magCurPos);
-            showToast('💦 Splash! Hold the button to drag & reel your magnet back.');
-            updateMagnetHud();
+            magState = 'sinking'; magSinkT = 0;
+            updateMagnetHud(true);
           }
         }
+      } else if(magState === 'sinking'){
+        // Realistic underwater depth sink: magnet drops below water surface and disappears into depths!
+        magSinkT += dt * 1.8;
+        magCurPos.y = 0.05 - Math.min(1, magSinkT) * 0.85;
+        magPuck.position.copy(magCurPos);
+        magPuck.visible = magCurPos.y > -0.22; // Disappears visually beneath murky water depth!
+        _ropeArr[0]=hx; _ropeArr[1]=hy; _ropeArr[2]=hz; _ropeArr[3]=magCurPos.x; _ropeArr[4]=Math.max(-0.08, magCurPos.y); _ropeArr[5]=magCurPos.z;
+        magRopeGeo.attributes.position.needsUpdate = true;
+        if(magSinkT >= 1){
+          magState = 'sunk';
+          updateMagnetHud(true);
+        }
       } else if(magState === 'sunk' || magState === 'reeling'){
+        const dx = player.position.x - magCurPos.x, dz = player.position.z - magCurPos.z;
+        const dist = Math.hypot(dx, dz);
         if(magHoldReeling){
-          const toPlayer = new THREE.Vector3(player.position.x - magCurPos.x, 0, player.position.z - magCurPos.z);
-          const dist = toPlayer.length();
-          if(dist < 1.6){
-            if(magSnaggedTarget){
-              completeMagnetCatch(magSnaggedTarget);
+          const onDryNearPlayer = !isWaterAt(magCurPos.x, magCurPos.z, -0.1, false) && dist < 4.2;
+          if(dist < 2.2 || onDryNearPlayer){
+            if(magAttachedList.length > 0){
+              completeMagnetHaul(magAttachedList);
             } else {
               showToast('Magnet retrieved — try casting to a different spot!');
             }
             resetMagnetCast();
             return;
           }
-          const pullSpeed = magSnaggedTarget ? 2.2 : 4.2;
-          toPlayer.normalize().multiplyScalar(pullSpeed * dt);
-          magCurPos.x += toPlayer.x; magCurPos.z += toPlayer.z;
-          magCurPos.y = 0.04;
+          const pullSpeed = magAttachedList.length > 0 ? Math.max(2.0, 3.4 - magAttachedList.length * 0.25) : 4.4;
+          const step = Math.min(dist, pullSpeed * dt);
+          magCurPos.x += (dx / dist) * step;
+          magCurPos.z += (dz / dist) * step;
+
+          // Smooth depth profile: deep (-0.80) in water, rising smoothly to emerge above water (+0.35) near shore!
+          const inWater = isWaterAt(magCurPos.x, magCurPos.z, 0.0, false);
+          if(!inWater){
+            magCurPos.y = surfaceWalkY(magCurPos.x, magCurPos.z) + 0.22;
+            magPuck.visible = true;
+          } else {
+            const emergeT = Math.max(0, Math.min(1, 1 - (dist - 2.2) / 3.8));
+            magCurPos.y = -0.80 * (1 - emergeT) + 0.16 * emergeT;
+            magPuck.visible = magCurPos.y > -0.22;
+          }
           magPuck.position.copy(magCurPos);
 
-          // Check snagging against submerged water-only items along the drag path!
-          if(!magSnaggedTarget){
+          // Check snagging up to realistic rig cap (1 starter -> max 5 top tier!)
+          const maxCap = getMaxMagnetItems();
+          if(inWater && magAttachedList.length < maxCap){
             const effCap = Math.min(equippedMagnet.pullForce, equippedRope.breakLbs);
             for(const wt of magWaterTargets){
-              if(wt.caught) continue;
+              if(wt.caught || magAttachedList.includes(wt)) continue;
               if(Math.hypot(magCurPos.x - wt.x, magCurPos.z - wt.z) < equippedMagnet.attractRad){
-                // Real-life mud/rust pull factor (~1.05x)
                 if(effCap >= wt.tmpl.pullReq){
-                  magSnaggedTarget = wt;
-                  playDigSound(false);
-                  showToast(`🧲 CLANK! Snagged a heavy object — keep reeling!`);
-                  updateMagnetHud();
+                  magAttachedList.push(wt);
+                  syncAttachedCatchVisuals();
+                  playMagnetClinkSound(magAttachedList.length);
+                  showToast(`🧲 *CLINK!* Attached ${magAttachedList.length}/${maxCap} — keep reeling!`);
+                  updateMagnetHud(true);
                 } else {
-                  wt.x += (Math.random() - 0.5) * 1.5; // shift slightly so it doesn't spam
-                  showToast(`⚠️ Felt a massive tug (${wt.tmpl.pullReq} lb req) — your ${effCap} lb rig slipped! Upgrade magnet/rope.`);
+                  wt.x += (Math.random() - 0.5) * 2.0;
+                  showToast(`⚠️ Heavy snag (${wt.tmpl.pullReq} lb req) slipped off your ${effCap} lb rig!`);
                 }
                 break;
               }
             }
           }
         }
-        magRopeGeo.setFromPoints([handPos, magCurPos]);
+        _ropeArr[0]=hx; _ropeArr[1]=hy; _ropeArr[2]=hz; _ropeArr[3]=magCurPos.x; _ropeArr[4]=Math.max(-0.08, magCurPos.y); _ropeArr[5]=magCurPos.z;
+        magRopeGeo.attributes.position.needsUpdate = true;
       }
     }
 
@@ -17603,27 +17775,33 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           if(Math.hypot(player.position.x - nx, player.position.z - nz) < 3.2) nearbyNpc = n;
         });
         for(const tn of activeTownNpcs){
+          const distP = Math.hypot(player.position.x - tn.x, player.position.z - tn.z);
           if(tn.townKind === 'villager'){
-            const a = npcTime * 0.42 + (tn.phase || 0);
-            const nx = tn.homeX + Math.cos(a) * tn.rad, nz = tn.homeZ + Math.sin(a) * (tn.rad * 0.65);
-            tn.rig.group.rotation.y = Math.atan2(nx - tn.x, nz - tn.z);
-            tn.x = nx; tn.z = nz;
-            const sL = Math.sin(npcTime * 5.2 + tn.phase) * 0.35;
-            if(tn.rig.legL){ tn.rig.legL.rotation.x = sL; tn.rig.legR.rotation.x = -sL; }
-            if(tn.rig.armL){ tn.rig.armL.rotation.x = -sL * 0.7; tn.rig.armR.rotation.x = sL * 0.7; }
-            tn.rig.group.position.set(nx, terrainY(nx, nz), nz);
-          } else if(tn.isBoothNpc){
-            const distP = Math.hypot(player.position.x - tn.x, player.position.z - tn.z);
-            if(distP < 8.5){
-              tn.rig.group.rotation.y = Math.atan2(player.position.x - tn.x, player.position.z - tn.z);
+            if(distP < 4.6){
+              // Stop strolling and turn directly to face the player when nearby!
+              tn.rig.group.rotation.y = Math.atan2(tn.x - player.position.x, tn.z - player.position.z);
+              if(tn.rig.legL){ tn.rig.legL.rotation.x *= 0.85; tn.rig.legR.rotation.x *= 0.85; }
             } else {
-              tn.rig.group.rotation.y = 0;
+              const a = npcTime * 0.42 + (tn.phase || 0);
+              const nx = tn.homeX + Math.cos(a) * tn.rad, nz = tn.homeZ + Math.sin(a) * (tn.rad * 0.65);
+              tn.rig.group.rotation.y = Math.atan2(tn.x - nx, tn.z - nz);
+              tn.x = nx; tn.z = nz;
+              const sL = Math.sin(npcTime * 5.2 + tn.phase) * 0.35;
+              if(tn.rig.legL){ tn.rig.legL.rotation.x = sL; tn.rig.legR.rotation.x = -sL; }
+              if(tn.rig.armL){ tn.rig.armL.rotation.x = -sL * 0.7; tn.rig.armR.rotation.x = sL * 0.7; }
+              tn.rig.group.position.set(nx, surfaceWalkY(nx, nz), nz);
+            }
+          } else if(tn.isBoothNpc){
+            if(distP < 10.5){
+              tn.rig.group.rotation.y = Math.atan2(tn.x - player.position.x, tn.z - player.position.z);
+            } else {
+              tn.rig.group.rotation.y = Math.PI;
             }
           }
-          if(Math.hypot(player.position.x - tn.x, player.position.z - tn.z) < 4.4) nearbyNpc = tn;
+          if(distP < 4.4) nearbyNpc = tn;
         }
         recordExploration(player.position.x, player.position.z);
-        if((_miniMapFrame++ % 6) === 0) drawMiniMap();
+        if((_miniMapFrame++ % 16) === 0) drawMiniMap();
         const ne=document.getElementById('npc-prompt');if(nearbyNpc&&!activeTab){ne.style.display='flex';document.getElementById('npc-prompt-text').textContent=`${nearbyNpc.name} (${nearbyNpc.role})`;}else ne.style.display='none';
         nearbyFoliage = null;
         let minFDist = 2.7;
