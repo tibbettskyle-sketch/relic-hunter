@@ -1,5 +1,5 @@
 {
-  "version": "4.0.1",
+  "version": "4.0.2",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v4.0.1: Realistic biome-matched area boundaries (forest walls, mountain ranges, waterways) with Map Explored % tracking, Village Centers with distinct Forge & Tailor booths, behind-counter merchants, adjacent living cabins, and wandering quest-giving villagers, plus varied regional waterways and realistic walkable bridges & boat docks (fixed feet/detector sinking). Saved characters preserved."
+  "notes": "v4.0.2: Full Magnet Fishing update! Secondary carry slot with starter 250 lb magnet & 30 ft rope, interactive press-hold-release throwing with 3D rope-length range indicator & parabolic arc, drag-and-reel pull-force physics, Magnet Fishing Level & Reputation, Shop Magnets & Ropes with random rarity rolls, and 28 realistic water-only finds with 3D models. Saved characters preserved."
 }
