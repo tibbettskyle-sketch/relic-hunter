@@ -1,5 +1,5 @@
 {
-  "version": "3.8.12",
+  "version": "4.0.0",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.12: Masterwork surface craftsmanship overhaul — removed all random surface holes, bumps, and divots, eliminated UV division lines and harsh color splits with seamless periodic blending, added piece-tailored Gaussian-smoothed hand-chased 3D embossments, and upgraded gemstones to crystal-clear physical materials. Saved characters preserved."
+  "notes": "v4.0.0: Realistic bump-mapped terrain, biome wind particles (leaves/sand/snow), real leaf-canopy trees with furrowed bark, seed-tied worlds with procedural towns housing Forge & Tailor NPCs (daily rarity material shops, no restock; obsolete menu tabs retired), fog-of-war mini-map & expandable area map with $25 fast travel, precision spot-zoom & pan on 360° items, and restored engraved quotes & stamp marks. Saved characters preserved."
 }
