@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.12</title>
+  <title>Relic Hunter — v4.0</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -682,6 +682,41 @@
       .cc-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
       .cc-outfit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
     }
+    /* --- v4.0 FOG-OF-WAR MINI-MAP & EXPANDABLE AREA MAP --- */
+    #minimap-box {
+      position: absolute; top: 82px; left: 10px; z-index: 78;
+      width: 108px; height: 108px; border-radius: 12px;
+      background: rgba(10, 16, 22, 0.90); border: 1.5px solid #38bdf8;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55); cursor: pointer;
+      overflow: hidden; pointer-events: auto;
+    }
+    #minimap-canvas { width: 100%; height: 100%; display: block; }
+    #minimap-lbl {
+      position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
+      font-size: 0.54rem; font-weight: 800; letter-spacing: 0.6px; color: #bae6fd;
+      text-shadow: 0 1px 3px #000; pointer-events: none;
+    }
+    #areamap-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 8, 14, 0.90);
+      display: none; align-items: center; justify-content: center;
+      z-index: 190; backdrop-filter: blur(5px); pointer-events: auto;
+    }
+    #areamap-box {
+      width: min(760px, 95vw); max-height: 92vh; background: #0f1720;
+      border: 2px solid #38bdf8; border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.88);
+    }
+    #areamap-canvas-wrap {
+      position: relative; width: 100%; height: min(360px, 46vh); min-height: 240px;
+      background: #070b10; border: 1.5px solid #2e4356; border-radius: 10px;
+      overflow: hidden; touch-action: none; cursor: grab;
+    }
+    #areamap-canvas-wrap:active { cursor: grabbing; }
+    #areamap-canvas { width: 100%; height: 100%; display: block; }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #minimap-box { top: 58px; left: 8px; width: 76px; height: 76px; }
+    }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 </head>
@@ -692,8 +727,8 @@
 
   <!-- Start Screen -->
   <div id="start-screen">
-    <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.12 · Masterwork Surface Craftsmanship (Zero Holes/Divots/Bumps, Seamless Periodic Blending with Zero UV Division Lines, Piece-Tailored Hand-Chased 3D Embossments &amp; Crystal-Clear Gemstones)!</p>
+    <h1>RELIC HUNTER v4.0 + TALO</h1>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0 · Realistic Textured Terrains, Wind-Blown Leaves &amp; Sand, Leaf-Canopy Trees, Seed-Linked Procedural Towns (Forge &amp; Tailor NPCs + Daily Materials Shops), Fog-of-War Mini-Map with $25 Fast Travel, Precision Spot-Zoom &amp; Legible Engraved Quotes &amp; Stamps!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -956,6 +991,11 @@
       </div>
     </div>
 
+    <div id="minimap-box" onclick="openAreaMap()" title="Tap to open Fog-of-War Area Map &amp; Fast Travel ($25)">
+      <canvas id="minimap-canvas" width="160" height="160"></canvas>
+      <div id="minimap-lbl">MAP · TAP</div>
+    </div>
+
     <div id="top-right-wrap">
       <div id="stats-pill" class="panel">
         <span class="stat-weather" id="hud-weather">Clear</span>
@@ -1026,6 +1066,31 @@
       </div>
     </div>
 
+    <div id="areamap-backdrop" onclick="if(event.target===this) closeAreaMap()">
+      <div id="areamap-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h3 id="areamap-title" style="color:#7dd3fc;font-size:1rem;">🗺️ AREA MAP &amp; FAST TRAVEL ($25)</h3>
+            <div id="areamap-seed-lbl" style="font-size:0.68rem;color:#94a3b8;">World Seed: -- · Walk to uncover fog of war</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="tiny-btn" type="button" onclick="adjustAreaMapZoom(0.8)">−</button>
+            <button class="tiny-btn gold" type="button" onclick="resetAreaMapView()">Center</button>
+            <button class="tiny-btn" type="button" onclick="adjustAreaMapZoom(1.25)">+</button>
+            <button class="hdr-btn" type="button" onclick="closeAreaMap()">Close</button>
+          </div>
+        </div>
+        <div id="areamap-canvas-wrap">
+          <canvas id="areamap-canvas" width="720" height="360"></canvas>
+        </div>
+        <div style="font-size:0.7rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span>Drag to pan · Scroll/pinch or tap any spot to spot-zoom · 🏘️ Towns house Forge &amp; Tailor NPCs</span>
+          <span>Fast Travel Cost: <b style="color:#4ade80;">$25</b></span>
+        </div>
+        <div id="areamap-locations-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;max-height:190px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
     <div id="inspect-backdrop" onclick="if(event.target===this) closeInspector()">
       <div id="inspect-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1040,11 +1105,12 @@
         <div class="slab-banner" id="inspect-slab-banner">🛡️ SEALED &amp; GRADED SLAB</div>
         <div id="inspect-canvas-wrap"></div>
         <div class="inspect-controls">
-          <span>Drag to spin 360° · Scroll/pinch or −/+ to zoom</span>
+          <span id="inspect-hint-txt">Drag to spin · Double-tap/click spot to focus · Right-drag or Pan mode to move</span>
           <div class="zoom-btns">
-            <button class="tiny-btn" type="button" onclick="adjustInspectZoom(0.35)">−</button>
+            <button class="tiny-btn blue" id="inspect-mode-btn" type="button" onclick="toggleInspectDragMode()">Mode: Spin</button>
+            <button class="tiny-btn" type="button" onclick="adjustInspectZoom(0.30)">−</button>
             <button class="tiny-btn gold" type="button" onclick="resetInspectZoom()">Reset</button>
-            <button class="tiny-btn" type="button" onclick="adjustInspectZoom(-0.35)">+</button>
+            <button class="tiny-btn" type="button" onclick="adjustInspectZoom(-0.30)">+</button>
           </div>
         </div>
         <div class="inspect-detail-row">
@@ -1195,7 +1261,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.12';
+    const GAME_VERSION = '4.0.0';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1319,6 +1385,12 @@
     let activeTab = null, activeNpc = null, totalDigs = 0, cleanDigs = 0, smeltedCount = 0;
     let museumCount = 0, trashRecycled = 0, cachesOpened = 0, lockpicks = 3;
     let lastSavedText = 'Not yet saved', worldTimeHours = 10.0, gameDay = 1, lastQuestDate = '';
+    let worldSeed = Math.floor(100000 + Math.random() * 899999);
+    let exploredCells = {};       // { [regionId]: { "gx,gz": 1 } }
+    let discoveredLocations = {}; // { [regionId]: [ { id, name, type, x, z, townIdx } ] }
+    let townDailyShop = {};       // { [townKey]: { day, forgeStock:[], tailorStock:[] } }
+    let activeTownNpcs = [];      // 3D NPCs spawned in current region's towns
+    let activeTownBuildings = []; // 3D town groups in current region
     let currentWeather = 'Clear', weatherTimer = 0, lastWearableRestockDay = 0;
     let ownedWearables = [], equippedWearables = { hat:null, eyewear:null, neck:null, gloves:null, boots:null }, shopWearables = [];
     let homeStash = [], displayList = [], dailyQuests = [], mailbox = [], lastWeeklyPrizeWeek = '';
@@ -2946,7 +3018,9 @@
         if(bp.enamelName) feats.push(`a recessed ${bp.enamelName} enamel inlay`);
         if(bp.gemCount > 0 && bp.gemDesc) feats.push(bp.gemDesc);
         if(bp.addonLabel) feats.push(bp.addonLabel);
+        if(t.stampEmblem) feats.push(`an embossed ${t.stampEmblem.label}`);
         if(t.purityStamp) feats.push(`a "${t.purityStamp}" hallmark stamp`);
+        if(t.engraving && t.engraving.text) feats.push(t.engraving.kind==='quote' ? `engraved with "${t.engraving.text}"` : `inscribed "${t.engraving.text}"`);
         return `Registry ${idStr} · Spec ${bp.uniqueSpecId} [${t.country} c. ${eraTxt}] — Unearthed on ${when} at ${dStr}" deep in ${where}. A ${bp.aspectWord} ${mTxt} ${bp.archLabel} featuring ${feats.join(', ')}.`;
       }
       if (item.isProcedural || s.startsWith('proc_')) {
@@ -3436,7 +3510,7 @@
 
     // --- SAVE / LOAD ---
     function getExistingSaveRaw(){return localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_BACKUP_KEY)||localStorage.getItem('relic_hunter_v28_save');}
-    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,tailorLevel,tailorXP,tailorChest,mailbox,lastWeeklyPrizeWeek};}
+    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,tailorLevel,tailorXP,tailorChest,mailbox,lastWeeklyPrizeWeek,worldSeed,exploredCells,discoveredLocations,townDailyShop};}
     function applySaveObject(d){
       if(!d||typeof d!=='object')return false;
       if(d.playerProfile)Object.assign(playerProfile,d.playerProfile);
@@ -3483,6 +3557,10 @@
       }
       if(Array.isArray(d.mailbox))mailbox=d.mailbox;
       if(typeof d.lastWeeklyPrizeWeek==='string')lastWeeklyPrizeWeek=d.lastWeeklyPrizeWeek;
+      if(typeof d.worldSeed==='number' && d.worldSeed > 0) worldSeed = d.worldSeed;
+      if(d.exploredCells && typeof d.exploredCells==='object') exploredCells = d.exploredCells;
+      if(d.discoveredLocations && typeof d.discoveredLocations==='object') discoveredLocations = d.discoveredLocations;
+      if(d.townDailyShop && typeof d.townDailyShop==='object') townDailyShop = d.townDailyShop;
       const ensureItemMeta = it => {
         if (!it || typeof it !== 'object') return;
         if (!it.uid) it.uid = generateUniqueItemId();
@@ -3904,6 +3982,59 @@
     for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-0.5)*32;rainPositions[i*3+1]=Math.random()*14;rainPositions[i*3+2]=(Math.random()-0.5)*32;}
     rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
     const rainPoints=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xa5f3fc,size:0.12,transparent:true,opacity:0.65}));rainPoints.visible=false;scene.add(rainPoints);
+    // --- v4.0 BIOME-AWARE AMBIENT WIND PARTICLES (BLOWING LEAVES, SAND & SNOW) ---
+    const windCount = 180;
+    const windGeo = new THREE.BufferGeometry();
+    const windPos = new Float32Array(windCount * 3);
+    const windPhases = new Float32Array(windCount);
+    for(let i = 0; i < windCount; i++){
+      windPos[i*3]   = (Math.random() - 0.5) * 34;
+      windPos[i*3+1] = 0.25 + Math.random() * 6.5;
+      windPos[i*3+2] = (Math.random() - 0.5) * 34;
+      windPhases[i]  = Math.random() * Math.PI * 2;
+    }
+    windGeo.setAttribute('position', new THREE.BufferAttribute(windPos, 3));
+    function createWindParticleTexture(mode){
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 64, 64);
+      if(mode === 'sand'){
+        const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 26);
+        g.addColorStop(0, 'rgba(245,214,154,0.9)'); g.addColorStop(1, 'rgba(245,214,154,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(32, 32, 26, 0, Math.PI*2); ctx.fill();
+      } else if(mode === 'snow'){
+        const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 22);
+        g.addColorStop(0, 'rgba(240,249,255,0.95)'); g.addColorStop(1, 'rgba(240,249,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(32, 32, 22, 0, Math.PI*2); ctx.fill();
+      } else {
+        // Real tapered leaf silhouette with center midrib!
+        ctx.translate(32, 32); ctx.rotate(-0.4);
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(18, -4, 0, 24); ctx.quadraticCurveTo(-18, -4, 0, -24); ctx.fill();
+        ctx.strokeStyle = '#3f6212'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 22); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+    const windTexLeaf = createWindParticleTexture('leaf');
+    const windTexSand = createWindParticleTexture('sand');
+    const windTexSnow = createWindParticleTexture('snow');
+    const windMat = new THREE.PointsMaterial({ map: windTexLeaf, color: 0xffffff, size: 0.34, transparent: true, opacity: 0.85, depthWrite: false, alphaTest: 0.08 });
+    const windPoints = new THREE.Points(windGeo, windMat);
+    scene.add(windPoints);
+    function updateWindStyleForRegion(rid){
+      if(!windPoints) return;
+      if(currentRegion && currentRegion.isHome){ windPoints.visible = false; return; }
+      windPoints.visible = true;
+      if(['egypt','morocco','tx_ranch','australia','fl_beach'].includes(rid)){
+        windMat.map = windTexSand; windMat.color.setHex(rid==='australia'?0xe07b4a:0xf2d29b); windMat.size = 0.42; windMat.opacity = 0.55;
+      } else if(['antarctica','norway','iceland'].includes(rid)){
+        windMat.map = windTexSnow; windMat.color.setHex(0xf0f9ff); windMat.size = 0.28; windMat.opacity = 0.80;
+      } else {
+        windMat.map = windTexLeaf; windMat.color.setHex(rid==='farm'||rid==='battlefield'?0xd97706:0x84cc16); windMat.size = 0.34; windMat.opacity = 0.88;
+      }
+      windMat.needsUpdate = true;
+    }
 
     function createNoiseTexture(base,spec,cnt=2400,sz=512){const c=document.createElement('canvas');c.width=sz;c.height=sz;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,sz,sz);for(let i=0;i<cnt;i++){ctx.fillStyle=spec;ctx.globalAlpha=0.07+Math.random()*0.15;ctx.beginPath();ctx.arc(Math.random()*sz,Math.random()*sz,1+Math.random()*3.5,0,Math.PI*2);ctx.fill();}const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;return tex;}
     function createWaterTexture(){
@@ -4012,7 +4143,7 @@
       envMapIntensity: 2.15, transparent: true, opacity: 0.91
     });
     let waterZones = [], waterLife = [], seamlessWaterStreams = [], foamWaves = [];
-    const groundMat=new THREE.MeshStandardMaterial({map:createNoiseTexture('#eef5e8','#d4e6c8',1800,512),color:0xffffff,vertexColors:true,flatShading:false,roughness:0.78,metalness:0.02,envMapIntensity:1.05});
+    const groundMat=new THREE.MeshStandardMaterial({map:createNoiseTexture('#eef4e6','#c4d6b4',4200,512),bumpMap:groundBumpTex,bumpScale:0.24,color:0xffffff,vertexColors:true,flatShading:false,roughness:0.84,metalness:0.02,envMapIntensity:1.02});
 
     function terrainY(x,z){
       if(currentRegion.isHome)return 0;
@@ -4024,7 +4155,7 @@
       if(rid==='park'){const cd=Math.abs(x+19); if(cd<5.5) m*=Math.max(0,(cd-2.8)/2.7);}
       if(rid==='ca_gold'){const cd=Math.abs(x+16); if(cd<6.0) m*=Math.max(0,(cd-3.2)/2.8);}
       if(rid==='brazil'){const cd=Math.abs(x+18); if(cd<6.5) m*=Math.max(0,(cd-3.5)/3.0);}
-      let yVal = (Math.sin(x*0.08)*Math.cos(z*0.08)*0.85+Math.sin(x*0.03+z*0.04)*0.5)*m;
+      let yVal = (Math.sin(x*0.08)*Math.cos(z*0.08)*0.85+Math.sin(x*0.03+z*0.04)*0.52+Math.sin(x*0.22+z*0.17)*0.16+Math.cos(x*0.37-z*0.31)*0.07)*m;
       // Carve a full, smooth sunken basin under every generated pond/loch/cenote/oasis/pool so terrain NEVER clips through water!
       for(const wz of waterZones){
         if(wz.type === 'circle'){
@@ -4893,19 +5024,81 @@
     };
     const _instDummy = new THREE.Object3D();
 
+    // --- v4.0 REALISTIC LEAF CLUSTER TEXTURES & FURROWED BARK MATERIAL ---
+    function createLeafFoliageTexture(kind='oak'){
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+      const rand = seededRand(kind === 'pine' ? 4041 : 8089);
+      const cnt = kind === 'pine' ? 95 : 58;
+      for(let i = 0; i < cnt; i++){
+        const ang = rand() * Math.PI * 2;
+        const dist = Math.sqrt(rand()) * 94;
+        const lx = 128 + Math.cos(ang) * dist, ly = 128 + Math.sin(ang) * dist;
+        const rot = rand() * Math.PI * 2;
+        const shade = 0.74 + rand() * 0.32;
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot);
+        if(kind === 'pine'){
+          ctx.fillStyle = `rgb(${Math.round(48*shade)},${Math.round(138*shade)},${Math.round(62*shade)})`;
+          for(let n = -3; n <= 3; n++){
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(n * 4.5, -24); ctx.lineTo(n * 4.5 + 2.5, -24); ctx.closePath(); ctx.fill();
+          }
+        } else {
+          const r = 14 + rand() * 11;
+          ctx.fillStyle = `rgb(${Math.round(78*shade)},${Math.round(176*shade)},${Math.round(66*shade)})`;
+          ctx.beginPath();
+          ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * 0.85, 0, 0, r); ctx.quadraticCurveTo(-r * 0.85, 0, 0, -r);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(20,60,18,0.45)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(0, -r*0.8); ctx.lineTo(0, r*0.85); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+    const OAK_LEAF_TEX = createLeafFoliageTexture('oak');
+    const PINE_LEAF_TEX = createLeafFoliageTexture('pine');
+    const REAL_BARK_MAT = new THREE.MeshStandardMaterial({ map: barkTex, bumpMap: groundBumpTex, bumpScale: 0.16, color: 0x7c5333, roughness: 0.92, metalness: 0.02 });
+    const _leafMatCache = new Map();
+    function getLeafCanopyMat(kind, tintHex){
+      const k = `${kind}_${tintHex}`;
+      let m = _leafMatCache.get(k);
+      if(!m){
+        m = new THREE.MeshStandardMaterial({
+          map: kind === 'pine' ? PINE_LEAF_TEX : OAK_LEAF_TEX,
+          color: tintHex, alphaTest: 0.36, side: THREE.DoubleSide,
+          roughness: 0.78, metalness: 0.02
+        });
+        _leafMatCache.set(k, m);
+      }
+      return m;
+    }
+    const LEAF_CARD_GEO = new THREE.PlaneGeometry(1.75, 1.75);
+    const BRANCH_GEO = new THREE.CylinderGeometry(0.05, 0.11, 1.45, 7);
+
     function buildFacetedPineTree(x, z, sc=1.0, snowy=false, tintHex=0x268a44){
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
       t.scale.setScalar(sc);
-      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, getFlatMat(0x8c5530, 0.78));
-      trunk.position.y = 1.6; trunk.castShadow = true; t.add(trunk);
-      const m1 = getFlatMat(tintHex === 0x2d5e2e ? 0x1f8042 : tintHex, 0.72), m2 = getFlatMat(snowy ? 0xe0f2fe : 0x3eb852, 0.68);
-      const ys = [2.25, 3.3, 4.3, 5.2];
+      const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, REAL_BARK_MAT);
+      trunk.position.y = 1.65; trunk.castShadow = true; t.add(trunk);
+      const leafCol = snowy ? 0xdbeafe : (tintHex === 0x2d5e2e ? 0x6ee7b7 : 0x86efac);
+      const lMat = getLeafCanopyMat('pine', leafCol);
+      const coreMat = getFlatMat(snowy ? 0xcbd5e1 : 0x1e5c34, 0.85);
+      const ys = [2.15, 3.15, 4.10, 4.95];
       for(let i=0; i<4; i++){
-        const cone = new THREE.Mesh(SHARED_GEOS.pineCones[i], (snowy && i >= 2) ? m2 : (i % 2 === 0 ? m1 : m2));
-        cone.position.y = ys[i]; cone.rotation.y = i * 0.55;
-        if(i < 2) cone.castShadow = true;
-        t.add(cone);
+        // Inner shaded pine core + 3 radiating actual needle-leaf cards per tier!
+        const core = new THREE.Mesh(SHARED_GEOS.pineCones[i], coreMat);
+        core.scale.set(0.76, 0.82, 0.76); core.position.y = ys[i]; if(i < 2) core.castShadow = true; t.add(core);
+        const rad = 1.25 - i * 0.24;
+        for(let k=0; k<3; k++){
+          const a = (k / 3) * Math.PI * 2 + i * 0.7;
+          const card = new THREE.Mesh(LEAF_CARD_GEO, lMat);
+          card.scale.setScalar(0.95 - i * 0.16);
+          card.position.set(Math.cos(a) * rad * 0.45, ys[i] - 0.15, Math.sin(a) * rad * 0.45);
+          card.rotation.set(0.55, a, 0.15);
+          t.add(card);
+        }
       }
       return t;
     }
@@ -4914,13 +5107,24 @@
       const t = new THREE.Group();
       t.position.set(x, terrainY(x, z), z);
       t.scale.setScalar(sc);
-      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, getFlatMat(0x824e2b, 0.80));
+      const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, REAL_BARK_MAT);
       tr.position.y = 1.25; tr.castShadow = true; t.add(tr);
-      const cBase = getFlatMat(leafHex === 0x3b7330 ? 0x2ea643 : leafHex, 0.72);
-      const cHi   = getFlatMat(leafHex === 0x6b8233 ? 0xa3cc42 : 0x57d457, 0.66);
-      [[0,3.15,0,1.48,cHi],[0.78,2.68,0.44,1.08,cBase],[-0.74,2.74,-0.38,1.12,cBase],[0.2,2.55,-0.78,0.96,cBase],[-0.2,3.45,0.48,0.95,cHi]].forEach(([cx,cy,cz,r,mat])=>{
-        const b = new THREE.Mesh(SHARED_GEOS.oakBulb, mat);
-        b.scale.set(r * 1.08, r * 0.86, r * 1.08); b.position.set(cx, cy, cz); b.castShadow = true; t.add(b);
+      // Visible textured bark boughs reaching into the canopy
+      [[0.38,2.15,0.22,-0.55,0.4],[-0.42,2.20,-0.18,0.52,-0.35],[0.08,2.25,-0.38,0.15,0.55]].forEach(([bx,by,bz,rz,rx])=>{
+        const br = new THREE.Mesh(BRANCH_GEO, REAL_BARK_MAT);
+        br.position.set(bx, by, bz); br.rotation.set(rx, 0, rz); t.add(br);
+      });
+      const tint = leafHex === 0x6b8233 ? 0xd9f99d : 0xbbf7d0;
+      const lMat = getLeafCanopyMat('oak', tint);
+      const cCore = getFlatMat(leafHex === 0x3b7330 ? 0x266e35 : leafHex, 0.86);
+      // Soft inner volume + 7 crossed actual-leaf foliage clusters!
+      const core = new THREE.Mesh(SHARED_GEOS.oakBulb, cCore);
+      core.scale.set(1.22, 0.92, 1.22); core.position.set(0, 3.05, 0); core.castShadow = true; t.add(core);
+      [[0,3.25,0,1.25,0],[0.95,2.82,0.52,1.05,0.6],[-0.92,2.88,-0.46,1.08,1.3],[0.25,2.75,-0.92,0.98,2.1],[-0.25,3.55,0.55,0.96,2.8],[0.65,3.42,-0.45,0.94,0.9],[-0.72,3.15,0.68,0.98,1.8]].forEach(([cx,cy,cz,r,ry])=>{
+        const c1 = new THREE.Mesh(LEAF_CARD_GEO, lMat);
+        c1.scale.setScalar(r); c1.position.set(cx, cy, cz); c1.rotation.set(0.25, ry, 0.1); t.add(c1);
+        const c2 = new THREE.Mesh(LEAF_CARD_GEO, lMat);
+        c2.scale.setScalar(r); c2.position.set(cx, cy, cz); c2.rotation.set(-0.22, ry + Math.PI / 2, -0.1); t.add(c2);
       });
       return t;
     }
@@ -5389,10 +5593,10 @@
 
       // SINGLE-DRAW-CALL INSTANCED GRASS (replaces 90 separate meshes per chunk with 1 InstancedMesh!)
       const grassCol = (rid==='egypt'||rid==='tx_ranch'||rid==='australia') ? 0x9e8c52 : (rid==='norway' ? 0x5c7560 : 0x5a8f34);
-      const bladeCount = rid === 'fl_beach' ? 16 : 40;
+      const bladeCount = rid === 'fl_beach' ? 24 : 72;
       const grassInst = new THREE.InstancedMesh(SHARED_GEOS.grassBlade, getFlatMat(grassCol, 0.88, 0, 0, 0, true), bladeCount);
       let bIdx = 0;
-      for(let i=0; i<10 && bIdx < bladeCount; i++){
+      for(let i=0; i<18 && bIdx < bladeCount; i++){
         const gx=ox+hash2D(cx,cz,300+i)*CHUNK_SIZE, gz=oz+hash2D(cx,cz,320+i)*CHUNK_SIZE;
         if(rid==='fl_beach' && gz < 2) continue;
         const gy=terrainY(gx,gz), sc=0.75+hash2D(cx,cz,350+i)*0.65;
@@ -8386,19 +8590,50 @@
       drawMasterworkChasing(cCtx, false);
       drawMasterworkChasing(bCtx, true);
 
-      // Subtle, single-placement hallmark on the primary focal surface ONLY (never repeated, never clashing!)
-      if (includeFocalMark && traits && traits.purityStamp && !isBox) {
-        const stampTxt = String(traits.purityStamp);
-        [[cCtx, false], [bCtx, true]].forEach(([ctx, isBump]) => {
-          ctx.save();
-          ctx.translate(W * 0.5, H * 0.80);
-          ctx.strokeStyle = isBump ? '#505050' : '#c8c3b8'; ctx.lineWidth = 2.0;
-          ctx.strokeRect(-34, -13, 68, 26);
-          ctx.fillStyle = isBump ? '#dcdcdc' : '#ffffff';
-          ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(stampTxt, 0, 1);
-          ctx.restore();
-        });
+      // v4.0 LEGIBLE HAND-CHASED ENGRAVED QUOTES, NAMES, HALLMARK STAMPS & STAMP EMBLEMS (Focal Surface Only!)
+      if (includeFocalMark && traits && !isBox) {
+        // 1. Purity Hallmark Stamp (e.g. 18K, .925)
+        if (traits.purityStamp) {
+          const stampTxt = String(traits.purityStamp);
+          [[cCtx, false], [bCtx, true]].forEach(([ctx, isBump]) => {
+            ctx.save();
+            ctx.translate(W * 0.72, H * 0.74);
+            ctx.fillStyle = isBump ? '#3a3a3a' : '#8a8275';
+            ctx.fillRect(-42, -16, 84, 32);
+            ctx.strokeStyle = isBump ? '#f2f2f2' : '#ffffff'; ctx.lineWidth = 2.4;
+            ctx.strokeRect(-42, -16, 84, 32);
+            ctx.fillStyle = isBump ? '#f5f5f5' : '#ffffff';
+            ctx.font = 'bold 19px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(stampTxt, 0, 1);
+            ctx.restore();
+          });
+        }
+        // 2. Heraldic Stamp Emblem Icon (crowned crest, anvil, eagle, fleur-de-lis, compass, oak shield)
+        if (traits.stampEmblem && typeof drawStampEmblemIcon === 'function') {
+          drawStampEmblemIcon(cCtx, traits.stampEmblem.id, W * 0.26, H * 0.72, 34, '#6e685e', '#ffffff', false);
+          drawStampEmblemIcon(bCtx, traits.stampEmblem.id, W * 0.26, H * 0.72, 34, '#363636', '#f2f2f2', true);
+        }
+        // 3. Engraved Quote or Inscription Name (crisp, legible hand-chased lettering!)
+        if (traits.engraving && traits.engraving.text) {
+          const engTxt = traits.engraving.kind === 'quote' ? `“${traits.engraving.text}”` : String(traits.engraving.text);
+          [[cCtx, false], [bCtx, true]].forEach(([ctx, isBump]) => {
+            ctx.save();
+            ctx.translate(W * 0.5, H * 0.28);
+            ctx.font = 'italic bold 20px Georgia, serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            // Subtle chased ribbon frame
+            const tw = Math.min(W - 44, Math.max(180, ctx.measureText(engTxt).width + 34));
+            ctx.fillStyle = isBump ? '#4c4c4c' : 'rgba(90,82,70,0.42)';
+            ctx.fillRect(-tw/2, -20, tw, 40);
+            ctx.strokeStyle = isBump ? '#e8e8e8' : '#ffffff'; ctx.lineWidth = 1.8;
+            ctx.strokeRect(-tw/2, -20, tw, 40);
+            ctx.fillStyle = isBump ? '#222222' : '#4a4338';
+            ctx.fillText(engTxt, 1.5, 2, W - 56);
+            ctx.fillStyle = isBump ? '#f8f8f8' : '#ffffff';
+            ctx.fillText(engTxt, 0, 0, W - 56);
+            ctx.restore();
+          });
+        }
       }
 
       // 3. 3x3 GAUSSIAN SMOOTHING PASS ON HEIGHTFIELD -> LIQUID-SMOOTH HAND-CHASED 3D NORMAL MAP!
@@ -10998,8 +11233,30 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       }
       gradeBurstAnimId = requestAnimationFrame(loopBurst);
     }
-    function adjustInspectZoom(d){inspectZoomZ=Math.max(0.75,Math.min(4.8,inspectZoomZ+d));if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}}
-    function resetInspectZoom(){inspectZoomZ=2.6;if(inspectCamera){inspectCamera.position.set(0,0,inspectZoomZ);inspectCamera.lookAt(0,0,0);}if(inspectMesh)inspectMesh.rotation.set(0,0,0);}
+    let inspectTarget = new THREE.Vector3(0, 0, 0), inspectDragMode = 'rotate';
+    function applyInspectCameraView(){
+      if(!inspectCamera) return;
+      inspectTarget.x = Math.max(-0.95, Math.min(0.95, inspectTarget.x));
+      inspectTarget.y = Math.max(-0.95, Math.min(0.95, inspectTarget.y));
+      inspectTarget.z = Math.max(-0.55, Math.min(0.55, inspectTarget.z));
+      inspectCamera.position.set(inspectTarget.x, inspectTarget.y, inspectTarget.z + inspectZoomZ);
+      inspectCamera.lookAt(inspectTarget);
+    }
+    function toggleInspectDragMode(){
+      inspectDragMode = inspectDragMode === 'rotate' ? 'pan' : 'rotate';
+      const btn = document.getElementById('inspect-mode-btn');
+      if(btn) btn.textContent = inspectDragMode === 'pan' ? 'Mode: Pan' : 'Mode: Spin';
+    }
+    function adjustInspectZoom(d){
+      inspectZoomZ = Math.max(0.42, Math.min(4.8, inspectZoomZ + d));
+      applyInspectCameraView();
+    }
+    function resetInspectZoom(){
+      inspectZoomZ = 2.6;
+      inspectTarget.set(0, 0, 0);
+      applyInspectCameraView();
+      if(inspectMesh) inspectMesh.rotation.set(0, 0, 0);
+    }
     function stepInspector(dir){
       if(!inspectList || inspectList.length <= 1) return;
       const nextIdx = (inspectIndex + dir + inspectList.length) % inspectList.length;
@@ -11095,10 +11352,72 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       attachRarityAmbience3D(inspectScene,item,inspectMesh);
       startRarityAmbienceAudio(item);
       const el=inspectRenderer.domElement;
-      el.onpointerdown=e=>{inspectDragging=true;inspectPrev={x:e.clientX,y:e.clientY};};el.onpointermove=e=>{if(!inspectDragging||!inspectMesh)return;inspectMesh.rotation.y+=(e.clientX-inspectPrev.x)*0.015;inspectMesh.rotation.x+=(e.clientY-inspectPrev.y)*0.015;inspectPrev={x:e.clientX,y:e.clientY};};el.onpointerup=()=>{inspectDragging=false;};
-      wrap.onwheel=e=>{e.preventDefault();adjustInspectZoom(e.deltaY>0?0.3:-0.3);};
-      wrap.ontouchstart=e=>{if(e.touches.length===2)inspectPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);};
-      wrap.ontouchmove=e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);adjustInspectZoom((inspectPinchDist-d)*0.015);inspectPinchDist=d;}};
+      inspectTarget.set(0, 0, 0);
+      inspectDragMode = 'rotate';
+      const _mb = document.getElementById('inspect-mode-btn'); if(_mb) _mb.textContent = 'Mode: Spin';
+      let inspectPanBtn = false, lastTapTime = 0;
+      const inspRay = new THREE.Raycaster(), inspNdc = new THREE.Vector2();
+      const focusSpotAtClient = (cx, cy) => {
+        if(!inspectMesh || !inspectCamera) return;
+        const rect = el.getBoundingClientRect();
+        inspNdc.x = ((cx - rect.left) / rect.width) * 2 - 1;
+        inspNdc.y = -((cy - rect.top) / rect.height) * 2 + 1;
+        inspRay.setFromCamera(inspNdc, inspectCamera);
+        const hits = inspRay.intersectObject(inspectMesh, true);
+        if(hits.length){
+          const pt = hits[0].point;
+          inspectTarget.lerp(pt, 0.85);
+          inspectZoomZ = Math.max(0.55, Math.min(inspectZoomZ, 1.15));
+          applyInspectCameraView();
+        }
+      };
+      el.oncontextmenu = e => e.preventDefault();
+      el.onpointerdown = e => {
+        inspectDragging = true;
+        inspectPanBtn = (e.button === 2 || e.shiftKey || inspectDragMode === 'pan');
+        inspectPrev = { x: e.clientX, y: e.clientY };
+        const now = performance.now();
+        if(now - lastTapTime < 300) focusSpotAtClient(e.clientX, e.clientY);
+        lastTapTime = now;
+      };
+      el.onpointermove = e => {
+        if(!inspectDragging || !inspectMesh) return;
+        const dx = e.clientX - inspectPrev.x, dy = e.clientY - inspectPrev.y;
+        if(inspectPanBtn){
+          const panSpd = 0.0022 * inspectZoomZ;
+          inspectTarget.x -= dx * panSpd;
+          inspectTarget.y += dy * panSpd;
+          applyInspectCameraView();
+        } else {
+          inspectMesh.rotation.y += dx * 0.015;
+          inspectMesh.rotation.x += dy * 0.015;
+        }
+        inspectPrev = { x: e.clientX, y: e.clientY };
+      };
+      el.onpointerup = () => { inspectDragging = false; inspectPanBtn = false; };
+      wrap.onwheel = e => { e.preventDefault(); adjustInspectZoom(e.deltaY > 0 ? 0.24 : -0.24); };
+      let pinchMid = null;
+      wrap.ontouchstart = e => {
+        if(e.touches.length === 2){
+          inspectPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchMid = { x: (e.touches[0].clientX + e.touches[1].clientX)/2, y: (e.touches[0].clientY + e.touches[1].clientY)/2 };
+        }
+      };
+      wrap.ontouchmove = e => {
+        if(e.touches.length === 2){
+          e.preventDefault();
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const mx = (e.touches[0].clientX + e.touches[1].clientX)/2, my = (e.touches[0].clientY + e.touches[1].clientY)/2;
+          adjustInspectZoom((inspectPinchDist - d) * 0.012);
+          if(pinchMid){
+            const panSpd = 0.0024 * inspectZoomZ;
+            inspectTarget.x -= (mx - pinchMid.x) * panSpd;
+            inspectTarget.y += (my - pinchMid.y) * panSpd;
+            applyInspectCameraView();
+          }
+          inspectPinchDist = d; pinchMid = { x: mx, y: my };
+        }
+      };
       let frame2d = 0;
       cancelAnimationFrame(inspectAnimId);
       (function loopI(){
@@ -12246,7 +12565,385 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     }
     function adjustGameZoom(d){if(!Number.isFinite(d))return;if(!Number.isFinite(gameZoom))gameZoom=1.0;gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
     function toggleCameraMode(){cameraMode=cameraMode==='first'?'third':'first';applyCameraMode();saveGame();}
-    function switchRegion(region){currentRegion=region;targets=[];chunkFoliage=[];chunkWildlife=[];nearbyFoliage=null;for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
+    // =========================================================================
+    // v4.0 SEED-TIED PROCEDURAL TOWNS, DAILY MATERIAL NPCs & FOG-OF-WAR MAP
+    // =========================================================================
+    const TOWN_NAMES_A = ['Oak','Silver','Copper','Iron','Pine','Briar','Creek','Stone','Gold','Willow','Ridge','Mill'];
+    const TOWN_NAMES_B = ['ford','haven','stead','ton','hollow','crossing','port','burg','vale','wick','post','creek'];
+
+    function getRegionTowns(rid){
+      if(!rid || rid === 'home_cabin') return [];
+      let h = worldSeed ^ 0x5bd1e995;
+      for(let i = 0; i < rid.length; i++){ h = Math.imul(h ^ rid.charCodeAt(i), 16777619); }
+      const rand = seededRand(Math.abs(h >>> 0) || 4040);
+      const towns = [];
+      // 2 deterministic towns per region: 1 nearby outpost (34-48u) + 1 frontier town (78-105u)
+      const dists = [34 + rand() * 14, 78 + rand() * 27];
+      for(let ti = 0; ti < 2; ti++){
+        let ang = rand() * Math.PI * 2;
+        // Keep FL Beach & coastal towns safely inland (z > 14)
+        if(['fl_beach','greece','easter_island','antarctica'].includes(rid)){
+          ang = Math.PI * 0.15 + rand() * Math.PI * 0.70; // positive Z
+        }
+        let tx = Math.round(Math.cos(ang) * dists[ti]);
+        let tz = Math.round(Math.sin(ang) * dists[ti]);
+        // Keep away from infinite rivers (-19, -16, -18)
+        if(Math.abs(tx + 18) < 10) tx += 16;
+        const tName = `${TOWN_NAMES_A[Math.floor(rand()*TOWN_NAMES_A.length)]}${TOWN_NAMES_B[Math.floor(rand()*TOWN_NAMES_B.length)]}`;
+        towns.push({ id: `town_${rid}_${ti}`, townIdx: ti, name: tName, x: tx, z: tz, type: 'town' });
+      }
+      return towns;
+    }
+
+    function ensureTownDailyStock(townId){
+      const key = `${townId}_d${gameDay}`;
+      if(townDailyShop[townId] && townDailyShop[townId].day === gameDay) return townDailyShop[townId];
+      // Deterministic daily seed from worldSeed + townId + gameDay (NO restock option!)
+      let h = (worldSeed ^ (gameDay * 7919));
+      for(let i = 0; i < townId.length; i++) h = Math.imul(h ^ townId.charCodeAt(i), 16777619);
+      const rand = seededRand(Math.abs(h >>> 0) || 777);
+      const pick = arr => arr[Math.floor(rand() * arr.length)];
+      const rollMatRar = () => {
+        const r = rand();
+        if(r < 0.36) return RARITIES[0]; // common
+        if(r < 0.64) return RARITIES[2]; // uncommon
+        if(r < 0.83) return RARITIES[4]; // rare
+        if(r < 0.94) return RARITIES[6]; // epic
+        if(r < 0.985) return RARITIES[8]; // legendary
+        return RARITIES[10]; // mythic
+      };
+
+      const alloyKeys = Object.keys(ALLOY_PALETTES || { gold:1, silver:1, copper:1 });
+      const forgeStock = [];
+      for(let i = 0; i < 4; i++){
+        const rar = rollMatRar();
+        const isGem = i >= 2;
+        if(isGem){
+          const g = pick(GEMS), shp = pick(GEM_SHAPES), sz = pick(GEM_SIZES.slice(0, 4));
+          const price = Math.max(35, Math.round(55 * rar.mult * sz.mult));
+          forgeStock.push({
+            id: `fsh_${gameDay}_${i}`, kind: 'gem', bought: false, price,
+            name: `${rar.label} ${g.name} (${shp})`, rarity: rar.id, col: g.col,
+            payload: { id: 'gm_sh_' + Math.random().toString(36).slice(2,8), name: g.name, col: g.col, shape: shp, sizeLabel: sz.label, scale: sz.scale, rarity: rar.id, value: price }
+          });
+        } else {
+          const mk = pick(alloyKeys);
+          const pal = getMetalPalette(mk);
+          const price = Math.max(30, Math.round(48 * rar.mult));
+          forgeStock.push({
+            id: `fsh_${gameDay}_${i}`, kind: 'alloy', bought: false, price,
+            name: `${rar.label} ${mk.toUpperCase()} Ingot`, rarity: rar.id, col: pal.base,
+            payload: { id: 'al_sh_' + Math.random().toString(36).slice(2,8), baseName: mk.toUpperCase(), metalKey: mk, palette: pal, rarity: rar.id, value: price }
+          });
+        }
+      }
+
+      const fiberTypes = [
+        { name:'Wild Flax Fiber', col:0xd4c38e }, { name:'Highland Wool Tuft', col:0xe2e8f0 },
+        { name:'Silk Cocoon Strand', col:0xfef08a }, { name:'Indigo Cotton Boll', col:0x60a5fa },
+        { name:'Crimson Velvet Fiber', col:0xf43f5e }, { name:'Emerald Hemp Fiber', col:0x4ade80 }
+      ];
+      const tailorStock = [];
+      for(let i = 0; i < 4; i++){
+        const rar = rollMatRar();
+        const ft = pick(fiberTypes);
+        const stage = i < 2 ? 'fiber' : (i === 2 ? 'thread' : 'cloth');
+        const label = stage === 'fiber' ? ft.name : (stage === 'thread' ? ft.name.replace('Fiber','Thread') : ft.name.replace('Fiber','Cloth'));
+        const price = Math.max(25, Math.round((stage==='cloth'?75:(stage==='thread'?45:28)) * rar.mult));
+        tailorStock.push({
+          id: `tsh_${gameDay}_${i}`, kind: stage, bought: false, price,
+          name: `${rar.label} ${label}`, rarity: rar.id, colorHex: ft.col,
+          payload: { id: `tl_sh_${Math.random().toString(36).slice(2,8)}`, name: `${rar.label} ${label}`, fabric: ft.name.split(' ')[0], rarity: rar.id, colorHex: ft.col }
+        });
+      }
+
+      townDailyShop[townId] = { day: gameDay, forgeStock, tailorStock };
+      saveGame();
+      return townDailyShop[townId];
+    }
+
+    function buyTownMaterial(townId, shopType, itemId){
+      const shop = ensureTownDailyStock(townId);
+      const list = shopType === 'forge' ? shop.forgeStock : shop.tailorStock;
+      const entry = list.find(x => x.id === itemId);
+      if(!entry || entry.bought) return;
+      if(cash < entry.price){ showToast(`Need $${entry.price} to buy ${entry.name}.`); return; }
+      cash -= entry.price;
+      entry.bought = true;
+      if(shopType === 'forge'){
+        if(entry.kind === 'gem') forgeChest.gems.push({ ...entry.payload });
+        else forgeChest.alloys.push({ ...entry.payload });
+      } else {
+        if(entry.kind === 'fiber') tailorChest.fibers.push({ ...entry.payload });
+        else if(entry.kind === 'thread') tailorChest.threads.push({ ...entry.payload });
+        else tailorChest.cloths.push({ ...entry.payload });
+      }
+      playDigSound(false);
+      updateHudStats();
+      saveGame();
+      renderActiveTab();
+      showToast(`Purchased ${entry.name}!`);
+    }
+
+    function buildTownBuilding3D(kind, x, z){
+      const g = new THREE.Group();
+      const y = terrainY(x, z);
+      g.position.set(x, y, z);
+      const wallM = new THREE.MeshStandardMaterial({ map: kind==='forge'?stoneTex:barkTex, color: kind==='forge'?0x6b655e:0x8c6443, roughness: 0.88 });
+      const roofM = new THREE.MeshStandardMaterial({ color: kind==='forge'?0x7c2d12:0x581c87, roughness: 0.72 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.4, 4.4), wallM);
+      body.position.y = 1.7; body.castShadow = true; body.receiveShadow = true; g.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.2, 4), roofM);
+      roof.rotation.y = Math.PI / 4; roof.position.y = 4.4; roof.castShadow = true; g.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.2, 0.16), new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.85 }));
+      door.position.set(0, 1.1, 2.22); g.add(door);
+      if(kind === 'forge'){
+        // Stone chimney + glowing forge hearth window
+        const chim = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.4, 0.95), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x475569 }));
+        chim.position.set(1.9, 4.2, -1.0); g.add(chim);
+        const glow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.12), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.1 }));
+        glow.position.set(-1.6, 1.6, 2.22); g.add(glow);
+      } else {
+        // Striped Tailor Awning
+        const awn = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.22, 1.4), new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.65 }));
+        awn.position.set(0, 2.55, 2.75); awn.rotation.x = 0.22; g.add(awn);
+      }
+      return g;
+    }
+
+    function buildRegionTowns(){
+      activeTownBuildings.forEach(b => landmarkGroup.remove(b));
+      activeTownNpcs.forEach(n => scene.remove(n.rig.group));
+      activeTownBuildings = [];
+      activeTownNpcs = [];
+      if(currentRegion.isHome) return;
+      const rid = currentRegion.id;
+      const towns = getRegionTowns(rid);
+      const plazaMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x9c9488, roughness: 0.92 });
+      towns.forEach(tw => {
+        const tGrp = new THREE.Group();
+        const py = terrainY(tw.x, tw.z);
+        const plaza = new THREE.Mesh(new THREE.CircleGeometry(9.5, 28), plazaMat);
+        plaza.rotation.x = -Math.PI / 2; plaza.position.set(tw.x, py + 0.04, tw.z); tGrp.add(plaza);
+
+        // Forge Building (West side of town plaza)
+        const fx = tw.x - 4.8, fz = tw.z - 2.6;
+        tGrp.add(buildTownBuilding3D('forge', fx, fz));
+        staticColliders.push({ type:'box', minX:fx-2.9, maxX:fx+2.9, minZ:fz-2.3, maxZ:fz+2.3 });
+
+        // Tailor Building (East side of town plaza)
+        const tx = tw.x + 4.8, tz = tw.z - 2.6;
+        tGrp.add(buildTownBuilding3D('tailor', tx, tz));
+        staticColliders.push({ type:'box', minX:tx-2.9, maxX:tx+2.9, minZ:tz-2.3, maxZ:tz+2.3 });
+
+        landmarkGroup.add(tGrp);
+        activeTownBuildings.push(tGrp);
+
+        // Spawn Town Forge Master NPC & Master Tailor NPC
+        const mkTownNpc = (name, role, kind, nx, nz, shirtCol, hairCol) => {
+          const rig = buildAvatarRig({ ...playerProfile, name, gender: kind==='tailor'?'Female':'Male', shirt: shirtCol, hair: hairCol, beard: kind==='forge'?'full':'none', pants:'#1e293b' });
+          rig.group.position.set(nx, terrainY(nx, nz), nz);
+          scene.add(rig.group);
+          activeTownNpcs.push({ name, role, townKind: kind, townId: tw.id, townName: tw.name, x: nx, z: nz, rig, lines: [kind==='forge' ? `Welcome to the ${tw.name} Forge! Use my anvil or browse today's rare ingots & gems.` : `Welcome to ${tw.name} Tailor! Use my loom or pick up today's rare fabrics.`] });
+        };
+        mkTownNpc(`${tw.name} Blacksmith`, 'Town Forge & Daily Materials', 'forge', fx, fz + 3.4, '#7c2d12', '#2b1d14');
+        mkTownNpc(`${tw.name} Tailor`, 'Town Tailor & Daily Materials', 'tailor', tx, tz + 3.4, '#6b21a8', '#854d0e');
+      });
+    }
+
+    // --- FOG-OF-WAR EXPLORATION, DISCOVERED LOCATIONS & $25 FAST TRAVEL ---
+    const FOG_CELL_SIZE = 6;
+    function recordExploration(px, pz){
+      if(!currentRegion || currentRegion.isHome) return;
+      const rid = currentRegion.id;
+      if(!exploredCells[rid]) exploredCells[rid] = {};
+      if(!discoveredLocations[rid]) discoveredLocations[rid] = [];
+      const gx = Math.round(px / FOG_CELL_SIZE), gz = Math.round(pz / FOG_CELL_SIZE);
+      // Reveal 3x3 cells around player (~18u sight radius)
+      for(let dx = -2; dx <= 2; dx++){
+        for(let dz = -2; dz <= 2; dz++){
+          if(dx*dx + dz*dz <= 5){
+            exploredCells[rid][`${gx+dx},${gz+dz}`] = 1;
+          }
+        }
+      }
+      // Register starting camp automatically
+      if(!discoveredLocations[rid].some(l => l.id === `start_${rid}`)){
+        discoveredLocations[rid].push({ id: `start_${rid}`, name: `${currentRegion.name} Camp`, type: 'camp', x: 0, z: 0 });
+      }
+      // Check discovery of procedural towns in this region
+      const towns = getRegionTowns(rid);
+      towns.forEach(tw => {
+        if(Math.hypot(px - tw.x, pz - tw.z) < 20){
+          if(!discoveredLocations[rid].some(l => l.id === tw.id)){
+            discoveredLocations[rid].push({ id: tw.id, name: `${tw.name} (Town: Forge & Tailor)`, type: 'town', x: tw.x, z: tw.z });
+            playDigSound(false);
+            showToast(`🏘️ Discovered ${tw.name}! Added to Area Map for Fast Travel ($25).`);
+            saveGame();
+          }
+        }
+      });
+    }
+
+    let _miniMapFrame = 0;
+    function drawMiniMap(){
+      const cvs = document.getElementById('minimap-canvas');
+      if(!cvs || !currentRegion || currentRegion.isHome) return;
+      const ctx = cvs.getContext('2d');
+      const W = cvs.width, H = cvs.height, cx = W/2, cy = H/2;
+      ctx.fillStyle = '#070c12'; ctx.fillRect(0, 0, W, H);
+      const rid = currentRegion.id;
+      const cells = exploredCells[rid] || {};
+      const scale = 1.6; // pixels per world unit
+      const px = player.position.x, pz = player.position.z;
+
+      // Draw explored fog-of-war tiles
+      ctx.fillStyle = '#1e3a28';
+      const cellPx = FOG_CELL_SIZE * scale + 1;
+      for(const k in cells){
+        const [gx, gz] = k.split(',').map(Number);
+        const sx = cx + (gx * FOG_CELL_SIZE - px) * scale;
+        const sy = cy + (gz * FOG_CELL_SIZE - pz) * scale;
+        if(sx > -cellPx && sx < W + cellPx && sy > -cellPx && sy < H + cellPx){
+          ctx.fillRect(sx - cellPx/2, sy - cellPx/2, cellPx, cellPx);
+        }
+      }
+      // Draw discovered locations
+      (discoveredLocations[rid] || []).forEach(loc => {
+        const sx = cx + (loc.x - px) * scale, sy = cy + (loc.z - pz) * scale;
+        if(sx < 4 || sx > W-4 || sy < 4 || sy > H-4) return;
+        ctx.fillStyle = loc.type === 'town' ? '#fbbf24' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(sx, sy, loc.type === 'town' ? 5 : 4, 0, Math.PI*2); ctx.fill();
+      });
+      // Draw player directional arrow
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-player.rotation.y);
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 6); ctx.lineTo(0, 3); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    let areaMapZoom = 2.2, areaMapPanX = 0, areaMapPanZ = 0, areaMapBound = false;
+    function openAreaMap(){
+      if(currentRegion.isHome){ showToast('Step outside to view the regional Area Map.'); return; }
+      document.getElementById('areamap-backdrop').style.display = 'flex';
+      document.getElementById('areamap-title').textContent = `🗺️ ${currentRegion.name.toUpperCase()} — AREA MAP`;
+      document.getElementById('areamap-seed-lbl').textContent = `World Seed: #${worldSeed} · Explored cells uncover fog of war · Fast Travel: $25`;
+      areaMapPanX = player.position.x; areaMapPanZ = player.position.z; areaMapZoom = 2.2;
+      bindAreaMapEvents();
+      renderAreaMapCanvas();
+      renderAreaMapLocationsList();
+    }
+    function closeAreaMap(){ document.getElementById('areamap-backdrop').style.display = 'none'; }
+    function adjustAreaMapZoom(mult){ areaMapZoom = Math.max(0.7, Math.min(8.5, areaMapZoom * mult)); renderAreaMapCanvas(); }
+    function resetAreaMapView(){ areaMapPanX = player.position.x; areaMapPanZ = player.position.z; areaMapZoom = 2.2; renderAreaMapCanvas(); }
+    function bindAreaMapEvents(){
+      if(areaMapBound) return;
+      areaMapBound = true;
+      const wrap = document.getElementById('areamap-canvas-wrap');
+      const cvs = document.getElementById('areamap-canvas');
+      let dragging = false, prev = {x:0, y:0}, moved = false;
+      wrap.onpointerdown = e => { dragging = true; moved = false; prev = {x: e.clientX, y: e.clientY}; };
+      wrap.onpointermove = e => {
+        if(!dragging) return;
+        const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        if(Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        areaMapPanX -= dx / areaMapZoom;
+        areaMapPanZ -= dy / areaMapZoom;
+        prev = {x: e.clientX, y: e.clientY};
+        renderAreaMapCanvas();
+      };
+      wrap.onpointerup = e => {
+        if(dragging && !moved){
+          // Tap/Click spot-zoom onto the tapped map coordinate!
+          const rect = cvs.getBoundingClientRect();
+          const wx = areaMapPanX + ((e.clientX - rect.left) - rect.width/2) / areaMapZoom;
+          const wz = areaMapPanZ + ((e.clientY - rect.top) - rect.height/2) / areaMapZoom;
+          areaMapPanX = wx; areaMapPanZ = wz;
+          areaMapZoom = Math.min(8.5, areaMapZoom * 1.35);
+          renderAreaMapCanvas();
+        }
+        dragging = false;
+      };
+      wrap.onwheel = e => { e.preventDefault(); adjustAreaMapZoom(e.deltaY > 0 ? 0.85 : 1.18); };
+    }
+    function renderAreaMapCanvas(){
+      const cvs = document.getElementById('areamap-canvas');
+      if(!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const W = cvs.width, H = cvs.height, cx = W/2, cy = H/2;
+      // Unexplored Fog-of-War background
+      ctx.fillStyle = '#060a10'; ctx.fillRect(0, 0, W, H);
+      // Subtle radar grid
+      ctx.strokeStyle = 'rgba(56,189,248,0.08)'; ctx.lineWidth = 1;
+      const gStep = 24 * areaMapZoom;
+      if(gStep > 14){
+        for(let x = (cx - areaMapPanX*areaMapZoom) % gStep; x < W; x += gStep){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+        for(let y = (cy - areaMapPanZ*areaMapZoom) % gStep; y < H; y += gStep){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+      }
+      const rid = currentRegion.id;
+      const cells = exploredCells[rid] || {};
+      const cellPx = FOG_CELL_SIZE * areaMapZoom + 1.2;
+      ctx.fillStyle = '#1f3f2c';
+      for(const k in cells){
+        const [gx, gz] = k.split(',').map(Number);
+        const sx = cx + (gx * FOG_CELL_SIZE - areaMapPanX) * areaMapZoom;
+        const sy = cy + (gz * FOG_CELL_SIZE - areaMapPanZ) * areaMapZoom;
+        if(sx > -cellPx && sx < W + cellPx && sy > -cellPx && sy < H + cellPx){
+          ctx.fillRect(sx - cellPx/2, sy - cellPx/2, cellPx, cellPx);
+        }
+      }
+      // Draw Discovered Towns & Landmarks
+      (discoveredLocations[rid] || []).forEach(loc => {
+        const sx = cx + (loc.x - areaMapPanX) * areaMapZoom;
+        const sy = cy + (loc.z - areaMapPanZ) * areaMapZoom;
+        ctx.fillStyle = loc.type === 'town' ? '#fbbf24' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(loc.name, sx, sy - 12);
+      });
+      // Player marker
+      const px = cx + (player.position.x - areaMapPanX) * areaMapZoom;
+      const py = cy + (player.position.z - areaMapPanZ) * areaMapZoom;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-player.rotation.y);
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function renderAreaMapLocationsList(){
+      const listEl = document.getElementById('areamap-locations-list');
+      if(!listEl) return;
+      const locs = discoveredLocations[currentRegion.id] || [];
+      if(!locs.length){
+        listEl.innerHTML = `<p style="font-size:0.78rem;color:#94a3b8;">Walk around to discover Towns (Forge &amp; Tailor) and landmarks!</p>`;
+        return;
+      }
+      listEl.innerHTML = locs.map(loc => `
+        <div class="card-row" style="padding:8px 10px;">
+          <div style="min-width:0;flex:1;">
+            <h4 style="font-size:0.8rem;">${loc.type==='town'?'🏘️':'⛺'} ${loc.name}</h4>
+            <p style="font-size:0.66rem;">Coords: (${Math.round(loc.x)}, ${Math.round(loc.z)})</p>
+          </div>
+          <button class="action-btn green" type="button" onclick="fastTravelToLocation('${loc.id}')">Fast Travel ($25)</button>
+        </div>`).join('');
+    }
+    function fastTravelToLocation(locId){
+      const locs = discoveredLocations[currentRegion.id] || [];
+      const loc = locs.find(l => l.id === locId);
+      if(!loc) return;
+      if(cash < 25){ showToast('Need $25 to Fast Travel!'); return; }
+      cash -= 25;
+      const destZ = loc.type === 'town' ? loc.z + 4.5 : loc.z;
+      player.position.set(loc.x, terrainY(loc.x, destZ), destZ);
+      updateChunksAroundPlayer();
+      recordExploration(player.position.x, player.position.z);
+      updateHudStats();
+      saveGame();
+      closeAreaMap();
+      showToast(`⚡ Fast traveled to ${loc.name} (-$25)!`);
+    }
+
+    function switchRegion(region){currentRegion=region;targets=[];chunkFoliage=[];chunkWildlife=[];nearbyFoliage=null;for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();buildRegionTowns();updateWindStyleForRegion(region.id);document.getElementById('minimap-box').style.display=isH?'none':'block';if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
     function talkToNearbyNpc(){if(!nearbyNpc)return;activeNpc=nearbyNpc;openTab('npc');}
 
@@ -12391,7 +13088,25 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         }
         return;
       }
-      if(activeTab==='npc'&&activeNpc){title.textContent=`${activeNpc.name.toUpperCase()} — ${activeNpc.role}`;body.innerHTML=`<div class="dialogue-box">“${activeNpc.lines[0]}”</div><div class="card-row"><div><h4>Local Quests</h4></div><button class="action-btn green" onclick="openTab('missions')">View Quests</button></div>`;return;}
+      if(activeTab==='npc'&&activeNpc){
+        title.textContent=`${activeNpc.name.toUpperCase()} — ${activeNpc.role}`;
+        body.innerHTML=`<div class="dialogue-box">“${activeNpc.lines[0]}”</div>`;
+        if(activeNpc.townKind === 'forge' || activeNpc.townKind === 'tailor'){
+          const isF = activeNpc.townKind === 'forge';
+          const shop = ensureTownDailyStock(activeNpc.townId);
+          const stock = isF ? shop.forgeStock : shop.tailorStock;
+          body.innerHTML += `<div class="card-row"><div><h4>${isF?'🔥 Enter Town 3D Forge':'🧵 Enter Town 3D Tailor'}</h4><p>Craft, smelt, weave, or socket right here in ${activeNpc.townName}.</p></div><button class="action-btn gold" type="button" onclick="openTab('${isF?'furnace':'tailor'}')">Open Workshop</button></div>`;
+          body.innerHTML += `<div class="section-hdr">Daily ${isF?'Forge':'Tailor'} Materials (Day ${gameDay} · No Restock)</div>`;
+          stock.forEach(st => {
+            const rm = rarityMeta(st.rarity);
+            const sw = st.col || ('#' + (st.colorHex||0xd4af37).toString(16).padStart(6,'0'));
+            body.innerHTML += `<div class="card-row"><div><h4 class="${rm.cls}"><span class="alloy-swatch" style="background:${sw};"></span>${st.name}</h4><p>Rarity: ${rm.label} · One-time daily stock</p></div><button class="action-btn ${st.bought?'':'green'}" type="button" ${st.bought?'disabled':''} onclick="buyTownMaterial('${activeNpc.townId}','${activeNpc.townKind}','${st.id}')">${st.bought?'Sold Out':'Buy $'+st.price}</button></div>`;
+          });
+        } else {
+          body.innerHTML += `<div class="card-row"><div><h4>Local Quests</h4></div><button class="action-btn green" onclick="openTab('missions')">View Quests</button></div>`;
+        }
+        return;
+      }
       if(activeTab==='skills'){
         title.textContent=`SKILLS & GEAR BONUSES (${skillPoints} SP LEFT)`;
         const bp=getBagPerkTotals();
@@ -12452,7 +13167,6 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         [
           {tab:'character',icon:'🧍',label:'Character',sub:`Gear & ${skillPoints} SP`},
           {tab:'storage',icon:'🎒',label:'Storage',sub:`${getAllItemsFlat().length} items`},
-          {tab:'tailor',icon:'🧵',label:'3D Tailor',sub:`Tailor Lv.${tailorLevel}`},
           {tab:'display',icon:'🖼️',label:'Display',sub:`${displayList.length} (360°)`},
           {tab:'leaderboard',icon:'🏆',label:'Leaderboard',sub:`Talo: ${taloLeaderboardName}`},
           {tab:'mailbox',icon:'📬',label:'Mailbox',sub:`${mailbox.filter(m=>!m.claimed).length} unread`},
@@ -12460,15 +13174,15 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           {tab:'pawn',icon:'🏪',label:'3D Pawn Shop',sub:'Discount & Sell'},
           {tab:'wearables',icon:'🧢',label:'Wearables',sub:`${ownedWearables.length}`},
           {tab:'missions',icon:'📋',label:'Quests',sub:'Daily'},
-          {tab:'furnace',icon:'🔥',label:'3D Forge',sub:`Craft Lv.${craftingLevel}`},
           {tab:'shop',icon:'🛒',label:'Gear Shop',sub:'Gear & Packs'},
-          {tab:'map',icon:'🗺️',label:'World Map',sub:currentRegion.name},
+          {tab:'map',icon:'🌍',label:'World Map',sub:currentRegion.name},
+          {tab:'areamap_jump',icon:'🧭',label:'Area Map',sub:'Towns & $25 Travel'},
           {tab:'settings',icon:'⚙️',label:'Settings',sub:'Name, Talo, Audio'},
           {tab:'controls',icon:'⌨️',label:'Hotkeys',sub:'PC binds'},
           {tab:'feedback',icon:'💬',label:'Suggestions & Issues',sub:'Report / Ideas'}
         ].forEach(it=>{
           const btn=document.createElement('button'); btn.type='button'; btn.className='hub-tile';
-          btn.onclick=()=>openTab(it.tab);
+          btn.onclick=()=>{ if(it.tab==='areamap_jump'){ closeModal(); openAreaMap(); } else openTab(it.tab); };
           btn.innerHTML=`<span class="tile-icon">${it.icon}</span><span>${it.label}</span><span class="tile-sub">${it.sub}</span>`;
           grid.appendChild(btn);
         });
@@ -15731,6 +16445,24 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         });
       }
       rainPoints.visible=currentWeather==='Rain';if(rainPoints.visible){rainPoints.position.set(player.position.x,0,player.position.z);const pos=rainGeo.attributes.position.array;for(let i=1;i<pos.length;i+=3){pos[i]-=dt*16;if(pos[i]<0)pos[i]=14;}rainGeo.attributes.position.needsUpdate=true;}
+      if(windPoints && windPoints.visible){
+        windPoints.position.set(player.position.x, 0, player.position.z);
+        const wp = windGeo.attributes.position.array;
+        const isSand = ['egypt','morocco','tx_ranch','australia','fl_beach'].includes(currentRegion.id);
+        const isSnow = ['antarctica','norway','iceland'].includes(currentRegion.id);
+        const spdX = isSand ? 5.2 : (isSnow ? 1.4 : 2.1);
+        const fallY = isSand ? 0.15 : (isSnow ? 1.35 : 0.72);
+        for(let i = 0; i < windCount; i++){
+          const ph = windPhases[i];
+          wp[i*3]   += (spdX + Math.sin(npcTime * 1.3 + ph) * 0.9) * dt;
+          wp[i*3+1] += (-fallY + Math.sin(npcTime * 2.4 + ph * 1.7) * (isSand ? 0.35 : 0.45)) * dt;
+          wp[i*3+2] += (Math.cos(npcTime * 1.1 + ph) * 0.85) * dt;
+          if(wp[i*3] > 17) wp[i*3] = -17;
+          if(wp[i*3+1] < 0.15) wp[i*3+1] = isSand ? (0.4 + Math.random() * 2.4) : (4.5 + Math.random() * 3.0);
+          if(wp[i*3+2] > 17) wp[i*3+2] = -17; else if(wp[i*3+2] < -17) wp[i*3+2] = 17;
+        }
+        windGeo.attributes.position.needsUpdate = true;
+      }
     }
 
     const clock=new THREE.Clock(),coilWorldPos=new THREE.Vector3();
@@ -15965,6 +16697,11 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           n.rig.group.position.set(nx, terrainY(nx, nz) + Math.abs(cL) * 0.038, nz);
           if(Math.hypot(player.position.x - nx, player.position.z - nz) < 3.2) nearbyNpc = n;
         });
+        for(const tn of activeTownNpcs){
+          if(Math.hypot(player.position.x - tn.x, player.position.z - tn.z) < 4.2) nearbyNpc = tn;
+        }
+        recordExploration(player.position.x, player.position.z);
+        if((_miniMapFrame++ % 6) === 0) drawMiniMap();
         const ne=document.getElementById('npc-prompt');if(nearbyNpc&&!activeTab){ne.style.display='flex';document.getElementById('npc-prompt-text').textContent=`${nearbyNpc.name} (${nearbyNpc.role})`;}else ne.style.display='none';
         nearbyFoliage = null;
         let minFDist = 2.7;
