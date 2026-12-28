@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v3.8.11</title>
+  <title>Relic Hunter — v3.8.12</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -693,7 +693,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v3.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.11 · Exact Description-Compiled 3D/2D Artifact Engine (32 Semantic Smooth Forms × 16 Sculpted Emblems × Exact Gem/Rim/Enamel/Handle Parity Across All 250+ Relics) + Ornate 3D Embossed Wearables!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v3.8.12 · Masterwork Surface Craftsmanship (Zero Holes/Divots/Bumps, Seamless Periodic Blending with Zero UV Division Lines, Piece-Tailored Hand-Chased 3D Embossments &amp; Crystal-Clear Gemstones)!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1195,7 +1195,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '3.8.11';
+    const GAME_VERSION = '3.8.12';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -2503,7 +2503,7 @@
 
     const _wearMapCache = new Map();
     function createWearableEmbossMaps(colorHex, trimHex, patternId='filigree', seed=1337){
-      const key = `${colorHex}_${trimHex}_${patternId}_${seed % 97}`;
+      const key = `v3812_${colorHex}_${trimHex}_${patternId}_${seed % 97}`;
       if(_wearMapCache.has(key)) return _wearMapCache.get(key);
       const W = 256, H = 256;
       const colC = document.createElement('canvas'); colC.width = W; colC.height = H;
@@ -2513,82 +2513,91 @@
 
       const baseCol = new THREE.Color(colorHex || 0x6b4423);
       const trimCol = new THREE.Color(trimHex  || 0xd4af37);
-      const hiCol   = baseCol.clone().lerp(new THREE.Color(0xffffff), 0.25);
-      const shCol   = baseCol.clone().multiplyScalar(0.55);
+      const hiCol   = baseCol.clone().lerp(trimCol, 0.38).lerp(new THREE.Color(0xffffff), 0.16);
+      const shCol   = baseCol.clone().multiplyScalar(0.76);
       const hexS = c => '#' + c.getHexString();
 
-      const bg = cCtx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, hexS(hiCol)); bg.addColorStop(0.5, hexS(baseCol)); bg.addColorStop(1, hexS(shCol));
-      cCtx.fillStyle = bg; cCtx.fillRect(0, 0, W, H);
-      bCtx.fillStyle = '#7c7c7c'; bCtx.fillRect(0, 0, W, H);
-
-      const rand = seededRand(seed || 1337);
-      for(let i = 0; i < 420; i++){
-        const x = rand() * W, y = rand() * H, r = 1 + rand() * 3.5;
-        cCtx.fillStyle = rand() < 0.5 ? hexS(hiCol) : hexS(shCol); cCtx.globalAlpha = 0.08;
-        cCtx.beginPath(); cCtx.arc(x, y, r, 0, Math.PI * 2); cCtx.fill();
-        bCtx.fillStyle = rand() < 0.5 ? '#969696' : '#626262'; bCtx.globalAlpha = 0.18;
-        bCtx.beginPath(); bCtx.arc(x, y, r, 0, Math.PI * 2); bCtx.fill();
-      }
-      cCtx.globalAlpha = 1; bCtx.globalAlpha = 1;
+      // Seamless mathematically periodic base surface (ZERO UV division lines, ZERO holes/divots!)
+      cCtx.fillStyle = hexS(baseCol); cCtx.fillRect(0, 0, W, H);
+      const sheenG = cCtx.createLinearGradient(0, 0, W, 0);
+      sheenG.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+      sheenG.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+      sheenG.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+      cCtx.fillStyle = sheenG; cCtx.fillRect(0, 0, W, H);
+      bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, W, H);
 
       const drawOrnatePattern = (ctx, isBump) => {
         ctx.save();
-        const strokes = isBump ? [['#141414', 6.5], ['#ffffff', 3.4]] : [[hexS(shCol), 5.5], [hexS(trimCol), 2.4]];
-        strokes.forEach(([col, lw]) => {
-          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
-          [24, H - 24].forEach(by => {
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        // Soft sculpted bevel pass + crisp hand-tooled crest pass
+        const passes = isBump
+          ? [['#424242', 7.0, 0.65], ['#c8c8c8', 3.6, 0.90], ['#efefef', 1.6, 1.0]]
+          : [[hexS(shCol), 5.2, 0.48], [hexS(hiCol), 2.2, 0.78]];
+        passes.forEach(([col, lw, alp]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alp;
+          // Seamless periodic wave borders near top & bottom
+          [22, H - 22].forEach(by => {
             ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke();
-            for(let x = 16; x < W; x += 32){
-              ctx.beginPath(); ctx.arc(x, by, 7, 0, Math.PI * 2); ctx.stroke();
-            }
           });
           if(patternId === 'celtic'){
-            for(let row = 0; row < 3; row++){
-              const cy = 72 + row * 56;
-              for(let x = 0; x < W; x += 42){
-                ctx.beginPath(); ctx.arc(x + 14, cy, 14, 0, Math.PI * 2); ctx.stroke();
-                ctx.beginPath(); ctx.arc(x + 28, cy, 14, 0, Math.PI * 2); ctx.stroke();
+            for(let row = 0; row < 2; row++){
+              const cy = 84 + row * 88;
+              for(let ph of [0, Math.PI]){
+                ctx.beginPath();
+                for(let x = 0; x <= W; x += 8){
+                  const y = cy + Math.sin((x / W) * Math.PI * 6 + ph) * 16;
+                  if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
               }
             }
           } else if(patternId === 'vines'){
-            for(let band = 0; band < 3; band++){
-              const by = 68 + band * 60;
+            for(let band = 0; band < 2; band++){
+              const by = 84 + band * 88;
               ctx.beginPath();
-              for(let x = 0; x <= W; x += 12){
-                const wy = by + Math.sin((x / W) * Math.PI * 4 + band * 1.2) * 16;
+              for(let x = 0; x <= W; x += 8){
+                const wy = by + Math.sin((x / W) * Math.PI * 4 + band * Math.PI) * 18;
                 if(x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
               }
               ctx.stroke();
-              for(let x = 24; x < W; x += 48){
-                const wy = by + Math.sin((x / W) * Math.PI * 4 + band * 1.2) * 16;
-                ctx.beginPath(); ctx.ellipse(x, wy - 9, 8, 4, 0.5, 0, Math.PI * 2); ctx.stroke();
+              for(let x = 32; x < W; x += 64){
+                const wy = by + Math.sin((x / W) * Math.PI * 4 + band * Math.PI) * 18;
+                ctx.beginPath(); ctx.ellipse(x, wy - 10, 9, 4, 0.45, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(x + 28, wy + 10, 9, 4, -0.45, 0, Math.PI * 2); ctx.stroke();
               }
             }
           } else if(patternId === 'runes'){
-            for(let row = 0; row < 3; row++){
-              const cy = 72 + row * 56;
-              for(let x = 20; x < W; x += 36){
+            for(let row = 0; row < 2; row++){
+              const cy = 86 + row * 84;
+              for(let x = 16; x < W; x += 32){
                 ctx.beginPath();
                 ctx.moveTo(x, cy - 14); ctx.lineTo(x, cy + 14);
-                ctx.moveTo(x, cy - 10); ctx.lineTo(x + 10, cy - 2); ctx.lineTo(x, cy + 6);
+                ctx.moveTo(x, cy - 9); ctx.lineTo(x + 9, cy - 1); ctx.lineTo(x, cy + 7);
                 ctx.stroke();
               }
             }
           } else if(patternId === 'diamond'){
-            for(let y = 56; y <= H - 56; y += 36){
-              for(let x = 18; x < W; x += 36){
+            const step = 32;
+            for(let y = 48; y <= H - 48; y += step){
+              for(let x = 0; x < W; x += step){
                 ctx.beginPath();
-                ctx.moveTo(x, y - 14); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 14); ctx.lineTo(x - 14, y); ctx.closePath();
+                ctx.moveTo(x + step/2, y - step/2); ctx.lineTo(x + step, y);
+                ctx.lineTo(x + step/2, y + step/2); ctx.lineTo(x, y); ctx.closePath();
                 ctx.stroke();
               }
             }
           } else {
-            for(let band = 0; band < 3; band++){
-              const by = 72 + band * 56;
-              for(let x = 16; x < W; x += 48){
-                ctx.beginPath(); ctx.arc(x, by, 14, Math.PI * 0.15, Math.PI * 1.45); ctx.stroke();
-                ctx.beginPath(); ctx.arc(x + 22, by, 12, Math.PI * 1.15, Math.PI * 2.45); ctx.stroke();
+            // Flowing baroque scrollwork / sunburst (mathematically tileable across W)
+            for(let band = 0; band < 2; band++){
+              const by = 86 + band * 84;
+              for(let x = 0; x < W; x += 64){
+                ctx.beginPath();
+                ctx.moveTo(x, by);
+                ctx.bezierCurveTo(x + 16, by - 26, x + 32, by - 26, x + 32, by);
+                ctx.bezierCurveTo(x + 32, by + 26, x + 48, by + 26, x + 64, by);
+                ctx.stroke();
+                ctx.beginPath(); ctx.arc(x + 18, by - 8, 7, 0, Math.PI * 1.45); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x + 46, by + 8, 7, Math.PI, Math.PI * 2.45); ctx.stroke();
               }
             }
           }
@@ -2598,13 +2607,29 @@
       drawOrnatePattern(cCtx, false);
       drawOrnatePattern(bCtx, true);
 
+      // Smooth 3x3 Gaussian blur pass on heightfield before Sobel normal map (liquid-smooth beveled relief!)
+      const rawB = bCtx.getImageData(0, 0, W, H).data;
+      const smH = new Float32Array(W * H);
+      for(let y = 0; y < H; y++){
+        for(let x = 0; x < W; x++){
+          let acc = 0;
+          for(let dy = -1; dy <= 1; dy++){
+            const yy = (y + dy + H) % H;
+            const wy = dy === 0 ? 2 : 1;
+            for(let dx = -1; dx <= 1; dx++){
+              const xx = (x + dx + W) % W;
+              acc += rawB[(yy * W + xx) * 4] * wy * (dx === 0 ? 2 : 1);
+            }
+          }
+          smH[y * W + x] = (acc / 16.0) / 255.0;
+        }
+      }
       const nCvs = document.createElement('canvas'); nCvs.width = W; nCvs.height = H;
       const nCtx = nCvs.getContext('2d');
-      const bData = bCtx.getImageData(0, 0, W, H).data;
       const nImg = nCtx.createImageData(W, H);
       const nOut = nImg.data;
-      const str = 5.8;
-      const hAt = (px, py) => bData[(((py + H) % H) * W + ((px + W) % W)) * 4] / 255.0;
+      const str = 3.2;
+      const hAt = (px, py) => smH[((py + H) % H) * W + ((px + W) % W)];
       for(let y = 0; y < H; y++){
         for(let x = 0; x < W; x++){
           const tl=hAt(x-1,y-1), t=hAt(x,y-1), tr=hAt(x+1,y-1);
@@ -2623,9 +2648,8 @@
       nCtx.putImageData(nImg, 0, 0);
 
       const map = new THREE.CanvasTexture(colC); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace;
-      const bumpMap = new THREE.CanvasTexture(bmpC); bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
       const normalMap = new THREE.CanvasTexture(nCvs); normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
-      const res = { map, bumpMap, normalMap };
+      const res = { map, bumpMap: null, normalMap };
       if(_wearMapCache.size > 60) _wearMapCache.clear();
       _wearMapCache.set(key, res);
       return res;
@@ -2636,12 +2660,10 @@
       return new THREE.MeshStandardMaterial({
         color: 0xffffff,
         map: maps.map,
-        bumpMap: maps.bumpMap,
-        bumpScale: isMetal ? 0.068 : 0.052,
         normalMap: maps.normalMap,
-        normalScale: new THREE.Vector2(isMetal ? 2.8 : 2.3, isMetal ? 2.8 : 2.3),
-        metalness: isMetal ? 0.84 : 0.16,
-        roughness: isMetal ? 0.24 : 0.62,
+        normalScale: new THREE.Vector2(isMetal ? 1.45 : 1.20, isMetal ? 1.45 : 1.20),
+        metalness: isMetal ? 0.84 : 0.14,
+        roughness: isMetal ? 0.22 : 0.58,
         flatShading: false
       });
     }
@@ -7348,8 +7370,8 @@
         if(rig.gMat){
           const gMaps = createWearableEmbossMaps(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed);
           rig.gMat.color.setHex(0xffffff);
-          rig.gMat.map = gMaps.map; rig.gMat.bumpMap = gMaps.bumpMap; rig.gMat.bumpScale = 0.048;
-          rig.gMat.normalMap = gMaps.normalMap; rig.gMat.normalScale = new THREE.Vector2(2.2, 2.2);
+          rig.gMat.map = gMaps.map; rig.gMat.bumpMap = null;
+          rig.gMat.normalMap = gMaps.normalMap; rig.gMat.normalScale = new THREE.Vector2(1.25, 1.25);
           rig.gMat.needsUpdate = true;
         }
         if(rig.armL && rig.armR){
@@ -7382,8 +7404,8 @@
         if(rig.bMat){
           const bMaps = createWearableEmbossMaps(wbp.colorHex, wbp.trimHex, wbp.embossPattern, wbp.seed);
           rig.bMat.color.setHex(0xffffff);
-          rig.bMat.map = bMaps.map; rig.bMat.bumpMap = bMaps.bumpMap; rig.bMat.bumpScale = 0.052;
-          rig.bMat.normalMap = bMaps.normalMap; rig.bMat.normalScale = new THREE.Vector2(2.3, 2.3);
+          rig.bMat.map = bMaps.map; rig.bMat.bumpMap = null;
+          rig.bMat.normalMap = bMaps.normalMap; rig.bMat.normalScale = new THREE.Vector2(1.25, 1.25);
           rig.bMat.needsUpdate = true;
         }
         if(rig.legL && rig.legR){
@@ -8231,142 +8253,177 @@
     }
 
     function createRichEngravedMetalMaps(item, traits, includeFocalMark=false) {
-      const pal = item.isCache ? { hi:'#d9b27c', base:'#8c5e34', sh:'#3d2410' }
-        : (item.isLocked ? { hi:'#cbd5e1', base:'#475569', sh:'#0f172a' } : getMetalPalette(item.metal));
       const W = 512, H = 512;
       const colCvs = document.createElement('canvas'); colCvs.width = W; colCvs.height = H;
       const cCtx = colCvs.getContext('2d');
       const bumpCvs = document.createElement('canvas'); bumpCvs.width = W; bumpCvs.height = H;
       const bCtx = bumpCvs.getContext('2d');
 
-      const g = cCtx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, pal.hi); g.addColorStop(0.5, pal.base); g.addColorStop(1, pal.sh);
-      cCtx.fillStyle = g; cCtx.fillRect(0, 0, W, H);
+      // 1. PURE BLEMISH-FREE SEAMLESS BASE (ZERO holes, ZERO divots, ZERO UV division seams!)
+      // Neutral tonal modulation (#f3f2ef satin metal field) preserves each mesh's exact alloy tint smoothly!
+      cCtx.fillStyle = '#f4f3f0'; cCtx.fillRect(0, 0, W, H);
+      // Ultra-subtle periodic brushed sheen (mathematically identical at x=0 and x=W, y=0 and y=H)
+      const sheenG = cCtx.createLinearGradient(0, 0, W, 0);
+      sheenG.addColorStop(0.0,  'rgba(255,255,255,0.0)');
+      sheenG.addColorStop(0.25, 'rgba(255,255,255,0.04)');
+      sheenG.addColorStop(0.5,  'rgba(255,255,255,0.0)');
+      sheenG.addColorStop(0.75, 'rgba(255,255,255,0.04)');
+      sheenG.addColorStop(1.0,  'rgba(255,255,255,0.0)');
+      cCtx.fillStyle = sheenG; cCtx.fillRect(0, 0, W, H);
       bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, W, H);
 
-      const rand = seededRand((traits && traits.seed) || 1337);
-      for (let i = 0; i < 220; i++) {
-        const x = rand() * W, y = rand() * H, r = 2 + rand() * 10;
-        cCtx.fillStyle = rand() < 0.5 ? pal.hi : pal.sh; cCtx.globalAlpha = 0.06;
-        cCtx.beginPath(); cCtx.arc(x, y, r, 0, Math.PI * 2); cCtx.fill();
-        bCtx.fillStyle = rand() < 0.5 ? '#a8a8a8' : '#585858'; bCtx.globalAlpha = 0.16;
-        bCtx.beginPath(); bCtx.arc(x, y, r, 0, Math.PI * 2); bCtx.fill();
-      }
-      cCtx.globalAlpha = 1; bCtx.globalAlpha = 1;
-
+      const bp = traits && traits.expBlueprint;
+      const arch = (bp && bp.archType) || item.shape || 'medallion';
       const prof = getRegionEmbossProfile(item.region);
-      const eraLabel = (traits && (traits.procEra || traits.year)) || item.eraHint || prof.eraTag;
-      const drawEmbossedBorder = (ctx, isBump) => {
+      const isRadial = ['coin','medallion','compass','locket','tsuba','cufflink','brooch'].includes(arch);
+      const isVessel = ['chalice','bell','censer','seal','thimble','oil_lamp','proc_chalice','relic_amphora','relic_bell','relic_thimble'].includes(arch);
+      const isLinear = ['blade','key','pin','spoon','figurine','proc_dagger','sword','relic_spoon','relic_hatpin'].includes(arch);
+      const isBox    = !!(item.isCache || item.isLocked);
+
+      // 2. PIECE-TAILORED HAND-CHASED EMBOSSMENT FLOW (Custom-composed for each item's geometry!)
+      const drawMasterworkChasing = (ctx, isBump) => {
         ctx.save();
-        ctx.strokeStyle = isBump ? '#f4f4f4' : pal.hi;
-        ctx.fillStyle = isBump ? '#181818' : pal.sh;
-        ctx.lineWidth = 4;
-        [42, H - 42].forEach(by => {
-          ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke();
-          ctx.strokeStyle = isBump ? '#181818' : pal.sh; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, by + 4); ctx.lineTo(W, by + 4); ctx.stroke();
-          ctx.strokeStyle = isBump ? '#f4f4f4' : pal.hi; ctx.lineWidth = 3;
-          for (let x = 16; x < W; x += 32) {
-            if (prof.motif === 'meander') {
-              ctx.strokeRect(x - 10, by - 14, 20, 12);
-              ctx.strokeRect(x - 4, by - 10, 8, 6);
-            } else if (prof.motif === 'runes') {
-              ctx.beginPath(); ctx.moveTo(x, by - 16); ctx.lineTo(x, by - 2); ctx.moveTo(x, by - 14); ctx.lineTo(x + 8, by - 8); ctx.lineTo(x, by - 4); ctx.stroke();
-            } else if (prof.motif === 'waves') {
-              ctx.beginPath(); ctx.arc(x, by - 4, 14, Math.PI, 0); ctx.stroke();
-              ctx.beginPath(); ctx.arc(x, by - 4, 8, Math.PI, 0); ctx.stroke();
-            } else if (prof.motif === 'knotwork') {
-              ctx.beginPath(); ctx.arc(x - 6, by - 8, 7, 0, Math.PI * 2); ctx.arc(x + 6, by - 8, 7, 0, Math.PI * 2); ctx.stroke();
-            } else if (prof.motif === 'hieroglyphs' || prof.motif === 'sun_step') {
-              ctx.beginPath(); ctx.moveTo(x - 10, by - 2); ctx.lineTo(x - 10, by - 10); ctx.lineTo(x - 4, by - 10); ctx.lineTo(x - 4, by - 16); ctx.lineTo(x + 4, by - 16); ctx.lineTo(x + 4, by - 10); ctx.lineTo(x + 10, by - 10); ctx.lineTo(x + 10, by - 2); ctx.stroke();
-            } else {
-              ctx.beginPath(); ctx.ellipse(x, by - 9, 10, 5, 0.35, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        // Soft sculpted recess + warm raised crest (gentle tonal shading in diffuse, smooth relief in height)
+        const passes = isBump
+          ? [['#4a4a4a', 7.5, 0.55], ['#c6c6c6', 3.8, 0.88], ['#f4f4f4', 1.8, 1.0]]
+          : [['#c9c4ba', 5.2, 0.45], ['#ffffff', 2.0, 0.72]];
+
+        passes.forEach(([col, lw, alp]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alp;
+
+          if (isBox) {
+            // Framed masterwork reliquary panel with corner filigree volutes
+            ctx.strokeRect(26, 26, W - 52, H - 52);
+            ctx.strokeRect(44, 44, W - 88, H - 88);
+            [[68,68],[W-68,68],[68,H-68],[W-68,H-68]].forEach(([cx,cy]) => {
+              ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.stroke();
+            });
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(W/2 + Math.cos(a)*48, H/2 + Math.sin(a)*48);
+              ctx.quadraticCurveTo(W/2 + Math.cos(a+0.25)*110, H/2 + Math.sin(a+0.25)*110, W/2 + Math.cos(a)*150, H/2 + Math.sin(a)*150);
+              ctx.stroke();
             }
-          }
-        });
-        ctx.restore();
-      };
-      drawEmbossedBorder(cCtx, false);
-      drawEmbossedBorder(bCtx, true);
-
-      const mappedMotif = (prof.motif === 'knotwork' || prof.motif === 'runes' || prof.motif === 'vines' || prof.motif === 'filigree') ? prof.motif : 'filigree';
-      drawSurfaceMotifLayer(cCtx, mappedMotif, W, H, pal.sh, pal.hi, false);
-      drawSurfaceMotifLayer(bCtx, mappedMotif, W, H, '#121212', '#f0f0f0', true);
-
-      // Flowing deep organic relief curves across the entire texture (high 3D contrast!)
-      const drawFlowingEmboss = (ctx, isBump) => {
-        ctx.save();
-        const strokes = isBump ? [['#121212', 9], ['#ffffff', 5]] : [[pal.sh, 8], [pal.hi, 3.5]];
-        strokes.forEach(([col, lw]) => {
-          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
-          for(let band = 0; band < 3; band++){
-            const by = 118 + band * 138;
+          } else if (isRadial) {
+            // Concentric hand-chased laurel/filigree rings & radial scrollwork centered on the piece!
+            const cx = W * 0.5, cy = H * 0.5;
+            [218, 196, 134].forEach(r => {
+              ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+            });
+            const petals = 16;
+            for (let i = 0; i < petals; i++) {
+              const a = (i / petals) * Math.PI * 2;
+              const aNext = ((i + 0.5) / petals) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * 140, cy + Math.sin(a) * 140);
+              ctx.quadraticCurveTo(cx + Math.cos(aNext) * 184, cy + Math.sin(aNext) * 184, cx + Math.cos(a + (Math.PI*2/petals)) * 140, cy + Math.sin(a + (Math.PI*2/petals)) * 140);
+              ctx.stroke();
+            }
+          } else if (isVessel) {
+            // Seamless 360-degree classical waist frieze + graceful acanthus/vine scroll + subtle vertical fluting
+            [86, 110, H - 110, H - 86].forEach(by => {
+              ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke();
+            });
+            // Flowing periodic botanical vine wave around the vessel belly
             ctx.beginPath();
-            for(let x = 0; x <= W; x += 16){
-              const wy = by + Math.sin((x / W) * Math.PI * 4 + band * 1.4) * 26;
-              if(x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+            for (let x = 0; x <= W; x += 8) {
+              const wy = H * 0.5 + Math.sin((x / W) * Math.PI * 6) * 42;
+              if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
             }
             ctx.stroke();
+            for (let x = 32; x < W; x += 64) {
+              const wy = H * 0.5 + Math.sin((x / W) * Math.PI * 6) * 42;
+              ctx.beginPath(); ctx.ellipse(x, wy - 20, 14, 6, 0.45, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.ellipse(x + 28, wy + 20, 14, 6, -0.45, 0, Math.PI * 2); ctx.stroke();
+            }
+            // Delicate vertical gadroon flutes near lower skirt (periodically spaced)
+            for (let x = 16; x < W; x += 32) {
+              ctx.beginPath(); ctx.moveTo(x, H - 82); ctx.lineTo(x, H - 22); ctx.stroke();
+            }
+          } else if (isLinear) {
+            // Flowing longitudinal fuller lines & tapering Damascus/scroll arabesques along the piece
+            [W * 0.25, W * 0.75].forEach(fx => {
+              ctx.beginPath();
+              for (let y = 0; y <= H; y += 12) {
+                const wx = fx + Math.sin((y / H) * Math.PI * 6) * 20;
+                if (y === 0) ctx.moveTo(wx, y); else ctx.lineTo(wx, y);
+              }
+              ctx.stroke();
+            });
+            ctx.beginPath();
+            for (let y = 0; y <= H; y += 12) {
+              const wx = W * 0.5 + Math.sin((y / H) * Math.PI * 4) * 14;
+              if (y === 0) ctx.moveTo(wx, y); else ctx.lineTo(wx, y);
+            }
+            ctx.stroke();
+          } else {
+            // Continuous seamless Celtic braid / herringbone chasing for rings, torcs, fibulas, buckles, crosses
+            for (let band = 0; band < 2; band++) {
+              const by = 148 + band * 216;
+              for (let ph of [0, Math.PI]) {
+                ctx.beginPath();
+                for (let x = 0; x <= W; x += 8) {
+                  const wy = by + Math.sin((x / W) * Math.PI * 8 + ph) * 28;
+                  if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+                }
+                ctx.stroke();
+              }
+            }
+            for (let x = 0; x < W; x += 64) {
+              ctx.beginPath();
+              ctx.moveTo(x, H * 0.5);
+              ctx.bezierCurveTo(x + 16, H * 0.5 - 32, x + 32, H * 0.5 - 32, x + 32, H * 0.5);
+              ctx.bezierCurveTo(x + 32, H * 0.5 + 32, x + 48, H * 0.5 + 32, x + 64, H * 0.5);
+              ctx.stroke();
+            }
           }
         });
         ctx.restore();
       };
-      drawFlowingEmboss(cCtx, false);
-      drawFlowingEmboss(bCtx, true);
+      drawMasterworkChasing(cCtx, false);
+      drawMasterworkChasing(bCtx, true);
 
-      // Stamps, Era Seals & Engravings are ONLY rendered on the single non-repeating focal map (ZERO repeats!)
-      if (includeFocalMark) {
-      const drawEraSeal = (ctx, isBump) => {
-        ctx.save();
-        ctx.translate(W * 0.5, H * 0.5);
-        ctx.strokeStyle = isBump ? '#161616' : pal.sh; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = isBump ? '#f2f2f2' : pal.hi; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = isBump ? '#141414' : pal.sh;
-        ctx.font = 'bold 20px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(prof.code).slice(0, 8), 0, -16);
-        ctx.font = 'bold 17px Georgia, serif';
-        ctx.fillText(String(eraLabel).slice(0, 12), 0, 14);
-        ctx.fillStyle = isBump ? '#e6e6e6' : pal.hi;
-        ctx.fillText(String(prof.code).slice(0, 8), -1.5, -17.5);
-        ctx.fillText(String(eraLabel).slice(0, 12), -1.5, 12.5);
-        ctx.restore();
-      };
-      drawEraSeal(cCtx, false);
-      drawEraSeal(bCtx, true);
-
-      if (traits && traits.purityStamp) {
+      // Subtle, single-placement hallmark on the primary focal surface ONLY (never repeated, never clashing!)
+      if (includeFocalMark && traits && traits.purityStamp && !isBox) {
         const stampTxt = String(traits.purityStamp);
         [[cCtx, false], [bCtx, true]].forEach(([ctx, isBump]) => {
           ctx.save();
-          ctx.translate(W * 0.78, H * 0.72);
-          ctx.fillStyle = isBump ? '#101010' : pal.sh;
-          ctx.fillRect(-38, -15, 76, 30);
-          ctx.strokeStyle = isBump ? '#f0f0f0' : pal.hi;
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(-38, -15, 76, 30);
-          ctx.fillStyle = isBump ? '#e8e8e8' : pal.hi;
-          ctx.font = 'bold 17px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.translate(W * 0.5, H * 0.80);
+          ctx.strokeStyle = isBump ? '#505050' : '#c8c3b8'; ctx.lineWidth = 2.0;
+          ctx.strokeRect(-34, -13, 68, 26);
+          ctx.fillStyle = isBump ? '#dcdcdc' : '#ffffff';
+          ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(stampTxt, 0, 1);
           ctx.restore();
         });
       }
 
-      if (traits && traits.stampEmblem) {
-        drawStampEmblemIcon(cCtx, traits.stampEmblem.id, W * 0.22, H * 0.50, 36, pal.sh, pal.hi, false);
-        drawStampEmblemIcon(bCtx, traits.stampEmblem.id, W * 0.22, H * 0.50, 36, '#141414', '#f2f2f2', true);
+      // 3. 3x3 GAUSSIAN SMOOTHING PASS ON HEIGHTFIELD -> LIQUID-SMOOTH HAND-CHASED 3D NORMAL MAP!
+      const rawB = bCtx.getImageData(0, 0, W, H).data;
+      const smH = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          let acc = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const yy = (y + dy + H) % H;
+            const wy = dy === 0 ? 2 : 1;
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = (x + dx + W) % W;
+              acc += rawB[(yy * W + xx) * 4] * wy * (dx === 0 ? 2 : 1);
+            }
+          }
+          smH[y * W + x] = (acc / 16.0) / 255.0;
+        }
       }
-
-      }
-      // Generate a true tangent-space 3D Normal Map from the embossed heightfield via Sobel filter!
       const normCvs = document.createElement('canvas'); normCvs.width = W; normCvs.height = H;
       const nCtx = normCvs.getContext('2d');
-      const bData = bCtx.getImageData(0, 0, W, H).data;
       const nImg = nCtx.createImageData(W, H);
       const nOut = nImg.data;
-      const strength = 7.4;
-      const hAt = (px, py) => bData[(((py + H) % H) * W + ((px + W) % W)) * 4] / 255.0;
+      const strength = 3.4;
+      const hAt = (px, py) => smH[((py + H) % H) * W + ((px + W) % W)];
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const tl = hAt(x-1, y-1), t = hAt(x, y-1), tr = hAt(x+1, y-1);
@@ -8385,15 +8442,13 @@
       }
       nCtx.putImageData(nImg, 0, 0);
 
-      const wrapMode = includeFocalMark ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      // Always use seamless RepeatWrapping so there is NEVER a clamped edge division line!
       const map = new THREE.CanvasTexture(colCvs);
-      map.wrapS = wrapMode; map.wrapT = wrapMode;
+      map.wrapS = THREE.RepeatWrapping; map.wrapT = THREE.RepeatWrapping;
       map.colorSpace = THREE.SRGBColorSpace;
-      const bumpMap = new THREE.CanvasTexture(bumpCvs);
-      bumpMap.wrapS = wrapMode; bumpMap.wrapT = wrapMode;
       const normalMap = new THREE.CanvasTexture(normCvs);
-      normalMap.wrapS = wrapMode; normalMap.wrapT = wrapMode;
-      return { map, bumpMap, normalMap };
+      normalMap.wrapS = THREE.RepeatWrapping; normalMap.wrapT = THREE.RepeatWrapping;
+      return { map, bumpMap: null, normalMap };
     }
 
 function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
@@ -8579,13 +8634,12 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         return;
       }
 
-      // 1. Seamless flowing 3D embossment pattern (NO repeated stamps or engravings!) for all body meshes
-      // 2. Single non-repeating focal map (with stamp & engraving placed ONCE, cleanly centered) ONLY on the single largest primary mesh!
       const patternMaps = createRichEngravedMetalMaps(item, traits, false);
       const focalMaps = createRichEngravedMetalMaps(item, traits, true);
       let primaryMesh = null, bestVol = -1;
       baseMeshes.forEach(obj => {
-        if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.transparent && !obj.material.map) {
+        // Skip gemstones, enamels, glass (MeshPhysicalMaterial) and pre-mapped coin faces!
+        if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.isMeshPhysicalMaterial && !obj.material.transparent && !obj.material.map) {
           if (obj.geometry) {
             obj.geometry.computeBoundingBox();
             const sz = new THREE.Vector3();
@@ -8597,30 +8651,30 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       });
 
       baseMeshes.forEach(obj => {
-        if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.transparent) {
-          const mapsToUse = (obj === primaryMesh) ? focalMaps : patternMaps;
-          if (!obj.material.map) {
-            obj.material = obj.material.clone();
-            obj.material.color.setHex(0xffffff);
-            obj.material.map = mapsToUse.map;
-            obj.material.bumpMap = mapsToUse.bumpMap;
-            obj.material.bumpScale = (item.isCache || item.isLocked) ? 0.090 : 0.080;
-            obj.material.normalMap = mapsToUse.normalMap;
-            obj.material.normalScale = new THREE.Vector2(3.1, 3.1);
-            obj.material.needsUpdate = true;
-          } else if (!obj.material.normalMap) {
-            obj.material = obj.material.clone();
-            obj.material.bumpMap = patternMaps.bumpMap;
-            obj.material.bumpScale = 0.068;
-            obj.material.normalMap = patternMaps.normalMap;
-            obj.material.normalScale = new THREE.Vector2(2.6, 2.6);
-            obj.material.needsUpdate = true;
-          }
-          if (det && det.finishStyle) {
-            if (det.finishStyle === 'mirror-proof') { obj.material.roughness = Math.min(obj.material.roughness, 0.18); obj.material.metalness = Math.max(obj.material.metalness, 0.84); }
-            else if (det.finishStyle === 'satin-brushed') { obj.material.roughness = Math.max(obj.material.roughness, 0.34); }
-            else if (det.finishStyle === 'antique-relief') { obj.material.roughness = 0.42; }
-          }
+        // Preserve crystal-clear MeshPhysicalMaterial gems, enamels & glass untouched!
+        if (!obj.material || !obj.material.isMeshStandardMaterial || obj.material.isMeshPhysicalMaterial || obj.material.transparent) return;
+        const mapsToUse = (obj === primaryMesh) ? focalMaps : patternMaps;
+        if (!obj.material.map) {
+          obj.material = obj.material.clone();
+          // KEEP obj.material.color intact! Multiply smoothly with our neutral tonal chasing map (ZERO tacky color splits!)
+          obj.material.map = mapsToUse.map;
+          obj.material.bumpMap = null;
+          obj.material.normalMap = mapsToUse.normalMap;
+          obj.material.normalScale = new THREE.Vector2((item.isCache || item.isLocked) ? 1.55 : 1.35, (item.isCache || item.isLocked) ? 1.55 : 1.35);
+          obj.material.roughness = Math.min(obj.material.roughness || 0.28, 0.28);
+          obj.material.metalness = Math.max(obj.material.metalness || 0.80, 0.80);
+          obj.material.needsUpdate = true;
+        } else if (!obj.material.normalMap) {
+          obj.material = obj.material.clone();
+          obj.material.bumpMap = null;
+          obj.material.normalMap = patternMaps.normalMap;
+          obj.material.normalScale = new THREE.Vector2(1.15, 1.15);
+          obj.material.needsUpdate = true;
+        }
+        if (det && det.finishStyle) {
+          if (det.finishStyle === 'mirror-proof') { obj.material.roughness = Math.min(obj.material.roughness, 0.16); obj.material.metalness = Math.max(obj.material.metalness, 0.88); }
+          else if (det.finishStyle === 'satin-brushed') { obj.material.roughness = Math.max(obj.material.roughness, 0.30); }
+          else if (det.finishStyle === 'antique-relief') { obj.material.roughness = 0.36; }
         }
       });
     }
@@ -8799,7 +8853,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       const mMat=new THREE.MeshStandardMaterial({color:pal.hex,metalness:0.78,roughness:0.28});
       const darkMat=new THREE.MeshStandardMaterial({color:0x1e293b,metalness:0.65,roughness:0.42});
       const woodMat3=new THREE.MeshStandardMaterial({color:0x6b3f21,roughness:0.82});
-      const gemMat=new THREE.MeshStandardMaterial({color:traits.gem.col,emissive:item.isFantasy?traits.gem.col:0x000000,emissiveIntensity:item.isFantasy?0.45:0,metalness:0.15,roughness:0.08});
+      const gemMat=new THREE.MeshPhysicalMaterial({color:traits.gem.col,emissive:traits.gem.col,emissiveIntensity:item.isFantasy?0.45:0.22,metalness:0.12,roughness:0.06,clearcoat:1.0,clearcoatRoughness:0.04});
       const rimMat=new THREE.MeshStandardMaterial({map:buildCoinEdgeTexture(pal.base,pal.hi,pal.sh),metalness:0.76,roughness:0.3});
 
       if(shape==='coin'||shape==='token'){
