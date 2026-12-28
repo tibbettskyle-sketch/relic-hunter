@@ -1241,9 +1241,9 @@
   </div>
 
   <script>
-    // --- ONE-TIME FORCED FULL WIPE FOR v3.8.10 (SAVES ALL CHARACTERS CREATED AFTERWARDS!) ---
-    const WIPE_V3810_FLAG = 'rh_wipe_v38_10_full_reset_done';
-    if (!localStorage.getItem(WIPE_V3810_FLAG)) {
+    // --- ONE-TIME FORCED FULL WIPE FOR v4.0.0 (SAVES ALL CHARACTERS CREATED AFTERWARDS!) ---
+    const WIPE_V400_FLAG = 'rh_wipe_v4_0_0_full_reset_done';
+    if (!localStorage.getItem(WIPE_V400_FLAG)) {
       [
         'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'rh_persistent_save_backup_v3',
         'relic_hunter_talo_lb_cache', 'rh_talo_player_session', 'rh_talo_player_id',
@@ -1257,7 +1257,8 @@
         }
       });
       localStorage.setItem('rh_wipe_v38_0_full_reset_done', '1');
-      localStorage.setItem(WIPE_V3810_FLAG, '1');
+      localStorage.setItem('rh_wipe_v38_10_full_reset_done', '1');
+      localStorage.setItem(WIPE_V400_FLAG, '1');
     }
 
     // --- CONFIG & CONSTANTS ---
@@ -12741,7 +12742,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
 
         // Spawn Town Forge Master NPC & Master Tailor NPC
         const mkTownNpc = (name, role, kind, nx, nz, shirtCol, hairCol) => {
-          const rig = buildAvatarRig({ ...playerProfile, name, gender: kind==='tailor'?'Female':'Male', shirt: shirtCol, hair: hairCol, beard: kind==='forge'?'full':'none', pants:'#1e293b' });
+          const rig = buildLifelikeAvatar({ skin: '#e0ac69', hair: hairCol, shirt: shirtCol, pants: 0x1e293b, isFem: kind === 'tailor', gender: kind === 'tailor' ? 'Female' : 'Male', beard: kind === 'forge' ? 'full' : 'none', scale: 0.96 });
           rig.group.position.set(nx, terrainY(nx, nz), nz);
           scene.add(rig.group);
           activeTownNpcs.push({ name, role, townKind: kind, townId: tw.id, townName: tw.name, x: nx, z: nz, rig, lines: [kind==='forge' ? `Welcome to the ${tw.name} Forge! Use my anvil or browse today's rare ingots & gems.` : `Welcome to ${tw.name} Tailor! Use my loom or pick up today's rare fabrics.`] });
