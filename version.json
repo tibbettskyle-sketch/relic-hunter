@@ -1,5 +1,5 @@
 {
-  "version": "3.8.11",
+  "version": "3.8.12",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v3.8.11: Exact Description-Compiled 3D/2D Artifact Engine (32 smooth semantic base forms, 16 sculpted relief emblems, and exact 1:1 gem/enamel/rim/add-on parity across all 250+ relics with unique Spec IDs), plus ornate 3D embossed wearables with 360° to worn character parity. Saved characters preserved."
+  "notes": "v3.8.12: Masterwork surface craftsmanship overhaul — removed all random surface holes, bumps, and divots, eliminated UV division lines and harsh color splits with seamless periodic blending, added piece-tailored Gaussian-smoothed hand-chased 3D embossments, and upgraded gemstones to crystal-clear physical materials. Saved characters preserved."
 }
