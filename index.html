@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v4.0.1</title>
+  <title>Relic Hunter — v4.0.2</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -717,6 +717,29 @@
     @media (orientation: landscape) and (max-height: 560px) {
       #minimap-box { top: 58px; left: 8px; width: 76px; height: 76px; }
     }
+    /* --- v4.0.2 MAGNET FISHING SECONDARY CARRY HUD --- */
+    #magnet-hud {
+      position: absolute; bottom: 186px; right: 12px; z-index: 62;
+      width: clamp(174px, 46vw, 232px); background: rgba(10, 20, 28, 0.94);
+      border: 2px solid #38bdf8; border-radius: 12px; padding: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.65); display: none;
+      flex-direction: column; gap: 6px; pointer-events: auto; text-align: center;
+    }
+    #mag-power-bg { width: 100%; height: 10px; background: #0b1118; border: 1px solid #334155; border-radius: 99px; overflow: hidden; }
+    #mag-power-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80, #facc15, #f97316); transition: width 0.04s linear; }
+    #mag-cast-btn {
+      width: 100%; padding: 11px 8px; border-radius: 8px; border: 2px solid #7dd3fc;
+      background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff;
+      font-size: 0.78rem; font-weight: 900; letter-spacing: 0.6px; cursor: pointer;
+      touch-action: none; user-select: none;
+    }
+    #mag-cast-btn.charging { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fef08a; color: #0f172a; }
+    #mag-cast-btn.reeling { background: linear-gradient(135deg, #16a34a, #22c55e); border-color: #bbf7d0; color: #052e16; }
+    #mag-cast-btn.snagged { background: linear-gradient(135deg, #dc2626, #f97316); border-color: #fef08a; color: #fff; animation: digReadyPulse 0.7s infinite; }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #magnet-hud { bottom: 104px; right: 10px; width: 186px; padding: 6px; gap: 4px; }
+      #mag-cast-btn { padding: 7px 6px; font-size: 0.68rem; }
+    }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 </head>
@@ -728,7 +751,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.1 · Realistic Natural Area Boundaries &amp; 100% Explorability, Village Centers (Forge &amp; Tailor Booths, Behind-Counter Merchants, Living Cabins &amp; Questing Villagers), Varied Waterways with Realistic Bridges &amp; Boat Docks!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.2 · Realistic Magnet Fishing (Secondary Carry Slot, Interactive Press-Hold-Release Casting with Rope-Length 3D Range Indicator, Drag &amp; Reel Physics, Magnet &amp; Rope Shop with Random Rarities, Magnet Fishing Level/Rep &amp; 28 Creative Water-Only Finds)!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1007,7 +1030,7 @@
       <div class="cam-row">
         <button class="cam-btn" type="button" onclick="adjustGameZoom(0.2)">−</button>
         <button class="cam-btn" type="button" onclick="adjustGameZoom(-0.2)">+</button>
-        <button class="cam-btn" type="button" title="Reset 360° Orbit" onclick="resetCamOrbit()">↺</button><button class="cam-btn" id="cam-toggle-btn" type="button" onclick="toggleCameraMode()">Cam: 3rd (V)</button>
+        <button class="cam-btn" type="button" title="Reset 360° Orbit" onclick="resetCamOrbit()">↺</button><button class="cam-btn" id="carry-toggle-btn" type="button" onclick="toggleCarryTool()" style="border-color:#38bdf8;color:#7dd3fc;">🧲 Magnet</button><button class="cam-btn" id="cam-toggle-btn" type="button" onclick="toggleCameraMode()">Cam: 3rd (V)</button>
       </div>
     </div>
 
@@ -1041,6 +1064,16 @@
     <div id="gather-prompt" class="panel">
       <span id="gather-prompt-text" style="font-size:0.78rem;font-weight:700;color:#86efac;">Wild Fiber</span>
       <button class="action-btn green" type="button" id="gather-prompt-btn" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation();gatherNearbyFoliage();">🌿 Gather</button>
+    </div>
+
+    <div id="magnet-hud">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;color:#7dd3fc;font-weight:800;">
+        <span id="mag-gear-lbl">🧲 250 lb</span>
+        <span id="mag-lvl-lbl">MF Lv.1 · 0 Rep</span>
+      </div>
+      <div id="mag-status-txt" style="font-size:0.70rem;color:#e2e8f0;font-weight:700;min-height:16px;">Face any waterway &amp; hold to cast</div>
+      <div id="mag-power-bg"><div id="mag-power-fill"></div></div>
+      <button id="mag-cast-btn" type="button">HOLD TO CAST MAGNET</button>
     </div>
 
     <div id="detector-hud">
@@ -1262,7 +1295,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '4.0.1';
+    const GAME_VERSION = '4.0.2';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1462,6 +1495,64 @@
       { id:'aetherweave', name:'Aether-Weave Quantum Coil', price:14500, scale:1.82, radiusBonus:0.55, depthBonus:7.2, jitterMod:-3, owned:false, rarity:'mythic', desc:'Zero-drift harmonic search head.' }
     ];
     let equippedCoil = coils[0];
+
+    // --- v4.0.2 MAGNET FISHING SECONDARY CARRY GEAR, STATS & WATER-ONLY LOOT ---
+    let activeCarryTool = 'detector'; // 'detector' or 'magnet'
+    let magnetLevel = 1, magnetXP = 0, magnetRep = 0, magnetCatches = 0;
+    const fishingMagnets = [
+      { id:'mag_starter', name:'Starter 250 lb Neodymium', price:0, reqLvl:1, reqRep:0, pullForce:250, attractRad:1.15, owned:true, rarity:'common', desc:'Compact N38 single-sided magnet. Great for tools, knives & coins.' },
+      { id:'mag_double550', name:'Double-Sided 550 lb N42', price:220, reqLvl:2, reqRep:15, pullForce:550, attractRad:1.55, owned:false, rarity:'common', desc:'Dual-face neodymium disc built for dragging across muddy riverbeds.' },
+      { id:'mag_allround1000', name:'360° All-Round 1,000 lb N45', price:540, reqLvl:4, reqRep:45, pullForce:1000, attractRad:2.05, owned:false, rarity:'uncommon', desc:'360° magnetic field grabs bicycles, revolvers & heavy iron relics.' },
+      { id:'mag_hardcore1400', name:'Hardcore 360° 1,400 lb N50', price:1150, reqLvl:6, reqRep:100, pullForce:1400, attractRad:2.45, owned:false, rarity:'rare', desc:'High-flux N50 core punches through thick river silt and rust.' },
+      { id:'mag_heavy2200', name:'Heavy Recovery 2,200 lb N52', price:2450, reqLvl:9, reqRep:200, pullForce:2200, attractRad:2.95, owned:false, rarity:'epic', desc:'Pro-grade N52 recovery cylinder for strongboxes, motors & safes.' },
+      { id:'mag_beast3200', name:'Beast-X 360° 3,200 lb N52', price:4900, reqLvl:12, reqRep:360, pullForce:3200, attractRad:3.50, owned:false, rarity:'legendary', desc:'Massive 360° attraction range for deep shipwreck anchors & vaults.' },
+      { id:'mag_megacube5000', name:'Titan Megacube 5,000 lb', price:9500, reqLvl:16, reqRep:620, pullForce:5000, attractRad:4.20, owned:false, rarity:'mythic', desc:'Six-sided industrial neodymium block capable of hauling anything.' }
+    ];
+    let equippedMagnet = fishingMagnets[0];
+
+    const fishingRopes = [
+      { id:'rope_starter', name:'30 ft Braided Poly Rope', price:0, reqLvl:1, reqRep:0, maxThrow:6.8, lengthFt:30, breakLbs:450, owned:true, rarity:'common', desc:'Basic 6mm floating starter rope with snap carabiner.' },
+      { id:'rope_nylon50', name:'50 ft 8mm Nylon Line', price:140, reqLvl:2, reqRep:10, maxThrow:9.6, lengthFt:50, breakLbs:1100, owned:false, rarity:'common', desc:'Abrasion-resistant braided nylon for docks and creek crossings.' },
+      { id:'rope_double65', name:'65 ft 8mm Double-Braided', price:380, reqLvl:4, reqRep:40, maxThrow:12.6, lengthFt:65, breakLbs:2200, owned:false, rarity:'uncommon', desc:'High-visibility double-braid rope with stainless D-shackle.' },
+      { id:'rope_climb85', name:'85 ft 10mm Climbing Rope', price:890, reqLvl:7, reqRep:110, maxThrow:16.2, lengthFt:85, breakLbs:3800, owned:false, rarity:'rare', desc:'Heavy-duty static kernmantle line for deep bridges & lakes.' },
+      { id:'rope_kevlar100', name:'100 ft 12mm Kevlar-Core', price:1950, reqLvl:10, reqRep:240, maxThrow:19.8, lengthFt:100, breakLbs:6200, owned:false, rarity:'epic', desc:'Zero-stretch aramid core built for hauling submerged safes.' },
+      { id:'rope_abyss130', name:'130 ft Abyssal Recovery Cable', price:4200, reqLvl:14, reqRep:480, maxThrow:24.5, lengthFt:130, breakLbs:9500, owned:false, rarity:'legendary', desc:'Ultimate braided recovery line reaching the deepest river channels.' }
+    ];
+    let equippedRope = fishingRopes[0];
+    fishingMagnets.forEach(m => { m.basePull = m.pullForce; m.baseRad = m.attractRad; });
+    fishingRopes.forEach(r => { r.baseThrow = r.maxThrow; r.baseBreak = r.breakLbs; });
+
+    // 28 Creative Water-Only Magnet Fishing Finds (Lost by time in waterways!)
+    const WATER_MAGNET_LOOT = [
+      { name:'Sunken Railroad Spike', shape:'mag_wrench', metal:'copper', value:14, pullReq:65, magXP:16, magRep:2, flavor:'hand-forged iron railway spike encrusted with river silt' },
+      { name:'Rusted Crescent Wrench', shape:'mag_wrench', metal:'silver', value:22, pullReq:80, magXP:18, magRep:2, flavor:'dropped mechanic adjustable wrench seized shut by decades underwater' },
+      { name:'Antique Cast-Iron Padlock', shape:'mag_padlock', metal:'copper', value:48, pullReq:110, magXP:24, magRep:3, flavor:'heavy warded iron padlock still latched to a snapped chain link' },
+      { name:'Lost Folding Pocket Knife', shape:'proc_dagger', metal:'silver', value:55, pullReq:75, magXP:22, magRep:3, flavor:'bone-handled carbon steel pocket knife lost by an angler long ago' },
+      { name:'Forged Draft Horseshoe', shape:'mag_horseshoe', metal:'copper', value:36, pullReq:120, magXP:20, magRep:3, flavor:'mud-caked wrought-iron horseshoe tossed off an old bridge crossing' },
+      { name:'1950s Vintage License Plate', shape:'relic_cartouche', metal:'silver', value:64, pullReq:95, magXP:26, magRep:4, flavor:'stamped steel motor plate bent slightly from years on the riverbed' },
+      { name:'Sunken Fishing Reel & Lures', shape:'mag_propeller', metal:'silver', value:44, pullReq:90, magXP:22, magRep:3, flavor:'tangled baitcaster reel still spooled with weathered line and steel hooks' },
+      { name:'Lost Steel Keyring & Gold Band', shape:'ring', metal:'gold', value:230, pullReq:70, magXP:42, magRep:7, flavor:'a heavy steel keyring that miraculously saved a lost gold wedding band' },
+      { name:'Sunken Metal Tackle Box', shape:'mag_safe', metal:'copper', value:78, pullReq:180, magXP:32, magRep:5, flavor:'rusted steel tackle chest rattling with vintage spoons and lead sinkers' },
+      { name:'Cast-Iron Skillet', shape:'mag_skillet', metal:'copper', value:68, pullReq:195, magXP:30, magRep:4, flavor:'seasoned 19th-century camp skillet lost overboard from a flatboat' },
+      { name:'Antique Oil Lantern Frame', shape:'proc_lantern', metal:'copper', value:95, pullReq:150, magXP:34, magRep:5, flavor:'barn-style steel storm lantern with its brass wick wheel still intact' },
+      { name:'Brass Ship Compass in Steel Tin', shape:'lore_compass', metal:'gold', value:285, pullReq:130, magXP:48, magRep:8, flavor:'a magnetic steel pocket case preserving a gleaming mariner compass inside' },
+      { name:'Civil War Socket Bayonet', shape:'proc_dagger', metal:'silver', value:340, pullReq:210, magXP:56, magRep:9, flavor:'triangular-blade forged bayonet recovered from a quiet creek ford' },
+      { name:'WWII Steel Combat Helmet', shape:'mag_helmet', metal:'silver', value:390, pullReq:260, magXP:62, magRep:10, flavor:'dented manganese-steel M1 shell resting upside down in the silt' },
+      { name:'Sunken Vintage Bicycle', shape:'mag_bike', metal:'silver', value:145, pullReq:420, magXP:52, magRep:8, flavor:'classic cruiser frame tangled in riverweed with rusted spoked wheels' },
+      { name:'Heavy Logging Drag Chain', shape:'mag_anchor', metal:'copper', value:135, pullReq:480, magXP:54, magRep:8, flavor:'ten-foot forged timber chain snapped during an old sawmill haul' },
+      { name:'Discarded 1920s Revolver', shape:'pistol', metal:'silver', value:440, pullReq:320, magXP:68, magRep:12, flavor:'snub-nose antique revolver ditched off a bridge nearly a century ago' },
+      { name:'12-Pound Cast-Iron Cannonball', shape:'mag_helmet', metal:'copper', value:520, pullReq:540, magXP:75, magRep:14, flavor:'solid iron artillery shot embedded deep in muddy riverbed clay' },
+      { name:'Submerged Kick-Scooter Frame', shape:'mag_bike', metal:'silver', value:92, pullReq:360, magXP:40, magRep:6, flavor:'bent steel-deck scooter fished straight from beneath a dock piling' },
+      { name:'Vintage Rotary Desk Phone', shape:'mag_safe', metal:'copper', value:175, pullReq:340, magXP:46, magRep:7, flavor:'heavy steel-bell rotary telephone covered in freshwater barnacles' },
+      { name:'Sunken Bronze Boat Propeller', shape:'mag_propeller', metal:'gold', value:310, pullReq:460, magXP:60, magRep:10, flavor:'three-blade propeller sheared off a wooden launch by a submerged log' },
+      { name:'Iron Grappling Hook', shape:'mag_anchor', metal:'silver', value:165, pullReq:290, magXP:44, magRep:7, flavor:'four-prong forged grappling hook lost by another treasure hunter' },
+      { name:'Antique Cash Register Drawer', shape:'mag_safe', metal:'copper', value:480, pullReq:680, magXP:82, magRep:15, flavor:'heavy iron merchant till still clinking with oxidized silver coins' },
+      { name:'Outboard Motor Lower Unit', shape:'mag_propeller', metal:'silver', value:290, pullReq:820, magXP:74, magRep:13, flavor:'geared cast-iron marine drive housing coated in green river algae' },
+      { name:'Sunken Cast-Iron Bank Safe', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:1650, pullReq:1350, magXP:145, magRep:28, flavor:'a pried-at 19th-century iron safe dumped in deep water — still locked!' },
+      { name:'Submerged Vintage Motorcycle Frame', shape:'mag_bike', metal:'silver', value:880, pullReq:1750, magXP:130, magRep:24, flavor:'classic steel girder-fork motorcycle chassis pulled from the deep channel' },
+      { name:'Historic Shipwreck Fluke Anchor', shape:'mag_anchor', metal:'copper', value:1250, pullReq:2100, magXP:165, magRep:32, flavor:'massive hand-forged iron ship anchor with a heavy ring shackle' },
+      { name:'Sunken Sovereign Steel Vault', shape:'locked', isLocked:true, boxStyle:'clockwork', metal:'gold', value:2900, pullReq:2800, magXP:220, magRep:45, flavor:'an extraordinarily heavy riveted steel strongbox lost to the depths!' }
+    ];
 
     const containers = [
       { id:'fanny', name:'Canvas Fanny Pack', type:'Waist', capacity:4, items:[], owned:true, price:0, rarity:'common' },
@@ -3511,7 +3602,7 @@
 
     // --- SAVE / LOAD ---
     function getExistingSaveRaw(){return localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_BACKUP_KEY)||localStorage.getItem('relic_hunter_v28_save');}
-    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,tailorLevel,tailorXP,tailorChest,mailbox,lastWeeklyPrizeWeek,worldSeed,exploredCells,discoveredLocations,townDailyShop};}
+    function buildSavePayload(){return{version:'2.8-talo',playerProfile,accountEmail,taloLeaderboardName,freeNameChangesLeft,keybinds,cameraMode,gameZoom,soundMuted,masterVolume,detectorVolume,ambientVolume,sfxVolume,mouseSens,touchSens,cash,reputation,xp,level,skillPoints,lockpicks,lastWearableRestockDay,skills,totalDigs,cleanDigs,smeltedCount,museumCount,trashRecycled,cachesOpened,worldTimeHours,gameDay,lastQuestDate,dailyQuests,equippedDetectorId:equippedDetector.id,detectors:detectors.map(d=>({id:d.id,owned:d.owned,rarity:d.rarity,maxDepth:d.maxDepth,jitter:d.jitter})),equippedCoilId:equippedCoil.id,coils:coils.map(cl=>({id:cl.id,owned:cl.owned,rarity:cl.rarity,depthBonus:cl.depthBonus,jitterMod:cl.jitterMod})),ownedWearables,equippedWearables,currentRegionId:currentRegion.id,containers:containers.map(c=>({id:c.id,owned:c.owned,rarity:c.rarity,capacity:c.capacity,bonusPerk:c.bonusPerk,items:c.items})),homeStash,displayList,bullion,craftingLevel,craftingXP,forgeChest,tailorLevel,tailorXP,tailorChest,mailbox,lastWeeklyPrizeWeek,worldSeed,exploredCells,discoveredLocations,townDailyShop,activeCarryTool,magnetLevel,magnetXP,magnetRep,magnetCatches,equippedMagnetId:equippedMagnet.id,fishingMagnets:fishingMagnets.map(m=>({id:m.id,owned:m.owned,rarity:m.rarity,pullForce:m.pullForce,attractRad:m.attractRad})),equippedRopeId:equippedRope.id,fishingRopes:fishingRopes.map(r=>({id:r.id,owned:r.owned,rarity:r.rarity,maxThrow:r.maxThrow,breakLbs:r.breakLbs}))};}
     function applySaveObject(d){
       if(!d||typeof d!=='object')return false;
       if(d.playerProfile)Object.assign(playerProfile,d.playerProfile);
@@ -3562,6 +3653,15 @@
       if(d.exploredCells && typeof d.exploredCells==='object') exploredCells = d.exploredCells;
       if(d.discoveredLocations && typeof d.discoveredLocations==='object') discoveredLocations = d.discoveredLocations;
       if(d.townDailyShop && typeof d.townDailyShop==='object') townDailyShop = d.townDailyShop;
+      if(typeof d.activeCarryTool==='string') activeCarryTool = d.activeCarryTool;
+      if(typeof d.magnetLevel==='number') magnetLevel = Math.max(1, d.magnetLevel);
+      if(typeof d.magnetXP==='number') magnetXP = Math.max(0, d.magnetXP);
+      if(typeof d.magnetRep==='number') magnetRep = Math.max(0, d.magnetRep);
+      if(typeof d.magnetCatches==='number') magnetCatches = Math.max(0, d.magnetCatches);
+      if(Array.isArray(d.fishingMagnets)) d.fishingMagnets.forEach(sm=>{const t=fishingMagnets.find(x=>x.id===sm.id);if(t)Object.assign(t,sm);});
+      equippedMagnet = fishingMagnets.find(m=>m.id===d.equippedMagnetId)||fishingMagnets[0];
+      if(Array.isArray(d.fishingRopes)) d.fishingRopes.forEach(sr=>{const t=fishingRopes.find(x=>x.id===sr.id);if(t)Object.assign(t,sr);});
+      equippedRope = fishingRopes.find(r=>r.id===d.equippedRopeId)||fishingRopes[0];
       const ensureItemMeta = it => {
         if (!it || typeof it !== 'object') return;
         if (!it.uid) it.uid = generateUniqueItemId();
@@ -10024,6 +10124,65 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         }
         const gemN = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), gemWM); gemN.scale.set(1, 1, 0.55); gemN.position.set(0, -0.34, 0.06); g.add(gemN);
       }
+      if(shape==='mag_bike'){
+        // Sunken Vintage Bicycle Frame (diamond frame + twin spoked wheels + handlebars)
+        const wheelGeo = new THREE.TorusGeometry(0.32, 0.035, 10, 24);
+        [-0.52, 0.52].forEach(wx => {
+          const wh = new THREE.Mesh(wheelGeo, darkMat); wh.position.set(wx, -0.18, 0); g.add(wh);
+          for(let k=0;k<6;k++){
+            const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.62, 5), mMat);
+            sp.position.set(wx, -0.18, 0); sp.rotation.z = (k/6)*Math.PI; g.add(sp);
+          }
+        });
+        const bar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.72, 8), mMat); bar1.rotation.z = Math.PI/2; bar1.position.set(0, 0.16, 0); g.add(bar1);
+        const bar2 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.68, 8), mMat); bar2.rotation.z = 0.65; bar2.position.set(0.18, -0.02, 0); g.add(bar2);
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.64, 8), mMat); fork.rotation.z = 0.32; fork.position.set(-0.42, 0.08, 0); g.add(fork);
+        const hbar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.44, 8), darkMat); hbar.rotation.x = Math.PI/2; hbar.position.set(-0.34, 0.36, 0); g.add(hbar);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.12), darkMat); seat.position.set(0.28, 0.28, 0); g.add(seat);
+      } else if(shape==='mag_anchor'){
+        // Historic Forged Iron Ship Anchor / Grappling Hook
+        const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 1.35, 12), darkMat); g.add(shank);
+        const stock = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.85, 10), mMat); stock.rotation.z = Math.PI/2; stock.position.y = 0.42; g.add(stock);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.032, 10, 20), mMat); ring.position.y = 0.74; g.add(ring);
+        const arms = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 10, 24, Math.PI), darkMat);
+        arms.rotation.z = Math.PI; arms.position.y = -0.18; g.add(arms);
+        [-0.46, 0.46].forEach(fx => {
+          const fl = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 4), mMat); fl.position.set(fx, -0.10, 0); g.add(fl);
+        });
+      } else if(shape==='mag_skillet'){
+        // Cast-Iron Camp Skillet
+        const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.48, 0.16, 24), darkMat); pan.rotation.x = Math.PI/2; g.add(pan);
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 0.10, 24), mMat); inner.rotation.x = Math.PI/2; inner.position.z = 0.04; g.add(inner);
+        const hdl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.68, 0.06), darkMat); hdl.position.set(0, -0.78, 0); g.add(hdl);
+      } else if(shape==='mag_padlock'){
+        // Antique Cast-Iron Padlock
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.24), mMat); body.position.y = -0.16; g.add(body);
+        const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 10, 22, Math.PI), darkMat); shackle.position.y = 0.20; g.add(shackle);
+        const keyhole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.27, 10), darkMat); keyhole.rotation.x = Math.PI/2; keyhole.position.set(0, -0.12, 0); g.add(keyhole);
+      } else if(shape==='mag_helmet'){
+        // WWII Steel Helmet / Cannonball
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.54, 20, 14, 0, Math.PI*2, 0, Math.PI*0.62), darkMat); dome.position.y = -0.05; g.add(dome);
+        const brim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.05, 8, 28), mMat); brim.rotation.x = Math.PI/2; brim.position.y = -0.16; g.add(brim);
+      } else if(shape==='mag_wrench'){
+        // Rusted Crescent Wrench / Forged Spike
+        const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.15, 0.08), mMat); g.add(shaft);
+        const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.07, 10, 18, Math.PI*1.45), darkMat); jaw.position.y = 0.58; jaw.rotation.z = 0.4; g.add(jaw);
+      } else if(shape==='mag_horseshoe'){
+        // Forged Horseshoe
+        const shoe = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.08, 12, 26, Math.PI*1.38), darkMat); shoe.rotation.z = -0.68; g.add(shoe);
+      } else if(shape==='mag_propeller'){
+        // Sunken Boat Propeller / Reel
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.34, 16), darkMat); hub.rotation.x = Math.PI/2; g.add(hub);
+        for(let i=0;i<3;i++){
+          const a = (i/3)*Math.PI*2;
+          const bl = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), mMat);
+          bl.scale.set(0.55, 1.35, 0.14); bl.position.set(Math.cos(a)*0.34, Math.sin(a)*0.34, 0); bl.rotation.set(0.35, 0, a - Math.PI/2); g.add(bl);
+        }
+      } else if(shape==='mag_safe'){
+        // Sunken Iron Strongbox / Tackle Box / Rotary Base
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.72, 0.62), darkMat); g.add(box);
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 16), mMat); dial.rotation.x = Math.PI/2; dial.position.set(0, 0.04, 0.33); g.add(dial);
+      }
       attachIntricateItemDetails3D(g, item, traits);
       // Conforming, Raycast-Snapped, Varied-Size Detailed Socketed Jewels + Rarity Shimmer Modification
       const sGems = Array.isArray(item.socketedGems) ? item.socketedGems : (item.socketedGem ? [item.socketedGem] : []);
@@ -13275,7 +13434,340 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       showToast(`⚡ Fast traveled to ${loc.name} (-$25)!`);
     }
 
-    function switchRegion(region){currentRegion=region;targets=[];chunkFoliage=[];chunkWildlife=[];nearbyFoliage=null;for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();buildRegionTowns();updateWindStyleForRegion(region.id);document.getElementById('minimap-box').style.display=isH?'none':'block';if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
+    // =========================================================================
+    // v4.0.2 INTERACTIVE 3D MAGNET FISHING ENGINE (CAST, ROPE INDICATOR & REEL)
+    // =========================================================================
+    let magState = 'idle'; // 'idle' | 'charging' | 'flying' | 'sunk' | 'reeling'
+    let magCharge = 0, magChargeDir = 1, magFlightT = 0;
+    let magStartPos = new THREE.Vector3(), magTargetPos = new THREE.Vector3(), magCurPos = new THREE.Vector3();
+    let magSnaggedTarget = null, magWaterTargets = [], magHoldReeling = false, magHudBound = false;
+
+    // 3D Magnet Puck + Dynamic Braided Rope + Max-Range Arc & Landing Reticle
+    const magGroup3D = new THREE.Group(); scene.add(magGroup3D);
+    const magPuck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.13, 0.08, 18),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.18 })
+    );
+    const magEye = new THREE.Mesh(
+      new THREE.TorusGeometry(0.05, 0.015, 8, 14),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.25 })
+    );
+    magEye.position.y = 0.06; magPuck.add(magEye);
+    magPuck.visible = false; magGroup3D.add(magPuck);
+
+    const magRopeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const magRopeLine = new THREE.Line(magRopeGeo, new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 2 }));
+    magRopeLine.visible = false; magGroup3D.add(magRopeLine);
+
+    // Max Rope Throw Distance Ring + Live Aim Landing Ring
+    const magMaxRangeRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.96, 1.0, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
+    );
+    magMaxRangeRing.rotation.x = -Math.PI / 2; magMaxRangeRing.visible = false; magGroup3D.add(magMaxRangeRing);
+
+    const magAimReticle = new THREE.Mesh(
+      new THREE.RingGeometry(0.28, 0.44, 24),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+    );
+    magAimReticle.rotation.x = -Math.PI / 2; magAimReticle.visible = false; magGroup3D.add(magAimReticle);
+
+    const magArcGeo = new THREE.BufferGeometry();
+    const magArcLine = new THREE.Line(magArcGeo, new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.72 }));
+    magArcLine.visible = false; magGroup3D.add(magArcLine);
+
+    function generateWaterMagnetTargets(rid){
+      magWaterTargets = [];
+      if(!rid || rid === 'home_cabin') return;
+      let h = (worldSeed ^ 0x4a1f3c2d);
+      for(let i = 0; i < rid.length; i++) h = Math.imul(h ^ rid.charCodeAt(i), 16777619);
+      const rand = seededRand(Math.abs(h >>> 0) || 2026);
+      const addTargetAt = (x, z) => {
+        const tmpl = WATER_MAGNET_LOOT[Math.floor(rand() * WATER_MAGNET_LOOT.length)];
+        magWaterTargets.push({
+          id: `mw_${rid}_${magWaterTargets.length}`,
+          x, z, caught: false, tmpl
+        });
+      };
+      // Populate every registered circular & elliptical waterway
+      waterZones.forEach(wz => {
+        const rx = wz.type === 'circle' ? wz.r : wz.rx;
+        const rz = wz.type === 'circle' ? wz.r : wz.rz;
+        const cnt = Math.max(4, Math.min(10, Math.round((rx + rz) * 0.75)));
+        for(let i = 0; i < cnt; i++){
+          const a = rand() * Math.PI * 2, d = 0.25 + rand() * 0.65;
+          addTargetAt(wz.x + Math.cos(a) * rx * d, wz.z + Math.sin(a) * rz * d);
+        }
+      });
+      // Populate rivers/creeks along playable span
+      if(rid === 'park' || rid === 'ca_gold' || rid === 'brazil'){
+        const rx = rid === 'park' ? -19 : (rid === 'ca_gold' ? -16 : -18);
+        for(let z = -96; z <= 96; z += 7){
+          addTargetAt(rx + (rand() - 0.5) * 3.2, z + (rand() - 0.5) * 3.0);
+        }
+      }
+      // Populate ocean coastlines (FL Beach, Greece, Easter Island, Antarctica)
+      if(rid === 'fl_beach' || rid === 'greece' || rid === 'easter_island' || rid === 'antarctica'){
+        const baseZ = rid === 'fl_beach' ? -12 : -26;
+        for(let x = -80; x <= 80; x += 8){
+          addTargetAt(x + (rand() - 0.5) * 4, baseZ - 1.5 - rand() * 14);
+        }
+      }
+    }
+
+    function resetMagnetCast(){
+      magState = 'idle'; magCharge = 0; magSnaggedTarget = null; magHoldReeling = false;
+      magPuck.visible = false; magRopeLine.visible = false; magAimReticle.visible = false; magArcLine.visible = false;
+      const pf = document.getElementById('mag-power-fill'); if(pf) pf.style.width = '0%';
+      updateMagnetHud();
+    }
+
+    function toggleCarryTool(forceMode=null){
+      if(currentRegion.isHome) return;
+      activeCarryTool = forceMode || (activeCarryTool === 'detector' ? 'magnet' : 'detector');
+      const isMag = activeCarryTool === 'magnet';
+      detectorPivot.visible = !isMag;
+      document.getElementById('detector-hud').style.display = isMag ? 'none' : 'block';
+      document.getElementById('sweep-joystick-zone').style.display = isMag ? 'none' : 'block';
+      document.getElementById('dig-shovel-btn').style.display = isMag ? 'none' : 'flex';
+      document.getElementById('magnet-hud').style.display = isMag ? 'flex' : 'none';
+      const btn = document.getElementById('carry-toggle-btn');
+      if(btn) btn.textContent = isMag ? '📡 Detector' : '🧲 Magnet';
+      if(!isMag){
+        resetMagnetCast();
+        magMaxRangeRing.visible = false;
+      } else {
+        bindMagnetHudEvents();
+        updateMagnetHud();
+      }
+    }
+
+    function updateMagnetHud(){
+      const gl = document.getElementById('mag-gear-lbl');
+      const ll = document.getElementById('mag-lvl-lbl');
+      const st = document.getElementById('mag-status-txt');
+      const bt = document.getElementById('mag-cast-btn');
+      if(gl) gl.textContent = `🧲 ${equippedMagnet.pullForce} lb · ${equippedRope.lengthFt} ft`;
+      if(ll) ll.textContent = `MF Lv.${magnetLevel} · ${magnetRep} Rep`;
+      if(!bt || !st) return;
+      bt.classList.remove('charging','reeling','snagged');
+      if(magState === 'idle'){
+        st.textContent = `Max Cast: ${equippedRope.lengthFt} ft · Hold to aim & throw`;
+        bt.textContent = 'HOLD TO CAST MAGNET';
+      } else if(magState === 'charging'){
+        const distFt = Math.round(magCharge * equippedRope.lengthFt);
+        st.textContent = `Aiming: ${distFt} / ${equippedRope.lengthFt} ft — Release to throw!`;
+        bt.textContent = 'RELEASE TO THROW!';
+        bt.classList.add('charging');
+      } else if(magState === 'flying'){
+        st.textContent = 'Magnet flying through the air…';
+        bt.textContent = 'CASTING…';
+      } else if(magState === 'sunk' || magState === 'reeling'){
+        if(magSnaggedTarget){
+          st.textContent = `⚡ HEAVY TUG! Snagged something metallic!`;
+          bt.textContent = 'HOLD TO HAUL IN CATCH!';
+          bt.classList.add('snagged');
+        } else {
+          st.textContent = 'On bottom — Hold to drag & reel along bed';
+          bt.textContent = 'HOLD TO REEL IN';
+          bt.classList.add('reeling');
+        }
+      }
+    }
+
+    function bindMagnetHudEvents(){
+      if(magHudBound) return;
+      magHudBound = true;
+      const btn = document.getElementById('mag-cast-btn');
+      if(!btn) return;
+      const onDown = e => {
+        e.preventDefault(); e.stopPropagation();
+        if(activeCarryTool !== 'magnet' || currentRegion.isHome) return;
+        if(magState === 'idle'){
+          magState = 'charging'; magCharge = 0.08; magChargeDir = 1;
+          updateMagnetHud();
+        } else if(magState === 'sunk' || magState === 'reeling'){
+          magState = 'reeling'; magHoldReeling = true;
+          updateMagnetHud();
+        }
+      };
+      const onUp = e => {
+        if(e){ e.preventDefault(); e.stopPropagation(); }
+        if(magState === 'charging'){
+          launchMagnetCast();
+        } else if(magState === 'reeling'){
+          magHoldReeling = false;
+          magState = 'sunk';
+          updateMagnetHud();
+        }
+      };
+      btn.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function getMagnetThrowTarget(chargeRatio){
+      const dist = 2.0 + chargeRatio * Math.max(2.5, equippedRope.maxThrow - 2.0);
+      // Forward direction matches player facing (-sin(ry), -cos(ry))
+      const fx = -Math.sin(player.rotation.y), fz = -Math.cos(player.rotation.y);
+      return new THREE.Vector3(player.position.x + fx * dist, 0.06, player.position.z + fz * dist);
+    }
+
+    function launchMagnetCast(){
+      magStartPos.set(player.position.x, player.position.y + 1.15, player.position.z);
+      magTargetPos.copy(getMagnetThrowTarget(magCharge));
+      magCurPos.copy(magStartPos);
+      magFlightT = 0;
+      magState = 'flying';
+      magPuck.visible = true;
+      magRopeLine.visible = true;
+      magAimReticle.visible = false;
+      magArcLine.visible = false;
+      playDigSound(false);
+      updateMagnetHud();
+    }
+
+    function completeMagnetCatch(targetObj){
+      targetObj.caught = true;
+      const tmpl = targetObj.tmpl;
+      const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.4), 0);
+      const val = Math.max(8, Math.round(tmpl.value * rar.mult));
+      const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
+      const uid = generateUniqueItemId();
+      const baseItem = {
+        uid, name: tmpl.name, shape: tmpl.shape, metal: tmpl.metal,
+        value: tmpl.value, finalValue: val, baseValue: tmpl.value,
+        rarity: rar.id, rolledRarity: rar.id, cleaned: true,
+        isRelic: !tmpl.isLocked, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
+        isWaterFind: true, weight: Math.max(1, Math.round(tmpl.pullReq / 250)),
+        depth: Math.round((4 + Math.random() * 12) * 10) / 10,
+        region: `${currentRegion.name} (Waterway)`, foundAt: nowStr
+      };
+      baseItem.traits = generateVisualTraits(baseItem);
+      baseItem.desc = `Catalog ID ${uid} [MAGNET FISHING CATCH] — Hauled from ${baseItem.region} on ${nowStr} using ${equippedMagnet.name}. A ${tmpl.flavor}.`;
+
+      const added = addItemToInventory(baseItem);
+      // Award Magnet Fishing XP, Magnet Rep & General XP!
+      magnetCatches++;
+      magnetXP += tmpl.magXP;
+      magnetRep += tmpl.magRep;
+      reputation += Math.max(1, Math.floor(tmpl.magRep * 0.5));
+      gainXP(Math.round(tmpl.magXP * 0.8));
+      while(magnetXP >= magnetLevel * 100){
+        magnetXP -= magnetLevel * 100;
+        magnetLevel++;
+        showToast(`🧲 Magnet Fishing Level Up! Now Lv.${magnetLevel}!`);
+      }
+      playDigSound(false);
+      updateHudStats();
+      saveGame();
+      if(added){
+        showToast(`🧲 Pulled up [${rar.label}] ${tmpl.name} ($${val})! +${tmpl.magXP} MF XP, +${tmpl.magRep} MagRep`);
+      } else {
+        cash += val;
+        showToast(`🧲 Bag full — salvaged [${rar.label}] ${tmpl.name} for $${val}! +${tmpl.magRep} MagRep`);
+      }
+    }
+
+    function updateMagnetFishing(dt){
+      if(activeCarryTool !== 'magnet' || currentRegion.isHome){
+        magMaxRangeRing.visible = false;
+        return;
+      }
+      // Show translucent rope-length indicator ring centered on player
+      magMaxRangeRing.visible = true;
+      magMaxRangeRing.position.set(player.position.x, player.position.y + 0.08, player.position.z);
+      magMaxRangeRing.scale.setScalar(equippedRope.maxThrow);
+
+      const handPos = new THREE.Vector3(player.position.x, player.position.y + 1.05, player.position.z);
+
+      if(magState === 'charging'){
+        magCharge += dt * 0.95 * magChargeDir;
+        if(magCharge >= 1.0){ magCharge = 1.0; magChargeDir = -1; }
+        else if(magCharge <= 0.08){ magCharge = 0.08; magChargeDir = 1; }
+        const pf = document.getElementById('mag-power-fill');
+        if(pf) pf.style.width = `${Math.round(magCharge * 100)}%`;
+        const tgt = getMagnetThrowTarget(magCharge);
+        const overWater = isWaterAt(tgt.x, tgt.z, 0.0, false);
+        magAimReticle.visible = true;
+        magAimReticle.position.set(tgt.x, 0.10, tgt.z);
+        magAimReticle.material.color.setHex(overWater ? 0x4ade80 : 0xef4444);
+        // Parabolic throw preview arc
+        const pts = [];
+        for(let i = 0; i <= 14; i++){
+          const t = i / 14;
+          const p = new THREE.Vector3().lerpVectors(handPos, tgt, t);
+          p.y += Math.sin(t * Math.PI) * (1.4 + magCharge * 2.4);
+          pts.push(p);
+        }
+        magArcGeo.setFromPoints(pts);
+        magArcLine.visible = true;
+        updateMagnetHud();
+      } else if(magState === 'flying'){
+        magFlightT += dt * 1.65;
+        const t = Math.min(1, magFlightT);
+        magCurPos.lerpVectors(magStartPos, magTargetPos, t);
+        magCurPos.y += Math.sin(t * Math.PI) * (1.4 + magCharge * 2.4);
+        magPuck.position.copy(magCurPos);
+        magRopeGeo.setFromPoints([handPos, magCurPos]);
+        if(t >= 1){
+          const landedInWater = isWaterAt(magTargetPos.x, magTargetPos.z, 0.0, false);
+          if(!landedInWater){
+            showToast('Landed on dry ground — aim for a waterway!');
+            resetMagnetCast();
+          } else {
+            magState = 'sunk';
+            magCurPos.y = 0.04;
+            magPuck.position.copy(magCurPos);
+            showToast('💦 Splash! Hold the button to drag & reel your magnet back.');
+            updateMagnetHud();
+          }
+        }
+      } else if(magState === 'sunk' || magState === 'reeling'){
+        if(magHoldReeling){
+          const toPlayer = new THREE.Vector3(player.position.x - magCurPos.x, 0, player.position.z - magCurPos.z);
+          const dist = toPlayer.length();
+          if(dist < 1.6){
+            if(magSnaggedTarget){
+              completeMagnetCatch(magSnaggedTarget);
+            } else {
+              showToast('Magnet retrieved — try casting to a different spot!');
+            }
+            resetMagnetCast();
+            return;
+          }
+          const pullSpeed = magSnaggedTarget ? 2.2 : 4.2;
+          toPlayer.normalize().multiplyScalar(pullSpeed * dt);
+          magCurPos.x += toPlayer.x; magCurPos.z += toPlayer.z;
+          magCurPos.y = 0.04;
+          magPuck.position.copy(magCurPos);
+
+          // Check snagging against submerged water-only items along the drag path!
+          if(!magSnaggedTarget){
+            const effCap = Math.min(equippedMagnet.pullForce, equippedRope.breakLbs);
+            for(const wt of magWaterTargets){
+              if(wt.caught) continue;
+              if(Math.hypot(magCurPos.x - wt.x, magCurPos.z - wt.z) < equippedMagnet.attractRad){
+                // Real-life mud/rust pull factor (~1.05x)
+                if(effCap >= wt.tmpl.pullReq){
+                  magSnaggedTarget = wt;
+                  playDigSound(false);
+                  showToast(`🧲 CLANK! Snagged a heavy object — keep reeling!`);
+                  updateMagnetHud();
+                } else {
+                  wt.x += (Math.random() - 0.5) * 1.5; // shift slightly so it doesn't spam
+                  showToast(`⚠️ Felt a massive tug (${wt.tmpl.pullReq} lb req) — your ${effCap} lb rig slipped! Upgrade magnet/rope.`);
+                }
+                break;
+              }
+            }
+          }
+        }
+        magRopeGeo.setFromPoints([handPos, magCurPos]);
+      }
+    }
+
+    function switchRegion(region){currentRegion=region;targets=[];chunkFoliage=[];chunkWildlife=[];nearbyFoliage=null;for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();buildRegionTowns();generateWaterMagnetTargets(region.id);resetMagnetCast();updateWindStyleForRegion(region.id);document.getElementById('minimap-box').style.display=isH?'none':'block';if(isH){document.getElementById('magnet-hud').style.display='none';}else{toggleCarryTool(activeCarryTool);}if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
     function interactHomeObject(){if(nearHomeObj==='chest')openTab('home');else if(nearHomeObj==='bed')sleepUntilMorning();else if(nearHomeObj==='door')travelTo('park');}
     function talkToNearbyNpc(){if(!nearbyNpc)return;activeNpc=nearbyNpc;openTab('npc');}
 
@@ -13617,6 +14109,20 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const wg=document.createElement('div');wg.className='wear-grid';shopWearables.forEach((w,i)=>{wg.innerHTML+=renderWearableCard(w,`<button class="action-btn" onclick="buyWearable(${i})">Buy $${w.price}</button>`);});body.appendChild(wg);
         body.innerHTML+=`<div class="section-hdr">Detectors (Rolls Random Rarity on Buy!)</div>`;
         detectors.forEach(d=>{const r=rarityMeta(d.rarity),isEq=equippedDetector.id===d.id,rrCost=Math.max(1,Math.round(d.price*0.5)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4 class="${d.owned?r.cls:''}">${d.owned?`[${r.label}] `:''}${d.name} (${d.maxDepth}" | ±${d.jitter} VDI)</h4><p>${d.desc}</p></div><div style="display:flex;gap:5px;">${d.owned&&d.price>0?`<button class="action-btn purple" onclick="rerollDetector('${d.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${isEq?'disabled':''} onclick="buyOrEquipDetector('${d.id}')">${isEq?'Equipped':(d.owned?'Equip':`Buy $${d.price}`)}</button></div>`;body.appendChild(row);});
+        body.innerHTML+=`<div class="section-hdr">🧲 Magnet Fishing — Magnets (MF Lv.${magnetLevel} · ${magnetRep} MagRep · Random Rarity!)</div>`;
+        fishingMagnets.forEach(m=>{
+          const r=rarityMeta(m.rarity), isEq=equippedMagnet.id===m.id, locked=!m.owned&&(magnetLevel<m.reqLvl||magnetRep<m.reqRep), rrCost=Math.max(1,Math.round(m.price*0.5));
+          const row=document.createElement('div'); row.className='card-row';
+          row.innerHTML=`<div><h4 class="${m.owned?r.cls:''}">${m.owned?`[${r.label}] `:''}${m.name} (${m.pullForce} lb pull)</h4><p>${m.desc}${!m.owned?` · Req: MF Lv.${m.reqLvl}, ${m.reqRep} MagRep`:''}</p></div><div style="display:flex;gap:5px;">${m.owned&&m.price>0?`<button class="action-btn purple" onclick="rerollFishingMagnet('${m.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${(isEq||locked)?'disabled':''} onclick="buyOrEquipMagnet('${m.id}')">${isEq?'Equipped':(m.owned?'Equip':(locked?'Locked':`Buy $${m.price}`))}</button></div>`;
+          body.appendChild(row);
+        });
+        body.innerHTML+=`<div class="section-hdr">🪢 Magnet Fishing — Ropes (Determines Max Cast Distance &amp; Break Strength!)</div>`;
+        fishingRopes.forEach(rp=>{
+          const r=rarityMeta(rp.rarity), isEq=equippedRope.id===rp.id, locked=!rp.owned&&(magnetLevel<rp.reqLvl||magnetRep<rp.reqRep), rrCost=Math.max(1,Math.round(rp.price*0.5));
+          const row=document.createElement('div'); row.className='card-row';
+          row.innerHTML=`<div><h4 class="${rp.owned?r.cls:''}">${rp.owned?`[${r.label}] `:''}${rp.name} (${rp.lengthFt} ft · ${rp.breakLbs} lb break)</h4><p>${rp.desc}${!rp.owned?` · Req: MF Lv.${rp.reqLvl}, ${rp.reqRep} MagRep`:''}</p></div><div style="display:flex;gap:5px;">${rp.owned&&rp.price>0?`<button class="action-btn purple" onclick="rerollFishingRope('${rp.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${(isEq||locked)?'disabled':''} onclick="buyOrEquipRope('${rp.id}')">${isEq?'Equipped':(rp.owned?'Equip':(locked?'Locked':`Buy $${rp.price}`))}</button></div>`;
+          body.appendChild(row);
+        });
         body.innerHTML+=`<div class="section-hdr">Search Coils (Rolls Random Rarity on Buy!)</div>`;
         coils.forEach(cl=>{const r=rarityMeta(cl.rarity),isEq=equippedCoil.id===cl.id,rrCost=Math.max(1,Math.round(cl.price*0.5)),row=document.createElement('div');row.className='card-row';row.innerHTML=`<div><h4 class="${cl.owned?r.cls:''}">${cl.owned?`[${r.label}] `:''}${cl.name} (+${cl.depthBonus}" | ${cl.jitterMod} VDI)</h4><p>${cl.desc}</p></div><div style="display:flex;gap:5px;">${cl.owned&&cl.price>0?`<button class="action-btn purple" onclick="rerollCoil('${cl.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${isEq?'disabled':''} onclick="buyOrEquipCoil('${cl.id}')">${isEq?'Equipped':(cl.owned?'Equip':`Buy $${cl.price}`)}</button></div>`;body.appendChild(row);});
         body.innerHTML+=`<div class="section-hdr">Storage Containers (Random Rarity + Extra Slots &amp; Perks!)</div>`;
@@ -14405,6 +14911,13 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           <div class="char-slot-col" id="char-slot-col-right"></div>
         </div>
         <div id="char-wearable-drawer"></div>
+        <div class="card-row" style="border-color:#38bdf8;">
+          <div>
+            <h4 style="color:#7dd3fc;">🧲 Secondary Carry — Magnet Fishing (Lv.${magnetLevel} · ${magnetRep} MagRep)</h4>
+            <p>Magnet: <b class="${rarityMeta(equippedMagnet.rarity).cls}">${equippedMagnet.name}</b> (${equippedMagnet.pullForce} lb) · Rope: <b class="${rarityMeta(equippedRope.rarity).cls}">${equippedRope.name}</b> (${equippedRope.lengthFt} ft / ${equippedRope.breakLbs} lb)</p>
+          </div>
+          <button class="action-btn blue" type="button" onclick="openTab('shop')">Upgrade in Shop</button>
+        </div>
         <div id="char-skills-wrap" style="display:flex;flex-direction:column;gap:8px;"></div>`;
 
       updateCharSheetDynamicPanels();
@@ -16579,6 +17092,66 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function toggleWearable(uid){const w=ownedWearables.find(x=>x.uid===uid);if(!w)return;equippedWearables[w.slot]=equippedWearables[w.slot]===uid?null:uid;refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();}
     function buyOrEquipDetector(id){const d=detectors.find(x=>x.id===id);if(!d.owned){if(cash<d.price){showToast('Not enough cash!');return;}cash-=d.price;d.owned=true;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'detector');d.rarity=rar.id;d.maxDepth=Math.round((d.maxDepth+st.depthBoost)*10)/10;d.jitter=Math.max(0,d.jitter-st.jitterCut);showToast(`Rolled [${rar.label}] ${d.name}! (+${st.depthBoost}" depth)`);}equippedDetector=d;updateHudStats();saveGame();renderActiveTab();}
     function buyOrEquipCoil(id){const cl=coils.find(x=>x.id===id);if(!cl.owned){if(cash<cl.price){showToast('Not enough cash!');return;}cash-=cl.price;cl.owned=true;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'coil');cl.rarity=rar.id;cl.depthBonus=Math.round((cl.depthBonus+st.depthBoost*0.6)*10)/10;cl.jitterMod-=st.jitterCut;showToast(`Rolled [${rar.label}] ${cl.name}!`);}equippedCoil=cl;applyCoilVisual();updateHudStats();saveGame();renderActiveTab();}
+    function buyOrEquipMagnet(id){
+      const m = fishingMagnets.find(x => x.id === id);
+      if(!m) return;
+      if(!m.owned){
+        if(magnetLevel < m.reqLvl || magnetRep < m.reqRep){ showToast(`Requires Magnet Fishing Lv.${m.reqLvl} & ${m.reqRep} MagRep!`); return; }
+        if(cash < m.price){ showToast('Not enough cash!'); return; }
+        cash -= m.price; m.owned = true;
+        const rar = rollRarity(getEffSkill('luck'), 0);
+        const rIdx = Math.max(0, RARITIES.findIndex(x => x.id === rar.id));
+        m.rarity = rar.id;
+        m.pullForce = Math.round(m.basePull * (1 + rIdx * 0.14));
+        m.attractRad = Math.round((m.baseRad + rIdx * 0.22) * 100) / 100;
+        showToast(`Rolled [${rar.label}] ${m.name}! (${m.pullForce} lb pull)`);
+      }
+      equippedMagnet = m; updateMagnetHud(); updateHudStats(); saveGame(); renderActiveTab();
+    }
+    function rerollFishingMagnet(id){
+      const m = fishingMagnets.find(x => x.id === id);
+      if(!m || !m.owned || m.price <= 0) return;
+      const cost = Math.max(1, Math.round(m.price * 0.5));
+      if(cash < cost){ showToast(`Need $${cost} to re-roll!`); return; }
+      cash -= cost;
+      const rar = rollRarity(getEffSkill('luck'), 0);
+      const rIdx = Math.max(0, RARITIES.findIndex(x => x.id === rar.id));
+      m.rarity = rar.id;
+      m.pullForce = Math.round(m.basePull * (1 + rIdx * 0.14));
+      m.attractRad = Math.round((m.baseRad + rIdx * 0.22) * 100) / 100;
+      showToast(`Re-rolled [${rar.label}] ${m.name} (${m.pullForce} lb)!`);
+      updateMagnetHud(); updateHudStats(); saveGame(); renderActiveTab();
+    }
+    function buyOrEquipRope(id){
+      const rp = fishingRopes.find(x => x.id === id);
+      if(!rp) return;
+      if(!rp.owned){
+        if(magnetLevel < rp.reqLvl || magnetRep < rp.reqRep){ showToast(`Requires Magnet Fishing Lv.${rp.reqLvl} & ${rp.reqRep} MagRep!`); return; }
+        if(cash < rp.price){ showToast('Not enough cash!'); return; }
+        cash -= rp.price; rp.owned = true;
+        const rar = rollRarity(getEffSkill('luck'), 0);
+        const rIdx = Math.max(0, RARITIES.findIndex(x => x.id === rar.id));
+        rp.rarity = rar.id;
+        rp.maxThrow = Math.round((rp.baseThrow + rIdx * 0.9) * 10) / 10;
+        rp.breakLbs = Math.round(rp.baseBreak * (1 + rIdx * 0.14));
+        showToast(`Rolled [${rar.label}] ${rp.name}! (${rp.breakLbs} lb break)`);
+      }
+      equippedRope = rp; updateMagnetHud(); updateHudStats(); saveGame(); renderActiveTab();
+    }
+    function rerollFishingRope(id){
+      const rp = fishingRopes.find(x => x.id === id);
+      if(!rp || !rp.owned || rp.price <= 0) return;
+      const cost = Math.max(1, Math.round(rp.price * 0.5));
+      if(cash < cost){ showToast(`Need $${cost} to re-roll!`); return; }
+      cash -= cost;
+      const rar = rollRarity(getEffSkill('luck'), 0);
+      const rIdx = Math.max(0, RARITIES.findIndex(x => x.id === rar.id));
+      rp.rarity = rar.id;
+      rp.maxThrow = Math.round((rp.baseThrow + rIdx * 0.9) * 10) / 10;
+      rp.breakLbs = Math.round(rp.baseBreak * (1 + rIdx * 0.14));
+      showToast(`Re-rolled [${rar.label}] ${rp.name} (${rp.breakLbs} lb)!`);
+      updateMagnetHud(); updateHudStats(); saveGame(); renderActiveTab();
+    }
     function buyContainer(id){const c=containers.find(x=>x.id===id);if(c.owned)return;if(cash<c.price){showToast('Not enough cash!');return;}cash-=c.price;c.owned=true;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'container');c.rarity=rar.id;c.capacity+=st.extraSlots;c.bonusPerk=st.perk;refreshAvatarAppearance();updateHudStats();saveGame();renderActiveTab();showToast(`Rolled [${rar.label}] ${c.name} (+${st.extraSlots} slots, ${st.perk})!`);}
     function rerollDetector(id){const d=detectors.find(x=>x.id===id);if(!d||!d.owned||d.price<=0)return;const cost=Math.max(1,Math.round(d.price*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'detector');d.rarity=rar.id;d.maxDepth=Math.round(((d.baseMaxDepth||d.maxDepth)+st.depthBoost)*10)/10;d.jitter=Math.max(0,(d.baseJitter??d.jitter)-st.jitterCut);playDigSound(false);updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled [${rar.label}] ${d.name} (${d.maxDepth}" | ±${d.jitter} VDI)!`);}
     function rerollCoil(id){const cl=coils.find(x=>x.id===id);if(!cl||!cl.owned||cl.price<=0)return;const cost=Math.max(1,Math.round(cl.price*0.5));if(cash<cost){showToast(`Need $${cost} to re-roll.`);return;}cash-=cost;const rar=rollRarity(getEffSkill('luck'),0),st=rollGearStats(rar.id,'coil');cl.rarity=rar.id;cl.depthBonus=Math.round(((cl.baseDepthBonus||0)+st.depthBoost*0.6)*10)/10;cl.jitterMod=(cl.baseJitterMod||0)-st.jitterCut;playDigSound(false);updateHudStats();saveGame();renderActiveTab();showToast(`Re-rolled [${rar.label}] ${cl.name}!`);}
@@ -17073,6 +17646,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       window._pSmoothY += (targetGroundY - window._pSmoothY) * Math.min(1, dt * 16);
       player.position.y = window._pSmoothY;
       detectorPivot.rotation.y += (sweepTarget - detectorPivot.rotation.y) * 10 * dt;
+      updateMagnetFishing(dt);
       // Fluid Athletic Hero Locomotion (Natural backward knee bend, forward detector grip, torso counter-twist!)
       const moveSpdNorm = Math.min(1.25, Math.hypot(window._pVelX || 0, window._pVelZ || 0) / 4.0);
       if(isMoving){
