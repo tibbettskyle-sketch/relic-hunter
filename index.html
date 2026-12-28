@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v4.0</title>
+  <title>Relic Hunter — v4.0.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -728,7 +728,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0 · Realistic Textured Terrains, Wind-Blown Leaves &amp; Sand, Leaf-Canopy Trees, Seed-Linked Procedural Towns (Forge &amp; Tailor NPCs + Daily Materials Shops), Fog-of-War Mini-Map with $25 Fast Travel, Precision Spot-Zoom &amp; Legible Engraved Quotes &amp; Stamps!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.1 · Realistic Natural Area Boundaries &amp; 100% Explorability, Village Centers (Forge &amp; Tailor Booths, Behind-Counter Merchants, Living Cabins &amp; Questing Villagers), Varied Waterways with Realistic Bridges &amp; Boat Docks!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1262,7 +1262,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '4.0.0';
+    const GAME_VERSION = '4.0.1';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -4167,30 +4167,66 @@
             const basinY = wd < wz.r ? -0.45 * (1 - Math.pow(wd / Math.max(0.1, wz.r), 2)) - 0.08 : 0.0;
             yVal = basinY * (1 - sm) + yVal * sm;
           }
+        } else if(wz.type === 'ellipse'){
+          const ex = (x - wz.x) / Math.max(0.5, wz.rx), ez = (z - wz.z) / Math.max(0.5, wz.rz);
+          const ed = Math.hypot(ex, ez);
+          if(ed < 1.55){
+            const t = Math.max(0, Math.min(1, (ed - 0.92) / 0.63));
+            const sm = t * t * (3 - 2 * t);
+            const basinY = ed < 1.0 ? -0.42 * (1 - ed * ed) - 0.08 : 0.0;
+            yVal = basinY * (1 - sm) + yVal * sm;
+          }
         }
       }
       return yVal;
     }
-    let staticColliders=[];
+    const REGION_BOUND_RADIUS = 112;
+    let staticColliders = [], walkableSurfaces = [];
     function isOnBridge(z){const nearest=Math.round(z/48)*48; return Math.abs(z-nearest)<1.85;}
+    function getWalkableSurfaceY(x, z){
+      let bestY = null;
+      for(const ws of walkableSurfaces){
+        if(x >= ws.minX && x <= ws.maxX && z >= ws.minZ && z <= ws.maxZ){
+          let y = ws.y;
+          if(ws.archRise){
+            const span = ws.axis === 'x' ? (ws.maxX - ws.minX) : (ws.maxZ - ws.minZ);
+            const rel = ws.axis === 'x' ? ((x - ws.minX) / Math.max(0.1, span)) : ((z - ws.minZ) / Math.max(0.1, span));
+            y += Math.sin(Math.max(0, Math.min(1, rel)) * Math.PI) * ws.archRise;
+          }
+          if(bestY === null || y > bestY) bestY = y;
+        }
+      }
+      return bestY;
+    }
+    function surfaceWalkY(x, z){
+      const ty = terrainY(x, z);
+      const wy = getWalkableSurfaceY(x, z);
+      return wy !== null ? Math.max(ty, wy) : ty;
+    }
     function isWaterAt(nx, nz, margin=0.45, allowStructures=true){
       if(currentRegion.isHome) return false;
+      if(allowStructures && getWalkableSurfaceY(nx, nz) !== null) return false;
       const rid = currentRegion.id;
-      // 1. Check registered ponds, lakes, lochs, cenotes, oases & geothermal pools
+      // 1. Check registered ponds, lakes, lochs, cenotes, oases & varied waterways (circle or ellipse)
       for(const wz of waterZones){
         if(wz.type === 'circle' && Math.hypot(nx - wz.x, nz - wz.z) < wz.r + margin) return true;
+        if(wz.type === 'ellipse'){
+          const ex = (nx - wz.x) / (wz.rx + margin), ez = (nz - wz.z) / (wz.rz + margin);
+          if(ex * ex + ez * ez < 1.0) return true;
+        }
       }
-      // 2. Check infinite rivers & creeks (crossable ONLY on footbridges when allowStructures=true)
+      // 2. Check rivers & creeks (crossable ONLY on footbridges when allowStructures=true)
       if(rid === 'park' && Math.abs(nx + 19) < 2.25 + margin && !(allowStructures && isOnBridge(nz))) return true;
       if(rid === 'ca_gold' && Math.abs(nx + 16) < 2.65 + margin && !(allowStructures && isOnBridge(nz))) return true;
       if(rid === 'brazil' && Math.abs(nx + 18) < 3.10 + margin && !(allowStructures && isOnBridge(nz))) return true;
-      // 3. Check infinite ocean coastlines (FL beach pier accessible only when allowStructures=true)
+      // 3. Check ocean coastlines (FL beach pier accessible only when allowStructures=true)
       if(rid === 'fl_beach' && nz < -10.4 + margin && !(allowStructures && Math.abs(nx) < 1.9 && nz > -24.5)) return true;
       if((rid === 'greece' || rid === 'easter_island') && nz < -24.0 + margin) return true;
       if(rid === 'antarctica' && nz < -24.0 + margin) return true;
       return false;
     }
     function isBlocked(nx, nz, pr=0.45){
+      if(!currentRegion.isHome && Math.hypot(nx, nz) > REGION_BOUND_RADIUS - 1.4) return true;
       for(const c of staticColliders){
         if(c.type==='circle'&&Math.hypot(nx-c.x,nz-c.z)<c.r+pr)return true;
         if(c.type==='box'&&nx>c.minX-pr&&nx<c.maxX+pr&&nz>c.minZ-pr&&nz<c.maxZ+pr)return true;
@@ -4706,7 +4742,7 @@
       return bh;
     }
     function buildRegionLandmarks(){
-      while(landmarkGroup.children.length)landmarkGroup.remove(landmarkGroup.children[0]);ducks=[];pondRipples=[];waterZones=[];waterLife=[];seamlessWaterStreams=[];foamWaves=[];staticColliders=[];if(currentRegion.isHome)return;
+      while(landmarkGroup.children.length)landmarkGroup.remove(landmarkGroup.children[0]);ducks=[];pondRipples=[];waterZones=[];waterLife=[];seamlessWaterStreams=[];foamWaves=[];staticColliders=[];walkableSurfaces=[];if(currentRegion.isHome)return;
       const rid=currentRegion.id,pathMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0xa8a29e,roughness:0.92}),woodMat=new THREE.MeshStandardMaterial({map:barkTex,color:0x6b472b,roughness:0.88}),roofMat=new THREE.MeshStandardMaterial({color:0x3b4248,roughness:0.8});
       if(rid==='park'){
         const loop=new THREE.Mesh(new THREE.RingGeometry(10.5,12.8,48),pathMat);loop.rotation.x=-Math.PI/2;loop.position.y=0.025;landmarkGroup.add(loop);
@@ -4787,7 +4823,7 @@
         staticColliders.push({type:'box',minX:-5.2,maxX:5.2,minZ:-17.4,maxZ:-10.2});
         addDistantMountains(0x526b7a,false,14,88,12,22);
       } else if(rid==='fl_beach'){
-        const pier=new THREE.Mesh(new THREE.BoxGeometry(4.2,0.28,16),woodMat);pier.position.set(0,0.35,-17);landmarkGroup.add(pier);
+        const pier=buildRealisticDock3D(0,-9.2,4.2,15.2,'-z',true);landmarkGroup.add(pier);
         buildSeamlessOcean(-10.4, 0x0369a1, 0x38bdf8, true);
         [[-15,15,0x38bdf8,0x0f172a],[0,17,0xfb7185,0x334155],[15,15,0xfde047,0x1e293b]].forEach(([bx,bz,wc,rc])=>{
           landmarkGroup.add(buildBeachHouse(bx,bz,wc,rc));
@@ -5586,8 +5622,8 @@
         if(ox <= rxB + 3 && ox + CHUNK_SIZE >= rxB - 3){
           const bZ = Math.round((oz + CHUNK_SIZE / 2) / 48) * 48;
           if(bZ >= oz && bZ < oz + CHUNK_SIZE){
-            const br = new THREE.Mesh(new THREE.BoxGeometry(bwB, 0.26, 3.4), bridgeWood);
-            br.position.set(rxB, 0.16, bZ); br.receiveShadow = true; g.add(br);
+            const br = buildRealisticBridge3D(rxB, bZ, bwB + 0.6, 3.4, 'x', 0.34);
+            g.add(br);
           }
         }
       }
@@ -12567,10 +12603,233 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function adjustGameZoom(d){if(!Number.isFinite(d))return;if(!Number.isFinite(gameZoom))gameZoom=1.0;gameZoom=Math.max(0.55,Math.min(2.0,gameZoom+d));applyCameraMode();}
     function toggleCameraMode(){cameraMode=cameraMode==='first'?'third':'first';applyCameraMode();saveGame();}
     // =========================================================================
-    // v4.0 SEED-TIED PROCEDURAL TOWNS, DAILY MATERIAL NPCs & FOG-OF-WAR MAP
-    // =========================================================================
+    // v4.0.1 REALISTIC BOUNDARIES, VARIED WATERWAYS, REALISTIC BRIDGES/DOCKS & VILLAGE CENTERS
     const TOWN_NAMES_A = ['Oak','Silver','Copper','Iron','Pine','Briar','Creek','Stone','Gold','Willow','Ridge','Mill'];
     const TOWN_NAMES_B = ['ford','haven','stead','ton','hollow','crossing','port','burg','vale','wick','post','creek'];
+
+    // 1. REALISTIC ARCHED TIMBER BRIDGE (Planks, Railings, Pilings + Exact Walkable Deck Registration!)
+    function buildRealisticBridge3D(cx, cz, len, wid, axis='x', archRise=0.34){
+      const g = new THREE.Group();
+      const plankM = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x7c5333, roughness: 0.86 });
+      const postM  = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x4e321d, roughness: 0.92 });
+      const stoneM = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x78716c, roughness: 0.94 });
+      const baseDeckY = 0.24;
+      const nPlanks = Math.max(8, Math.round(len * 2.2));
+      for(let i = 0; i < nPlanks; i++){
+        const t = (i + 0.5) / nPlanks;
+        const off = (t - 0.5) * len;
+        const py = baseDeckY + Math.sin(t * Math.PI) * archRise;
+        const pW = (len / nPlanks) * 0.86;
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?pW:wid, 0.08, axis==='x'?wid:pW), plankM);
+        pl.position.set(axis==='x'?cx+off:cx, py - 0.04, axis==='x'?cz:cz+off);
+        pl.receiveShadow = true; pl.castShadow = true; g.add(pl);
+      }
+      // Side railings, timber posts & stone shore abutments
+      const nPosts = 5;
+      [-wid/2 + 0.14, wid/2 - 0.14].forEach(side => {
+        for(let i = 0; i < nPosts; i++){
+          const t = i / (nPosts - 1);
+          const off = (t - 0.5) * (len - 0.3);
+          const py = baseDeckY + Math.sin(t * Math.PI) * archRise;
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.14), postM);
+          post.position.set(axis==='x'?cx+off:cx+side, py + 0.42, axis==='x'?cz+side:cz+off);
+          post.castShadow = true; g.add(post);
+          // Underwater support pilings
+          const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.0, 8), postM);
+          pile.position.set(axis==='x'?cx+off:cx+side, py - 0.52, axis==='x'?cz+side:cz+off);
+          g.add(pile);
+        }
+        // Continuous top & mid handrails
+        [0.86, 0.48].forEach(rh => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?len:0.10, 0.09, axis==='x'?0.10:len), postM);
+          rail.position.set(axis==='x'?cx:cx+side, baseDeckY + archRise * 0.65 + rh, axis==='x'?cz+side:cz);
+          g.add(rail);
+        });
+      });
+      // Stone end abutments
+      [-len/2, len/2].forEach(eOff => {
+        const ab = new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?0.55:wid+0.3, 0.42, axis==='x'?wid+0.3:0.55), stoneM);
+        ab.position.set(axis==='x'?cx+eOff:cx, 0.08, axis==='x'?cz:cz+eOff); g.add(ab);
+      });
+      walkableSurfaces.push({
+        minX: cx - (axis==='x'?len/2:wid/2), maxX: cx + (axis==='x'?len/2:wid/2),
+        minZ: cz - (axis==='x'?wid/2:len/2), maxZ: cz + (axis==='x'?wid/2:len/2),
+        y: baseDeckY + 0.02, archRise, axis
+      });
+      return g;
+    }
+
+    // 2. REALISTIC BOAT DOCK / PIER (Individual Planks, Support Pilings, Rope Bollards, Optional Rowboat + Walkable Deck!)
+    function buildRealisticDock3D(startX, startZ, wid, len, dir='-z', withBoat=true){
+      const g = new THREE.Group();
+      const plankM = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x855e3c, roughness: 0.85 });
+      const postM  = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x4a301e, roughness: 0.92 });
+      const deckY = 0.36;
+      const isZ = (dir === '-z' || dir === '+z');
+      const sgn = (dir === '-z' || dir === '-x') ? -1 : 1;
+      const cx = isZ ? startX : startX + sgn * (len / 2);
+      const cz = isZ ? startZ + sgn * (len / 2) : startZ;
+      const nPlanks = Math.max(8, Math.round(len * 2.2));
+      for(let i = 0; i < nPlanks; i++){
+        const off = sgn * ((i + 0.5) / nPlanks) * len;
+        const pLen = (len / nPlanks) * 0.85;
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(isZ?wid:pLen, 0.09, isZ?pLen:wid), plankM);
+        pl.position.set(isZ?startX:startX+off, deckY - 0.045, isZ?startZ+off:startZ);
+        pl.receiveShadow = true; pl.castShadow = true; g.add(pl);
+      }
+      // Support pilings & mooring bollards
+      const nPairs = Math.max(3, Math.round(len / 2.6));
+      for(let i = 0; i < nPairs; i++){
+        const off = sgn * (i / Math.max(1, nPairs - 1)) * (len - 0.3);
+        [-wid/2 + 0.16, wid/2 - 0.16].forEach(side => {
+          const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 1.45, 9), postM);
+          pil.position.set(isZ?startX+side:startX+off, deckY - 0.18, isZ?startZ+off:startZ+side);
+          pil.castShadow = true; g.add(pil);
+        });
+      }
+      if(withBoat){
+        const bx = isZ ? startX + wid * 0.82 : startX + sgn * (len * 0.72);
+        const bz = isZ ? startZ + sgn * (len * 0.72) : startZ + wid * 0.82;
+        const boat = new THREE.Group(); boat.position.set(bx, 0.14, bz);
+        if(!isZ) boat.rotation.y = Math.PI / 2;
+        const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.36, 2.2, 8), new THREE.MeshStandardMaterial({ map: barkTex, color: 0x6b3f22, roughness: 0.85 }));
+        hull.rotation.x = Math.PI / 2; hull.scale.set(1.0, 1.0, 0.52); boat.add(hull);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.28), plankM); seat.position.y = 0.12; boat.add(seat);
+        g.add(boat);
+      }
+      walkableSurfaces.push({
+        minX: cx - (isZ?wid/2:len/2), maxX: cx + (isZ?wid/2:len/2),
+        minZ: cz - (isZ?len/2:wid/2), maxZ: cz + (isZ?len/2:wid/2),
+        y: deckY + 0.02, archRise: 0, axis: isZ ? 'z' : 'x'
+      });
+      return g;
+    }
+
+    // 3. REALISTIC NATURAL AREA BOUNDARIES (Impenetrable Forest, Mountain Ranges, or Waterway Wall per Biome!)
+    function buildRegionBoundaries(rid){
+      const R = REGION_BOUND_RADIUS;
+      const mtnRegions = ['ca_gold','norway','peru','iceland','tx_ranch','australia','easter_island'];
+      const waterRegions = ['fl_beach','greece','antarctica'];
+      const desertRegions = ['egypt','morocco'];
+      const isMtn = mtnRegions.includes(rid);
+      const isWat = waterRegions.includes(rid);
+      const isDes = desertRegions.includes(rid);
+
+      if(isWat){
+        // Encircling deep uncrossable ocean/bay ring visible beyond the playable shore
+        const bWater = new THREE.Mesh(
+          new THREE.RingGeometry(R - 1.0, R + 42, 64),
+          new THREE.MeshPhysicalMaterial({ map: waterTex, color: rid==='antarctica'?0x1e3a5f:0x0284c7, roughness: 0.08, metalness: 0.15, clearcoat: 1.0, transparent: true, opacity: 0.90 })
+        );
+        bWater.rotation.x = -Math.PI / 2; bWater.position.y = 0.04; landmarkGroup.add(bWater);
+        if(rid === 'antarctica'){
+          const iceM = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.25, metalness: 0.1 });
+          for(let i = 0; i < 36; i++){
+            const a = (i / 36) * Math.PI * 2;
+            const spire = new THREE.Mesh(new THREE.ConeGeometry(6.5 + (i%3)*2, 12 + (i%4)*4, 6), iceM);
+            spire.position.set(Math.cos(a)*(R+5), 5.5, Math.sin(a)*(R+5)); landmarkGroup.add(spire);
+          }
+        }
+      } else if(isMtn || isDes){
+        // Encircling impassable mountain range / canyon cliffs / giant dunes
+        const rockHex = isDes ? 0xc29863 : (rid==='australia'||rid==='tx_ranch'?0x8c4732:(rid==='iceland'?0x3f434a:0x525e66));
+        const mMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: rockHex, roughness: 0.94 });
+        const snowM = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.72 });
+        const nPeaks = 44;
+        for(let i = 0; i < nPeaks; i++){
+          const a = (i / nPeaks) * Math.PI * 2;
+          const h = (isDes ? 10 : 16) + ((i * 7) % 10);
+          const rad = 8.5 + (i % 3) * 2.5;
+          const pk = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 6), mMat);
+          pk.position.set(Math.cos(a) * (R + 4), h * 0.42, Math.sin(a) * (R + 4));
+          landmarkGroup.add(pk);
+          if(rid === 'ca_gold' || rid === 'norway' || rid === 'peru' || rid === 'iceland'){
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.36, h * 0.35, 6), snowM);
+            cap.position.set(Math.cos(a) * (R + 4), h * 0.72, Math.sin(a) * (R + 4)); landmarkGroup.add(cap);
+          }
+        }
+      } else {
+        // Impenetrable dense forest wall + mossy boulders around perimeter
+        const nTrees = 76;
+        const rockM = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x6b7268, roughness: 0.95 });
+        for(let i = 0; i < nTrees; i++){
+          const a = (i / nTrees) * Math.PI * 2;
+          const rr = R + 1.8 + (i % 3) * 2.2;
+          const tx = Math.cos(a) * rr, tz = Math.sin(a) * rr;
+          const sc = 1.25 + (i % 4) * 0.22;
+          landmarkGroup.add(i % 2 === 0 ? buildFacetedPineTree(tx, tz, sc, false) : buildFacetedOakTree(tx, tz, sc));
+          if(i % 3 === 0){
+            const bld = new THREE.Mesh(SHARED_GEOS.rock, rockM);
+            bld.scale.set(2.2, 1.5, 2.0); bld.position.set(Math.cos(a)*(R+0.5), 0.7, Math.sin(a)*(R+0.5));
+            landmarkGroup.add(bld);
+          }
+        }
+      }
+    }
+
+    // 4. VARIED REGIONAL WATERWAYS (Different Sizes, Elliptical Shapes, Foliage/No-Foliage, Boat Docks & Bridges!)
+    function buildVariedRegionalWaterways(rid){
+      if(rid === 'home_cabin') return;
+      let h = (worldSeed ^ 0x9e3779b9);
+      for(let i = 0; i < rid.length; i++) h = Math.imul(h ^ rid.charCodeAt(i), 16777619);
+      const rand = seededRand(Math.abs(h >>> 0) || 5151);
+      const towns = getRegionTowns(rid);
+      const count = 3 + Math.floor(rand() * 2); // 3 to 4 varied waterways per region
+      for(let i = 0; i < count; i++){
+        const ang = (i / count) * Math.PI * 2 + rand() * 0.9;
+        const dist = 28 + rand() * 58;
+        const wx = Math.round(Math.cos(ang) * dist);
+        const wz = Math.round(Math.sin(ang) * dist);
+        // Avoid overlapping towns, spawn, or ocean coast
+        if(Math.hypot(wx, wz) < 22) continue;
+        if(rid === 'fl_beach' && wz < 4) continue;
+        if(towns.some(tw => Math.hypot(wx - tw.x, wz - tw.z) < 22)) continue;
+
+        const rx = 4.2 + rand() * 5.2;
+        const rz = 3.2 + rand() * 4.8;
+        const hasFoliage = rand() < 0.62;
+        const hasDock = rand() < 0.55;
+        const hasBridge = !hasDock && rx < 7.2 && rand() < 0.65;
+
+        waterZones.push({ type: 'ellipse', x: wx, z: wz, rx, rz });
+        const wGeo = new THREE.CircleGeometry(1.0, 36);
+        wGeo.rotateX(-Math.PI / 2);
+        const wMesh = new THREE.Mesh(wGeo, waterMat);
+        wMesh.scale.set(rx, 1, rz);
+        wMesh.position.set(wx, 0.05, wz);
+        landmarkGroup.add(wMesh);
+
+        // Smooth shoreline bank
+        const bGeo = new THREE.RingGeometry(0.95, 1.14, 36);
+        bGeo.rotateX(-Math.PI / 2);
+        const bMesh = new THREE.Mesh(bGeo, new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x8f8472, roughness: 0.92 }));
+        bMesh.scale.set(rx, 1, rz); bMesh.position.set(wx, 0.025, wz);
+        landmarkGroup.add(bMesh);
+
+        // Optional aquatic foliage (lily pads & reeds)
+        if(hasFoliage){
+          const padM = new THREE.MeshStandardMaterial({ color: 0x228b22, roughness: 0.65 });
+          const reedM = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.8 });
+          for(let k = 0; k < 7; k++){
+            const a = (k / 7) * Math.PI * 2 + rand() * 0.4;
+            const px = wx + Math.cos(a) * rx * 0.72, pz = wz + Math.sin(a) * rz * 0.72;
+            const pad = new THREE.Mesh(new THREE.CircleGeometry(0.28 + (k%3)*0.08, 10), padM);
+            pad.rotation.x = -Math.PI / 2; pad.position.set(px, 0.06, pz); landmarkGroup.add(pad);
+            const rxp = wx + Math.cos(a) * (rx + 0.25), rzp = wz + Math.sin(a) * (rz + 0.25);
+            const reed = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.85, 5), reedM);
+            reed.position.set(rxp, 0.42, rzp); landmarkGroup.add(reed);
+          }
+        }
+        // Optional realistic Boat Dock jutting out over the water
+        if(hasDock){
+          landmarkGroup.add(buildRealisticDock3D(wx, wz + rz + 0.4, 2.4, Math.min(5.2, rz * 0.85), '-z', true));
+        }
+        // Optional realistic arched Footbridge spanning across the waterway
+        if(hasBridge){
+          landmarkGroup.add(buildRealisticBridge3D(wx, wz, rx * 2.15, 2.6, 'x', 0.36));
+        }
+      }
+    }
 
     function getRegionTowns(rid){
       if(!rid || rid === 'home_cabin') return [];
@@ -12578,17 +12837,15 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       for(let i = 0; i < rid.length; i++){ h = Math.imul(h ^ rid.charCodeAt(i), 16777619); }
       const rand = seededRand(Math.abs(h >>> 0) || 4040);
       const towns = [];
-      // 2 deterministic towns per region: 1 nearby outpost (34-48u) + 1 frontier town (78-105u)
-      const dists = [34 + rand() * 14, 78 + rand() * 27];
+      // 2 deterministic village centers per region inside the 112-unit playable boundary
+      const dists = [34 + rand() * 14, 70 + rand() * 20];
       for(let ti = 0; ti < 2; ti++){
         let ang = rand() * Math.PI * 2;
-        // Keep FL Beach & coastal towns safely inland (z > 14)
         if(['fl_beach','greece','easter_island','antarctica'].includes(rid)){
-          ang = Math.PI * 0.15 + rand() * Math.PI * 0.70; // positive Z
+          ang = Math.PI * 0.15 + rand() * Math.PI * 0.70;
         }
         let tx = Math.round(Math.cos(ang) * dists[ti]);
         let tz = Math.round(Math.sin(ang) * dists[ti]);
-        // Keep away from infinite rivers (-19, -16, -18)
         if(Math.abs(tx + 18) < 10) tx += 16;
         const tName = `${TOWN_NAMES_A[Math.floor(rand()*TOWN_NAMES_A.length)]}${TOWN_NAMES_B[Math.floor(rand()*TOWN_NAMES_B.length)]}`;
         towns.push({ id: `town_${rid}_${ti}`, townIdx: ti, name: tName, x: tx, z: tz, type: 'town' });
@@ -12597,21 +12854,19 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     }
 
     function ensureTownDailyStock(townId){
-      const key = `${townId}_d${gameDay}`;
       if(townDailyShop[townId] && townDailyShop[townId].day === gameDay) return townDailyShop[townId];
-      // Deterministic daily seed from worldSeed + townId + gameDay (NO restock option!)
       let h = (worldSeed ^ (gameDay * 7919));
       for(let i = 0; i < townId.length; i++) h = Math.imul(h ^ townId.charCodeAt(i), 16777619);
       const rand = seededRand(Math.abs(h >>> 0) || 777);
       const pick = arr => arr[Math.floor(rand() * arr.length)];
       const rollMatRar = () => {
         const r = rand();
-        if(r < 0.36) return RARITIES[0]; // common
-        if(r < 0.64) return RARITIES[2]; // uncommon
-        if(r < 0.83) return RARITIES[4]; // rare
-        if(r < 0.94) return RARITIES[6]; // epic
-        if(r < 0.985) return RARITIES[8]; // legendary
-        return RARITIES[10]; // mythic
+        if(r < 0.36) return RARITIES[0];
+        if(r < 0.64) return RARITIES[2];
+        if(r < 0.83) return RARITIES[4];
+        if(r < 0.94) return RARITIES[6];
+        if(r < 0.985) return RARITIES[8];
+        return RARITIES[10];
       };
 
       const alloyKeys = Object.keys(ALLOY_PALETTES || { gold:1, silver:1, copper:1 });
@@ -12686,29 +12941,65 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       showToast(`Purchased ${entry.name}!`);
     }
 
-    function buildTownBuilding3D(kind, x, z){
+    // 5. VILLAGE MERCHANT BOOTH (Open-Front Counter + Distinct Forge/Tailor Props + Adjacent Inaccessible Living Cabin!)
+    function buildVillageBoothAndCabin3D(kind, x, z){
       const g = new THREE.Group();
       const y = terrainY(x, z);
       g.position.set(x, y, z);
-      const wallM = new THREE.MeshStandardMaterial({ map: kind==='forge'?stoneTex:barkTex, color: kind==='forge'?0x6b655e:0x8c6443, roughness: 0.88 });
-      const roofM = new THREE.MeshStandardMaterial({ color: kind==='forge'?0x7c2d12:0x581c87, roughness: 0.72 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.4, 4.4), wallM);
-      body.position.y = 1.7; body.castShadow = true; body.receiveShadow = true; g.add(body);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.2, 4), roofM);
-      roof.rotation.y = Math.PI / 4; roof.position.y = 4.4; roof.castShadow = true; g.add(roof);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.2, 0.16), new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.85 }));
-      door.position.set(0, 1.1, 2.22); g.add(door);
+      const woodM  = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x6b472b, roughness: 0.88 });
+      const stoneM = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x57534e, roughness: 0.92 });
+      const ironM  = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.34 });
+
+      // Open-front Market Booth (4 corner posts, pitched canopy roof, front merchant counter)
+      [[-2.1,-1.4],[2.1,-1.4],[-2.1,1.4],[2.1,1.4]].forEach(([px,pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.7, 0.18), woodM);
+        post.position.set(px, 1.35, pz); post.castShadow = true; g.add(post);
+      });
+      const canopyCol = kind === 'forge' ? 0x9a3412 : 0x7e22ce;
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.18, 3.4), new THREE.MeshStandardMaterial({ color: canopyCol, roughness: 0.72 }));
+      canopy.position.set(0, 2.75, 0); canopy.rotation.x = 0.12; canopy.castShadow = true; g.add(canopy);
+
+      // Front Merchant Counter (NPC stands right behind this facing the player!)
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.02, 0.75), woodM);
+      counter.position.set(0, 0.51, 1.25); counter.castShadow = true; g.add(counter);
+
       if(kind === 'forge'){
-        // Stone chimney + glowing forge hearth window
-        const chim = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.4, 0.95), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x475569 }));
-        chim.position.set(1.9, 4.2, -1.0); g.add(chim);
-        const glow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.12), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.1 }));
-        glow.position.set(-1.6, 1.6, 2.22); g.add(glow);
+        // Visual Forge Identity: Stone Smelting Hearth, Glowing Coals, Chimney & 3D Anvil!
+        const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 1.2), stoneM);
+        hearth.position.set(-1.35, 0.8, -0.75); g.add(hearth);
+        const chim = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.6, 0.75), stoneM);
+        chim.position.set(-1.35, 2.8, -0.95); g.add(chim);
+        const coals = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.28, 0.6), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.4 }));
+        coals.position.set(-1.35, 1.15, -0.35); g.add(coals);
+        // 3D Anvil beside the booth
+        const anvilBase = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 0.42), ironM); anvilBase.position.set(1.45, 0.28, 0.15); g.add(anvilBase);
+        const anvilTop  = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.24, 0.46), ironM); anvilTop.position.set(1.45, 0.68, 0.15); g.add(anvilTop);
       } else {
-        // Striped Tailor Awning
-        const awn = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.22, 1.4), new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.65 }));
-        awn.position.set(0, 2.55, 2.75); awn.rotation.x = 0.22; g.add(awn);
+        // Visual Tailor Identity: Colorful Cloth Bolts on Counter + Spinning Loom Rack!
+        const boltCols = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0xec4899];
+        boltCols.forEach((bc, bi) => {
+          const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.65, 12), new THREE.MeshStandardMaterial({ color: bc, roughness: 0.75 }));
+          bolt.rotation.z = Math.PI / 2; bolt.position.set(-1.4 + bi * 0.68, 1.16, 1.25); g.add(bolt);
+        });
+        const loomFrame = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 0.18), woodM);
+        loomFrame.position.set(1.2, 0.95, -0.85); g.add(loomFrame);
+        const tapestry = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.3, 0.08), new THREE.MeshStandardMaterial({ color: 0xc084fc, roughness: 0.7 }));
+        tapestry.position.set(1.2, 1.0, -0.78); g.add(tapestry);
       }
+
+      // Small Inaccessible Living Quarters Cabin right beside the booth
+      const cabX = kind === 'forge' ? -4.4 : 4.4;
+      const cab = new THREE.Group(); cab.position.set(cabX, 0, -0.6);
+      const cBody = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.5, 3.0), new THREE.MeshStandardMaterial({ map: barkTex, color: 0x7c5c3e, roughness: 0.9 }));
+      cBody.position.y = 1.25; cBody.castShadow = true; cab.add(cBody);
+      const cRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.5, 4), new THREE.MeshStandardMaterial({ color: kind==='forge'?0x475569:0x581c87, roughness: 0.8 }));
+      cRoof.rotation.y = Math.PI / 4; cRoof.position.y = 3.25; cab.add(cRoof);
+      const cDoor = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.65, 0.12), new THREE.MeshStandardMaterial({ color: 0x3b2416 }));
+      cDoor.position.set(0, 0.82, 1.52); cab.add(cDoor);
+      const cWin = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.10), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.55 }));
+      cWin.position.set(0.85, 1.45, 1.52); cab.add(cWin);
+      g.add(cab);
+
       return g;
     }
 
@@ -12719,36 +13010,68 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       activeTownNpcs = [];
       if(currentRegion.isHome) return;
       const rid = currentRegion.id;
+      buildRegionBoundaries(rid);
+      buildVariedRegionalWaterways(rid);
+
       const towns = getRegionTowns(rid);
       const plazaMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x9c9488, roughness: 0.92 });
-      towns.forEach(tw => {
+      const woodM = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x5c3d28, roughness: 0.88 });
+      const villagerNames = ['Clara','Bram','Maren','Gideon','Tessa','Rowan'];
+
+      towns.forEach((tw, twIdx) => {
         const tGrp = new THREE.Group();
         const py = terrainY(tw.x, tw.z);
-        const plaza = new THREE.Mesh(new THREE.CircleGeometry(9.5, 28), plazaMat);
+        const plaza = new THREE.Mesh(new THREE.CircleGeometry(11.5, 32), plazaMat);
         plaza.rotation.x = -Math.PI / 2; plaza.position.set(tw.x, py + 0.04, tw.z); tGrp.add(plaza);
 
-        // Forge Building (West side of town plaza)
-        const fx = tw.x - 4.8, fz = tw.z - 2.6;
-        tGrp.add(buildTownBuilding3D('forge', fx, fz));
-        staticColliders.push({ type:'box', minX:fx-2.9, maxX:fx+2.9, minZ:fz-2.3, maxZ:fz+2.3 });
+        // Central Village Lantern Post
+        const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 3.4, 8), woodM);
+        lp.position.set(tw.x, py + 1.7, tw.z + 0.5); tGrp.add(lp);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.2 }));
+        lamp.position.set(tw.x, py + 3.45, tw.z + 0.5); tGrp.add(lamp);
+        staticColliders.push({ type:'circle', x:tw.x, z:tw.z+0.5, r:0.45 });
 
-        // Tailor Building (East side of town plaza)
-        const tx = tw.x + 4.8, tz = tw.z - 2.6;
-        tGrp.add(buildTownBuilding3D('tailor', tx, tz));
-        staticColliders.push({ type:'box', minX:tx-2.9, maxX:tx+2.9, minZ:tz-2.3, maxZ:tz+2.3 });
+        // Forge Booth + Blacksmith Living Cabin (West)
+        const fx = tw.x - 4.6, fz = tw.z - 3.2;
+        tGrp.add(buildVillageBoothAndCabin3D('forge', fx, fz));
+        staticColliders.push({ type:'box', minX:fx-2.3, maxX:fx+2.3, minZ:fz-1.6, maxZ:fz+1.65 });
+        staticColliders.push({ type:'box', minX:fx-6.2, maxX:fx-2.6, minZ:fz-2.2, maxZ:fz+1.1 });
+
+        // Tailor Booth + Tailor Living Cabin (East)
+        const tx = tw.x + 4.6, tz = tw.z - 3.2;
+        tGrp.add(buildVillageBoothAndCabin3D('tailor', tx, tz));
+        staticColliders.push({ type:'box', minX:tx-2.3, maxX:tx+2.3, minZ:tz-1.6, maxZ:tz+1.65 });
+        staticColliders.push({ type:'box', minX:tx+2.6, maxX:tx+6.2, minZ:tz-2.2, maxZ:tz+1.1 });
 
         landmarkGroup.add(tGrp);
         activeTownBuildings.push(tGrp);
 
-        // Spawn Town Forge Master NPC & Master Tailor NPC
-        const mkTownNpc = (name, role, kind, nx, nz, shirtCol, hairCol) => {
+        // Behind-the-counter Merchant NPCs facing the player (+Z)
+        const mkBoothNpc = (name, role, kind, nx, nz, shirtCol, hairCol) => {
           const rig = buildLifelikeAvatar({ skin: '#e0ac69', hair: hairCol, shirt: shirtCol, pants: 0x1e293b, isFem: kind === 'tailor', gender: kind === 'tailor' ? 'Female' : 'Male', beard: kind === 'forge' ? 'full' : 'none', scale: 0.96 });
           rig.group.position.set(nx, terrainY(nx, nz), nz);
+          rig.group.rotation.y = 0; // Facing out over the counter toward the village square
           scene.add(rig.group);
-          activeTownNpcs.push({ name, role, townKind: kind, townId: tw.id, townName: tw.name, x: nx, z: nz, rig, lines: [kind==='forge' ? `Welcome to the ${tw.name} Forge! Use my anvil or browse today's rare ingots & gems.` : `Welcome to ${tw.name} Tailor! Use my loom or pick up today's rare fabrics.`] });
+          activeTownNpcs.push({ name, role, townKind: kind, townId: tw.id, townName: tw.name, x: nx, z: nz, isBoothNpc: true, rig, lines: [kind==='forge' ? `Welcome to the ${tw.name} Forge! Step up to the counter for today's rare ingots & gems, or use my anvil.` : `Welcome to ${tw.name} Tailor! Browse today's rare fabrics at my booth or use the loom.`] });
         };
-        mkTownNpc(`${tw.name} Blacksmith`, 'Town Forge & Daily Materials', 'forge', fx, fz + 3.4, '#7c2d12', '#2b1d14');
-        mkTownNpc(`${tw.name} Tailor`, 'Town Tailor & Daily Materials', 'tailor', tx, tz + 3.4, '#6b21a8', '#854d0e');
+        mkBoothNpc(`${tw.name} Blacksmith`, 'Village Forge & Daily Materials', 'forge', fx, fz + 0.35, '#7c2d12', '#2b1d14');
+        mkBoothNpc(`${tw.name} Tailor`, 'Village Tailor & Daily Materials', 'tailor', tx, tz + 0.35, '#6b21a8', '#854d0e');
+
+        // 2 Wandering Village NPCs strolling the plaza & offering Daily Quests!
+        for(let vi = 0; vi < 2; vi++){
+          const vName = villagerNames[(twIdx * 2 + vi) % villagerNames.length];
+          const isFem = vi % 2 === 1;
+          const vRig = buildLifelikeAvatar({ skin: vi===0?'#f1c27d':'#d29963', hair: vi===0?'#4a301e':'#b58134', shirt: vi===0?0x0f766e:0xb45309, pants: 0x334155, isFem, gender: isFem?'Female':'Male', scale: 0.94 });
+          const vx = tw.x + (vi === 0 ? -3.2 : 3.2), vz = tw.z + 4.8;
+          vRig.group.position.set(vx, terrainY(vx, vz), vz);
+          scene.add(vRig.group);
+          activeTownNpcs.push({
+            name: vName, role: `${tw.name} Villager (Daily Quests)`, townKind: 'villager',
+            townId: tw.id, townName: tw.name, homeX: tw.x, homeZ: tw.z + 4.5,
+            x: vx, z: vz, rad: 3.4 + vi * 1.4, phase: vi * 3.1 + twIdx, rig: vRig,
+            lines: [`Good day, hunter! Have you checked the ${tw.name} notice board? I have daily quests for you!`]
+          });
+        }
       });
     }
 
@@ -12828,7 +13151,10 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       if(currentRegion.isHome){ showToast('Step outside to view the regional Area Map.'); return; }
       document.getElementById('areamap-backdrop').style.display = 'flex';
       document.getElementById('areamap-title').textContent = `🗺️ ${currentRegion.name.toUpperCase()} — AREA MAP`;
-      document.getElementById('areamap-seed-lbl').textContent = `World Seed: #${worldSeed} · Explored cells uncover fog of war · Fast Travel: $25`;
+      const _totCells = Math.round((Math.PI * REGION_BOUND_RADIUS * REGION_BOUND_RADIUS) / (FOG_CELL_SIZE * FOG_CELL_SIZE));
+      const _expCnt = Object.keys(exploredCells[currentRegion.id] || {}).length;
+      const _expPct = Math.min(100, Math.round((_expCnt / Math.max(1, _totCells)) * 100));
+      document.getElementById('areamap-seed-lbl').textContent = `World Seed: #${worldSeed} · Map Explored: ${_expPct}% · Fast Travel: $25`;
       areaMapPanX = player.position.x; areaMapPanZ = player.position.z; areaMapZoom = 2.2;
       bindAreaMapEvents();
       renderAreaMapCanvas();
@@ -12893,6 +13219,11 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           ctx.fillRect(sx - cellPx/2, sy - cellPx/2, cellPx, cellPx);
         }
       }
+      // Draw Realistic Area Boundary Ring
+      const bx0 = cx + (0 - areaMapPanX) * areaMapZoom, by0 = cy + (0 - areaMapPanZ) * areaMapZoom;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(bx0, by0, REGION_BOUND_RADIUS * areaMapZoom, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
       // Draw Discovered Towns & Landmarks
       (discoveredLocations[rid] || []).forEach(loc => {
         const sx = cx + (loc.x - areaMapPanX) * areaMapZoom;
@@ -16699,7 +17030,24 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           if(Math.hypot(player.position.x - nx, player.position.z - nz) < 3.2) nearbyNpc = n;
         });
         for(const tn of activeTownNpcs){
-          if(Math.hypot(player.position.x - tn.x, player.position.z - tn.z) < 4.2) nearbyNpc = tn;
+          if(tn.townKind === 'villager'){
+            const a = npcTime * 0.42 + (tn.phase || 0);
+            const nx = tn.homeX + Math.cos(a) * tn.rad, nz = tn.homeZ + Math.sin(a) * (tn.rad * 0.65);
+            tn.rig.group.rotation.y = Math.atan2(nx - tn.x, nz - tn.z);
+            tn.x = nx; tn.z = nz;
+            const sL = Math.sin(npcTime * 5.2 + tn.phase) * 0.35;
+            if(tn.rig.legL){ tn.rig.legL.rotation.x = sL; tn.rig.legR.rotation.x = -sL; }
+            if(tn.rig.armL){ tn.rig.armL.rotation.x = -sL * 0.7; tn.rig.armR.rotation.x = sL * 0.7; }
+            tn.rig.group.position.set(nx, terrainY(nx, nz), nz);
+          } else if(tn.isBoothNpc){
+            const distP = Math.hypot(player.position.x - tn.x, player.position.z - tn.z);
+            if(distP < 8.5){
+              tn.rig.group.rotation.y = Math.atan2(player.position.x - tn.x, player.position.z - tn.z);
+            } else {
+              tn.rig.group.rotation.y = 0;
+            }
+          }
+          if(Math.hypot(player.position.x - tn.x, player.position.z - tn.z) < 4.4) nearbyNpc = tn;
         }
         recordExploration(player.position.x, player.position.z);
         if((_miniMapFrame++ % 6) === 0) drawMiniMap();
@@ -16721,7 +17069,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           }
         }
       }
-      const targetGroundY = terrainY(player.position.x, player.position.z);
+      const targetGroundY = surfaceWalkY(player.position.x, player.position.z);
       window._pSmoothY += (targetGroundY - window._pSmoothY) * Math.min(1, dt * 16);
       player.position.y = window._pSmoothY;
       detectorPivot.rotation.y += (sweepTarget - detectorPivot.rotation.y) * 10 * dt;
