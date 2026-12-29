@@ -1279,7 +1279,7 @@
 
   <script>
     // --- ONE-TIME FORCED FULL WIPE FOR v4.0.3 (REQUIRED FOR AREA BOUNDARIES; PRESERVES ALL SAVES AFTERWARDS!) ---
-    const WIPE_V403_FLAG = 'rh_wipe_v4_0_3_full_reset_done';
+    const WIPE_V403_FLAG = 'rh_wipe_v4_0_3b_full_reset_done';
     if (!localStorage.getItem(WIPE_V403_FLAG)) {
       [
         'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'rh_persistent_save_backup_v3',
@@ -1529,34 +1529,34 @@
 
     // 28 Creative Water-Only Magnet Fishing Finds (Lost by time in waterways!)
     const WATER_MAGNET_LOOT = [
-      { name:'Sunken Railroad Spike', shape:'mag_wrench', metal:'copper', value:14, pullReq:65, magXP:16, magRep:2, flavor:'hand-forged iron railway spike encrusted with river silt' },
-      { name:'Rusted Crescent Wrench', shape:'mag_wrench', metal:'silver', value:22, pullReq:80, magXP:18, magRep:2, flavor:'dropped mechanic adjustable wrench seized shut by decades underwater' },
-      { name:'Antique Cast-Iron Padlock', shape:'mag_padlock', metal:'copper', value:48, pullReq:110, magXP:24, magRep:3, flavor:'heavy warded iron padlock still latched to a snapped chain link' },
-      { name:'Lost Folding Pocket Knife', shape:'proc_dagger', metal:'silver', value:55, pullReq:75, magXP:22, magRep:3, flavor:'bone-handled carbon steel pocket knife lost by an angler long ago' },
-      { name:'Forged Draft Horseshoe', shape:'mag_horseshoe', metal:'copper', value:36, pullReq:120, magXP:20, magRep:3, flavor:'mud-caked wrought-iron horseshoe tossed off an old bridge crossing' },
-      { name:'1950s Vintage License Plate', shape:'relic_cartouche', metal:'silver', value:64, pullReq:95, magXP:26, magRep:4, flavor:'stamped steel motor plate bent slightly from years on the riverbed' },
-      { name:'Sunken Fishing Reel & Lures', shape:'mag_propeller', metal:'silver', value:44, pullReq:90, magXP:22, magRep:3, flavor:'tangled baitcaster reel still spooled with weathered line and steel hooks' },
-      { name:'Lost Steel Keyring & Gold Band', shape:'ring', metal:'gold', value:230, pullReq:70, magXP:42, magRep:7, flavor:'a heavy steel keyring that miraculously saved a lost gold wedding band' },
-      { name:'Sunken Metal Tackle Box', shape:'mag_safe', metal:'copper', value:78, pullReq:180, magXP:32, magRep:5, flavor:'rusted steel tackle chest rattling with vintage spoons and lead sinkers' },
-      { name:'Cast-Iron Skillet', shape:'mag_skillet', metal:'copper', value:68, pullReq:195, magXP:30, magRep:4, flavor:'seasoned 19th-century camp skillet lost overboard from a flatboat' },
-      { name:'Antique Oil Lantern Frame', shape:'proc_lantern', metal:'copper', value:95, pullReq:150, magXP:34, magRep:5, flavor:'barn-style steel storm lantern with its brass wick wheel still intact' },
-      { name:'Brass Ship Compass in Steel Tin', shape:'lore_compass', metal:'gold', value:285, pullReq:130, magXP:48, magRep:8, flavor:'a magnetic steel pocket case preserving a gleaming mariner compass inside' },
-      { name:'Civil War Socket Bayonet', shape:'proc_dagger', metal:'silver', value:340, pullReq:210, magXP:56, magRep:9, flavor:'triangular-blade forged bayonet recovered from a quiet creek ford' },
-      { name:'WWII Steel Combat Helmet', shape:'mag_helmet', metal:'silver', value:390, pullReq:260, magXP:62, magRep:10, flavor:'dented manganese-steel M1 shell resting upside down in the silt' },
-      { name:'Sunken Vintage Bicycle', shape:'mag_bike', metal:'silver', value:145, pullReq:420, magXP:52, magRep:8, flavor:'classic cruiser frame tangled in riverweed with rusted spoked wheels' },
-      { name:'Heavy Logging Drag Chain', shape:'mag_anchor', metal:'copper', value:135, pullReq:480, magXP:54, magRep:8, flavor:'ten-foot forged timber chain snapped during an old sawmill haul' },
-      { name:'Discarded 1920s Revolver', shape:'pistol', metal:'silver', value:440, pullReq:320, magXP:68, magRep:12, flavor:'snub-nose antique revolver ditched off a bridge nearly a century ago' },
-      { name:'12-Pound Cast-Iron Cannonball', shape:'mag_helmet', metal:'copper', value:520, pullReq:540, magXP:75, magRep:14, flavor:'solid iron artillery shot embedded deep in muddy riverbed clay' },
-      { name:'Submerged Kick-Scooter Frame', shape:'mag_bike', metal:'silver', value:92, pullReq:360, magXP:40, magRep:6, flavor:'bent steel-deck scooter fished straight from beneath a dock piling' },
-      { name:'Vintage Rotary Desk Phone', shape:'mag_safe', metal:'copper', value:175, pullReq:340, magXP:46, magRep:7, flavor:'heavy steel-bell rotary telephone covered in freshwater barnacles' },
-      { name:'Sunken Bronze Boat Propeller', shape:'mag_propeller', metal:'gold', value:310, pullReq:460, magXP:60, magRep:10, flavor:'three-blade propeller sheared off a wooden launch by a submerged log' },
-      { name:'Iron Grappling Hook', shape:'mag_anchor', metal:'silver', value:165, pullReq:290, magXP:44, magRep:7, flavor:'four-prong forged grappling hook lost by another treasure hunter' },
-      { name:'Antique Cash Register Drawer', shape:'mag_safe', metal:'copper', value:480, pullReq:680, magXP:82, magRep:15, flavor:'heavy iron merchant till still clinking with oxidized silver coins' },
-      { name:'Outboard Motor Lower Unit', shape:'mag_propeller', metal:'silver', value:290, pullReq:820, magXP:74, magRep:13, flavor:'geared cast-iron marine drive housing coated in green river algae' },
-      { name:'Sunken Cast-Iron Bank Safe', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:1650, pullReq:1350, magXP:145, magRep:28, flavor:'a pried-at 19th-century iron safe dumped in deep water — still locked!' },
-      { name:'Submerged Vintage Motorcycle Frame', shape:'mag_bike', metal:'silver', value:880, pullReq:1750, magXP:130, magRep:24, flavor:'classic steel girder-fork motorcycle chassis pulled from the deep channel' },
-      { name:'Historic Shipwreck Fluke Anchor', shape:'mag_anchor', metal:'copper', value:1250, pullReq:2100, magXP:165, magRep:32, flavor:'massive hand-forged iron ship anchor with a heavy ring shackle' },
-      { name:'Sunken Sovereign Steel Vault', shape:'locked', isLocked:true, boxStyle:'clockwork', metal:'gold', value:2900, pullReq:2800, magXP:220, magRep:45, flavor:'an extraordinarily heavy riveted steel strongbox lost to the depths!' }
+      { name:'Sunken Railroad Spike', shape:'mag_wrench', metal:'copper', value:8, pullReq:65, magXP:18, magRep:1, flavor:'hand-forged iron railway spike encrusted with river silt' },
+      { name:'Rusted Crescent Wrench', shape:'mag_wrench', metal:'silver', value:12, pullReq:80, magXP:20, magRep:1, flavor:'dropped mechanic adjustable wrench seized shut by decades underwater' },
+      { name:'Antique Cast-Iron Padlock', shape:'mag_padlock', metal:'copper', value:24, pullReq:110, magXP:24, magRep:2, flavor:'heavy warded iron padlock still latched to a snapped chain link' },
+      { name:'Lost Folding Pocket Knife', shape:'proc_dagger', metal:'silver', value:26, pullReq:75, magXP:22, magRep:2, flavor:'bone-handled carbon steel pocket knife lost by an angler long ago' },
+      { name:'Forged Draft Horseshoe', shape:'mag_horseshoe', metal:'copper', value:18, pullReq:120, magXP:20, magRep:1, flavor:'mud-caked wrought-iron horseshoe tossed off an old bridge crossing' },
+      { name:'1950s Vintage License Plate', shape:'relic_cartouche', metal:'silver', value:28, pullReq:95, magXP:24, magRep:2, flavor:'stamped steel motor plate bent slightly from years on the riverbed' },
+      { name:'Sunken Fishing Reel & Lures', shape:'mag_propeller', metal:'silver', value:20, pullReq:90, magXP:22, magRep:1, flavor:'tangled baitcaster reel still spooled with weathered line and steel hooks' },
+      { name:'Lost Steel Keyring & Gold Band', shape:'ring', metal:'gold', value:145, pullReq:70, magXP:32, magRep:3, flavor:'a heavy steel keyring that miraculously saved a lost gold wedding band' },
+      { name:'Sunken Metal Tackle Box', shape:'mag_safe', metal:'copper', value:34, pullReq:180, magXP:26, magRep:2, flavor:'rusted steel tackle chest rattling with vintage spoons and lead sinkers' },
+      { name:'Cast-Iron Skillet', shape:'mag_skillet', metal:'copper', value:32, pullReq:195, magXP:26, magRep:2, flavor:'seasoned 19th-century camp skillet lost overboard from a flatboat' },
+      { name:'Antique Oil Lantern Frame', shape:'proc_lantern', metal:'copper', value:42, pullReq:150, magXP:28, magRep:2, flavor:'barn-style steel storm lantern with its brass wick wheel still intact' },
+      { name:'Brass Ship Compass in Steel Tin', shape:'lore_compass', metal:'gold', value:125, pullReq:130, magXP:34, magRep:3, flavor:'a magnetic steel pocket case preserving a gleaming mariner compass inside' },
+      { name:'Civil War Socket Bayonet', shape:'proc_dagger', metal:'silver', value:135, pullReq:210, magXP:36, magRep:3, flavor:'triangular-blade forged bayonet recovered from a quiet creek ford' },
+      { name:'WWII Steel Combat Helmet', shape:'mag_helmet', metal:'silver', value:150, pullReq:260, magXP:38, magRep:3, flavor:'dented manganese-steel M1 shell resting upside down in the silt' },
+      { name:'Sunken Vintage Bicycle', shape:'mag_bike', metal:'silver', value:65, pullReq:420, magXP:34, magRep:3, flavor:'classic cruiser frame tangled in riverweed with rusted spoked wheels' },
+      { name:'Heavy Logging Drag Chain', shape:'mag_anchor', metal:'copper', value:58, pullReq:480, magXP:34, magRep:3, flavor:'ten-foot forged timber chain snapped during an old sawmill haul' },
+      { name:'Discarded 1920s Revolver', shape:'pistol', metal:'silver', value:185, pullReq:320, magXP:42, magRep:4, flavor:'snub-nose antique revolver ditched off a bridge nearly a century ago' },
+      { name:'12-Pound Cast-Iron Cannonball', shape:'mag_helmet', metal:'copper', value:195, pullReq:540, magXP:44, magRep:4, flavor:'solid iron artillery shot embedded deep in muddy riverbed clay' },
+      { name:'Submerged Kick-Scooter Frame', shape:'mag_bike', metal:'silver', value:45, pullReq:360, magXP:30, magRep:2, flavor:'bent steel-deck scooter fished straight from beneath a dock piling' },
+      { name:'Vintage Rotary Desk Phone', shape:'mag_safe', metal:'copper', value:72, pullReq:340, magXP:32, magRep:3, flavor:'heavy steel-bell rotary telephone covered in freshwater barnacles' },
+      { name:'Sunken Bronze Boat Propeller', shape:'mag_propeller', metal:'gold', value:140, pullReq:460, magXP:38, magRep:3, flavor:'three-blade propeller sheared off a wooden launch by a submerged log' },
+      { name:'Iron Grappling Hook', shape:'mag_anchor', metal:'silver', value:68, pullReq:290, magXP:32, magRep:2, flavor:'four-prong forged grappling hook lost by another treasure hunter' },
+      { name:'Antique Cash Register Drawer', shape:'mag_safe', metal:'copper', value:210, pullReq:680, magXP:46, magRep:4, flavor:'heavy iron merchant till still clinking with oxidized silver coins' },
+      { name:'Outboard Motor Lower Unit', shape:'mag_propeller', metal:'silver', value:130, pullReq:820, magXP:42, magRep:4, flavor:'geared cast-iron marine drive housing coated in green river algae' },
+      { name:'Sunken Cast-Iron Bank Safe', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:750, pullReq:1350, magXP:65, magRep:5, flavor:'a pried-at 19th-century iron safe dumped in deep water — still locked!' },
+      { name:'Submerged Vintage Motorcycle Frame', shape:'mag_bike', metal:'silver', value:280, pullReq:1750, magXP:58, magRep:5, flavor:'classic steel girder-fork motorcycle chassis pulled from the deep channel' },
+      { name:'Historic Shipwreck Fluke Anchor', shape:'mag_anchor', metal:'copper', value:340, pullReq:2100, magXP:62, magRep:5, flavor:'massive hand-forged iron ship anchor with a heavy ring shackle' },
+      { name:'Sunken Sovereign Steel Vault', shape:'locked', isLocked:true, boxStyle:'clockwork', metal:'gold', value:1150, pullReq:2800, magXP:80, magRep:6, flavor:'an extraordinarily heavy riveted steel strongbox lost to the depths!' }
     ];
 
     const containers = [
@@ -13538,15 +13538,15 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       else shape = 'mag_wrench';
 
       const isLocked = shape === 'locked';
-      const pullReq = isLocked ? (900 + Math.floor(rand() * 1400)) : (65 + Math.floor(rand() * 680));
-      const baseVal = isLocked ? (950 + Math.floor(rand() * 1200)) : (24 + Math.floor(rand() * 260));
+      const pullReq = isLocked ? (900 + Math.floor(rand() * 1400)) : (65 + Math.floor(rand() * 560));
+      const baseVal = isLocked ? (650 + Math.floor(rand() * 450)) : (14 + Math.floor(rand() * 88));
       const metal = isLocked ? 'gold' : (rand() < 0.16 ? 'gold' : (rand() < 0.55 ? 'silver' : 'copper'));
       return {
         name: `${cond} ${baseNoun}`,
         shape, metal, value: baseVal, pullReq,
         isLocked, boxStyle: isLocked ? 'riveted' : undefined,
-        magXP: Math.max(16, Math.round(14 + pullReq * 0.06)),
-        magRep: Math.max(2, Math.round(2 + pullReq * 0.012)),
+        magXP: Math.max(18, Math.min(55, Math.round(18 + pullReq * 0.025))),
+        magRep: Math.max(1, Math.min(5, Math.round(1 + pullReq / 350))),
         flavor: `${cond.toLowerCase()} ${baseNoun.toLowerCase()} lost by time beneath the waters of ${currentRegion.name}`
       };
     }
@@ -13647,12 +13647,13 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
 
     function forceRetrieveMagnet(){
       if(magState === 'idle') return;
-      if(magAttachedList.length > 0){
-        completeMagnetHaul(magAttachedList);
+      const haul = magAttachedList.slice();
+      resetMagnetCast();
+      if(haul.length > 0){
+        completeMagnetHaul(haul);
       } else {
         showToast('Magnet pulled back cleanly.');
       }
-      resetMagnetCast();
     }
 
     function toggleCarryTool(forceMode=null){
@@ -13753,6 +13754,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       btn.addEventListener('pointerdown', onDown);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
+      window.addEventListener('blur', onUp);
     }
 
     function getMagnetThrowTarget(chargeRatio){
@@ -13778,18 +13780,24 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function completeMagnetHaul(caughtTargets){
       if(!caughtTargets || !caughtTargets.length) return;
       const names = [];
-      let totalVal = 0, totalXP = 0, totalRep = 0, salvaged = 0;
+      let totalVal = 0, totalXP = 0, totalMagRep = 0, salvaged = 0;
       const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
+      // Scale underwater values smoothly to match digging values in the current region
+      const regLvl = Math.max(1, (currentRegion && currentRegion.reqLvl) || 1);
+      const regScale = 1 + (regLvl - 1) * 0.14;
 
       caughtTargets.forEach(targetObj => {
+        if(!targetObj || targetObj.caught) return;
         targetObj.caught = true;
         const tmpl = targetObj.tmpl;
-        const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.4), 0);
-        const val = Math.max(8, Math.round(tmpl.value * rar.mult));
+        const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.3), 0);
+        const rRank = RARITY_RANK[rar.id] || 1;
+        const scaledBase = Math.max(4, Math.round(tmpl.value * regScale));
+        const val = Math.max(4, Math.round(scaledBase * rar.mult));
         const uid = generateUniqueItemId();
         const baseItem = {
           uid, name: tmpl.name, shape: tmpl.shape, metal: tmpl.metal,
-          value: tmpl.value, finalValue: val, baseValue: tmpl.value,
+          value: scaledBase, finalValue: val, baseValue: scaledBase,
           rarity: rar.id, rolledRarity: rar.id, cleaned: true,
           isRelic: !tmpl.isLocked, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
           isWaterFind: true, weight: Math.max(1, Math.round(tmpl.pullReq / 250)),
@@ -13801,14 +13809,18 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
 
         if(!addItemToInventory(baseItem)){ cash += val; salvaged++; }
         names.push(`[${rar.label}] ${tmpl.name}`);
-        totalVal += val; totalXP += tmpl.magXP; totalRep += tmpl.magRep;
+        totalVal += val;
+        totalXP += Math.max(15, Math.min(45, tmpl.magXP || 22));
+        // Magnet Fishing Rep matches digging/museum rep pace (1-6 per item by rarity!)
+        totalMagRep += Math.max(1, Math.min(6, Math.round(0.8 + rRank * 0.35)));
         magnetCatches++;
       });
 
+      if(!names.length) return;
       magnetXP += totalXP;
-      magnetRep += totalRep;
-      reputation += Math.max(1, Math.floor(totalRep * 0.5));
-      gainXP(Math.round(totalXP * 0.8));
+      magnetRep += totalMagRep;
+      // Award player XP cleanly via addXP (25 per item, matching digging! General Rep earned via Museum & Quests!)
+      addXP(Math.min(75, names.length * 25));
       while(magnetXP >= magnetLevel * 100){
         magnetXP -= magnetLevel * 100;
         magnetLevel++;
@@ -13818,7 +13830,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       updateHudStats();
       saveGame();
       const summary = names.length === 1 ? names[0] : `${names.length} items (${names[0]} + ${names.length - 1} more)`;
-      showToast(`🧲 Hauled ${summary} ($${totalVal})! +${totalXP} MF XP, +${totalRep} MagRep${salvaged?' (some auto-sold)':''}`);
+      showToast(`🧲 Hauled ${summary} ($${totalVal})! +${totalXP} MF XP, +${totalMagRep} MagRep${salvaged?' (bag full: auto-sold)':''}`);
     }
 
     function updateMagnetFishing(dt){
@@ -13885,14 +13897,15 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const dx = player.position.x - magCurPos.x, dz = player.position.z - magCurPos.z;
         const dist = Math.hypot(dx, dz);
         if(magHoldReeling){
-          const onDryNearPlayer = !isWaterAt(magCurPos.x, magCurPos.z, -0.1, false) && dist < 4.2;
-          if(dist < 2.2 || onDryNearPlayer){
-            if(magAttachedList.length > 0){
-              completeMagnetHaul(magAttachedList);
+          const onDryNearPlayer = !isWaterAt(magCurPos.x, magCurPos.z, -0.1, false) && dist < 4.5;
+          if(dist < 2.4 || onDryNearPlayer){
+            const haul = magAttachedList.slice();
+            resetMagnetCast();
+            if(haul.length > 0){
+              completeMagnetHaul(haul);
             } else {
               showToast('Magnet retrieved — try casting to a different spot!');
             }
-            resetMagnetCast();
             return;
           }
           const pullSpeed = magAttachedList.length > 0 ? Math.max(2.0, 3.4 - magAttachedList.length * 0.25) : 4.4;
@@ -17335,7 +17348,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function smeltItem(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);bullion[it.metal]+=it.weight;smeltedCount++;addXP(15);renderActiveTab();}
     function sellBullion(m){cash+=Math.round(bullion[m]*marketPrices[m]);bullion[m]=0;addXP(10);renderActiveTab();}
     function travelTo(id){switchRegion(regions.find(x=>x.id===id));updateHudStats();saveGame();closeModal();}
-    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.max(1,Math.round((it.finalValue||0)*0.65));const rRank=RARITY_RANK[it.rarity]||1;const repGain=Math.max(2,Math.min(8,Math.round(1+rRank*0.55)));cash+=val;museumCount++;reputation+=repGain;playDigSound(false);addXP(22+rRank*4);updateHudStats();saveGame();renderActiveTab();showToast(`Donated ${it.name} to Museum: +$${val} stipend & +${repGain} Rep!`);}
+    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.max(1,Math.round((it.finalValue||0)*0.65));const rRank=RARITY_RANK[it.rarity]||1;const repGain=Math.max(2,Math.min(8,Math.round(1+rRank*0.55)));cash+=val;museumCount++;reputation+=repGain;if(it.isWaterFind){magnetRep+=repGain;}playDigSound(false);addXP(22+rRank*4);updateHudStats();saveGame();renderActiveTab();showToast(`Donated ${it.name} to Museum: +$${val} stipend & +${repGain} Rep!`);}
 
     let lastPinpointLockTime=0, lastPinpointTarget=null;
     function getDiggableTarget(){
