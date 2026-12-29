@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v4.0.3</title>
+  <title>Relic Hunter — v4.0.4</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -740,6 +740,33 @@
       #magnet-hud { bottom: 104px; right: 10px; width: 186px; padding: 6px; gap: 4px; }
       #mag-cast-btn { padding: 7px 6px; font-size: 0.68rem; }
     }
+    /* --- v4.0.4 3D UNDERWATER MAGNET FISHING MINI-GAME --- */
+    #mag-minigame-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 10, 18, 0.90);
+      display: none; align-items: center; justify-content: center;
+      z-index: 195; backdrop-filter: blur(5px); pointer-events: auto;
+    }
+    #mag-minigame-box {
+      width: min(460px, 95vw); max-height: 92vh; overflow-y: auto;
+      background: #0c1722; border: 2px solid #38bdf8; border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+      text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.88);
+    }
+    #mag-mg-3d-wrap {
+      position: relative; width: 100%; height: 245px;
+      background: linear-gradient(180deg, #0b4a6f 0%, #072940 55%, #041522 100%);
+      border: 1.5px solid #0284c7; border-radius: 10px; overflow: hidden;
+    }
+    #mag-mg-callout {
+      position: absolute; top: 8px; left: 8px; right: 8px; z-index: 10;
+      background: rgba(15, 23, 42, 0.90); border: 1.5px solid #facc15;
+      color: #fef08a; font-size: 0.74rem; font-weight: 800;
+      padding: 5px 8px; border-radius: 7px; display: none;
+      box-shadow: 0 4px 16px rgba(250,204,21,0.35);
+    }
+    #mag-mg-depth-bg { width: 100%; height: 10px; background: #07111a; border: 1px solid #334155; border-radius: 99px; overflow: hidden; }
+    #mag-mg-depth-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80); transition: width 0.06s linear; }
+    #mag-mg-reveal { display: none; flex-direction: column; gap: 6px; text-align: left; max-height: 190px; overflow-y: auto; }
   </style>
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 </head>
@@ -751,7 +778,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.3 · Full Performance Overhaul (Instanced Boundaries &amp; Optimized Foliage), Fixed Village Plazas &amp; NPC Facing, Realistic Underwater Depth Magnet Fishing (1–5 Item Rig Cap, Metallic Clink Audio, 3D Attached Catch Visuals, Zero-Stuck Retrieve) &amp; 250+ Randomly Generated Water-Only Finds!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.4 · 3D Underwater Magnet Fishing Mini-Game (Sinking &amp; Shake-to-Latch, Deliberate Reeling, 3D Attached Visuals &amp; Catch Callout Before Inventory), Description-Matched Water Finds (Real State/Year/Reg License Plates) &amp; Separate Magnet Fishing Reputation!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1243,6 +1270,31 @@
       </div>
     </div>
 
+    <div id="mag-minigame-backdrop">
+      <div id="mag-minigame-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 style="color:#7dd3fc;font-size:1rem;">🧲 UNDERWATER MAGNET FISHING</h3>
+          <button class="hdr-btn" type="button" onclick="closeMagnetMiniGame(true)">Abort</button>
+        </div>
+        <div id="mag-mg-3d-wrap">
+          <div id="mag-mg-callout">⚡ CLINK! Item Latched!</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.70rem;color:#94a3b8;font-weight:700;">
+          <span id="mag-mg-phase">SINKING…</span>
+          <span id="mag-mg-depth-lbl">Depth: 0.0 ft</span>
+          <span id="mag-mg-count-lbl" style="color:#fef08a;">On Magnet: 0 / 1</span>
+        </div>
+        <div id="mag-mg-depth-bg"><div id="mag-mg-depth-fill"></div></div>
+        <div id="mag-mg-status" style="font-size:0.76rem;color:#e2e8f0;font-weight:600;">Tap Shake while sinking to try latching onto submerged metal!</div>
+        <div id="mag-mg-reveal"></div>
+        <div id="mag-mg-controls" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="action-btn blue" id="mag-mg-shake-btn" type="button" style="flex:1;padding:11px 10px;font-size:0.82rem;" onclick="shakeUnderwaterMagnet()">〰️ SHAKE MAGNET</button>
+          <button class="action-btn green" id="mag-mg-reel-btn" type="button" style="flex:1;padding:11px 10px;font-size:0.82rem;display:none;touch-action:none;">HOLD TO REEL IN</button>
+          <button class="action-btn gold" id="mag-mg-collect-btn" type="button" style="flex:1;padding:11px 12px;font-size:0.84rem;display:none;" onclick="collectMagnetMiniGameHaul()">✨ Collect Into Inventory</button>
+        </div>
+      </div>
+    </div>
+
     <div id="dig-backdrop">
       <div id="dig-box">
         <h3>EXCAVATION PLUG</h3>
@@ -1300,7 +1352,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '4.0.3';
+    const GAME_VERSION = '4.0.4';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1534,7 +1586,7 @@
       { name:'Antique Cast-Iron Padlock', shape:'mag_padlock', metal:'copper', value:24, pullReq:110, magXP:24, magRep:2, flavor:'heavy warded iron padlock still latched to a snapped chain link' },
       { name:'Lost Folding Pocket Knife', shape:'proc_dagger', metal:'silver', value:26, pullReq:75, magXP:22, magRep:2, flavor:'bone-handled carbon steel pocket knife lost by an angler long ago' },
       { name:'Forged Draft Horseshoe', shape:'mag_horseshoe', metal:'copper', value:18, pullReq:120, magXP:20, magRep:1, flavor:'mud-caked wrought-iron horseshoe tossed off an old bridge crossing' },
-      { name:'1950s Vintage License Plate', shape:'relic_cartouche', metal:'silver', value:28, pullReq:95, magXP:24, magRep:2, flavor:'stamped steel motor plate bent slightly from years on the riverbed' },
+      { name:'1950s Vintage License Plate', shape:'mag_plate', metal:'silver', value:28, pullReq:95, magXP:24, magRep:2, flavor:'stamped steel motor plate bent slightly from years on the riverbed' },
       { name:'Sunken Fishing Reel & Lures', shape:'mag_propeller', metal:'silver', value:20, pullReq:90, magXP:22, magRep:1, flavor:'tangled baitcaster reel still spooled with weathered line and steel hooks' },
       { name:'Lost Steel Keyring & Gold Band', shape:'ring', metal:'gold', value:145, pullReq:70, magXP:32, magRep:3, flavor:'a heavy steel keyring that miraculously saved a lost gold wedding band' },
       { name:'Sunken Metal Tackle Box', shape:'mag_safe', metal:'copper', value:34, pullReq:180, magXP:26, magRep:2, flavor:'rusted steel tackle chest rattling with vintage spoons and lead sinkers' },
@@ -10193,6 +10245,27 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         // Sunken Iron Strongbox / Tackle Box / Rotary Base
         const box = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.72, 0.62), darkMat); g.add(box);
         const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 16), mMat); dial.rotation.x = Math.PI/2; dial.position.set(0, 0.04, 0.33); g.add(dial);
+      } else if(shape==='mag_plate'){
+        // Authentic Stamped Vintage License Plate (State + Year + Registration Readout + Bolt Holes!)
+        const pm = (item && item.plateMeta) || { state:'KENTUCKY', year:'1954', reg:'482-K9A', bgHex:'#1e3a8a', txtHex:'#fef08a' };
+        const pc = document.createElement('canvas'); pc.width = 512; pc.height = 256;
+        const pctx = pc.getContext('2d');
+        pctx.fillStyle = pm.bgHex; pctx.fillRect(0, 0, 512, 256);
+        pctx.strokeStyle = pm.txtHex; pctx.lineWidth = 10; pctx.strokeRect(14, 14, 484, 228);
+        pctx.fillStyle = 'rgba(120, 53, 15, 0.32)';
+        for(let i=0;i<24;i++){ pctx.beginPath(); pctx.arc((i*73)%480+16, (i*41)%220+18, 6+(i%4)*4, 0, Math.PI*2); pctx.fill(); }
+        pctx.fillStyle = '#0f172a';
+        [[46,36],[466,36],[46,220],[466,220]].forEach(([bx,by])=>{ pctx.beginPath(); pctx.arc(bx, by, 9, 0, Math.PI*2); pctx.fill(); });
+        pctx.fillStyle = pm.txtHex; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+        pctx.font = 'bold 34px "Courier New", monospace';
+        pctx.fillText(`${pm.state}  ·  ${pm.year}`, 256, 56);
+        pctx.font = '900 84px "Courier New", monospace';
+        pctx.fillText(pm.reg, 256, 152);
+        const pTex = new THREE.CanvasTexture(pc); pTex.colorSpace = THREE.SRGBColorSpace;
+        const plateMat = new THREE.MeshStandardMaterial({ map: pTex, metalness: 0.45, roughness: 0.48 });
+        const backMat  = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.72 });
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.70, 0.045), [backMat, backMat, backMat, backMat, plateMat, backMat]);
+        g.add(plate);
       }
       attachIntricateItemDetails3D(g, item, traits);
       // Conforming, Raycast-Snapped, Varied-Size Detailed Socketed Jewels + Rarity Shimmer Modification
@@ -10374,6 +10447,17 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         // Center gem
         ctx.fillStyle=traits.gem.col; ctx.beginPath(); ctx.arc(0,0,13,0,Math.PI*2); ctx.fill();
         ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(-4,-4,4,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      } else if(s==='mag_plate'){
+        const pm = (item && item.plateMeta) || { state:'KENTUCKY', year:'1954', reg:'482-K9A', bgHex:'#1e3a8a', txtHex:'#fef08a' };
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle = pm.bgHex; ctx.strokeStyle = pm.txtHex; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(-84, -44, 168, 88, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        [[-68,-30],[68,-30],[-68,30],[68,30]].forEach(([bx,by])=>{ ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI*2); ctx.fill(); });
+        ctx.fillStyle = pm.txtHex; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = 'bold 12px monospace'; ctx.fillText(`${pm.state} ${pm.year}`, 0, -20);
+        ctx.font = '900 26px monospace'; ctx.fillText(pm.reg, 0, 12);
         ctx.restore();
       } else if(s==='ring'){
         const rd=traits.ringDesign||'solitaire';
@@ -13534,6 +13618,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       else if(nl.includes('compass') || nl.includes('sextant')) shape = 'lore_compass';
       else if(nl.includes('revolver') || nl.includes('six-shooter') || nl.includes('musket') || nl.includes('barrel')) shape = 'pistol';
       else if(nl.includes('shoe') || nl.includes('stirrup')) shape = 'mag_horseshoe';
+      else if(nl.includes('plate')) shape = 'mag_plate';
       else if(nl.includes('ring')) shape = 'ring';
       else shape = 'mag_wrench';
 
@@ -13878,7 +13963,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
             resetMagnetCast();
           } else {
             magState = 'sinking'; magSinkT = 0;
-            updateMagnetHud(true);
+            openMagnetMiniGame(magTargetPos.x, magTargetPos.z, _magCastDist);
           }
         }
       } else if(magState === 'sinking'){
@@ -13950,6 +14035,340 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         _ropeArr[0]=hx; _ropeArr[1]=hy; _ropeArr[2]=hz; _ropeArr[3]=magCurPos.x; _ropeArr[4]=Math.max(-0.08, magCurPos.y); _ropeArr[5]=magCurPos.z;
         magRopeGeo.attributes.position.needsUpdate = true;
       }
+    }
+
+    // =========================================================================
+    // v4.0.4 3D UNDERWATER MAGNET FISHING MINI-GAME (SINK, SHAKE, REEL, CALLOUT)
+    // =========================================================================
+    const PLATE_STATES = [
+      ['KENTUCKY','#1e3a8a','#fef08a'], ['TENNESSEE','#14532d','#f8fafc'], ['VIRGINIA','#1e293b','#f8fafc'],
+      ['FLORIDA','#b45309','#fef08a'], ['TEXAS','#0f172a','#f8fafc'], ['CALIFORNIA','#facc15','#1e293b'],
+      ['OHIO','#991b1b','#f8fafc'], ['INDIANA','#1d4ed8','#fde047'], ['ALABAMA','#065f46','#f8fafc']
+    ];
+    function generatePlateMeta(seed){
+      const rand = seededRand(seed || Math.floor(Math.random()*999999));
+      const [state, bgHex, txtHex] = PLATE_STATES[Math.floor(rand() * PLATE_STATES.length)];
+      const year = String(1948 + Math.floor(rand() * 44));
+      const letters = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+      const reg = `${100 + Math.floor(rand()*899)}-${letters[Math.floor(rand()*letters.length)]}${Math.floor(rand()*10)}${letters[Math.floor(rand()*letters.length)]}`;
+      return { state, year, reg, bgHex, txtHex };
+    }
+    function buildWaterFindItemObject(targetObj){
+      const tmpl = targetObj.tmpl;
+      const regLvl = Math.max(1, (currentRegion && currentRegion.reqLvl) || 1);
+      const regScale = 1 + (regLvl - 1) * 0.14;
+      const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.3), 0);
+      const rRank = RARITY_RANK[rar.id] || 1;
+      const scaledBase = Math.max(4, Math.round(tmpl.value * regScale));
+      const val = Math.max(4, Math.round(scaledBase * rar.mult));
+      const uid = generateUniqueItemId();
+      const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
+      const plateMeta = tmpl.shape === 'mag_plate' ? generatePlateMeta(uid.charCodeAt(3) * 997 + Math.floor(Math.random()*9999)) : null;
+      const displayName = plateMeta ? `${plateMeta.year} ${plateMeta.state} License Plate (${plateMeta.reg})` : tmpl.name;
+      const baseItem = {
+        uid, name: displayName, shape: tmpl.shape, metal: tmpl.metal,
+        value: scaledBase, finalValue: val, baseValue: scaledBase,
+        rarity: rar.id, rolledRarity: rar.id, cleaned: true,
+        isRelic: !tmpl.isLocked, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
+        isWaterFind: true, plateMeta,
+        weight: Math.max(1, Math.round(tmpl.pullReq / 250)),
+        depth: Math.round((5 + Math.random() * 14) * 10) / 10,
+        region: `${currentRegion.name} (Waterway)`, foundAt: nowStr,
+        _magXP: Math.max(15, Math.min(45, tmpl.magXP || 22)),
+        _magRep: Math.max(1, Math.min(6, Math.round(0.8 + rRank * 0.35)))
+      };
+      baseItem.traits = generateVisualTraits(baseItem);
+      if(plateMeta){
+        baseItem.desc = `Catalog ID ${uid} [MAGNET FISHING CATCH] — Hauled from ${baseItem.region} on ${nowStr}. Authentic stamped ${plateMeta.year} ${plateMeta.state} steel license plate reading "${plateMeta.reg}" with corner bolt holes and river silt patina.`;
+      } else {
+        baseItem.desc = `Catalog ID ${uid} [MAGNET FISHING CATCH] — Hauled from ${baseItem.region} on ${nowStr} using ${equippedMagnet.name}. A ${tmpl.flavor}.`;
+      }
+      return baseItem;
+    }
+
+    let mgScene = null, mgCam = null, mgRenderer = null, mgAnimId = null;
+    let mgMagnet = null, mgRope = null, mgRopeArr = null, mgBubbles = null, mgAttachedGroup = null;
+    let mgPhase = 'idle';
+    let mgDepth = 0, mgMaxDepth = 12, mgReelProg = 0, mgHoldReel = false;
+    let mgShakeVel = 0, mgShakeCooldown = 0, mgReelCheckT = 0;
+    let mgCastX = 0, mgCastZ = 0, mgPendingItems = [], mgReelBound = false;
+
+    function initMagnetMiniGame3D(){
+      const wrap = document.getElementById('mag-mg-3d-wrap');
+      if(!wrap) return;
+      if(mgRenderer){
+        try{ mgRenderer.dispose(); }catch(e){}
+        if(mgRenderer.domElement && mgRenderer.domElement.parentNode) mgRenderer.domElement.parentNode.removeChild(mgRenderer.domElement);
+      }
+      const w = wrap.clientWidth || 420, h = wrap.clientHeight || 245;
+      mgScene = new THREE.Scene();
+      mgScene.background = new THREE.Color(0x06253b);
+      mgScene.fog = new THREE.FogExp2(0x06253b, 0.14);
+      mgCam = new THREE.PerspectiveCamera(48, w / h, 0.1, 40);
+      mgCam.position.set(0, 0.2, 5.2);
+      mgRenderer = new THREE.WebGLRenderer({ antialias: true });
+      mgRenderer.setSize(w, h); mgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      wrap.appendChild(mgRenderer.domElement);
+
+      mgScene.add(new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 1.1));
+      const dl = new THREE.DirectionalLight(0xe0f2fe, 1.4); dl.position.set(2, 6, 4); mgScene.add(dl);
+
+      const bed = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 16),
+        new THREE.MeshStandardMaterial({ color: 0x2b241c, roughness: 0.96 })
+      );
+      bed.rotation.x = -Math.PI / 2; bed.position.y = -2.35; mgScene.add(bed);
+
+      mgMagnet = new THREE.Group();
+      const puck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.36, 0.36, 0.20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 })
+      );
+      const eye = new THREE.Mesh(
+        new THREE.TorusGeometry(0.12, 0.035, 8, 16),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.24 })
+      );
+      eye.position.y = 0.16; puck.add(eye);
+      mgMagnet.add(puck);
+      mgAttachedGroup = new THREE.Group();
+      mgMagnet.add(mgAttachedGroup);
+      mgScene.add(mgMagnet);
+
+      mgRopeArr = new Float32Array([0, 4.5, 0, 0, 0, 0]);
+      const rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute('position', new THREE.BufferAttribute(mgRopeArr, 3));
+      mgRope = new THREE.Line(rGeo, new THREE.LineBasicMaterial({ color: 0xf97316 }));
+      mgScene.add(mgRope);
+
+      const bCnt = 60, bPos = new Float32Array(bCnt * 3);
+      for(let i = 0; i < bCnt; i++){
+        bPos[i*3] = (Math.random() - 0.5) * 6.5;
+        bPos[i*3+1] = (Math.random() - 0.5) * 5.0;
+        bPos[i*3+2] = (Math.random() - 0.5) * 3.0;
+      }
+      const bGeo = new THREE.BufferGeometry();
+      bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+      mgBubbles = new THREE.Points(bGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.09, transparent: true, opacity: 0.65 }));
+      mgScene.add(mgBubbles);
+    }
+
+    function showMagnetCallout(text){
+      const el = document.getElementById('mag-mg-callout');
+      if(!el) return;
+      el.textContent = text;
+      el.style.display = 'block';
+      clearTimeout(window._magCalloutT);
+      window._magCalloutT = setTimeout(() => { if(el) el.style.display = 'none'; }, 2600);
+    }
+
+    function tryLatchUnderwaterItem(sourceLabel){
+      const maxCap = getMaxMagnetItems();
+      if(mgPendingItems.length >= maxCap) return false;
+      const effCap = Math.min(equippedMagnet.pullForce, equippedRope.breakLbs);
+      let cand = magWaterTargets.find(wt => !wt.caught && Math.hypot(wt.x - mgCastX, wt.z - mgCastZ) < equippedMagnet.attractRad + 4.5);
+      if(!cand){
+        const r = seededRand(Math.floor(Math.random()*999999));
+        cand = { id: 'mw_dyn_' + Date.now(), x: mgCastX, z: mgCastZ, caught: false, tmpl: forgeRandomWaterItem(currentRegion.id, r) };
+      }
+      if(effCap < cand.tmpl.pullReq){
+        showMagnetCallout(`⚠️ Heavy object (${cand.tmpl.pullReq} lb) slipped off your ${effCap} lb rig!`);
+        return false;
+      }
+      cand.caught = true;
+      const itemObj = buildWaterFindItemObject(cand);
+      mgPendingItems.push(itemObj);
+
+      if(mgAttachedGroup){
+        const mesh3d = createItemMesh3D(itemObj, itemObj.traits);
+        mesh3d.scale.setScalar(0.32);
+        const idx = mgPendingItems.length - 1;
+        mesh3d.position.set((idx % 2 === 0 ? 1 : -1) * (0.20 + idx * 0.06), -0.26 - idx * 0.12, (idx % 3 - 1) * 0.14);
+        mesh3d.rotation.set(idx * 0.4, idx * 0.8, idx * 0.3);
+        mgAttachedGroup.add(mesh3d);
+      }
+      playMagnetClinkSound(mgPendingItems.length);
+      const rLbl = rarityMeta(itemObj.rarity).label;
+      showMagnetCallout(`🧲 *CLINK!* [${rLbl}] ${itemObj.name} latched (${sourceLabel})!`);
+      return true;
+    }
+
+    function shakeUnderwaterMagnet(){
+      if(mgPhase !== 'sinking' || mgShakeCooldown > 0) return;
+      mgShakeVel = 1.0;
+      mgShakeCooldown = 0.45;
+      playMagnetClinkSound(1);
+      if(Math.random() < 0.38){
+        tryLatchUnderwaterItem('on the way down');
+      } else {
+        document.getElementById('mag-mg-status').textContent = 'Shook magnet through the water… keep shaking or wait for bottom!';
+      }
+    }
+
+    function openMagnetMiniGame(cx, cz, castDist){
+      mgCastX = cx; mgCastZ = cz;
+      mgMaxDepth = Math.max(8, Math.min(26, Math.round(castDist * 1.45)));
+      mgDepth = 0; mgReelProg = 0; mgHoldReel = false; mgShakeVel = 0; mgShakeCooldown = 0; mgReelCheckT = 0;
+      mgPendingItems = [];
+      mgPhase = 'sinking';
+
+      document.getElementById('mag-minigame-backdrop').style.display = 'flex';
+      document.getElementById('mag-mg-reveal').style.display = 'none';
+      document.getElementById('mag-mg-reveal').innerHTML = '';
+      document.getElementById('mag-mg-shake-btn').style.display = 'inline-block';
+      document.getElementById('mag-mg-reel-btn').style.display = 'none';
+      document.getElementById('mag-mg-collect-btn').style.display = 'none';
+      document.getElementById('mag-mg-callout').style.display = 'none';
+      document.getElementById('mag-mg-status').textContent = 'Magnet sinking… Tap SHAKE to try latching onto something on the way down!';
+
+      if(!mgReelBound){
+        mgReelBound = true;
+        const rBtn = document.getElementById('mag-mg-reel-btn');
+        const down = e => { e.preventDefault(); if(mgPhase === 'reeling') mgHoldReel = true; };
+        const up = () => { mgHoldReel = false; };
+        rBtn.addEventListener('pointerdown', down);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+        window.addEventListener('blur', up);
+      }
+
+      initMagnetMiniGame3D();
+      cancelAnimationFrame(mgAnimId);
+      let lastT = performance.now();
+      const stepMg = now => {
+        if(mgPhase === 'idle') return;
+        const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+        mgShakeCooldown = Math.max(0, mgShakeCooldown - dt);
+        mgShakeVel = Math.max(0, mgShakeVel - dt * 3.2);
+
+        if(mgBubbles){
+          const bp = mgBubbles.geometry.attributes.position.array;
+          for(let i = 0; i < bp.length; i += 3){
+            bp[i+1] += dt * 0.9;
+            if(bp[i+1] > 2.5) bp[i+1] = -2.4;
+          }
+          mgBubbles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        const maxCap = getMaxMagnetItems();
+        if(mgPhase === 'sinking'){
+          mgDepth += dt * (mgMaxDepth / 3.6);
+          const norm = Math.min(1, mgDepth / mgMaxDepth);
+          const my = 1.9 - norm * 4.0;
+          const wobble = Math.sin(now * 0.045) * mgShakeVel * 0.38;
+          mgMagnet.position.set(wobble, my, 0);
+          mgMagnet.rotation.z = wobble * 1.1;
+          mgRopeArr[3] = wobble; mgRopeArr[4] = my + 0.16;
+          mgRope.geometry.attributes.position.needsUpdate = true;
+
+          document.getElementById('mag-mg-phase').textContent = 'SINKING…';
+          document.getElementById('mag-mg-depth-lbl').textContent = `Depth: ${mgDepth.toFixed(1)} / ${mgMaxDepth} ft`;
+          document.getElementById('mag-mg-depth-fill').style.width = `${Math.round(norm * 100)}%`;
+          document.getElementById('mag-mg-count-lbl').textContent = `On Magnet: ${mgPendingItems.length} / ${maxCap}`;
+
+          if(norm >= 1){
+            mgPhase = 'reeling';
+            mgReelProg = 0;
+            document.getElementById('mag-mg-shake-btn').style.display = 'none';
+            document.getElementById('mag-mg-reel-btn').style.display = 'inline-block';
+            document.getElementById('mag-mg-phase').textContent = 'ON RIVERBED — REEL IN';
+            document.getElementById('mag-mg-status').textContent = 'Hold REEL IN to drag the magnet slowly across the riverbed!';
+          }
+        } else if(mgPhase === 'reeling'){
+          if(mgHoldReel){
+            const weightSlow = 1 + mgPendingItems.length * 0.18;
+            mgReelProg += dt / (5.5 * weightSlow);
+            mgReelCheckT += dt;
+            if(mgReelCheckT >= 1.15){
+              mgReelCheckT = 0;
+              if(mgPendingItems.length < maxCap && Math.random() < 0.44){
+                tryLatchUnderwaterItem('while reeling');
+              }
+            }
+          }
+          const norm = Math.min(1, mgReelProg);
+          const my = -2.1 + norm * 4.0;
+          const dragSway = mgHoldReel ? Math.sin(now * 0.015) * 0.14 : 0;
+          mgMagnet.position.set(dragSway, my, 0);
+          mgMagnet.rotation.z = dragSway * 0.6;
+          mgRopeArr[3] = dragSway; mgRopeArr[4] = my + 0.16;
+          mgRope.geometry.attributes.position.needsUpdate = true;
+
+          document.getElementById('mag-mg-phase').textContent = mgHoldReel ? 'REELING IN…' : 'HOLD TO REEL';
+          document.getElementById('mag-mg-depth-lbl').textContent = `Reeled: ${Math.round(norm * 100)}%`;
+          document.getElementById('mag-mg-depth-fill').style.width = `${Math.round(norm * 100)}%`;
+          document.getElementById('mag-mg-count-lbl').textContent = `On Magnet: ${mgPendingItems.length} / ${maxCap}`;
+
+          if(norm >= 1){
+            mgPhase = 'revealed';
+            mgHoldReel = false;
+            document.getElementById('mag-mg-reel-btn').style.display = 'none';
+            const rev = document.getElementById('mag-mg-reveal');
+            rev.style.display = 'flex';
+            if(mgPendingItems.length > 0){
+              document.getElementById('mag-mg-phase').textContent = 'HAUL SURFACED!';
+              document.getElementById('mag-mg-status').textContent = `Pulled ${mgPendingItems.length} item${mgPendingItems.length===1?'':'s'} out of the water! Review & collect:`;
+              rev.innerHTML = mgPendingItems.map(it => {
+                const rm = rarityMeta(it.rarity);
+                return `<div class="card-row" style="padding:8px 10px;border-color:${rm.color};">
+                  <div>
+                    <h4 class="${rm.cls}">[${rm.label}] ${it.name}</h4>
+                    <p>${it.desc}</p>
+                  </div>
+                  <b style="color:#4ade80;">$${it.finalValue}</b>
+                </div>`;
+              }).join('');
+              document.getElementById('mag-mg-collect-btn').style.display = 'inline-block';
+              document.getElementById('mag-mg-collect-btn').textContent = `✨ Collect ${mgPendingItems.length} Item${mgPendingItems.length===1?'':'s'} Into Inventory`;
+            } else {
+              document.getElementById('mag-mg-phase').textContent = 'EMPTY HAUL';
+              document.getElementById('mag-mg-status').textContent = 'Nothing stuck to the magnet this cast — try shaking on the way down or casting to a new spot!';
+              document.getElementById('mag-mg-collect-btn').style.display = 'inline-block';
+              document.getElementById('mag-mg-collect-btn').textContent = 'Cast Again';
+            }
+          }
+        } else if(mgPhase === 'revealed'){
+          mgMagnet.rotation.y += dt * 1.1;
+        }
+        mgRenderer.render(mgScene, mgCam);
+        mgAnimId = requestAnimationFrame(stepMg);
+      };
+      mgAnimId = requestAnimationFrame(stepMg);
+    }
+
+    function collectMagnetMiniGameHaul(){
+      const items = mgPendingItems.slice();
+      closeMagnetMiniGame(false);
+      if(!items.length) return;
+      let totalVal = 0, totalXP = 0, totalMagRep = 0, salvaged = 0;
+      items.forEach(it => {
+        const mx = it._magXP || 22, mr = it._magRep || 2;
+        delete it._magXP; delete it._magRep;
+        if(!addItemToInventory(it)){ cash += it.finalValue; salvaged++; }
+        totalVal += it.finalValue; totalXP += mx; totalMagRep += mr;
+        magnetCatches++;
+      });
+      // Magnet Fishing Reputation ONLY (NEVER adds to detecting reputation!)
+      magnetRep += totalMagRep;
+      // Magnet Fishing XP compiles alongside Character XP!
+      magnetXP += totalXP;
+      addXP(Math.min(75, items.length * 25));
+      while(magnetXP >= magnetLevel * 100){
+        magnetXP -= magnetLevel * 100;
+        magnetLevel++;
+        showToast(`🧲 Magnet Fishing Level Up! Now Lv.${magnetLevel}!`);
+      }
+      playDigSound(false);
+      updateHudStats();
+      saveGame();
+      showToast(`🧲 Collected ${items.length} find${items.length===1?'':'s'} ($${totalVal})! +${totalXP} MF XP, +${totalMagRep} MagRep${salvaged?' (bag full: auto-sold)':''}`);
+    }
+
+    function closeMagnetMiniGame(aborted=false){
+      mgPhase = 'idle'; mgHoldReel = false; mgPendingItems = [];
+      cancelAnimationFrame(mgAnimId); mgAnimId = null;
+      document.getElementById('mag-minigame-backdrop').style.display = 'none';
+      resetMagnetCast();
+      if(aborted) showToast('Magnet cast aborted.');
     }
 
     function switchRegion(region){currentRegion=region;targets=[];chunkFoliage=[];chunkWildlife=[];nearbyFoliage=null;for(const grp of loadedChunks.values())chunkGroup.remove(grp);loadedChunks.clear();chunkColliders.clear();const isH=!!region.isHome;homeGroup.visible=isH;chunkGroup.visible=!isH;landmarkGroup.visible=!isH;detectorPivot.visible=!isH;npcs.forEach(n=>n.rig.group.visible=!isH);document.getElementById('detector-hud').style.display=isH?'none':'block';document.getElementById('sweep-joystick-zone').style.display=isH?'none':'block';document.getElementById('dig-shovel-btn').style.display=isH?'none':'flex';groundMat.color.setHex(0xffffff);buildRegionLandmarks();buildRegionTowns();generateWaterMagnetTargets(region.id);resetMagnetCast();updateWindStyleForRegion(region.id);document.getElementById('minimap-box').style.display=isH?'none':'block';if(isH){document.getElementById('magnet-hud').style.display='none';}else{toggleCarryTool(activeCarryTool);}if(isH){player.position.set(0,0,3.8);player.rotation.y=0;}else{player.position.set(0,0,0);updateChunksAroundPlayer();}}
@@ -17348,7 +17767,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function smeltItem(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);bullion[it.metal]+=it.weight;smeltedCount++;addXP(15);renderActiveTab();}
     function sellBullion(m){cash+=Math.round(bullion[m]*marketPrices[m]);bullion[m]=0;addXP(10);renderActiveTab();}
     function travelTo(id){switchRegion(regions.find(x=>x.id===id));updateHudStats();saveGame();closeModal();}
-    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.max(1,Math.round((it.finalValue||0)*0.65));const rRank=RARITY_RANK[it.rarity]||1;const repGain=Math.max(2,Math.min(8,Math.round(1+rRank*0.55)));cash+=val;museumCount++;reputation+=repGain;if(it.isWaterFind){magnetRep+=repGain;}playDigSound(false);addXP(22+rRank*4);updateHudStats();saveGame();renderActiveTab();showToast(`Donated ${it.name} to Museum: +$${val} stipend & +${repGain} Rep!`);}
+    function sellToMuseum(cId,idx){const c=containers.find(x=>x.id===cId),[it]=c.items.splice(idx,1);const val=Math.max(1,Math.round((it.finalValue||0)*0.65));const rRank=RARITY_RANK[it.rarity]||1;const repGain=Math.max(2,Math.min(8,Math.round(1+rRank*0.55)));cash+=val;museumCount++;if(it.isWaterFind){magnetRep+=repGain;}else{reputation+=repGain;}playDigSound(false);addXP(22+rRank*4);updateHudStats();saveGame();renderActiveTab();showToast(`Donated ${it.name} to Museum: +$${val} stipend & +${repGain} Rep!`);}
 
     let lastPinpointLockTime=0, lastPinpointTarget=null;
     function getDiggableTarget(){
