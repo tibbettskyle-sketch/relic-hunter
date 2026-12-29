@@ -1,5 +1,5 @@
 {
   "version": "4.0.4",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v4.0.4: Revamped Magnet Fishing with a 3D underwater mini-game (sinking with Shake-to-Latch, slower realistic reeling, live 3D attached item visuals, and pre-inventory catch callouts), description-matched waterway items including authentic State/Year/Registration license plates, and strict separation of Magnet Fishing Rep from Detecting Rep while compiling Magnet XP alongside Character XP."
+  "notes": "v4.0.4 Update: Riverbed & ascent magnet latching even after empty sinks or heavy slips, visually distinct 3D models & shop swatches for all 7 magnets and 6 ropes, and dedicated description-matched 3D/2D models for every waterway find (folding pocket knives, license plates, rotary phones, tackle boxes, cannonballs, chains, reels, bayonets, scooters, motorcycles, outboard units, and more)."
 }
