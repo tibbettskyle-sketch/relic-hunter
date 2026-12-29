@@ -778,7 +778,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.4 · 3D Underwater Magnet Fishing Mini-Game (Sinking &amp; Shake-to-Latch, Deliberate Reeling, 3D Attached Visuals &amp; Catch Callout Before Inventory), Description-Matched Water Finds (Real State/Year/Reg License Plates) &amp; Separate Magnet Fishing Reputation!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.4 · 3D Underwater Magnet Fishing Mini-Game (Sink/Shake + Riverbed &amp; Ascent Latching Even After Heavy Slips), Visually Distinct Shop Magnets &amp; Ropes, and 100% Description-Matched 3D/2D Waterway Finds (Folding Knives, License Plates, Rotary Phones, Chains, Scooters, Reels &amp; More)!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1557,23 +1557,23 @@
     let activeCarryTool = 'detector'; // 'detector' or 'magnet'
     let magnetLevel = 1, magnetXP = 0, magnetRep = 0, magnetCatches = 0;
     const fishingMagnets = [
-      { id:'mag_starter', name:'Starter 250 lb Neodymium', price:0, reqLvl:1, reqRep:0, pullForce:250, attractRad:1.15, owned:true, rarity:'common', desc:'Compact N38 single-sided magnet. Great for tools, knives & coins.' },
-      { id:'mag_double550', name:'Double-Sided 550 lb N42', price:220, reqLvl:2, reqRep:15, pullForce:550, attractRad:1.55, owned:false, rarity:'common', desc:'Dual-face neodymium disc built for dragging across muddy riverbeds.' },
-      { id:'mag_allround1000', name:'360° All-Round 1,000 lb N45', price:540, reqLvl:4, reqRep:45, pullForce:1000, attractRad:2.05, owned:false, rarity:'uncommon', desc:'360° magnetic field grabs bicycles, revolvers & heavy iron relics.' },
-      { id:'mag_hardcore1400', name:'Hardcore 360° 1,400 lb N50', price:1150, reqLvl:6, reqRep:100, pullForce:1400, attractRad:2.45, owned:false, rarity:'rare', desc:'High-flux N50 core punches through thick river silt and rust.' },
-      { id:'mag_heavy2200', name:'Heavy Recovery 2,200 lb N52', price:2450, reqLvl:9, reqRep:200, pullForce:2200, attractRad:2.95, owned:false, rarity:'epic', desc:'Pro-grade N52 recovery cylinder for strongboxes, motors & safes.' },
-      { id:'mag_beast3200', name:'Beast-X 360° 3,200 lb N52', price:4900, reqLvl:12, reqRep:360, pullForce:3200, attractRad:3.50, owned:false, rarity:'legendary', desc:'Massive 360° attraction range for deep shipwreck anchors & vaults.' },
-      { id:'mag_megacube5000', name:'Titan Megacube 5,000 lb', price:9500, reqLvl:16, reqRep:620, pullForce:5000, attractRad:4.20, owned:false, rarity:'mythic', desc:'Six-sided industrial neodymium block capable of hauling anything.' }
+      { id:'mag_starter', name:'Starter 250 lb Neodymium', price:0, reqLvl:1, reqRep:0, pullForce:250, attractRad:1.15, owned:true, rarity:'common', vis:{ style:'single_disc', bodyHex:0xdbe4ee, accentHex:0xfacc15, scale:0.86, swatch:'#cbd5e1' }, desc:'Compact N38 single-sided silver disc magnet. Great for tools, knives & coins.' },
+      { id:'mag_double550', name:'Double-Sided 550 lb N42', price:220, reqLvl:2, reqRep:15, pullForce:550, attractRad:1.55, owned:false, rarity:'common', vis:{ style:'double_disc', bodyHex:0x94a3b8, accentHex:0xdc2626, scale:1.02, swatch:'#ef4444' }, desc:'Wide dual-face disc with red neodymium ring & side-mount eye-bolt.' },
+      { id:'mag_allround1000', name:'360° All-Round 1,000 lb N45', price:540, reqLvl:4, reqRep:45, pullForce:1000, attractRad:2.05, owned:false, rarity:'uncommon', vis:{ style:'cyl_360', bodyHex:0x0284c7, accentHex:0xe2e8f0, scale:1.12, swatch:'#38bdf8' }, desc:'Blue-anodized 360° cylindrical neodymium core with stainless bumper flange.' },
+      { id:'mag_hardcore1400', name:'Hardcore 360° 1,400 lb N50', price:1150, reqLvl:6, reqRep:100, pullForce:1400, attractRad:2.45, owned:false, rarity:'rare', vis:{ style:'armored_cyl', bodyHex:0xb91c1c, accentHex:0xfbbf24, scale:1.22, swatch:'#dc2626' }, desc:'Crimson-jacketed N50 cylinder with dual steel shroud rings & forged eye.' },
+      { id:'mag_heavy2200', name:'Heavy Recovery 2,200 lb N52', price:2450, reqLvl:9, reqRep:200, pullForce:2200, attractRad:2.95, owned:false, rarity:'epic', vis:{ style:'heavy_drum', bodyHex:0x1e293b, accentHex:0xf59e0b, scale:1.34, swatch:'#f59e0b' }, desc:'Tall matte-black & gold N52 industrial drum with locking recovery shackle.' },
+      { id:'mag_beast3200', name:'Beast-X 360° 3,200 lb N52', price:4900, reqLvl:12, reqRep:360, pullForce:3200, attractRad:3.50, owned:false, rarity:'legendary', vis:{ style:'octa_beast', bodyHex:0x065f46, accentHex:0x34d399, scale:1.45, swatch:'#10b981' }, desc:'Armored emerald-titanium 360° octagonal recovery block with dual eye-bolts.' },
+      { id:'mag_megacube5000', name:'Titan Megacube 5,000 lb', price:9500, reqLvl:16, reqRep:620, pullForce:5000, attractRad:4.20, owned:false, rarity:'mythic', vis:{ style:'mega_cube', bodyHex:0x111827, accentHex:0xfbbf24, scale:1.52, swatch:'#fbbf24' }, desc:'Six-sided industrial neodymium cube in a reinforced gold-steel cage.' }
     ];
     let equippedMagnet = fishingMagnets[0];
 
     const fishingRopes = [
-      { id:'rope_starter', name:'30 ft Braided Poly Rope', price:0, reqLvl:1, reqRep:0, maxThrow:6.8, lengthFt:30, breakLbs:450, owned:true, rarity:'common', desc:'Basic 6mm floating starter rope with snap carabiner.' },
-      { id:'rope_nylon50', name:'50 ft 8mm Nylon Line', price:140, reqLvl:2, reqRep:10, maxThrow:9.6, lengthFt:50, breakLbs:1100, owned:false, rarity:'common', desc:'Abrasion-resistant braided nylon for docks and creek crossings.' },
-      { id:'rope_double65', name:'65 ft 8mm Double-Braided', price:380, reqLvl:4, reqRep:40, maxThrow:12.6, lengthFt:65, breakLbs:2200, owned:false, rarity:'uncommon', desc:'High-visibility double-braid rope with stainless D-shackle.' },
-      { id:'rope_climb85', name:'85 ft 10mm Climbing Rope', price:890, reqLvl:7, reqRep:110, maxThrow:16.2, lengthFt:85, breakLbs:3800, owned:false, rarity:'rare', desc:'Heavy-duty static kernmantle line for deep bridges & lakes.' },
-      { id:'rope_kevlar100', name:'100 ft 12mm Kevlar-Core', price:1950, reqLvl:10, reqRep:240, maxThrow:19.8, lengthFt:100, breakLbs:6200, owned:false, rarity:'epic', desc:'Zero-stretch aramid core built for hauling submerged safes.' },
-      { id:'rope_abyss130', name:'130 ft Abyssal Recovery Cable', price:4200, reqLvl:14, reqRep:480, maxThrow:24.5, lengthFt:130, breakLbs:9500, owned:false, rarity:'legendary', desc:'Ultimate braided recovery line reaching the deepest river channels.' }
+      { id:'rope_starter', name:'30 ft Braided Poly Rope', price:0, reqLvl:1, reqRep:0, maxThrow:6.8, lengthFt:30, breakLbs:450, owned:true, rarity:'common', vis:{ hex:0xf97316, rad:0.016, swatch:'#f97316', shackleHex:0x94a3b8 }, desc:'Thin 6mm bright-orange floating starter rope with snap carabiner.' },
+      { id:'rope_nylon50', name:'50 ft 8mm Nylon Line', price:140, reqLvl:2, reqRep:10, maxThrow:9.6, lengthFt:50, breakLbs:1100, owned:false, rarity:'common', vis:{ hex:0xfacc15, rad:0.022, swatch:'#facc15', shackleHex:0xcbd5e1 }, desc:'Hi-vis yellow 8mm braided nylon line for docks and creek crossings.' },
+      { id:'rope_double65', name:'65 ft 8mm Double-Braided', price:380, reqLvl:4, reqRep:40, maxThrow:12.6, lengthFt:65, breakLbs:2200, owned:false, rarity:'uncommon', vis:{ hex:0x22d3ee, rad:0.027, swatch:'#22d3ee', shackleHex:0xe2e8f0 }, desc:'Aqua double-braided marine rope with heavy stainless D-shackle.' },
+      { id:'rope_climb85', name:'85 ft 10mm Climbing Rope', price:890, reqLvl:7, reqRep:110, maxThrow:16.2, lengthFt:85, breakLbs:3800, owned:false, rarity:'rare', vis:{ hex:0xef4444, rad:0.033, swatch:'#ef4444', shackleHex:0xfbbf24 }, desc:'Thick crimson 10mm static kernmantle climbing rope for bridges & lakes.' },
+      { id:'rope_kevlar100', name:'100 ft 12mm Kevlar-Core', price:1950, reqLvl:10, reqRep:240, maxThrow:19.8, lengthFt:100, breakLbs:6200, owned:false, rarity:'epic', vis:{ hex:0xeab308, rad:0.040, swatch:'#eab308', shackleHex:0xf59e0b }, desc:'Heavy gold-weave 12mm aramid Kevlar core built for submerged safes.' },
+      { id:'rope_abyss130', name:'130 ft Abyssal Recovery Cable', price:4200, reqLvl:14, reqRep:480, maxThrow:24.5, lengthFt:130, breakLbs:9500, owned:false, rarity:'legendary', vis:{ hex:0xa855f7, rad:0.048, swatch:'#a855f7', shackleHex:0x38bdf8 }, desc:'Armored violet-steel braided recovery cable for the deepest channels.' }
     ];
     let equippedRope = fishingRopes[0];
     fishingMagnets.forEach(m => { m.basePull = m.pullForce; m.baseRad = m.attractRad; });
@@ -1581,33 +1581,33 @@
 
     // 28 Creative Water-Only Magnet Fishing Finds (Lost by time in waterways!)
     const WATER_MAGNET_LOOT = [
-      { name:'Sunken Railroad Spike', shape:'mag_wrench', metal:'copper', value:8, pullReq:65, magXP:18, magRep:1, flavor:'hand-forged iron railway spike encrusted with river silt' },
-      { name:'Rusted Crescent Wrench', shape:'mag_wrench', metal:'silver', value:12, pullReq:80, magXP:20, magRep:1, flavor:'dropped mechanic adjustable wrench seized shut by decades underwater' },
-      { name:'Antique Cast-Iron Padlock', shape:'mag_padlock', metal:'copper', value:24, pullReq:110, magXP:24, magRep:2, flavor:'heavy warded iron padlock still latched to a snapped chain link' },
-      { name:'Lost Folding Pocket Knife', shape:'proc_dagger', metal:'silver', value:26, pullReq:75, magXP:22, magRep:2, flavor:'bone-handled carbon steel pocket knife lost by an angler long ago' },
-      { name:'Forged Draft Horseshoe', shape:'mag_horseshoe', metal:'copper', value:18, pullReq:120, magXP:20, magRep:1, flavor:'mud-caked wrought-iron horseshoe tossed off an old bridge crossing' },
+      { name:'Sunken Railroad Spike', shape:'mag_rail_spike', metal:'copper', value:8, pullReq:65, magXP:18, magRep:1, flavor:'hand-forged square-shank iron railway spike with an offset chisel head' },
+      { name:'Rusted Crescent Wrench', shape:'mag_wrench', metal:'silver', value:12, pullReq:80, magXP:20, magRep:1, flavor:'dropped mechanic adjustable crescent wrench seized shut by decades underwater' },
+      { name:'Antique Cast-Iron Padlock', shape:'mag_padlock', metal:'copper', value:24, pullReq:110, magXP:24, magRep:2, flavor:'heavy warded cast-iron padlock with a curved steel shackle' },
+      { name:'Lost Folding Pocket Knife', shape:'mag_folding_knife', metal:'silver', value:26, pullReq:75, magXP:22, magRep:2, flavor:'bone-handled folding pocket knife with brass bolsters and a hinged clip-point blade' },
+      { name:'Forged Draft Horseshoe', shape:'mag_horseshoe', metal:'copper', value:18, pullReq:120, magXP:20, magRep:1, flavor:'mud-caked wrought-iron horseshoe with nail grooves tossed off an old bridge' },
       { name:'1950s Vintage License Plate', shape:'mag_plate', metal:'silver', value:28, pullReq:95, magXP:24, magRep:2, flavor:'stamped steel motor plate bent slightly from years on the riverbed' },
-      { name:'Sunken Fishing Reel & Lures', shape:'mag_propeller', metal:'silver', value:20, pullReq:90, magXP:22, magRep:1, flavor:'tangled baitcaster reel still spooled with weathered line and steel hooks' },
-      { name:'Lost Steel Keyring & Gold Band', shape:'ring', metal:'gold', value:145, pullReq:70, magXP:32, magRep:3, flavor:'a heavy steel keyring that miraculously saved a lost gold wedding band' },
-      { name:'Sunken Metal Tackle Box', shape:'mag_safe', metal:'copper', value:34, pullReq:180, magXP:26, magRep:2, flavor:'rusted steel tackle chest rattling with vintage spoons and lead sinkers' },
-      { name:'Cast-Iron Skillet', shape:'mag_skillet', metal:'copper', value:32, pullReq:195, magXP:26, magRep:2, flavor:'seasoned 19th-century camp skillet lost overboard from a flatboat' },
-      { name:'Antique Oil Lantern Frame', shape:'proc_lantern', metal:'copper', value:42, pullReq:150, magXP:28, magRep:2, flavor:'barn-style steel storm lantern with its brass wick wheel still intact' },
-      { name:'Brass Ship Compass in Steel Tin', shape:'lore_compass', metal:'gold', value:125, pullReq:130, magXP:34, magRep:3, flavor:'a magnetic steel pocket case preserving a gleaming mariner compass inside' },
-      { name:'Civil War Socket Bayonet', shape:'proc_dagger', metal:'silver', value:135, pullReq:210, magXP:36, magRep:3, flavor:'triangular-blade forged bayonet recovered from a quiet creek ford' },
-      { name:'WWII Steel Combat Helmet', shape:'mag_helmet', metal:'silver', value:150, pullReq:260, magXP:38, magRep:3, flavor:'dented manganese-steel M1 shell resting upside down in the silt' },
-      { name:'Sunken Vintage Bicycle', shape:'mag_bike', metal:'silver', value:65, pullReq:420, magXP:34, magRep:3, flavor:'classic cruiser frame tangled in riverweed with rusted spoked wheels' },
-      { name:'Heavy Logging Drag Chain', shape:'mag_anchor', metal:'copper', value:58, pullReq:480, magXP:34, magRep:3, flavor:'ten-foot forged timber chain snapped during an old sawmill haul' },
+      { name:'Sunken Fishing Reel & Lures', shape:'mag_fishing_reel', metal:'silver', value:20, pullReq:90, magXP:22, magRep:1, flavor:'vintage baitcaster fishing reel with spooled drum, crank handle, and dangling lure' },
+      { name:'Lost Steel Keyring & Gold Band', shape:'mag_keyring', metal:'gold', value:145, pullReq:70, magXP:32, magRep:3, flavor:'a split steel keyring holding old keys and a gleaming lost gold wedding band' },
+      { name:'Sunken Metal Tackle Box', shape:'mag_tackle_box', metal:'copper', value:34, pullReq:180, magXP:26, magRep:2, flavor:'hinged steel tackle box with top carry handle and twin front latches' },
+      { name:'Cast-Iron Skillet', shape:'mag_skillet', metal:'copper', value:32, pullReq:195, magXP:26, magRep:2, flavor:'seasoned 19th-century cast-iron skillet with pour spouts and long handle' },
+      { name:'Antique Oil Lantern Frame', shape:'proc_lantern', metal:'copper', value:42, pullReq:150, magXP:28, magRep:2, flavor:'barn-style caged storm lantern with a hanging bail and ribbed dome cap' },
+      { name:'Brass Ship Compass in Steel Tin', shape:'lore_compass', metal:'gold', value:125, pullReq:130, magXP:34, magRep:3, flavor:'a hinged brass mariner compass preserved inside its magnetic pocket case' },
+      { name:'Civil War Socket Bayonet', shape:'mag_bayonet', metal:'silver', value:135, pullReq:210, magXP:36, magRep:3, flavor:'hollow-socket musket bayonet with an offset elbow shank and triangular fluted blade' },
+      { name:'WWII Steel Combat Helmet', shape:'mag_helmet', metal:'silver', value:150, pullReq:260, magXP:38, magRep:3, flavor:'dented manganese-steel M1 combat helmet resting upside down in the silt' },
+      { name:'Sunken Vintage Bicycle', shape:'mag_bike', metal:'silver', value:65, pullReq:420, magXP:34, magRep:3, flavor:'classic cruiser bicycle frame tangled in riverweed with spoked wheels and handlebars' },
+      { name:'Heavy Logging Drag Chain', shape:'mag_chain', metal:'copper', value:58, pullReq:480, magXP:34, magRep:3, flavor:'interlocking forged iron logging chain snapped during an old sawmill haul' },
       { name:'Discarded 1920s Revolver', shape:'pistol', metal:'silver', value:185, pullReq:320, magXP:42, magRep:4, flavor:'snub-nose antique revolver ditched off a bridge nearly a century ago' },
-      { name:'12-Pound Cast-Iron Cannonball', shape:'mag_helmet', metal:'copper', value:195, pullReq:540, magXP:44, magRep:4, flavor:'solid iron artillery shot embedded deep in muddy riverbed clay' },
-      { name:'Submerged Kick-Scooter Frame', shape:'mag_bike', metal:'silver', value:45, pullReq:360, magXP:30, magRep:2, flavor:'bent steel-deck scooter fished straight from beneath a dock piling' },
-      { name:'Vintage Rotary Desk Phone', shape:'mag_safe', metal:'copper', value:72, pullReq:340, magXP:32, magRep:3, flavor:'heavy steel-bell rotary telephone covered in freshwater barnacles' },
-      { name:'Sunken Bronze Boat Propeller', shape:'mag_propeller', metal:'gold', value:140, pullReq:460, magXP:38, magRep:3, flavor:'three-blade propeller sheared off a wooden launch by a submerged log' },
-      { name:'Iron Grappling Hook', shape:'mag_anchor', metal:'silver', value:68, pullReq:290, magXP:32, magRep:2, flavor:'four-prong forged grappling hook lost by another treasure hunter' },
-      { name:'Antique Cash Register Drawer', shape:'mag_safe', metal:'copper', value:210, pullReq:680, magXP:46, magRep:4, flavor:'heavy iron merchant till still clinking with oxidized silver coins' },
-      { name:'Outboard Motor Lower Unit', shape:'mag_propeller', metal:'silver', value:130, pullReq:820, magXP:42, magRep:4, flavor:'geared cast-iron marine drive housing coated in green river algae' },
-      { name:'Sunken Cast-Iron Bank Safe', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:750, pullReq:1350, magXP:65, magRep:5, flavor:'a pried-at 19th-century iron safe dumped in deep water — still locked!' },
-      { name:'Submerged Vintage Motorcycle Frame', shape:'mag_bike', metal:'silver', value:280, pullReq:1750, magXP:58, magRep:5, flavor:'classic steel girder-fork motorcycle chassis pulled from the deep channel' },
-      { name:'Historic Shipwreck Fluke Anchor', shape:'mag_anchor', metal:'copper', value:340, pullReq:2100, magXP:62, magRep:5, flavor:'massive hand-forged iron ship anchor with a heavy ring shackle' },
+      { name:'12-Pound Cast-Iron Cannonball', shape:'mag_cannonball', metal:'copper', value:195, pullReq:540, magXP:44, magRep:4, flavor:'solid pitted 12-pound cast-iron artillery sphere embedded in riverbed clay' },
+      { name:'Submerged Kick-Scooter Frame', shape:'mag_scooter', metal:'silver', value:45, pullReq:360, magXP:30, magRep:2, flavor:'steel-deck kick scooter with inline wheels, tall stem, and T-bar handlebars' },
+      { name:'Vintage Rotary Desk Phone', shape:'mag_rotary_phone', metal:'copper', value:72, pullReq:340, magXP:32, magRep:3, flavor:'heavy black-and-steel rotary desk telephone with circular finger dial and handset' },
+      { name:'Sunken Bronze Boat Propeller', shape:'mag_propeller', metal:'gold', value:140, pullReq:460, magXP:38, magRep:3, flavor:'three-blade bronze marine propeller sheared off a wooden launch' },
+      { name:'Iron Grappling Hook', shape:'mag_grappling_hook', metal:'silver', value:68, pullReq:290, magXP:32, magRep:2, flavor:'four-prong forged iron grappling hook with a heavy eye-ring shackle' },
+      { name:'Antique Cash Register Drawer', shape:'mag_cash_drawer', metal:'copper', value:210, pullReq:680, magXP:46, magRep:4, flavor:'compartmented steel merchant cash till tray still holding oxidized silver coins' },
+      { name:'Outboard Motor Lower Unit', shape:'mag_outboard', metal:'silver', value:130, pullReq:820, magXP:42, magRep:4, flavor:'geared cast-iron outboard marine drive leg with skeg fin and rear propeller' },
+      { name:'Sunken Cast-Iron Bank Safe', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:750, pullReq:1350, magXP:65, magRep:5, flavor:'a pried-at 19th-century riveted iron safe dumped in deep water — still locked!' },
+      { name:'Submerged Vintage Motorcycle Frame', shape:'mag_motorcycle', metal:'silver', value:280, pullReq:1750, magXP:58, magRep:5, flavor:'classic steel vintage motorcycle chassis with teardrop tank, engine block, and fat tires' },
+      { name:'Historic Shipwreck Fluke Anchor', shape:'mag_anchor', metal:'copper', value:340, pullReq:2100, magXP:62, magRep:5, flavor:'massive hand-forged iron shipwreck anchor with crossbar stock and twin flukes' },
       { name:'Sunken Sovereign Steel Vault', shape:'locked', isLocked:true, boxStyle:'clockwork', metal:'gold', value:1150, pullReq:2800, magXP:80, magRep:6, flavor:'an extraordinarily heavy riveted steel strongbox lost to the depths!' }
     ];
 
@@ -10266,6 +10266,165 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         const backMat  = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.72 });
         const plate = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.70, 0.045), [backMat, backMat, backMat, backMat, plateMat, backMat]);
         g.add(plate);
+      } else if(shape==='mag_folding_knife'){
+        // Authentic Bone-Handled Folding Pocket Knife (bolsters + handle scales + pivot pin + hinged blade at 135°!)
+        const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7dcc6, roughness: 0.62, metalness: 0.08 });
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.88 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.22, metalness: 0.92 });
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.21, 0.14), boneMat);
+        handle.position.set(-0.26, -0.10, 0); g.add(handle);
+        // Brass end bolsters & handle pins
+        [-0.64, 0.12].forEach(bx => {
+          const bol = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.15), brassMat);
+          bol.position.set(bx, -0.10, 0); g.add(bol);
+        });
+        [-0.45, -0.26, -0.08].forEach(px => {
+          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 10), brassMat);
+          pin.rotation.x = Math.PI / 2; pin.position.set(px, -0.10, 0); g.add(pin);
+        });
+        // Blade slot groove along top of handle
+        const groove = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.04, 0.05), darkMat);
+        groove.position.set(-0.26, 0.01, 0); g.add(groove);
+        // Hinged folding clip-point blade pivoting out from the right bolster!
+        const bladeGrp = new THREE.Group(); bladeGrp.position.set(0.12, -0.04, 0); bladeGrp.rotation.z = 0.62;
+        const bShape = new THREE.Shape();
+        bShape.moveTo(0, -0.06); bShape.lineTo(0.62, -0.05); bShape.quadraticCurveTo(0.78, -0.02, 0.84, 0.06);
+        bShape.lineTo(0.56, 0.08); bShape.lineTo(0, 0.07); bShape.closePath();
+        const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+        bGeo.center();
+        const blade = new THREE.Mesh(bGeo, steelMat); blade.position.set(0.40, 0.02, 0); bladeGrp.add(blade);
+        // Nail-nick groove on blade
+        const nick = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.05), darkMat); nick.position.set(0.46, 0.05, 0); bladeGrp.add(nick);
+        g.add(bladeGrp);
+      } else if(shape==='mag_rail_spike'){
+        // Forged Square-Shank Railroad Spike with Offset Chisel Head & Tapered Wedge Tip
+        const shank = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.14), darkMat); g.add(shank);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.24), mMat); head.position.set(0.06, 0.56, 0); g.add(head);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.28, 4), darkMat); tip.rotation.set(Math.PI, Math.PI/4, 0); tip.position.y = -0.66; g.add(tip);
+      } else if(shape==='mag_fishing_reel'){
+        // Baitcaster Fishing Reel with Spool, Side Plates, Crank Handle & Dangling Lure
+        const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.44, 18), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.55 }));
+        spool.rotation.z = Math.PI / 2; g.add(spool);
+        [-0.26, 0.26].forEach(sx => {
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 20), mMat);
+          plate.rotation.z = Math.PI / 2; plate.position.x = sx; g.add(plate);
+        });
+        const crank = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.44, 0.06), darkMat); crank.position.set(0.34, 0.08, 0.10); g.add(crank);
+        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), darkMat); knob.rotation.z = Math.PI / 2; knob.position.set(0.41, 0.28, 0.10); g.add(knob);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.56), darkMat); foot.position.set(0, -0.34, 0); g.add(foot);
+      } else if(shape==='mag_keyring'){
+        // Split Steel Keyring holding 2 Keys + Gleaming Gold Wedding Band
+        const ringLoop = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.035, 10, 24), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.25 }));
+        ringLoop.position.y = 0.24; g.add(ringLoop);
+        const goldBand = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.055, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.95, roughness: 0.14 }));
+        goldBand.position.set(0.28, -0.06, 0.06); goldBand.rotation.y = 0.5; g.add(goldBand);
+        [-0.14, 0.02].forEach((kx, ki) => {
+          const keyG = new THREE.Group(); keyG.position.set(kx, -0.18, -ki * 0.06); keyG.rotation.z = ki === 0 ? 0.25 : -0.18;
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.025, 8, 16), mMat); bow.position.y = 0.20; keyG.add(bow);
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.025), mMat); blade.position.y = -0.06; keyG.add(blade);
+          g.add(keyG);
+        });
+      } else if(shape==='mag_tackle_box'){
+        // Hinged Steel Tackle Box with Carry Handle & Twin Front Latches
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.46, 0.56), mMat); base.position.y = -0.12; g.add(base);
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.18, 0.59), darkMat); lid.position.y = 0.20; g.add(lid);
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 8, 18, Math.PI), darkMat); handle.position.y = 0.29; g.add(handle);
+        [-0.32, 0.32].forEach(lx => {
+          const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 0.05), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.25 }));
+          clasp.position.set(lx, 0.10, 0.30); g.add(clasp);
+        });
+      } else if(shape==='mag_bayonet'){
+        // Civil War Socket Bayonet (Hollow Musket Socket + Elbow + Long Fluted Triangular Blade)
+        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.38, 14, 1, true), darkMat); sock.position.set(-0.56, -0.12, 0); sock.rotation.z = Math.PI / 2; g.add(sock);
+        const elbow = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 10), darkMat); elbow.position.set(-0.36, 0.0, 0); g.add(elbow);
+        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.075, 1.25, 3), new THREE.MeshStandardMaterial({ color: 0xdbe4ee, metalness: 0.9, roughness: 0.26 }));
+        blade.rotation.z = -Math.PI / 2; blade.position.set(0.28, 0.10, 0); g.add(blade);
+      } else if(shape==='mag_cannonball'){
+        // Solid Pitted 12-Pound Cast-Iron Cannonball Sphere with Mold Seam
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 18), darkMat); g.add(ball);
+        const seam = new THREE.Mesh(new THREE.TorusGeometry(0.542, 0.014, 6, 28), mMat); g.add(seam);
+      } else if(shape==='mag_chain'){
+        // Interlocking Forged Iron Drag Chain Links
+        for(let i = 0; i < 6; i++){
+          const link = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.048, 8, 16), i % 2 === 0 ? darkMat : mMat);
+          link.scale.set(1.35, 0.78, 1.0);
+          link.position.set(-0.62 + i * 0.25, Math.sin(i * 0.8) * 0.08, 0);
+          link.rotation.x = i % 2 === 0 ? 0 : Math.PI / 2;
+          g.add(link);
+        }
+      } else if(shape==='mag_grappling_hook'){
+        // Four-Prong Forged Iron Grappling Hook
+        const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.055, 1.10, 10), darkMat); g.add(shank);
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 8, 16), mMat); eye.position.y = 0.62; g.add(eye);
+        for(let i = 0; i < 4; i++){
+          const a = (i / 4) * Math.PI * 2;
+          const prong = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.038, 8, 14, Math.PI * 0.9), darkMat);
+          prong.position.set(Math.cos(a) * 0.22, -0.32, Math.sin(a) * 0.22);
+          prong.rotation.set(0, -a, Math.PI * 0.85);
+          g.add(prong);
+        }
+      } else if(shape==='mag_scooter'){
+        // Submerged Kick-Scooter (Flat Deck, Inline Small Wheels, Tall Stem & T-Bar Handlebars)
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.07, 0.24), mMat); deck.position.set(0, -0.36, 0); g.add(deck);
+        [-0.44, 0.44].forEach(wx => {
+          const wh = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.038, 8, 18), darkMat); wh.position.set(wx, -0.42, 0); g.add(wh);
+        });
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, 1.02, 10), mMat); stem.position.set(-0.38, 0.14, 0); stem.rotation.z = 0.18; g.add(stem);
+        const tbar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.56, 10), darkMat); tbar.rotation.x = Math.PI / 2; tbar.position.set(-0.47, 0.62, 0); g.add(tbar);
+      } else if(shape==='mag_rotary_phone'){
+        // Vintage Rotary Desk Phone (Sloped Base + Circular Finger-Hole Dial + Cradled Handset)
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.34, 0.68), darkMat); base.position.y = -0.18; g.add(base);
+        const topSlope = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.26, 4), darkMat); topSlope.rotation.y = Math.PI / 4; topSlope.position.y = 0.08; g.add(topSlope);
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+        dial.rotation.x = 0.95; dial.position.set(0, 0.02, 0.30); g.add(dial);
+        const handset = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.64, 8, 12), darkMat); handset.rotation.z = Math.PI / 2; handset.position.set(0, 0.28, -0.02); g.add(handset);
+        [-0.36, 0.36].forEach(ex => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.14, 14), darkMat); cup.position.set(ex, 0.22, -0.02); g.add(cup);
+        });
+      } else if(shape==='mag_cash_drawer'){
+        // Compartmented Antique Cash Register Drawer Tray with Oxidized Coins
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.24, 0.82), darkMat); g.add(tray);
+        const inner = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.18, 0.72), mMat); inner.position.y = 0.05; g.add(inner);
+        [-0.34, 0, 0.34].forEach(dx => {
+          const div = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.20, 0.72), darkMat); div.position.set(dx, 0.06, 0); g.add(div);
+        });
+        const coinM = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.3 });
+        [[-0.18,0.16,0.12],[0.18,0.16,-0.10],[0.42,0.16,0.15]].forEach(([cx,cy,cz])=>{
+          const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.025, 14), coinM); c.position.set(cx, cy, cz); g.add(c);
+        });
+      } else if(shape==='mag_outboard'){
+        // Outboard Motor Lower Unit (Vertical Leg + Bullet Gearcase + Skeg Fin + Rear Prop)
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.88, 0.36), darkMat); leg.position.set(0, 0.16, 0); g.add(leg);
+        const cav = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.56), mMat); cav.position.set(0, -0.06, 0); g.add(cav);
+        const bullet = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.52, 8, 14), mMat); bullet.rotation.x = Math.PI / 2; bullet.position.set(0, -0.28, 0.04); g.add(bullet);
+        const skeg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 0.28), darkMat); skeg.position.set(0, -0.52, 0.02); g.add(skeg);
+        for(let i = 0; i < 3; i++){
+          const a = (i / 3) * Math.PI * 2;
+          const bl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.08), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.25 }));
+          bl.position.set(Math.cos(a) * 0.14, -0.28 + Math.sin(a) * 0.14, -0.34); bl.rotation.z = a; g.add(bl);
+        }
+      } else if(shape==='mag_motorcycle'){
+        // Vintage Motorcycle Frame (Wide Tires, Teardrop Tank, Engine Block & Exhaust)
+        const tireGeo = new THREE.TorusGeometry(0.32, 0.095, 10, 22);
+        [-0.56, 0.56].forEach(wx => {
+          const wh = new THREE.Mesh(tireGeo, darkMat); wh.position.set(wx, -0.22, 0); g.add(wh);
+        });
+        const eng = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.26), mMat); eng.position.set(0, -0.10, 0); g.add(eng);
+        const tank = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.34, 8, 12), new THREE.MeshStandardMaterial({ color: 0x991b1b, metalness: 0.55, roughness: 0.4 }));
+        tank.rotation.z = Math.PI / 2; tank.position.set(-0.10, 0.24, 0); g.add(tank);
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.78, 8), mMat); fork.rotation.z = 0.42; fork.position.set(-0.42, 0.10, 0); g.add(fork);
+        const exh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.78, 8), mMat); exh.rotation.z = Math.PI / 2; exh.position.set(0.28, -0.22, 0.18); g.add(exh);
+      } else if(shape==='mag_tool_axe'){
+        // Forged Axe / Hatchet / Pickaxe / Hammer Head & Haft
+        const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.18, 10), new THREE.MeshStandardMaterial({ map: barkTex, color: 0x6b472b, roughness: 0.9 }));
+        g.add(haft);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 0.14), darkMat); head.position.set(0.12, 0.44, 0); g.add(head);
+        const edge = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.20, 4), mMat); edge.rotation.z = -Math.PI / 2; edge.position.set(0.44, 0.44, 0); g.add(edge);
+      } else if(shape==='mag_bell'){
+        // Flared Metal Bell with Top Loop & Clapper
+        const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.46, 0.68, 20), mMat); g.add(bell);
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 16), darkMat); loop.position.y = 0.42; g.add(loop);
+        const clap = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 10), darkMat); clap.position.y = -0.36; g.add(clap);
       }
       attachIntricateItemDetails3D(g, item, traits);
       // Conforming, Raycast-Snapped, Varied-Size Detailed Socketed Jewels + Rarity Shimmer Modification
@@ -10458,6 +10617,61 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         ctx.fillStyle = pm.txtHex; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = 'bold 12px monospace'; ctx.fillText(`${pm.state} ${pm.year}`, 0, -20);
         ctx.font = '900 26px monospace'; ctx.fillText(pm.reg, 0, 12);
+        ctx.restore();
+      } else if(s==='mag_folding_knife'){
+        ctx.save(); ctx.translate(cx, cy);
+        // Bone handle + brass bolsters
+        ctx.fillStyle='#e7dcc6'; ctx.strokeStyle='#78350f'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.roundRect(-84, -4, 104, 30, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#d4af37'; ctx.fillRect(-84, -4, 18, 30); ctx.fillRect(2, -4, 18, 30);
+        // Hinged steel clip-point blade at angle
+        ctx.translate(12, 6); ctx.rotate(-0.55);
+        ctx.fillStyle='#dbe4ee'; ctx.strokeStyle='#475569'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(74,-8); ctx.quadraticCurveTo(96,-2,102,10); ctx.lineTo(0,10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      } else if(s==='mag_rail_spike'){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle='#64748b'; ctx.strokeStyle='#1e293b'; ctx.lineWidth=3;
+        ctx.fillRect(-12, -55, 24, 118); ctx.strokeRect(-12, -55, 24, 118);
+        ctx.fillRect(-26, -72, 64, 20); ctx.strokeRect(-26, -72, 64, 20);
+        ctx.beginPath(); ctx.moveTo(-12,63); ctx.lineTo(12,63); ctx.lineTo(0,88); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      } else if(s==='mag_rotary_phone'){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle='#1e293b'; ctx.strokeStyle='#64748b'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.roundRect(-64, -18, 128, 76, 12); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-78, -54, 156, 26, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.arc(0, 22, 26, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#0f172a'; for(let i=0;i<8;i++){const a=(i/8)*Math.PI*1.6-0.4; ctx.beginPath(); ctx.arc(Math.cos(a)*16, 22+Math.sin(a)*16, 3.5, 0, Math.PI*2); ctx.fill();}
+        ctx.restore();
+      } else if(s==='mag_cannonball'){
+        ctx.save(); ctx.translate(cx, cy);
+        const cg=ctx.createRadialGradient(-22,-22,8,0,0,72); cg.addColorStop(0,'#64748b'); cg.addColorStop(1,'#1e293b');
+        ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,0,70,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#0f172a'; ctx.lineWidth=3; ctx.stroke();
+        ctx.restore();
+      } else if(s==='mag_chain'){
+        ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=10;
+        for(let i=0;i<4;i++){ ctx.beginPath(); ctx.ellipse(-54+i*36, (i%2)*10-5, 22, 12, 0, 0, Math.PI*2); ctx.stroke(); }
+        ctx.restore();
+      } else if(s==='mag_keyring'){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(0, -24, 30, 0, Math.PI*2); ctx.stroke();
+        ctx.strokeStyle='#fbbf24'; ctx.lineWidth=9; ctx.beginPath(); ctx.arc(32, 22, 22, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle='#94a3b8'; ctx.fillRect(-26, 6, 12, 58); ctx.fillRect(-6, 10, 12, 54);
+        ctx.restore();
+      } else if(s==='mag_scooter' || s==='mag_motorcycle' || s==='mag_bike'){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.strokeStyle='#94a3b8'; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.arc(-48, 36, s==='mag_scooter'?16:28, 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(48, 36, s==='mag_scooter'?16:28, 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-48,36); ctx.lineTo(48,36); ctx.moveTo(-44,28); ctx.lineTo(-56,-54); ctx.lineTo(-32,-54); ctx.stroke();
+        ctx.restore();
+      } else if(s==='mag_tackle_box' || s==='mag_cash_drawer'){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle='#475569'; ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.roundRect(-72, -32, 144, 78, 8); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle='#facc15'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0, -32, 24, Math.PI, 0); ctx.stroke();
         ctx.restore();
       } else if(s==='ring'){
         const rd=traits.ringDesign||'solitaire';
@@ -13605,22 +13819,38 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       const baseNoun = nouns[Math.floor(rand() * nouns.length)];
       const cond = WATER_CONDITIONS[Math.floor(rand() * WATER_CONDITIONS.length)];
       const nl = baseNoun.toLowerCase();
-      let shape = WATER_SHAPES_POOL[Math.floor(rand() * WATER_SHAPES_POOL.length)];
-      if(nl.includes('anchor') || nl.includes('grapple') || nl.includes('hook') || nl.includes('chain') || nl.includes('harpoon')) shape = 'mag_anchor';
-      else if(nl.includes('bike') || nl.includes('bicycle') || nl.includes('vespa') || nl.includes('cyclo') || nl.includes('wheel')) shape = 'mag_bike';
-      else if(nl.includes('padlock') || nl.includes('key') || nl.includes('latch')) shape = 'mag_padlock';
-      else if(nl.includes('skillet') || nl.includes('oven') || nl.includes('pan') || nl.includes('kettle')) shape = 'mag_skillet';
-      else if(nl.includes('helmet') || nl.includes('cannonball') || nl.includes('shot') || nl.includes('bell')) shape = 'mag_helmet';
-      else if(nl.includes('prop') || nl.includes('gear') || nl.includes('reel') || nl.includes('pulley')) shape = 'mag_propeller';
-      else if(nl.includes('box') || nl.includes('chest') || nl.includes('safe') || nl.includes('vault') || nl.includes('coffer') || nl.includes('trunk') || nl.includes('drawer')) shape = (nl.includes('vault') || nl.includes('safe') || nl.includes('chest')) ? 'locked' : 'mag_safe';
-      else if(nl.includes('dagger') || nl.includes('knife') || nl.includes('bayonet') || nl.includes('sword') || nl.includes('machete') || nl.includes('axe') || nl.includes('blade') || nl.includes('spear')) shape = 'proc_dagger';
-      else if(nl.includes('lantern') || nl.includes('lamp')) shape = 'proc_lantern';
+      let shape = 'mag_wrench';
+      if(nl.includes('plate')) shape = 'mag_plate';
+      else if(nl.includes('bayonet')) shape = 'mag_bayonet';
+      else if(nl.includes('folding') || nl.includes('pocket knife') || nl.includes('fishing knife')) shape = 'mag_folding_knife';
+      else if(nl.includes('spike') || nl.includes('bolt') || nl.includes('piton') || nl.includes('pin') || nl.includes('chisel') || nl.includes('wedge')) shape = 'mag_rail_spike';
+      else if(nl.includes('axe') || nl.includes('hatchet') || nl.includes('hammer') || nl.includes('mallet') || nl.includes('pick') || nl.includes('spade') || nl.includes('shovel')) shape = 'mag_tool_axe';
+      else if(nl.includes('bell')) shape = 'mag_bell';
+      else if(nl.includes('cannonball') || nl.includes('canon shot') || nl.includes('shot')) shape = 'mag_cannonball';
+      else if(nl.includes('chain') || nl.includes('shackle') || nl.includes('mooring ring')) shape = 'mag_chain';
+      else if(nl.includes('grapple') || nl.includes('hook') || nl.includes('gaff') || nl.includes('harpoon')) shape = 'mag_grappling_hook';
+      else if(nl.includes('anchor')) shape = 'mag_anchor';
+      else if(nl.includes('scooter')) shape = 'mag_scooter';
+      else if(nl.includes('motorcycle') || nl.includes('vespa')) shape = 'mag_motorcycle';
+      else if(nl.includes('bike') || nl.includes('bicycle') || nl.includes('cyclo') || nl.includes('wheel')) shape = 'mag_bike';
+      else if(nl.includes('keyring')) shape = 'mag_keyring';
+      else if(nl.includes('padlock') || nl.includes('latch')) shape = 'mag_padlock';
+      else if(nl.includes('key')) shape = 'fantasy_key';
+      else if(nl.includes('skillet') || nl.includes('oven') || nl.includes('pan') || nl.includes('kettle') || nl.includes('teapot')) shape = 'mag_skillet';
+      else if(nl.includes('helmet') || nl.includes('visor') || nl.includes('kabuto')) shape = 'mag_helmet';
+      else if(nl.includes('outboard')) shape = 'mag_outboard';
+      else if(nl.includes('reel')) shape = 'mag_fishing_reel';
+      else if(nl.includes('prop') || nl.includes('gear') || nl.includes('pulley')) shape = 'mag_propeller';
+      else if(nl.includes('phone')) shape = 'mag_rotary_phone';
+      else if(nl.includes('drawer')) shape = 'mag_cash_drawer';
+      else if(nl.includes('vault') || nl.includes('safe') || nl.includes('chest') || nl.includes('strongbox') || nl.includes('coffer') || nl.includes('reliquary')) shape = 'locked';
+      else if(nl.includes('box') || nl.includes('trunk') || nl.includes('case') || nl.includes('tackle') || nl.includes('lunchbox')) shape = 'mag_tackle_box';
+      else if(nl.includes('dagger') || nl.includes('knife') || nl.includes('sword') || nl.includes('machete') || nl.includes('blade') || nl.includes('spear') || nl.includes('dirk') || nl.includes('cutlass') || nl.includes('saber')) shape = 'proc_dagger';
+      else if(nl.includes('lantern') || nl.includes('lamp') || nl.includes('canteen') || nl.includes('flask')) shape = 'proc_lantern';
       else if(nl.includes('compass') || nl.includes('sextant')) shape = 'lore_compass';
-      else if(nl.includes('revolver') || nl.includes('six-shooter') || nl.includes('musket') || nl.includes('barrel')) shape = 'pistol';
+      else if(nl.includes('revolver') || nl.includes('six-shooter') || nl.includes('musket') || nl.includes('barrel') || nl.includes('flintlock') || nl.includes('matchlock')) shape = 'pistol';
       else if(nl.includes('shoe') || nl.includes('stirrup')) shape = 'mag_horseshoe';
-      else if(nl.includes('plate')) shape = 'mag_plate';
       else if(nl.includes('ring')) shape = 'ring';
-      else shape = 'mag_wrench';
 
       const isLocked = shape === 'locked';
       const pullReq = isLocked ? (900 + Math.floor(rand() * 1400)) : (65 + Math.floor(rand() * 560));
@@ -13636,18 +13866,58 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       };
     }
 
-    // 3D Magnet Puck + Attached 3D Catch Cluster + Pre-allocated Rope & Arc Buffers (ZERO GC lag!)
+    // Build Distinct 3D Model for Every Shop Magnet Tier (used in both Overworld & 3D Mini-Game!)
+    function buildMagnetModel3D(magObj, scaleMult=1.0){
+      const grp = new THREE.Group();
+      const v = (magObj && magObj.vis) || { style:'single_disc', bodyHex:0xdbe4ee, accentHex:0xfacc15, scale:1.0 };
+      const bodyM = new THREE.MeshStandardMaterial({ color: v.bodyHex, metalness: 0.88, roughness: 0.20 });
+      const accM  = new THREE.MeshStandardMaterial({ color: v.accentHex, metalness: 0.80, roughness: 0.26 });
+      const steelM = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+      const s = (v.scale || 1.0) * scaleMult;
+      grp.scale.setScalar(s);
+
+      if(v.style === 'double_disc'){
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.18, 22), bodyM));
+        const ringT = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 8, 20), accM); ringT.rotation.x = Math.PI / 2; ringT.position.y = 0.09; grp.add(ringT);
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.032, 8, 16), steelM); eye.position.set(0, 0.15, 0); grp.add(eye);
+      } else if(v.style === 'cyl_360'){
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.36, 20), bodyM));
+        const flg = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 20), accM); flg.position.y = 0.14; grp.add(flg);
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 16), steelM); eye.position.y = 0.24; grp.add(eye);
+      } else if(v.style === 'armored_cyl'){
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.42, 22), bodyM));
+        [-0.14, 0.14].forEach(ry => {
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.032, 8, 22), accM); band.rotation.x = Math.PI / 2; band.position.y = ry; grp.add(band);
+        });
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.038, 8, 16), accM); eye.position.y = 0.28; grp.add(eye);
+      } else if(v.style === 'heavy_drum'){
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.50, 24), bodyM));
+        [-0.18, 0, 0.18].forEach(ry => {
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.028, 8, 24), accM); band.rotation.x = Math.PI / 2; band.position.y = ry; grp.add(band);
+        });
+        const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 8, 18), accM); shackle.position.y = 0.34; grp.add(shackle);
+      } else if(v.style === 'octa_beast'){
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.48, 8), bodyM));
+        const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.12, 8), new THREE.MeshStandardMaterial({ color: v.accentHex, emissive: v.accentHex, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.2 }));
+        grp.add(glow);
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.042, 8, 18), steelM); eye.position.y = 0.32; grp.add(eye);
+      } else if(v.style === 'mega_cube'){
+        grp.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), bodyM));
+        const cage = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.60, 0.60), new THREE.MeshStandardMaterial({ color: v.accentHex, wireframe: true }));
+        grp.add(cage);
+        const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), accM); shackle.position.y = 0.40; grp.add(shackle);
+      } else {
+        // Starter compact single-sided disc
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 20), bodyM));
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.030, 8, 14), accM); eye.position.y = 0.14; grp.add(eye);
+      }
+      return grp;
+    }
+
+    // 3D Overworld Magnet Puck + Attached 3D Catch Cluster + Pre-allocated Rope & Arc Buffers
     const magGroup3D = new THREE.Group(); scene.add(magGroup3D);
-    const magPuck = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.14, 0.09, 14),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.90, roughness: 0.18 })
-    );
-    const magEye = new THREE.Mesh(
-      new THREE.TorusGeometry(0.055, 0.016, 6, 12),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.25 })
-    );
-    magEye.position.y = 0.065; magPuck.add(magEye);
-    // Visual 3D metallic cluster attached directly to the magnet when catches latch on!
+    const magPuck = new THREE.Group();
+    const magPuckVisual = new THREE.Group(); magPuck.add(magPuckVisual);
     const magCatchCluster = new THREE.Group();
     const _catchMatA = new THREE.MeshStandardMaterial({ color: 0x7c4a21, metalness: 0.72, roughness: 0.45 });
     const _catchMatB = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.30 });
@@ -13659,6 +13929,14 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     });
     magPuck.add(magCatchCluster);
     magPuck.visible = false; magGroup3D.add(magPuck);
+
+    function syncOverworldMagnetVisuals(){
+      while(magPuckVisual.children.length) magPuckVisual.remove(magPuckVisual.children[0]);
+      magPuckVisual.add(buildMagnetModel3D(equippedMagnet, 0.42));
+      if(magRopeLine && magRopeLine.material && equippedRope && equippedRope.vis){
+        magRopeLine.material.color.setHex(equippedRope.vis.hex);
+      }
+    }
 
     const _ropeArr = new Float32Array(6);
     const magRopeGeo = new THREE.BufferGeometry();
@@ -13855,6 +14133,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       magCurPos.copy(magStartPos);
       magFlightT = 0; magSinkT = 0; magAttachedList = [];
       syncAttachedCatchVisuals();
+      syncOverworldMagnetVisuals();
       magState = 'flying';
       magPuck.visible = true; magRopeLine.visible = true;
       magAimReticle.visible = false; magArcLine.visible = false;
@@ -14120,24 +14399,23 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       bed.rotation.x = -Math.PI / 2; bed.position.y = -2.35; mgScene.add(bed);
 
       mgMagnet = new THREE.Group();
-      const puck = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.36, 0.36, 0.20, 20),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 })
+      mgMagnet.add(buildMagnetModel3D(equippedMagnet, 1.0));
+      // Shackle connector matching equipped rope tier
+      const rVis = (equippedRope && equippedRope.vis) || { hex: 0xf97316, rad: 0.02, shackleHex: 0x94a3b8 };
+      const shackleMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.085, 0.022, 8, 14),
+        new THREE.MeshStandardMaterial({ color: rVis.shackleHex || 0x94a3b8, metalness: 0.88, roughness: 0.22 })
       );
-      const eye = new THREE.Mesh(
-        new THREE.TorusGeometry(0.12, 0.035, 8, 16),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.24 })
-      );
-      eye.position.y = 0.16; puck.add(eye);
-      mgMagnet.add(puck);
+      shackleMesh.position.y = 0.34;
+      mgMagnet.add(shackleMesh);
       mgAttachedGroup = new THREE.Group();
       mgMagnet.add(mgAttachedGroup);
       mgScene.add(mgMagnet);
 
-      mgRopeArr = new Float32Array([0, 4.5, 0, 0, 0, 0]);
-      const rGeo = new THREE.BufferGeometry();
-      rGeo.setAttribute('position', new THREE.BufferAttribute(mgRopeArr, 3));
-      mgRope = new THREE.Line(rGeo, new THREE.LineBasicMaterial({ color: 0xf97316 }));
+      // 3D Cylindrical Rope Mesh whose thickness & color visually match the equipped shop rope!
+      const ropeMeshMat = new THREE.MeshStandardMaterial({ color: rVis.hex, roughness: 0.78, metalness: equippedRope.id === 'rope_abyss130' ? 0.55 : 0.08 });
+      mgRope = new THREE.Mesh(new THREE.CylinderGeometry(rVis.rad, rVis.rad, 7.2, 10), ropeMeshMat);
+      mgRope.position.set(0, 3.8, 0);
       mgScene.add(mgRope);
 
       const bCnt = 60, bPos = new Float32Array(bCnt * 3);
@@ -14161,17 +14439,20 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       window._magCalloutT = setTimeout(() => { if(el) el.style.display = 'none'; }, 2600);
     }
 
+    let mgSlippedIds = new Set();
     function tryLatchUnderwaterItem(sourceLabel){
       const maxCap = getMaxMagnetItems();
       if(mgPendingItems.length >= maxCap) return false;
       const effCap = Math.min(equippedMagnet.pullForce, equippedRope.breakLbs);
-      let cand = magWaterTargets.find(wt => !wt.caught && Math.hypot(wt.x - mgCastX, wt.z - mgCastZ) < equippedMagnet.attractRad + 4.5);
+      // Skip any object that already slipped on this cast so you can still latch lighter items on the bottom or ascent!
+      let cand = magWaterTargets.find(wt => !wt.caught && !mgSlippedIds.has(wt.id) && Math.hypot(wt.x - mgCastX, wt.z - mgCastZ) < equippedMagnet.attractRad + 5.5);
       if(!cand){
         const r = seededRand(Math.floor(Math.random()*999999));
-        cand = { id: 'mw_dyn_' + Date.now(), x: mgCastX, z: mgCastZ, caught: false, tmpl: forgeRandomWaterItem(currentRegion.id, r) };
+        cand = { id: 'mw_dyn_' + Date.now() + '_' + Math.floor(Math.random()*999), x: mgCastX, z: mgCastZ, caught: false, tmpl: forgeRandomWaterItem(currentRegion.id, r) };
       }
       if(effCap < cand.tmpl.pullReq){
-        showMagnetCallout(`⚠️ Heavy object (${cand.tmpl.pullReq} lb) slipped off your ${effCap} lb rig!`);
+        mgSlippedIds.add(cand.id);
+        showMagnetCallout(`⚠️ Heavy object (${cand.tmpl.pullReq} lb) slipped off your ${effCap} lb rig — keep reeling to find another!`);
         return false;
       }
       cand.caught = true;
@@ -14208,7 +14489,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       mgCastX = cx; mgCastZ = cz;
       mgMaxDepth = Math.max(8, Math.min(26, Math.round(castDist * 1.45)));
       mgDepth = 0; mgReelProg = 0; mgHoldReel = false; mgShakeVel = 0; mgShakeCooldown = 0; mgReelCheckT = 0;
-      mgPendingItems = [];
+      mgPendingItems = []; mgSlippedIds = new Set();
       mgPhase = 'sinking';
 
       document.getElementById('mag-minigame-backdrop').style.display = 'flex';
@@ -14257,8 +14538,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           const wobble = Math.sin(now * 0.045) * mgShakeVel * 0.38;
           mgMagnet.position.set(wobble, my, 0);
           mgMagnet.rotation.z = wobble * 1.1;
-          mgRopeArr[3] = wobble; mgRopeArr[4] = my + 0.16;
-          mgRope.geometry.attributes.position.needsUpdate = true;
+          mgRope.position.set(wobble * 0.5, my + 3.9, 0); mgRope.rotation.z = -wobble * 0.14;
 
           document.getElementById('mag-mg-phase').textContent = 'SINKING…';
           document.getElementById('mag-mg-depth-lbl').textContent = `Depth: ${mgDepth.toFixed(1)} / ${mgMaxDepth} ft`;
@@ -14268,20 +14548,25 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           if(norm >= 1){
             mgPhase = 'reeling';
             mgReelProg = 0;
+            // Chance to latch an item right on the riverbed upon touchdown (even if nothing latched on the way down or a heavy object slipped!)
+            if(mgPendingItems.length < maxCap && Math.random() < 0.55){
+              tryLatchUnderwaterItem('on the riverbed');
+            }
             document.getElementById('mag-mg-shake-btn').style.display = 'none';
             document.getElementById('mag-mg-reel-btn').style.display = 'inline-block';
             document.getElementById('mag-mg-phase').textContent = 'ON RIVERBED — REEL IN';
-            document.getElementById('mag-mg-status').textContent = 'Hold REEL IN to drag the magnet slowly across the riverbed!';
+            document.getElementById('mag-mg-status').textContent = 'Hold REEL IN to drag slowly across the bottom & up through the water!';
           }
         } else if(mgPhase === 'reeling'){
           if(mgHoldReel){
             const weightSlow = 1 + mgPendingItems.length * 0.18;
             mgReelProg += dt / (5.5 * weightSlow);
             mgReelCheckT += dt;
-            if(mgReelCheckT >= 1.15){
+            if(mgReelCheckT >= 0.95){
               mgReelCheckT = 0;
-              if(mgPendingItems.length < maxCap && Math.random() < 0.44){
-                tryLatchUnderwaterItem('while reeling');
+              const chance = mgPendingItems.length === 0 ? 0.58 : 0.36;
+              if(mgPendingItems.length < maxCap && Math.random() < chance){
+                tryLatchUnderwaterItem(mgReelProg < 0.35 ? 'on the riverbed' : 'on the way up');
               }
             }
           }
@@ -14290,8 +14575,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           const dragSway = mgHoldReel ? Math.sin(now * 0.015) * 0.14 : 0;
           mgMagnet.position.set(dragSway, my, 0);
           mgMagnet.rotation.z = dragSway * 0.6;
-          mgRopeArr[3] = dragSway; mgRopeArr[4] = my + 0.16;
-          mgRope.geometry.attributes.position.needsUpdate = true;
+          mgRope.position.set(dragSway * 0.5, my + 3.9, 0); mgRope.rotation.z = -dragSway * 0.08;
 
           document.getElementById('mag-mg-phase').textContent = mgHoldReel ? 'REELING IN…' : 'HOLD TO REEL';
           document.getElementById('mag-mg-depth-lbl').textContent = `Reeled: ${Math.round(norm * 100)}%`;
@@ -14717,14 +15001,14 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         fishingMagnets.forEach(m=>{
           const r=rarityMeta(m.rarity), isEq=equippedMagnet.id===m.id, locked=!m.owned&&(magnetLevel<m.reqLvl||magnetRep<m.reqRep), rrCost=Math.max(1,Math.round(m.price*0.5));
           const row=document.createElement('div'); row.className='card-row';
-          row.innerHTML=`<div><h4 class="${m.owned?r.cls:''}">${m.owned?`[${r.label}] `:''}${m.name} (${m.pullForce} lb pull)</h4><p>${m.desc}${!m.owned?` · Req: MF Lv.${m.reqLvl}, ${m.reqRep} MagRep`:''}</p></div><div style="display:flex;gap:5px;">${m.owned&&m.price>0?`<button class="action-btn purple" onclick="rerollFishingMagnet('${m.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${(isEq||locked)?'disabled':''} onclick="buyOrEquipMagnet('${m.id}')">${isEq?'Equipped':(m.owned?'Equip':(locked?'Locked':`Buy $${m.price}`))}</button></div>`;
+          row.innerHTML=`<div><h4 class="${m.owned?r.cls:''}"><span class="alloy-swatch" style="background:${(m.vis&&m.vis.swatch)||'#cbd5e1'};"></span>${m.owned?`[${r.label}] `:''}${m.name} (${m.pullForce} lb pull)</h4><p>${m.desc}${!m.owned?` · Req: MF Lv.${m.reqLvl}, ${m.reqRep} MagRep`:''}</p></div><div style="display:flex;gap:5px;">${m.owned&&m.price>0?`<button class="action-btn purple" onclick="rerollFishingMagnet('${m.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${(isEq||locked)?'disabled':''} onclick="buyOrEquipMagnet('${m.id}')">${isEq?'Equipped':(m.owned?'Equip':(locked?'Locked':`Buy $${m.price}`))}</button></div>`;
           body.appendChild(row);
         });
         body.innerHTML+=`<div class="section-hdr">🪢 Magnet Fishing — Ropes (Determines Max Cast Distance &amp; Break Strength!)</div>`;
         fishingRopes.forEach(rp=>{
           const r=rarityMeta(rp.rarity), isEq=equippedRope.id===rp.id, locked=!rp.owned&&(magnetLevel<rp.reqLvl||magnetRep<rp.reqRep), rrCost=Math.max(1,Math.round(rp.price*0.5));
           const row=document.createElement('div'); row.className='card-row';
-          row.innerHTML=`<div><h4 class="${rp.owned?r.cls:''}">${rp.owned?`[${r.label}] `:''}${rp.name} (${rp.lengthFt} ft · ${rp.breakLbs} lb break)</h4><p>${rp.desc}${!rp.owned?` · Req: MF Lv.${rp.reqLvl}, ${rp.reqRep} MagRep`:''}</p></div><div style="display:flex;gap:5px;">${rp.owned&&rp.price>0?`<button class="action-btn purple" onclick="rerollFishingRope('${rp.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${(isEq||locked)?'disabled':''} onclick="buyOrEquipRope('${rp.id}')">${isEq?'Equipped':(rp.owned?'Equip':(locked?'Locked':`Buy $${rp.price}`))}</button></div>`;
+          row.innerHTML=`<div><h4 class="${rp.owned?r.cls:''}"><span class="alloy-swatch" style="background:${(rp.vis&&rp.vis.swatch)||'#f97316'};"></span>${rp.owned?`[${r.label}] `:''}${rp.name} (${rp.lengthFt} ft · ${rp.breakLbs} lb break)</h4><p>${rp.desc}${!rp.owned?` · Req: MF Lv.${rp.reqLvl}, ${rp.reqRep} MagRep`:''}</p></div><div style="display:flex;gap:5px;">${rp.owned&&rp.price>0?`<button class="action-btn purple" onclick="rerollFishingRope('${rp.id}')">🎲 Re-roll $${rrCost}</button>`:''}<button class="action-btn ${isEq?'green':''}" ${(isEq||locked)?'disabled':''} onclick="buyOrEquipRope('${rp.id}')">${isEq?'Equipped':(rp.owned?'Equip':(locked?'Locked':`Buy $${rp.price}`))}</button></div>`;
           body.appendChild(row);
         });
         body.innerHTML+=`<div class="section-hdr">Search Coils (Rolls Random Rarity on Buy!)</div>`;
@@ -17710,7 +17994,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         m.attractRad = Math.round((m.baseRad + rIdx * 0.22) * 100) / 100;
         showToast(`Rolled [${rar.label}] ${m.name}! (${m.pullForce} lb pull)`);
       }
-      equippedMagnet = m; updateMagnetHud(); updateHudStats(); saveGame(); renderActiveTab();
+      equippedMagnet = m; syncOverworldMagnetVisuals(); updateMagnetHud(true); updateHudStats(); saveGame(); renderActiveTab();
     }
     function rerollFishingMagnet(id){
       const m = fishingMagnets.find(x => x.id === id);
@@ -17740,7 +18024,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         rp.breakLbs = Math.round(rp.baseBreak * (1 + rIdx * 0.14));
         showToast(`Rolled [${rar.label}] ${rp.name}! (${rp.breakLbs} lb break)`);
       }
-      equippedRope = rp; updateMagnetHud(); updateHudStats(); saveGame(); renderActiveTab();
+      equippedRope = rp; syncOverworldMagnetVisuals(); updateMagnetHud(true); updateHudStats(); saveGame(); renderActiveTab();
     }
     function rerollFishingRope(id){
       const rp = fishingRopes.find(x => x.id === id);
