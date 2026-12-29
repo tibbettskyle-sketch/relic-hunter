@@ -1,5 +1,5 @@
 {
   "version": "4.0.3",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v4.0.3: One-time full wipe for area boundaries, major mobile/PC performance overhaul (instanced boundaries, optimized leaf trees, throttled radar/exploration, zero-GC rope buffers), fixed village plaza floor & NPC facing, realistic underwater magnet fishing (sinks & re-emerges, metallic clink audio, 3D attached catch cluster, 1-5 item rig cap, zero-stuck retrieve), and 250+ randomly generated water-only finds."
+  "notes": "v4.0.3 Hotfix: Fixed magnet fishing reel-in crash/infinite-item loop (replaced broken gainXP with addXP and reset cast state before awarding hauls), matched Magnet Fishing rep & XP pace to digging, rebalanced underwater find prices by region & rarity to match dig values, and refreshed the one-time v4.0.3 wipe to clear bugged saves."
 }
