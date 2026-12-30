@@ -779,7 +779,7 @@
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
     <div id="boot-err-banner" style="display:none;max-width:92vw;margin:6px auto;padding:8px 10px;border-radius:8px;background:rgba(127,29,29,0.95);border:1.5px solid #f87171;color:#fecaca;font-size:0.72rem;font-family:monospace;text-align:left;word-break:break-word;"></div>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.5b · Realistic Human Proportions + Playable Fantasy/Sci-Fi Races (Human, Elf, Dwarf, Troll, Alien &amp; Orc), Richer Ground/Grass/Tree/Bush Depth (Zero Lag), Approachable Detailed POIs, Realistic Metallic Clink Audio, CNC-Machined Magnets &amp; Braided Ropes, plus Waterway Caches &amp; Locked Chests!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.5c · Realistic Human Proportions + Playable Fantasy/Sci-Fi Races (Human, Elf, Dwarf, Troll, Alien &amp; Orc), Richer Ground/Grass/Tree/Bush Depth (Zero Lag), Approachable Detailed POIs, Realistic Metallic Clink Audio, CNC-Machined Magnets &amp; Braided Ropes, plus Waterway Caches &amp; Locked Chests!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -1346,14 +1346,14 @@
       var msg = (ev && ev.message ? ev.message : 'Script error') + (ev && ev.lineno ? ' (line ' + ev.lineno + ')' : '');
       window._rhBootErrors.push(msg);
       var b = document.getElementById('boot-err-banner');
-      if(b){ b.style.display = 'block'; b.textContent = '⚠️ Boot Error: ' + window._rhBootErrors.slice(-3).join(' | '); }
+      if(b){ b.style.display = 'block'; b.textContent = '⚠️ Boot Error: ' + window._rhBootErrors.slice(0, 3).join(' | '); }
     });
     window.addEventListener('unhandledrejection', function(ev){
       var r = ev && ev.reason;
       var msg = 'Promise: ' + (r && r.message ? r.message : String(r || 'rejected'));
       window._rhBootErrors.push(msg);
       var b = document.getElementById('boot-err-banner');
-      if(b){ b.style.display = 'block'; b.textContent = '⚠️ ' + window._rhBootErrors.slice(-3).join(' | '); }
+      if(b){ b.style.display = 'block'; b.textContent = '⚠️ ' + window._rhBootErrors.slice(0, 3).join(' | '); }
     });
   </script>
   <script>
