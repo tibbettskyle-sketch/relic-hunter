@@ -779,7 +779,7 @@
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
     <div id="boot-err-banner" style="display:none;max-width:92vw;margin:6px auto;padding:8px 10px;border-radius:8px;background:rgba(127,29,29,0.95);border:1.5px solid #f87171;color:#fecaca;font-size:0.72rem;font-family:monospace;text-align:left;word-break:break-word;"></div>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.5c · Realistic Human Proportions + Playable Fantasy/Sci-Fi Races (Human, Elf, Dwarf, Troll, Alien &amp; Orc), Richer Ground/Grass/Tree/Bush Depth (Zero Lag), Approachable Detailed POIs, Realistic Metallic Clink Audio, CNC-Machined Magnets &amp; Braided Ropes, plus Waterway Caches &amp; Locked Chests!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.5d · Realistic Human Proportions + Playable Fantasy/Sci-Fi Races (Human, Elf, Dwarf, Troll, Alien &amp; Orc), Richer Ground/Grass/Tree/Bush Depth (Zero Lag), Approachable Detailed POIs, Realistic Metallic Clink Audio, CNC-Machined Magnets &amp; Braided Ropes, plus Waterway Caches &amp; Locked Chests!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -15994,7 +15994,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           const r = rarityMeta(c.rarity);
           el.innerHTML += `<div class="card-row"><div><h4 class="${r.cls}">[${r.label}] ${c.name}</h4><p>Sew into a randomized Hat, Gloves, Boots, or Storage Pack!</p></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="tiny-btn gold" onclick="sewWearableFromCloth('${c.id}','hat')">👒 Hat</button><button class="tiny-btn blue" onclick="sewWearableFromCloth('${c.id}','gloves')">🧤 Gloves</button><button class="tiny-btn green" onclick="sewWearableFromCloth('${c.id}','boots')">🥾 Boots</button><button class="tiny-btn" style="background:#9333ea;" onclick="sewWearableFromCloth('${c.id}','storage')">🎒 Storage</button></div></div>`;
         });
-      } else {
+      } else if(tailorStation === 'chest'){
         el.innerHTML = `<div class="card-row"><div><h4>📦 Tailor Storage Box</h4><p>All gathered foliage fibers, spun threads &amp; woven cloths are stored here (separate from Character Inventory).</p></div></div>`;
         const renderMatGroup = (label, arr) => {
           if(!arr.length) return;
