@@ -1,5 +1,5 @@
 {
   "version": "4.0.5",
   "url": "https://tibbettskyle-sketch.github.io/relic-hunter/",
-  "notes": "v4.0.5 (Full Wipe): Realistic human proportions + 6 playable races (Human, Elf, Dwarf, Troll, Alien, Orc), richer zero-lag terrain/grass/tree/bush depth, detailed approachable POIs, authentic metallic clink audio, CNC-machined magnets with procedural braided ropes & carabiners, and Waterway Caches & Locked Chests."
+  "notes": "v4.0.5 Update: Fixed the magnet fishing white-screen WebGL context loss glitch by rendering the 3D underwater mini-game through the main renderer (zero extra WebGL contexts), and added rare aged/weathered Waterway Wearables that grant percentage skill boosts once repaired at the Tailor or Forge."
 }
