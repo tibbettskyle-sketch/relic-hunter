@@ -143,7 +143,7 @@
     #globe-pin-tag { position: absolute; pointer-events: none; z-index: 9; background: rgba(15,23,18,0.92); border: 1px solid #d4af37; color: #fef08a; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -135%); display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
     #forge-3d-wrap { position: relative; width: 100%; height: min(225px, 31vh); min-height: 205px; flex-shrink: 0; background: radial-gradient(circle at 50% 48%, #2a1810, #0c0908); border-radius: 12px; border: 1.5px solid #9a3412; overflow: hidden; cursor: pointer; z-index: 2; }
     #forge-3d-hint { position: absolute; bottom: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.64rem; color: #fed7aa; background: rgba(12,9,8,0.72); padding: 4px 8px; border-radius: 6px; pointer-events: none; z-index: 8; }
-    .forge-station-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; flex-shrink: 0; }
+    .forge-station-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 5px; flex-shrink: 0; }
     .forge-st-btn { padding: 8px 6px; border-radius: 8px; border: 1.5px solid #3f4f3f; background: #141c16; color: #cbd5e1; font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center; }
     .forge-st-btn.active { background: linear-gradient(135deg, #c2410c, #ea580c); border-color: #fdba74; color: #fff; box-shadow: 0 0 12px rgba(234,88,12,0.45); }
     .craft-lvl-bar { background: #0d1410; border: 1px solid #3f4f3f; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
@@ -2937,6 +2937,68 @@
         vdi: slot === 'neck' ? 86 : (slot === 'eyewear' ? 74 : 62),
         depth: Math.round((3.4 + rand() * 4.4) * 10) / 10,
         weight: 1
+      };
+    }
+
+    // v4.0.5 Aged & Weathered Waterway Wearables (Rare, Repairable at Tailor or Forge, Percentage Skill Boosts!)
+    function calcWaterwayWearablePctBonuses(rarityId){
+      const rIdx = Math.max(0, RARITIES.findIndex(r => r.id === rarityId));
+      const maxIdx = Math.max(1, RARITIES.length - 1);
+      const norm = rIdx / maxIdx;
+      const statCount = rIdx >= 13 ? 3 : (rIdx >= 7 ? 2 : 1);
+      const minPct = Math.max(5, Math.round(5 + norm * 24));
+      const maxPct = Math.max(minPct + 3, Math.round(9 + norm * 33));
+      const pctBonuses = {};
+      const shuffled = [...STAT_KEYS].sort(() => Math.random() - 0.5);
+      for(let i = 0; i < statCount; i++){
+        pctBonuses[shuffled[i]] = minPct + Math.floor(Math.random() * (maxPct - minPct + 1));
+      }
+      return pctBonuses;
+    }
+    function forgeWaterwayWearable(regionObj, seedFloat){
+      const seed = Math.max(1, Math.floor((seedFloat || Math.random()) * 999999));
+      const rand = seededRand(seed);
+      const slots = ['hat', 'eyewear', 'neck', 'gloves', 'boots'];
+      const icons = { hat:'👒', eyewear:'🕶️', neck:'🏅', gloves:'🧤', boots:'🥾' };
+      const slot = slots[Math.floor(rand() * slots.length)];
+      const repairStation = (slot === 'eyewear' || slot === 'neck') ? 'forge' : 'tailor';
+      const agePrefixes = ['Barnacle-Crusted', 'Silt-Stained', 'Tide-Worn', 'Salt-Corroded', 'Waterlogged Antique', 'Riverbed-Aged'];
+      const agePref = agePrefixes[Math.floor(rand() * agePrefixes.length)];
+      // Rarer than standard wearables: Rare (idx 4) and up!
+      const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.35), 4);
+      const bp = buildWearableBlueprint(slot, rar.id, seed);
+      const repairedColorHex = bp.colorHex, repairedTrimHex = bp.trimHex;
+      // Weathered muted silt/verdigris appearance until repaired!
+      const weatheredColor = new THREE.Color(repairedColorHex).lerp(new THREE.Color(0x4a5244), 0.62).getHex();
+      const weatheredTrim  = new THREE.Color(repairedTrimHex).lerp(new THREE.Color(0x5c5346), 0.58).getHex();
+      bp.colorHex = weatheredColor; bp.trimHex = weatheredTrim;
+      const pctBonuses = calcWaterwayWearablePctBonuses(rar.id);
+      const baseP = slot === 'neck' ? 280 : (slot === 'boots' ? 220 : 185);
+      const price = Math.round((baseP + 90) * rar.mult);
+      const repairCost = Math.max(45, Math.round(price * 0.22));
+      const uid = generateUniqueItemId();
+      const nowStr = new Date().toLocaleString([], { dateStyle:'short', timeStyle:'short' });
+      const bTxt = Object.entries(pctBonuses).map(([k,v]) => `+${v}% ${k}`).join(', ');
+      const shopLabel = repairStation === 'forge' ? 'Forge' : 'Tailor';
+      return {
+        uid,
+        name: `${agePref} ${bp.styleLabel}`,
+        restoredName: `Restored ${rar.label} Waterway ${bp.styleLabel}`,
+        slot, icon: icons[slot], shape: 'wear_' + slot,
+        isWearable: true, isRelic: true, isWaterFind: true, cleaned: true,
+        needsRepair: true, repairStation, repairCost,
+        repairedColorHex, repairedTrimHex,
+        rarity: rar.id, rolledRarity: rar.id,
+        colorHex: weatheredColor, trimHex: weatheredTrim,
+        wearBlueprint: bp,
+        bonuses: {}, pctBonuses,
+        price, value: price, finalValue: price, baseValue: price,
+        metal: repairStation === 'forge' ? 'gold' : 'copper',
+        depth: Math.round((6 + rand() * 14) * 10) / 10,
+        region: `${(regionObj && regionObj.name) || currentRegion.name} (Waterway)`,
+        foundAt: nowStr, weight: 2, count: 1,
+        _magXP: 42, _magRep: 5,
+        desc: `Catalog ID ${uid} [AGED WATERWAY WEARABLE · NEEDS ${shopLabel.toUpperCase()} REPAIR] — Hauled from ${((regionObj && regionObj.name) || currentRegion.name)} waterway on ${nowStr}. Heavily aged and silt-worn from decades underwater. Must be restored at the ${shopLabel} ($${repairCost}) before equipping! Restored Skill Boosts: ${bTxt}.`
       };
     }
 
@@ -13174,16 +13236,38 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       Object.values(equippedWearables).forEach(uid=>{
         if(!uid)return;
         const w=ownedWearables.find(x=>x.uid===uid);
-        if(w&&w.bonuses&&w.bonuses[stat])b+=w.bonuses[stat];
+        if(w&&!w.needsRepair&&w.bonuses&&w.bonuses[stat])b+=w.bonuses[stat];
       });
       return Math.round(b * 10) / 10;
+    }
+    function getWearableSkillPctBonus(stat){
+      let p=0;
+      Object.values(equippedWearables).forEach(uid=>{
+        if(!uid)return;
+        const w=ownedWearables.find(x=>x.uid===uid);
+        if(w&&!w.needsRepair&&w.pctBonuses&&w.pctBonuses[stat])p+=w.pctBonuses[stat];
+      });
+      return Math.round(p);
+    }
+    function formatWearableBonuses(w){
+      if(!w) return '';
+      const parts = [];
+      if(w.pctBonuses){
+        Object.entries(w.pctBonuses).forEach(([k,v]) => parts.push(`+${v}% ${k}`));
+      }
+      if(w.bonuses){
+        Object.entries(w.bonuses).forEach(([k,v]) => parts.push(`+${fmtSkillVal(v)} ${k}`));
+      }
+      return parts.join(', ');
     }
     function getWearableSourcesForSkill(stat){
       const list=[];
       Object.values(equippedWearables).forEach(uid=>{
         if(!uid)return;
         const w=ownedWearables.find(x=>x.uid===uid);
-        if(w&&w.bonuses&&w.bonuses[stat])list.push(`${w.icon} ${w.name} (+${fmtSkillVal(w.bonuses[stat])})`);
+        if(!w || w.needsRepair) return;
+        if(w.bonuses&&w.bonuses[stat])list.push(`${w.icon} ${w.name} (+${fmtSkillVal(w.bonuses[stat])})`);
+        if(w.pctBonuses&&w.pctBonuses[stat])list.push(`${w.icon} ${w.name} (+${w.pctBonuses[stat]}%)`);
       });
       return list;
     }
@@ -13205,7 +13289,12 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       });
       return totals;
     }
-    function getEffSkill(stat){return (skills[stat]||0)+getWearableSkillBonus(stat);}
+    function getEffSkill(stat){
+      const flat = (skills[stat]||0) + getWearableSkillBonus(stat);
+      const pct = getWearableSkillPctBonus(stat);
+      if(!pct) return flat;
+      return Math.round((flat + Math.max(1, flat) * (pct / 100)) * 10) / 10;
+    }
     let nearHomeObj=null,nearbyNpc=null,toastTimer=null;
     function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;},3400);}
     function updateHudStats(){document.getElementById('hud-char-name').textContent=playerProfile.name;document.getElementById('hud-lvl').textContent=`Lv. ${level}`;document.getElementById('hud-region-name').textContent=`${currentRegion.name} · Tap for Menu`;document.getElementById('mini-av-skin').style.background=playerProfile.skin;document.getElementById('mini-av-hair').style.background=playerProfile.hair;document.getElementById('xp-fill').style.width=`${Math.min(100,(xp/xpForNextLevel(level))*100)}%`;document.getElementById('hud-cash').textContent=cash.toFixed(2);document.getElementById('hud-rep').textContent=reputation;document.getElementById('hud-picks').textContent=lockpicks;document.getElementById('hud-weather').textContent=currentWeather;document.getElementById('vdi-model').textContent=equippedDetector.name.toUpperCase();const sp=document.getElementById('hud-sp-badge');sp.style.display=skillPoints>0?'inline-block':'none';sp.textContent=`${skillPoints} SP`;const nb=document.getElementById('notch-btn');nb.disabled=!equippedDetector.hasNotch;nb.textContent=ironNotch?'Iron: OFF':'Iron: ON';nb.classList.toggle('on',ironNotch);}
@@ -14357,6 +14446,8 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       } else if(magState === 'flying'){
         st.textContent = 'Magnet sailing toward water…';
         bt.textContent = 'CASTING…';
+      } else if(mgPhase !== 'idle'){
+        return;
       } else if(magState === 'sinking'){
         st.textContent = '💦 Sinking into the depths…';
         bt.textContent = 'SINKING…';
@@ -14650,19 +14741,50 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       return baseItem;
     }
 
-    let mgScene = null, mgCam = null, mgRenderer = null, mgAnimId = null;
+    let mgScene = null, mgCam = null, mgCanvas = null, mgCtx = null, mgAnimId = null;
     let mgMagnet = null, mgRope = null, mgRopeArr = null, mgBubbles = null, mgAttachedGroup = null;
     let mgPhase = 'idle';
     let mgDepth = 0, mgMaxDepth = 12, mgReelProg = 0, mgHoldReel = false;
     let mgShakeVel = 0, mgShakeCooldown = 0, mgReelCheckT = 0;
     let mgCastX = 0, mgCastZ = 0, mgPendingItems = [], mgReelBound = false;
 
+    function renderMagnetMiniGameFrame(){
+      if(!mgScene || !mgCam || !mgCanvas || !mgCtx || webglContextLost) return;
+      const dpr = renderer.getPixelRatio();
+      const cssW = Math.max(120, Math.min(window.innerWidth, mgCanvas.clientWidth || 420));
+      const cssH = Math.max(120, Math.min(window.innerHeight, mgCanvas.clientHeight || 245));
+      const pxW = Math.max(1, Math.min(renderer.domElement.width, Math.floor(cssW * dpr)));
+      const pxH = Math.max(1, Math.min(renderer.domElement.height, Math.floor(cssH * dpr)));
+      if(mgCanvas.width !== pxW || mgCanvas.height !== pxH){
+        mgCanvas.width = pxW; mgCanvas.height = pxH;
+      }
+      const prevAutoClear = renderer.autoClear;
+      renderer.autoClear = true;
+      renderer.setScissorTest(true);
+      renderer.setViewport(0, 0, cssW, cssH);
+      renderer.setScissor(0, 0, cssW, cssH);
+      renderer.render(mgScene, mgCam);
+      // Blit rendered underwater 3D frame from bottom-left of main WebGL canvas (ZERO extra WebGL contexts!)
+      mgCtx.clearRect(0, 0, mgCanvas.width, mgCanvas.height);
+      mgCtx.drawImage(renderer.domElement, 0, renderer.domElement.height - pxH, pxW, pxH, 0, 0, mgCanvas.width, mgCanvas.height);
+      // Immediately restore full main-world viewport & re-render world so the main screen NEVER glitches or turns white!
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      renderer.autoClear = prevAutoClear;
+      renderer.render(scene, camera);
+    }
+
     function initMagnetMiniGame3D(){
       const wrap = document.getElementById('mag-mg-3d-wrap');
       if(!wrap) return;
-      if(mgRenderer){
-        try{ mgRenderer.dispose(); }catch(e){}
-        if(mgRenderer.domElement && mgRenderer.domElement.parentNode) mgRenderer.domElement.parentNode.removeChild(mgRenderer.domElement);
+      // Reuse a single lightweight 2D display canvas blitted from the main WebGL renderer (prevents mobile WebGL context loss!)
+      if(!mgCanvas || !mgCanvas.parentNode){
+        Array.from(wrap.querySelectorAll('canvas')).forEach(el => el.remove());
+        mgCanvas = document.createElement('canvas');
+        mgCanvas.id = 'mag-mg-canvas';
+        mgCanvas.style.cssText = 'width:100%;height:100%;display:block;';
+        wrap.appendChild(mgCanvas);
+        mgCtx = mgCanvas.getContext('2d');
       }
       const w = wrap.clientWidth || 420, h = wrap.clientHeight || 245;
       mgScene = new THREE.Scene();
@@ -14670,9 +14792,6 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       mgScene.fog = new THREE.FogExp2(0x06253b, 0.14);
       mgCam = new THREE.PerspectiveCamera(48, w / h, 0.1, 40);
       mgCam.position.set(0, 0.2, 5.2);
-      mgRenderer = new THREE.WebGLRenderer({ antialias: true });
-      mgRenderer.setSize(w, h); mgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      wrap.appendChild(mgRenderer.domElement);
 
       mgScene.add(new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 1.1));
       const dl = new THREE.DirectionalLight(0xe0f2fe, 1.4); dl.position.set(2, 6, 4); mgScene.add(dl);
@@ -14747,7 +14866,10 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         return false;
       }
       cand.caught = true;
-      const itemObj = buildWaterFindItemObject(cand);
+      // 10% rare chance to haul up an Aged & Weathered Waterway Wearable (requires Tailor/Forge repair, grants % skill boosts!)
+      const itemObj = (Math.random() < 0.10)
+        ? forgeWaterwayWearable(currentRegion, Math.random())
+        : buildWaterFindItemObject(cand);
       mgPendingItems.push(itemObj);
 
       if(mgAttachedGroup){
@@ -14904,7 +15026,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         } else if(mgPhase === 'revealed'){
           mgMagnet.rotation.y += dt * 1.1;
         }
-        mgRenderer.render(mgScene, mgCam);
+        renderMagnetMiniGameFrame();
         mgAnimId = requestAnimationFrame(stepMg);
       };
       mgAnimId = requestAnimationFrame(stepMg);
@@ -14943,6 +15065,11 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       cancelAnimationFrame(mgAnimId); mgAnimId = null;
       document.getElementById('mag-minigame-backdrop').style.display = 'none';
       resetMagnetCast();
+      if(!webglContextLost){
+        renderer.setScissorTest(false);
+        renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+        renderer.render(scene, camera);
+      }
       if(aborted) showToast('Magnet cast aborted.');
     }
 
@@ -15256,9 +15383,16 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
             let act='';
             if(it.isWearable){
               const gFee = Math.max(15, Math.round((it.price || it.finalValue || 100) * 0.18));
-              const statTxt = Object.entries(it.bonuses||{}).map(([k,v])=>`${k.slice(0,4).toUpperCase()} +${v}`).join(' · ');
-              act += `<span style="font-size:0.62rem;color:#86efac;font-weight:700;">${statTxt}</span>`;
-              act += `<button class="tiny-btn green" onclick="event.stopPropagation();equipWearableFromInventory('${c.id}',${idx})">Equip</button>`;
+              const statTxt = formatWearableBonuses(it);
+              if(it.needsRepair){
+                const stName = it.repairStation === 'forge' ? 'Forge' : 'Tailor';
+                const tabKey = it.repairStation === 'forge' ? 'forge' : 'tailor';
+                act += `<span style="font-size:0.62rem;color:#fbbf24;font-weight:800;">🔧 Needs ${stName} Repair (${statTxt})</span>`;
+                act += `<button class="tiny-btn gold" onclick="event.stopPropagation();openRepairWorkshop('${tabKey}')">Repair at ${stName}</button>`;
+              } else {
+                act += `<span style="font-size:0.62rem;color:#86efac;font-weight:700;">${statTxt}</span>`;
+                act += `<button class="tiny-btn green" onclick="event.stopPropagation();equipWearableFromInventory('${c.id}',${idx})">Equip</button>`;
+              }
               if(!it.grade) act += `<button class="tiny-btn blue" onclick="event.stopPropagation();gradeWearableFromInventory('${c.id}',${idx})">Grade $${gFee}</button>`;
               act += `<button class="tiny-btn gold" onclick="event.stopPropagation();pawnWearableFromInventory('${c.id}',${idx})">Pawn</button>`;
             } else if(it.isLocked) act+=`<button class="tiny-btn gold" onclick="event.stopPropagation();startLockpick('${c.id}',${idx})">Pick 🔑</button>`;
@@ -15370,6 +15504,11 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     function equipWearableFromInventory(cId, idx){
       const c = containers.find(x => x.id === cId);
       if(!c || !c.items[idx]) return;
+      if(c.items[idx].needsRepair){
+        const st = c.items[idx].repairStation === 'forge' ? 'Forge' : 'Tailor';
+        showToast(`🔧 Too weathered to wear! Take it to the ${st} for repairs first.`);
+        return;
+      }
       const it = c.items.splice(idx, 1)[0];
       if(!ownedWearables.some(w => w.uid === it.uid)) ownedWearables.push(it);
       equippedWearables[it.slot] = it.uid;
@@ -15379,7 +15518,44 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       renderActiveTab();
       showToast(`Equipped ${it.name}!`);
     }
-    function startWearableGradingJob(opts){
+    function openRepairWorkshop(tabKey){
+      if(tabKey === 'forge'){ forgeStation = 'repair'; openTab('forge'); }
+      else { tailorStation = 'repair'; openTab('tailor'); }
+    }
+    function getDamagedWaterwayWearables(station){
+      const out = [];
+      containers.forEach(c => {
+        (c.items || []).forEach((it, idx) => {
+          if(it && it.isWearable && it.needsRepair && (!station || it.repairStation === station)){
+            out.push({ cId: c.id, idx, item: it });
+          }
+        });
+      });
+      return out;
+    }
+    function repairWaterwayWearable(cId, idx, station){
+      const c = containers.find(x => x.id === cId);
+      if(!c || !c.items[idx]) return;
+      const it = c.items[idx];
+      if(!it.needsRepair) return;
+      const cost = it.repairCost || 60;
+      if(cash < cost){ showToast(`Need $${cost} to restore this wearable.`); return; }
+      cash -= cost;
+      it.needsRepair = false;
+      it.name = it.restoredName || it.name.replace(/^(Barnacle-Crusted|Silt-Stained|Tide-Worn|Salt-Corroded|Waterlogged Antique|Riverbed-Aged)\s+/i, 'Restored ');
+      if(it.repairedColorHex){ it.colorHex = it.repairedColorHex; if(it.wearBlueprint) it.wearBlueprint.colorHex = it.repairedColorHex; }
+      if(it.repairedTrimHex){ it.trimHex = it.repairedTrimHex; if(it.wearBlueprint) it.wearBlueprint.trimHex = it.repairedTrimHex; }
+      const bTxt = formatWearableBonuses(it);
+      it.desc = `Catalog ID ${it.uid} [RESTORED WATERWAY WEARABLE] — Restored at the ${station === 'forge' ? 'Forge' : 'Tailor'}! Originally hauled from ${it.region}. Skill Boosts: ${bTxt}. Ready to equip!`;
+      if(station === 'forge'){ addCraftingXP(35); } else { addTailorXP(35); }
+      playDigSound(false);
+      updateHudStats();
+      saveGame();
+      if(station === 'forge') renderForgeStationBody();
+      else renderTailorStationBody();
+      showToast(`✨ Restored ${it.name}! (${bTxt}) Ready to equip in Storage!`);
+    }
+        function startWearableGradingJob(opts){
       const w = opts.kind === 'inv_wearable'
         ? (containers.find(x => x.id === opts.cId)?.items[opts.idx])
         : ownedWearables.find(x => x.uid === opts.uid);
@@ -15767,6 +15943,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
           <button class="forge-st-btn ${tailorStation==='loom'?'active':''}" type="button" onclick="setTailorStation('loom')">🎡 Loom<br><span style="font-size:0.6rem;font-weight:600;">3 Fiber → Thread</span></button>
           <button class="forge-st-btn ${tailorStation==='weave'?'active':''}" type="button" onclick="setTailorStation('weave')">🧶 Weaving Rack<br><span style="font-size:0.6rem;font-weight:600;">3 Thread → Cloth</span></button>
           <button class="forge-st-btn ${tailorStation==='sew'?'active':''}" type="button" onclick="setTailorStation('sew')">🪡 Sewing<br><span style="font-size:0.6rem;font-weight:600;">Craft Wearables</span></button>
+          <button class="forge-st-btn ${tailorStation==='repair'?'active':''}" type="button" onclick="setTailorStation('repair')">🔧 Repairs<br><span style="font-size:0.6rem;font-weight:600;">${getDamagedWaterwayWearables('tailor').length} Aged</span></button>
           <button class="forge-st-btn ${tailorStation==='chest'?'active':''}" type="button" onclick="setTailorStation('chest')">📦 Materials<br><span style="font-size:0.6rem;font-weight:600;">${tailorChest.fibers.length+tailorChest.threads.length+tailorChest.cloths.length}</span></button>
         </div>
         <div id="tailor-station-content" style="display:flex;flex-direction:column;gap:8px;"></div>`;
@@ -15819,6 +15996,17 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         renderMatGroup('🧶 Woven Cloths', tailorChest.cloths);
         if(!tailorChest.fibers.length && !tailorChest.threads.length && !tailorChest.cloths.length){
           el.innerHTML += `<p style="font-size:0.78rem;color:#64748b;text-align:center;padding:10px;">Tailor Storage Box is empty. Gather foliage outdoors!</p>`;
+        }
+      } else if(tailorStation === 'repair'){
+        const list = getDamagedWaterwayWearables('tailor');
+        const forgeCnt = getDamagedWaterwayWearables('forge').length;
+        if(!list.length){
+          el.innerHTML = `<p style="font-size:0.78rem;color:#94a3b8;text-align:center;padding:12px;">No weathered Hats, Gloves, or Boots need tailoring right now.${forgeCnt?` (You have ${forgeCnt} metallic waterway wearable${forgeCnt===1?'':'s'} waiting at the Forge!)`:''}</p>`;
+        } else {
+          list.forEach(({ cId, idx, item }) => {
+            const rm = rarityMeta(item.rarity), bTxt = formatWearableBonuses(item);
+            el.innerHTML += `<div class="card-row" style="border-color:${rm.color};"><div><h4 class="${rm.cls}">${item.icon} [${rm.label}] ${item.name}</h4><p>Weathered waterway find · Restored Boosts: <b style="color:#4ade80;">${bTxt}</b></p></div><button class="action-btn purple" ${cash<(item.repairCost||60)?'disabled':''} onclick="repairWaterwayWearable('${cId}',${idx},'tailor')">🧵 Restore ($${item.repairCost||60})</button></div>`;
+          });
         }
       }
     }
@@ -17772,6 +17960,19 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
             container.appendChild(row);
           });
         }
+      } else if(forgeStation === 'repair'){
+        const list = getDamagedWaterwayWearables('forge');
+        const tailorCnt = getDamagedWaterwayWearables('tailor').length;
+        if(!list.length){
+          container.innerHTML = `<p style="font-size:0.78rem;color:#94a3b8;text-align:center;padding:12px;">No corroded Eyewear or Neck Medallions need Forge restoration right now.${tailorCnt?` (You have ${tailorCnt} cloth/leather waterway wearable${tailorCnt===1?'':'s'} waiting at the Tailor!)`:''}</p>`;
+        } else {
+          list.forEach(({ cId, idx, item }) => {
+            const rm = rarityMeta(item.rarity), bTxt = formatWearableBonuses(item);
+            const row = document.createElement('div'); row.className = 'card-row'; row.style.borderColor = rm.color;
+            row.innerHTML = `<div><h4 class="${rm.cls}">${item.icon} [${rm.label}] ${item.name}</h4><p>Corroded waterway find · Restored Boosts: <b style="color:#4ade80;">${bTxt}</b></p></div><button class="action-btn green" ${cash<(item.repairCost||60)?'disabled':''} onclick="repairWaterwayWearable('${cId}',${idx},'forge')">⚒️ Restore ($${item.repairCost||60})</button>`;
+            container.appendChild(row);
+          });
+        }
       }
     }
 
@@ -17796,6 +17997,7 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         ['anvil', '⚒️ Anvil'],
         ['workbench', '💎 Bench'],
         ['fusion', '✨ Fusion'],
+        ['repair', '🔧 Repairs'],
         ['chest', '📦 Chest']
       ].forEach(([st, lbl]) => {
         const b = document.createElement('button');
