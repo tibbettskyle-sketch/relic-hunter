@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Relic Hunter — v4.0.4</title>
+  <title>Relic Hunter — v4.0.5</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#182219" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -778,7 +778,7 @@
   <!-- Start Screen -->
   <div id="start-screen">
     <h1>RELIC HUNTER v4.0 + TALO</h1>
-    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.4 · 3D Underwater Magnet Fishing Mini-Game (Sink/Shake + Riverbed &amp; Ascent Latching Even After Heavy Slips), Visually Distinct Shop Magnets &amp; Ropes, and 100% Description-Matched 3D/2D Waterway Finds (Folding Knives, License Plates, Rotary Phones, Chains, Scooters, Reels &amp; More)!</p>
+    <p style="color:#94a3b8;font-size:0.84rem;text-align:center;" id="start-subtitle">v4.0.5 · Realistic Human Proportions + Playable Fantasy/Sci-Fi Races (Human, Elf, Dwarf, Troll, Alien &amp; Orc), Richer Ground/Grass/Tree/Bush Depth (Zero Lag), Approachable Detailed POIs, Realistic Metallic Clink Audio, CNC-Machined Magnets &amp; Braided Ropes, plus Waterway Caches &amp; Locked Chests!</p>
 
     <div class="title-menu" id="title-menu">
       <button class="btn" type="button" id="load-saved-btn" style="display:none;" onclick="loadAndStartSaved()">Continue Saved Game</button>
@@ -840,6 +840,16 @@
             <input type="email" id="creator-email-input" placeholder="Email (you@example.com)" style="width:100%;padding:5px 8px;border-radius:4px;border:1px solid #354e63;background:#0b1118;color:#fff;font-size:0.78rem;" />
             <div id="name-lock-status"></div>
             <div class="cc-slider-row"><span>Height</span><input type="range" id="height-slider" min="0.82" max="1.18" step="0.02" value="1.0" oninput="setHeight(this.value)" /><span class="cc-slider-val" id="height-val">100%</span></div>
+            <div class="cc-subhdr">RACE / ANCESTRY</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+              <button type="button" class="cc-mini-card selected" id="btn-race-human" onclick="setRace('human')">🧑 Human</button>
+              <button type="button" class="cc-mini-card" id="btn-race-elf" onclick="setRace('elf')">🧝 Elf</button>
+              <button type="button" class="cc-mini-card" id="btn-race-dwarf" onclick="setRace('dwarf')">⛏️ Dwarf</button>
+              <button type="button" class="cc-mini-card" id="btn-race-troll" onclick="setRace('troll')">🧌 Troll</button>
+              <button type="button" class="cc-mini-card" id="btn-race-alien" onclick="setRace('alien')">👽 Alien</button>
+              <button type="button" class="cc-mini-card" id="btn-race-orc" onclick="setRace('orc')">👹 Orc</button>
+            </div>
+            <div class="cc-subhdr">BODY BUILD</div>
             <div style="display:flex;gap:4px;">
               <button class="cc-mini-card" style="flex:1;" id="btn-build-slim" onclick="setBuild('slim')">Slim</button>
               <button class="cc-mini-card selected" style="flex:1;" id="btn-build-avg" onclick="setBuild('avg')">Avg</button>
@@ -1331,7 +1341,7 @@
 
   <script>
     // --- ONE-TIME FORCED FULL WIPE FOR v4.0.3 (REQUIRED FOR AREA BOUNDARIES; PRESERVES ALL SAVES AFTERWARDS!) ---
-    const WIPE_V403_FLAG = 'rh_wipe_v4_0_3b_full_reset_done';
+    const WIPE_V403_FLAG = 'rh_wipe_v4_0_5_full_reset_done';
     if (!localStorage.getItem(WIPE_V403_FLAG)) {
       [
         'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'rh_persistent_save_backup_v3',
@@ -1352,7 +1362,7 @@
     }
 
     // --- CONFIG & CONSTANTS ---
-    const GAME_VERSION = '4.0.4';
+    const GAME_VERSION = '4.0.5';
     const UPDATE_MANIFEST_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/version.json';
     const UPDATE_FALLBACK_URL = 'https://tibbettskyle-sketch.github.io/relic-hunter/';
     const SAVE_KEY = 'relic_hunter_v28_talo_save';
@@ -1513,7 +1523,7 @@
       { id:'endurance', name:'Endurance', desc:'Faster walking speed.' }
     ];
     const playerProfile = {
-      name:'Hunter', gender:'Male', build:'avg', height:1.0, hairStyle:'short',
+      name:'Hunter', race:'human', gender:'Male', build:'avg', height:1.0, hairStyle:'short',
       jawline:'chiseled', cheekbones:'defined', browStyle:'thick', faceDetail:'none',
       eyeShape:'round', eyeColor:eyeColors[0], earSize:'normal', noseShape:'medium',
       mouthShape:'neutral',
@@ -1608,7 +1618,12 @@
       { name:'Sunken Cast-Iron Bank Safe', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:750, pullReq:1350, magXP:65, magRep:5, flavor:'a pried-at 19th-century riveted iron safe dumped in deep water — still locked!' },
       { name:'Submerged Vintage Motorcycle Frame', shape:'mag_motorcycle', metal:'silver', value:280, pullReq:1750, magXP:58, magRep:5, flavor:'classic steel vintage motorcycle chassis with teardrop tank, engine block, and fat tires' },
       { name:'Historic Shipwreck Fluke Anchor', shape:'mag_anchor', metal:'copper', value:340, pullReq:2100, magXP:62, magRep:5, flavor:'massive hand-forged iron shipwreck anchor with crossbar stock and twin flukes' },
-      { name:'Sunken Sovereign Steel Vault', shape:'locked', isLocked:true, boxStyle:'clockwork', metal:'gold', value:1150, pullReq:2800, magXP:80, magRep:6, flavor:'an extraordinarily heavy riveted steel strongbox lost to the depths!' }
+      { name:'Sunken Sovereign Steel Vault', shape:'locked', isLocked:true, boxStyle:'clockwork', metal:'gold', value:1150, pullReq:2800, magXP:80, magRep:6, flavor:'an extraordinarily heavy riveted steel strongbox lost to the depths!' },
+      { name:'Submerged Mason Jar Cache', shape:'cache', isCache:true, boxStyle:'victorian', metal:'silver', value:240, pullReq:140, magXP:38, magRep:4, flavor:'a wire-bailed glass & tin waterway cache sealed against the river silt — open it in Storage!' },
+      { name:'Sunken Angler Stash Cache', shape:'cache', isCache:true, boxStyle:'brass_ribbed', metal:'copper', value:295, pullReq:240, magXP:44, magRep:4, flavor:'a waterproof brass-ribbed stash box wedged beneath creek stones — open it in Storage!' },
+      { name:'Riverboat Filigree Relic Cache', shape:'cache', isCache:true, boxStyle:'filigree', metal:'gold', value:420, pullReq:480, magXP:52, magRep:5, flavor:'an ornate gilded riverboat coffer packed with lost valuables — open it in Storage!' },
+      { name:'Locked Creekside Relic Box', shape:'locked', isLocked:true, boxStyle:'riveted', metal:'gold', value:680, pullReq:220, magXP:58, magRep:5, flavor:'a compact riveted iron strongbox pulled from the waterway — pick the lock in Storage!' },
+      { name:'Locked Harbor Strongbox', shape:'locked', isLocked:true, boxStyle:'celtic', metal:'silver', value:880, pullReq:750, magXP:66, magRep:5, flavor:'a heavy waterlogged harbor strongbox with intact tumblers — pick the lock in Storage!' }
     ];
 
     const containers = [
@@ -4301,7 +4316,27 @@
       envMapIntensity: 2.15, transparent: true, opacity: 0.91
     });
     let waterZones = [], waterLife = [], seamlessWaterStreams = [], foamWaves = [];
-    const groundMat=new THREE.MeshStandardMaterial({map:createNoiseTexture('#eef4e6','#c4d6b4',4200,512),bumpMap:groundBumpTex,bumpScale:0.24,color:0xffffff,vertexColors:true,flatShading:false,roughness:0.84,metalness:0.02,envMapIntensity:1.02});
+    function createRichGroundTexture(){
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#dde6d2'; ctx.fillRect(0, 0, 512, 512);
+      // Organic soil patches, moss tufts & fine pebble grain
+      for(let i = 0; i < 650; i++){
+        const x = Math.random() * 512, y = Math.random() * 512, r = 5 + Math.random() * 18;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(138,154,116,0.14)' : (i % 3 === 1 ? 'rgba(110,96,74,0.11)' : 'rgba(245,250,235,0.10)');
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // Fine organic grass/loam micro-strokes
+      ctx.lineWidth = 1.3;
+      for(let i = 0; i < 3600; i++){
+        const x = Math.random() * 512, y = Math.random() * 512, len = 4 + Math.random() * 9, ang = (Math.random() - 0.5) * 1.4;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(72,96,52,0.22)' : 'rgba(218,230,196,0.20)';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const groundMat=new THREE.MeshStandardMaterial({map:createRichGroundTexture(),bumpMap:groundBumpTex,bumpScale:0.34,color:0xffffff,vertexColors:true,flatShading:false,roughness:0.88,metalness:0.02,envMapIntensity:1.05});
 
     function terrainY(x,z){
       if(currentRegion.isHome)return 0;
@@ -4911,9 +4946,31 @@
         const loop=new THREE.Mesh(new THREE.RingGeometry(10.5,12.8,48),pathMat);loop.rotation.x=-Math.PI/2;loop.position.y=0.025;landmarkGroup.add(loop);
         const wx=new THREE.Mesh(new THREE.BoxGeometry(28,0.04,2.2),pathMat);wx.position.set(0,0.02,0);landmarkGroup.add(wx);
         const wz=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.04,28),pathMat);wz.position.set(0,0.02,0);landmarkGroup.add(wz);
-        const gaz=new THREE.Group();gaz.position.set(0,0,-11.5);const deck=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.4,0.35,8),woodMat);deck.position.y=0.18;gaz.add(deck);
-        for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2,p=new THREE.Mesh(new THREE.BoxGeometry(0.2,2.8,0.2),woodMat);p.position.set(Math.cos(a)*2.7,1.6,Math.sin(a)*2.7);gaz.add(p);}
-        const roof=new THREE.Mesh(new THREE.ConeGeometry(3.8,1.9,8),roofMat);roof.position.y=3.85;gaz.add(roof);landmarkGroup.add(gaz);staticColliders.push({type:'circle',x:0,z:-11.5,r:3.1});
+        // Detailed Approachable Park Gazebo (Stone plinth, front steps, turned timber posts, railings, shingled roof & warm lantern!)
+        const gaz = new THREE.Group(); gaz.position.set(0, 0, -11.5);
+        const stoneBase = new THREE.Mesh(new THREE.CylinderGeometry(3.45, 3.65, 0.28, 8), pathMat); stoneBase.position.y = 0.14; gaz.add(stoneBase);
+        const deck = new THREE.Mesh(new THREE.CylinderGeometry(3.25, 3.30, 0.16, 8), woodMat); deck.position.y = 0.34; gaz.add(deck);
+        // Welcoming front steps facing +Z walkway
+        const step1 = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.16, 0.55), pathMat); step1.position.set(0, 0.08, 3.55); gaz.add(step1);
+        const step2 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 0.45), woodMat); step2.position.set(0, 0.24, 3.15); gaz.add(step2);
+        const trimM = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.72 });
+        for(let i = 0; i < 8; i++){
+          const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+          const px0 = Math.cos(a) * 2.85, pz0 = Math.sin(a) * 2.85;
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 2.75, 10), trimM); post.position.set(px0, 1.78, pz0); post.castShadow = true; gaz.add(post);
+          // Wraparound railing on all sides except front entrance (i=1)
+          if(i !== 1){
+            const a2 = ((i + 1) / 8) * Math.PI * 2 + Math.PI / 8;
+            const mx = (px0 + Math.cos(a2) * 2.85) * 0.5, mz = (pz0 + Math.sin(a2) * 2.85) * 0.5;
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.10, 0.10), woodMat);
+            rail.position.set(mx, 1.18, mz); rail.lookAt(0, 1.18, 0); rail.rotateY(Math.PI / 2); gaz.add(rail);
+          }
+        }
+        const eave = new THREE.Mesh(new THREE.CylinderGeometry(3.65, 3.75, 0.22, 8), trimM); eave.position.y = 3.20; gaz.add(eave);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(3.85, 1.85, 8), roofMat); roof.position.y = 4.22; roof.castShadow = true; gaz.add(roof);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 10), new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.85, roughness: 0.25 })); finial.position.y = 5.20; gaz.add(finial);
+        const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })); lantern.position.y = 2.85; gaz.add(lantern);
+        landmarkGroup.add(gaz); staticColliders.push({type:'circle',x:0,z:-11.5,r:3.25});
         const px=16.5,pz=14.5;
         buildRealisticWaterBody({ x:px, z:pz, radius:4.6, deepHex:0x0c5f78, shallowHex:0x38bdf8, hasAlgae:true, hasLotus:false, lifeType:'koi', lifeCount:6 });
         for(let i=0;i<3;i++){const dk=buildDuck();landmarkGroup.add(dk);ducks.push({mesh:dk,cx:px,cz:pz,rad:1.4+i*0.7,speed:0.45+i*0.1,angle:i*2.1});}
@@ -4939,14 +4996,32 @@
         staticColliders.push({type:'circle',x:-8.5,z:7.5,r:1.05});
       } else if(rid==='farm'){
         const drive=new THREE.Mesh(new THREE.BoxGeometry(4.0,0.04,48),pathMat);drive.position.set(0,0.02,0);landmarkGroup.add(drive);
-        const barn=new THREE.Group();barn.position.set(0,0,-14);const body=new THREE.Mesh(new THREE.BoxGeometry(9,5,7),new THREE.MeshStandardMaterial({color:0x7f1d1d}));body.position.y=2.5;barn.add(body);
-        const roof=new THREE.Mesh(new THREE.ConeGeometry(6.8,3.2,4),roofMat);roof.rotation.y=Math.PI/4;roof.position.y=6.5;barn.add(roof);
-        const silo=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,8.5,18),new THREE.MeshStandardMaterial({color:0x9ca3af,metalness:0.5}));silo.position.set(6.2,4.25,-1);barn.add(silo);
-        landmarkGroup.add(barn);staticColliders.push({type:'box',minX:-4.6,maxX:4.6,minZ:-17.6,maxZ:-10.4});staticColliders.push({type:'circle',x:6.2,z:-15,r:1.7});
-        const house=new THREE.Group(); house.position.set(-14,0,-8);
-        const hBody=new THREE.Mesh(new THREE.BoxGeometry(6.5,3.8,5.2),new THREE.MeshStandardMaterial({color:0xd6cbb8,roughness:0.9})); hBody.position.y=1.9; house.add(hBody);
-        const hRoof=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.4,4),roofMat); hRoof.rotation.y=Math.PI/4; hRoof.position.y=5.0; house.add(hRoof);
-        const porch=new THREE.Mesh(new THREE.BoxGeometry(6.6,0.3,1.8),woodMat); porch.position.set(0,0.15,3.4); house.add(porch);
+        // Detailed Approachable Red Barn (Stone foundation, white cross-braced double doors, hayloft, pitched eaves & domed silo)
+        const barn = new THREE.Group(); barn.position.set(0, 0, -14);
+        const barnRed = new THREE.MeshStandardMaterial({ map: barkTex, color: 0x8b1e1e, roughness: 0.86 });
+        const trimW   = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 });
+        const foundB  = new THREE.Mesh(new THREE.BoxGeometry(9.3, 0.55, 7.3), pathMat); foundB.position.y = 0.275; barn.add(foundB);
+        const body    = new THREE.Mesh(new THREE.BoxGeometry(9.0, 4.6, 7.0), barnRed); body.position.y = 2.85; body.castShadow = true; barn.add(body);
+        const roof    = new THREE.Mesh(new THREE.ConeGeometry(6.9, 3.0, 4), roofMat); roof.rotation.y = Math.PI / 4; roof.scale.set(1.06, 1.0, 0.86); roof.position.y = 6.65; roof.castShadow = true; barn.add(roof);
+        // Double white-trimmed barn doors + hayloft window
+        const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.1, 0.16), trimW); doorFrame.position.set(0, 2.05, 3.52); barn.add(doorFrame);
+        const doorInner = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.8, 0.18), barnRed); doorInner.position.set(0, 2.05, 3.53); barn.add(doorInner);
+        [-0.7, 0.7].forEach(dx => { const xBar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.22), trimW); xBar.position.set(dx, 2.05, 3.55); xBar.rotation.z = dx < 0 ? 0.65 : -0.65; barn.add(xBar); });
+        const loftWin = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 0.16), new THREE.MeshStandardMaterial({ color: 0x1e293b })); loftWin.position.set(0, 4.35, 3.52); barn.add(loftWin);
+        const silo = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.60, 8.2, 20), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x9ca3af, metalness: 0.35, roughness: 0.65 })); silo.position.set(6.1, 4.1, -0.8); silo.castShadow = true; barn.add(silo);
+        const siloCap = new THREE.Mesh(new THREE.SphereGeometry(1.58, 18, 12, 0, Math.PI*2, 0, Math.PI/2), roofMat); siloCap.position.set(6.1, 8.2, -0.8); barn.add(siloCap);
+        landmarkGroup.add(barn); staticColliders.push({type:'box',minX:-4.7,maxX:4.7,minZ:-17.7,maxZ:-10.3}); staticColliders.push({type:'circle',x:6.1,z:-14.8,r:1.7});
+        // Detailed Approachable Farmhouse (Stone foundation, warm lit windows, covered front porch with timber posts & steps)
+        const house = new THREE.Group(); house.position.set(-14, 0, -8);
+        const hFound = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, 5.5), pathMat); hFound.position.y = 0.225; house.add(hFound);
+        const hBody  = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.7, 5.2), new THREE.MeshStandardMaterial({ color: 0xe7dfd1, roughness: 0.88 })); hBody.position.y = 2.3; hBody.castShadow = true; house.add(hBody);
+        const hRoof  = new THREE.Mesh(new THREE.ConeGeometry(5.3, 2.3, 4), roofMat); hRoof.rotation.y = Math.PI / 4; hRoof.position.y = 5.3; hRoof.castShadow = true; house.add(hRoof);
+        const porch  = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.32, 1.9), woodMat); porch.position.set(0, 0.28, 3.45); house.add(porch);
+        const pRoof  = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.14, 2.0), roofMat); pRoof.position.set(0, 3.05, 3.45); pRoof.rotation.x = 0.14; house.add(pRoof);
+        [-2.8, -1.0, 1.0, 2.8].forEach(px0 => { const pp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.14), trimW); pp.position.set(px0, 1.7, 4.25); house.add(pp); });
+        const hDoor  = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 0.14), woodMat); hDoor.position.set(0, 1.55, 2.62); house.add(hDoor);
+        const winGlow = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.45 });
+        [-1.9, 1.9].forEach(wx0 => { const wM = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 0.14), winGlow); wM.position.set(wx0, 2.1, 2.62); house.add(wM); });
         landmarkGroup.add(house); staticColliders.push({type:'box',minX:-17.4,maxX:-10.6,minZ:-10.8,maxZ:-4.5});
         const hayMat=new THREE.MeshStandardMaterial({color:0xc9a24b,roughness:0.95});
         [[11,-6],[13.5,-7.5],[12,-9.5]].forEach(([hx,hz])=>{const bale=new THREE.Mesh(new THREE.CylinderGeometry(0.95,0.95,1.4,14),hayMat); bale.rotation.z=Math.PI/2; bale.position.set(hx,0.95,hz); landmarkGroup.add(bale); staticColliders.push({type:'circle',x:hx,z:hz,r:1.1});});
@@ -5282,15 +5357,17 @@
       t.scale.setScalar(sc);
       const trunk = new THREE.Mesh(SHARED_GEOS.pineTrunk, REAL_BARK_MAT);
       trunk.position.y = 1.65; trunk.castShadow = true; t.add(trunk);
-      const leafCol = snowy ? 0xdbeafe : (tintHex === 0x2d5e2e ? 0x6ee7b7 : 0x86efac);
+      const leafCol = snowy ? 0xdbeafe : (tintHex === 0x2d5e2e ? 0x52b788 : 0x65a34e);
       const lMat = getLeafCanopyMat('pine', leafCol);
-      const coreMat = getFlatMat(snowy ? 0xcbd5e1 : 0x1e5c34, 0.85);
-      // Lightweight 5-mesh pine: 2 shaded cores + 2 crossed needle-leaf canopy planes (75% less GPU load!)
-      const c1 = new THREE.Mesh(SHARED_GEOS.pineCones[0], coreMat); c1.position.y = 2.45; c1.castShadow = true; t.add(c1);
-      const c2 = new THREE.Mesh(SHARED_GEOS.pineCones[2], coreMat); c2.position.y = 4.15; t.add(c2);
-      [0, Math.PI / 2].forEach(ry => {
+      const deepMat = getFlatMat(snowy ? 0x94a3b8 : 0x164228, 0.90);
+      const midMat  = getFlatMat(snowy ? 0xcbd5e1 : 0x1e5c34, 0.86);
+      // Rich 3-tier pine depth + 3 crossed needle-bough planes (lightweight & lush!)
+      const c1 = new THREE.Mesh(SHARED_GEOS.pineCones[0], deepMat); c1.position.y = 2.15; c1.castShadow = true; t.add(c1);
+      const c2 = new THREE.Mesh(SHARED_GEOS.pineCones[1], midMat);  c2.position.y = 3.35; t.add(c2);
+      const c3 = new THREE.Mesh(SHARED_GEOS.pineCones[3], midMat);  c3.position.y = 4.55; t.add(c3);
+      [0, Math.PI / 3, (2 * Math.PI) / 3].forEach(ry => {
         const card = new THREE.Mesh(LEAF_CARD_GEO, lMat);
-        card.scale.set(1.65, 2.05, 1.0); card.position.y = 3.45; card.rotation.y = ry; t.add(card);
+        card.scale.set(1.75, 2.25, 1.0); card.position.y = 3.35; card.rotation.y = ry; t.add(card);
       });
       return t;
     }
@@ -5301,15 +5378,18 @@
       t.scale.setScalar(sc);
       const tr = new THREE.Mesh(SHARED_GEOS.oakTrunk, REAL_BARK_MAT);
       tr.position.y = 1.25; tr.castShadow = true; t.add(tr);
-      const tint = leafHex === 0x6b8233 ? 0xd9f99d : 0xbbf7d0;
+      const tint = leafHex === 0x6b8233 ? 0xbef264 : 0x86efac;
       const lMat = getLeafCanopyMat('oak', tint);
-      const cCore = getFlatMat(leafHex === 0x3b7330 ? 0x266e35 : leafHex, 0.86);
-      // Lightweight 5-mesh oak: textured bark trunk + inner core + 3 crossed full-leaf canopy planes!
-      const core = new THREE.Mesh(SHARED_GEOS.oakBulb, cCore);
-      core.scale.set(1.35, 1.0, 1.35); core.position.set(0, 3.05, 0); core.castShadow = true; t.add(core);
+      const shadowCore = getFlatMat(leafHex === 0x6b8233 ? 0x3f521c : 0x1b4d28, 0.90);
+      const sunCore    = getFlatMat(leafHex === 0x3b7330 ? 0x2d7a3e : leafHex, 0.84);
+      // Shaded lower canopy + sunlit crown + 3 crossed full-leaf depth planes!
+      const loCore = new THREE.Mesh(SHARED_GEOS.oakBulb, shadowCore);
+      loCore.scale.set(1.48, 0.82, 1.48); loCore.position.set(0, 2.68, 0); loCore.castShadow = true; t.add(loCore);
+      const hiCore = new THREE.Mesh(SHARED_GEOS.oakBulb, sunCore);
+      hiCore.scale.set(1.18, 0.88, 1.18); hiCore.position.set(0.18, 3.45, -0.14); t.add(hiCore);
       [0, Math.PI / 3, (2 * Math.PI) / 3].forEach((ry, idx) => {
         const card = new THREE.Mesh(LEAF_CARD_GEO, lMat);
-        card.scale.set(1.95, 1.65, 1.0); card.position.set(0, 3.1 + (idx - 1) * 0.14, 0); card.rotation.y = ry; t.add(card);
+        card.scale.set(2.15, 1.75, 1.0); card.position.set(0, 3.15 + (idx - 1) * 0.16, 0); card.rotation.y = ry; t.add(card);
       });
       return t;
     }
@@ -5797,6 +5877,26 @@
       grassInst.count = bIdx;
       grassInst.instanceMatrix.needsUpdate = true;
       if(bIdx > 0) g.add(grassInst);
+      // Instanced layered undergrowth bushes & groundcover (1 draw call per chunk for lush depth!)
+      if(rid !== 'antarctica' && rid !== 'egypt' && rid !== 'fl_beach'){
+        const bushCnt = 7;
+        const bushCol = (rid==='tx_ranch'||rid==='australia'||rid==='morocco') ? 0x6b7c3c : 0x2d6a38;
+        const bushInst = new THREE.InstancedMesh(SHARED_GEOS.oakBulb, getFlatMat(bushCol, 0.90), bushCnt);
+        let buIdx = 0;
+        for(let bi = 0; bi < bushCnt; bi++){
+          const bx = ox + hash2D(cx, cz, 410 + bi) * CHUNK_SIZE;
+          const bz = oz + hash2D(cx, cz, 430 + bi) * CHUNK_SIZE;
+          if(Math.hypot(bx, bz) < 16 || isWaterAt(bx, bz, 0.9, false)) continue;
+          const by = terrainY(bx, bz), bsc = 0.36 + hash2D(cx, cz, 450 + bi) * 0.34;
+          _instDummy.position.set(bx, by + bsc * 0.38, bz);
+          _instDummy.rotation.set(0, bi * 1.1, 0);
+          _instDummy.scale.set(bsc * 1.25, bsc * 0.72, bsc * 1.15);
+          _instDummy.updateMatrix();
+          bushInst.setMatrixAt(buIdx++, _instDummy.matrix);
+        }
+        bushInst.count = buIdx; bushInst.instanceMatrix.needsUpdate = true;
+        if(buIdx > 0) g.add(bushInst);
+      }
 
       // Location-specific procedural landmarks in EVERY chunk
       populateChunkLocationLandmarks(g, cols, rid, cx, cz, ox, oz);
@@ -6252,20 +6352,28 @@
       const strapMat = mkLeatherPBR(0x181d24, 0.52);
       const buckleMetalMat = mkOrganicPBR(0x94a3b8, 0.22, 0.88, 1.85);
       const redTrimMat = mkOrganicPBR(0xc2410c, 0.46, 0.18, 1.14);
-      const bM = opts.build==='slim'?0.86:(opts.build==='ath'?1.10:(opts.build==='heavy'?1.22:1.0));
+      const race = opts.race || 'human';
+      const raceWidthMod = race==='dwarf'?1.22:(race==='orc'?1.20:(race==='troll'?1.14:(race==='elf'?0.90:(race==='alien'?0.84:1.0))));
+      const bM = (opts.build==='slim'?0.88:(opts.build==='ath'?1.08:(opts.build==='heavy'?1.20:1.0))) * raceWidthMod;
 
-      const eyeSize = opts.eyeSize || 1.0, eyeWidth = opts.eyeWidth || 1.0, eyeTilt = opts.eyeTilt || 0;
-      const browThick = opts.browThick || 1.0, browHeight = opts.browHeight || 0;
+      const eyeSize = (opts.eyeSize || 1.0) * (race === 'alien' ? 1.48 : 1.0);
+      const eyeWidth = (opts.eyeWidth || 1.0) * (race === 'alien' ? 1.28 : 1.0);
+      const eyeTilt = (opts.eyeTilt || 0) + (race === 'alien' ? 0.22 : (race === 'elf' ? 0.08 : 0));
+      const browThick = (opts.browThick || 1.0) * ((race === 'troll' || race === 'orc') ? 1.45 : (race === 'alien' ? 0.45 : 1.0));
+      const browHeight = opts.browHeight || 0;
       const earScale = opts.earScale || 1.0, earAngle = opts.earAngle || 0;
-      const noseLen = opts.noseLen || 1.0, noseWidth = opts.noseWidth || 1.0;
+      const noseLen = (opts.noseLen || 1.0) * (race === 'alien' ? 0.55 : (race === 'troll' ? 1.28 : 1.0));
+      const noseWidth = (opts.noseWidth || 1.0) * (race === 'alien' ? 0.65 : (race === 'dwarf' || race === 'orc' ? 1.22 : 1.0));
       const mouthWidth = opts.mouthWidth || 1.0, lipFull = opts.lipFull || 1.0;
-      const jawWidth = opts.jawWidth || 1.0, chinProm = opts.chinProm || 1.0;
+      const jawWidth = (opts.jawWidth || 1.0) * (race === 'alien' ? 0.78 : (race === 'orc' || race === 'dwarf' ? 1.16 : 1.0));
+      const chinProm = opts.chinProm || 1.0;
       const emo = opts.emotion || 'neutral';
       const outfit = opts.outfitSet || 'recon';
 
-      const shoulderW = (isFem ? 0.172 : 0.232) * bM;
-      const waistW    = (isFem ? 0.104 : 0.144) * bM;
-      const hipW      = (isFem ? 0.196 : 0.166) * bM;
+      // Realistic human anatomical shoulder-to-waist-to-hip ratios (natural ~7.5-head proportion!)
+      const shoulderW = (isFem ? 0.168 : 0.214) * bM;
+      const waistW    = (isFem ? 0.120 : 0.150) * bM;
+      const hipW      = (isFem ? 0.178 : 0.162) * bM;
 
       // Articulated Upper Body Pivot (at waist y=0.96 for athletic counter-twist, lean & breathing!)
       const upperBody = new THREE.Group();
@@ -7067,6 +7175,50 @@
       shadowDisc.position.y = 0.01;
       g.add(shadowDisc);
 
+      // Realistic anatomical head-to-body ratio + distinct non-human race 3D attributes!
+      if(race === 'alien'){
+        head.scale.set(0.88, 1.06, 0.96);
+        const alienEyeM = new THREE.MeshPhysicalMaterial({ color: 0x05070c, roughness: 0.05, metalness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.03 });
+        [-0.048, 0.048].forEach(ex => {
+          const ae = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), alienEyeM);
+          ae.scale.set(1.22, 0.85, 0.55); ae.position.set(ex, 0.015, -0.118); ae.rotation.z = ex < 0 ? -0.32 : 0.32;
+          head.add(ae);
+        });
+        // Bioluminescent forehead crest + twin sleek antennae
+        const bioM = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.95, roughness: 0.2 });
+        const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), bioM); node.position.set(0, 0.095, -0.125); head.add(node);
+        [-0.055, 0.055].forEach(ax => {
+          const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.008, 0.14, 8), sMat);
+          ant.position.set(ax, 0.22, -0.02); ant.rotation.z = ax < 0 ? 0.34 : -0.34; head.add(ant);
+          const tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), bioM);
+          tip.position.set(ax * 1.65, 0.285, -0.02); head.add(tip);
+        });
+      } else {
+        // Natural human / humanoid head-to-body ratio (~0.88x vs oversized cartoon head)
+        head.scale.setScalar(race === 'dwarf' ? 0.94 : 0.88);
+      }
+      if(race === 'elf' || race === 'troll' || race === 'orc'){
+        // Sculpted pointed ears protruding cleanly through sides of head
+        const eLen = race === 'elf' ? 0.135 : (race === 'troll' ? 0.155 : 0.095);
+        [-1, 1].forEach(side => {
+          const pEar = new THREE.Mesh(new THREE.ConeGeometry(0.024 * earScale, eLen * earScale, 8), sMat);
+          pEar.position.set(side * (0.128 + eLen * 0.32), 0.012 + (race === 'elf' ? 0.025 : 0.008), 0.008);
+          pEar.rotation.set(0.18, side * 0.32, -side * (race === 'elf' ? 1.18 : 1.32));
+          head.add(pEar);
+        });
+      }
+      if(race === 'troll' || race === 'orc'){
+        // Curved ivory lower tusks + sturdy brow ridge
+        const tuskM = new THREE.MeshStandardMaterial({ color: 0xf5f0e1, roughness: 0.36, metalness: 0.05 });
+        const tLen = race === 'troll' ? 0.052 : 0.036;
+        [-0.034, 0.034].forEach(tx => {
+          const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.0085, tLen, 8), tuskM);
+          tusk.position.set(tx, -0.068, -0.118); tusk.rotation.set(-0.28, 0, tx < 0 ? 0.18 : -0.18);
+          head.add(tusk);
+        });
+        if(race === 'troll'){ upperBody.rotation.x = -0.09; head.position.z -= 0.025; }
+      }
+
       g.traverse(o => { if(o.isMesh && o !== shadowDisc){ o.castShadow = true; o.receiveShadow = true; } });
       g.scale.setScalar((opts.height || 1.0) * (opts.scale || 1.0));
       return {
@@ -7509,6 +7661,26 @@
     function renderAllSwatches(){renderSwatchSet('skin-swatches',skinTones,'skin','face');renderSwatchSet('hair-swatches',hairColors,'hair','face');renderSwatchSet('eye-swatches',eyeColors,'eyeColor','face');renderSwatchSet('shirt-swatches',shirtColors,'shirt','torso');renderSwatchSet('pants-swatches',pantsColors,'pants','full');}
     function setHeight(v){playerProfile.height=parseFloat(v);const hv=document.getElementById('height-val');if(hv)hv.textContent=Math.round(playerProfile.height*100)+'%';setCreatorCameraFocus('full');syncCreator3D();}
     function setBuild(b){playerProfile.build=b;['slim','avg','ath','heavy'].forEach(k=>document.getElementById('btn-build-'+k)?.classList.toggle('selected',b===k));setCreatorCameraFocus('full');syncCreator3D();}
+    function setRace(r){
+      playerProfile.race = r || 'human';
+      ['human','elf','dwarf','troll','alien','orc'].forEach(k => document.getElementById('btn-race-'+k)?.classList.toggle('selected', k === playerProfile.race));
+      // Apply fun thematic starter skin & proportions while keeping full slider/hue customization!
+      const raceSkins = { human:'#f1c27d', elf:'#ffe6cf', dwarf:'#e0ac69', troll:'#528275', alien:'#7dd3fc', orc:'#5f8d4e' };
+      const raceHeights = { human:1.0, elf:1.06, dwarf:0.84, troll:1.16, alien:1.08, orc:1.10 };
+      if(raceSkins[r]){
+        playerProfile.skin = raceSkins[r];
+        const sp = document.getElementById('skin-color-picker'); if(sp) sp.value = raceSkins[r];
+      }
+      if(raceHeights[r]){
+        playerProfile.height = raceHeights[r];
+        const hs = document.getElementById('height-slider'); if(hs) hs.value = raceHeights[r];
+        const hv = document.getElementById('height-val'); if(hv) hv.textContent = Math.round(raceHeights[r]*100)+'%';
+      }
+      if(r === 'dwarf' && playerProfile.gender === 'Male') setBeard('long_viking');
+      if(r === 'alien'){ setBeard('none'); setHairStyle('shaved'); }
+      setCreatorCameraFocus('full');
+      syncCreator3D();
+    }
     function setGender(g){playerProfile.gender=g;document.getElementById('btn-male')?.classList.toggle('selected',g==='Male');document.getElementById('btn-female')?.classList.toggle('selected',g==='Female');if(g==='Female'&&playerProfile.beard!=='none')setBeard('none');setCreatorCameraFocus('full');syncCreator3D();}
     function setHairStyle(hs){playerProfile.hairStyle=hs;['short','undercut','pompadour','spiky','parted','buzz','shaved','bun','braids','ponytail','bob','long','curls'].forEach(s=>document.getElementById('btn-hair-'+s)?.classList.toggle('selected',hs===s));setCreatorCameraFocus('face');syncCreator3D();}
     function setJawline(j){playerProfile.jawline=j;['chiseled','square','pointed'].forEach(s=>document.getElementById('btn-jaw-'+s)?.classList.toggle('selected',j===s));setCreatorCameraFocus('face');syncCreator3D();}
@@ -8097,17 +8269,42 @@
     function playMagnetClinkSound(count=1){
       if(!audioCtx || soundMuted) return;
       const now = audioCtx.currentTime;
-      const baseF = 1150 + Math.min(5, count) * 180;
-      [baseF, baseF * 1.48, baseF * 2.15].forEach((freq, idx) => {
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = idx === 0 ? 'triangle' : 'sine';
-        o.frequency.setValueAtTime(freq, now + idx * 0.018);
-        o.frequency.exponentialRampToValueAtTime(freq * 0.92, now + 0.16);
-        g.gain.setValueAtTime((idx === 0 ? 0.16 : 0.08) * masterVolume * sfxVolume, now + idx * 0.018);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18 + idx * 0.03);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(now + idx * 0.018); o.stop(now + 0.22 + idx * 0.03);
-      });
+      const vol = masterVolume * sfxVolume;
+      // Realistic metal-on-neodymium strike: crisp filtered click transient + inharmonic steel ring + secondary rattle
+      const strikeAt = (t0, amp, pitchShift) => {
+        // 1. Short metallic impact noise burst (22ms)
+        const nLen = Math.floor(audioCtx.sampleRate * 0.024);
+        const nBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+        const ch = nBuf.getChannelData(0);
+        for(let i = 0; i < nLen; i++){
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.28));
+        }
+        const nSrc = audioCtx.createBufferSource(); nSrc.buffer = nBuf;
+        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(3800 * pitchShift, t0); bp.Q.setValueAtTime(2.6, t0);
+        const ng = audioCtx.createGain(); ng.gain.setValueAtTime(0.42 * amp * vol, t0); ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.024);
+        nSrc.connect(bp); bp.connect(ng); ng.connect(audioCtx.destination);
+        nSrc.start(t0);
+        // 2. Inharmonic steel modal ring partials (true metallic "tink-clink" timbre!)
+        const modes = [
+          [2140 * pitchShift, 0.14, 0.13],
+          [3485 * pitchShift, 0.11, 0.10],
+          [4920 * pitchShift, 0.075, 0.075],
+          [6410 * pitchShift, 0.045, 0.055]
+        ];
+        modes.forEach(([freq, gainAmt, dec]) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(gainAmt * amp * vol, t0);
+          g.gain.exponentialRampToValueAtTime(0.0006, t0 + dec);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t0); o.stop(t0 + dec + 0.01);
+        });
+      };
+      const ps = 0.94 + Math.min(5, count) * 0.05 + (Math.random() - 0.5) * 0.06;
+      strikeAt(now, 1.0, ps);
+      // Secondary damped iron settle clank 46ms later
+      strikeAt(now + 0.046, 0.42, ps * 0.88);
     }
     function playDigSound(scratched){if(!audioCtx||soundMuted)return;const now=audioCtx.currentTime;(scratched?[880,620]:[523.25,659.25,783.99]).forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=scratched?'sawtooth':'triangle';o.frequency.setValueAtTime(f,now+i*0.06);g.gain.setValueAtTime(0.12*masterVolume*sfxVolume,now+i*0.06);g.gain.exponentialRampToValueAtTime(0.001,now+i*0.06+0.25);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*0.06);o.stop(now+i*0.06+0.27);});}
 
@@ -13812,8 +14009,23 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
     }
 
     function forgeRandomWaterItem(rid, rand){
-      if(rand() < 0.35){
+      if(rand() < 0.44){
         return WATER_MAGNET_LOOT[Math.floor(rand() * WATER_MAGNET_LOOT.length)];
+      }
+      // 9% chance to roll an authentic Waterway Cache or Locked Waterway Chest matching dug caches!
+      if(rand() < 0.09){
+        const boxTmpl = INTRICATE_CACHE_BOXES[Math.floor(rand() * INTRICATE_CACHE_BOXES.length)];
+        const isL = !!boxTmpl.isLocked;
+        return {
+          name: `Submerged ${boxTmpl.name}`,
+          shape: isL ? 'locked' : 'cache',
+          isCache: !isL, isLocked: isL, boxStyle: boxTmpl.boxStyle || 'riveted',
+          metal: boxTmpl.metal || 'gold',
+          value: isL ? 720 : 280,
+          pullReq: isL ? (240 + Math.floor(rand() * 1200)) : (130 + Math.floor(rand() * 320)),
+          magXP: isL ? 55 : 40, magRep: isL ? 5 : 4,
+          flavor: isL ? 'a locked metal waterway strongbox — pick the lock in Storage!' : 'a sealed waterway cache box packed with lost items — open it in Storage!'
+        };
       }
       const nouns = WATER_REGIONAL_NOUNS[rid] || WATER_REGIONAL_NOUNS.park;
       const baseNoun = nouns[Math.floor(rand() * nouns.length)];
@@ -13866,50 +14078,122 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       };
     }
 
-    // Build Distinct 3D Model for Every Shop Magnet Tier (used in both Overworld & 3D Mini-Game!)
+    // Procedural Brushed Machined Steel Texture + Braided Rope Weave Texture for Realistic Magnets & Ropes
+    function createBrushedMetalTex(){
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#c8d2dc'; ctx.fillRect(0, 0, 256, 256);
+      for(let y = 0; y < 256; y += 2){
+        const v = 180 + Math.floor(Math.sin(y * 0.7) * 18 + (Math.random() - 0.5) * 28);
+        ctx.fillStyle = `rgb(${v},${v+4},${v+9})`;
+        ctx.fillRect(0, y, 256, 1.6);
+      }
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const _braidRopeTexCache = new Map();
+    function getBraidedRopeMaps(hexCol){
+      if(_braidRopeTexCache.has(hexCol)) return _braidRopeTexCache.get(hexCol);
+      const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+      const ctx = c.getContext('2d');
+      const bc = document.createElement('canvas'); bc.width = 128; bc.height = 256;
+      const bctx = bc.getContext('2d');
+      const col = new THREE.Color(hexCol);
+      const light = '#' + col.clone().lerp(new THREE.Color(0xffffff), 0.25).getHexString();
+      const dark  = '#' + col.clone().multiplyScalar(0.55).getHexString();
+      const mid   = '#' + col.getHexString();
+      ctx.fillStyle = dark; ctx.fillRect(0, 0, 128, 256);
+      bctx.fillStyle = '#303030'; bctx.fillRect(0, 0, 128, 256);
+      // Crisscrossing diamond kernmantle braided strands!
+      for(let y = -128; y < 384; y += 24){
+        ctx.strokeStyle = mid; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y + 64); ctx.stroke();
+        ctx.strokeStyle = light; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y + 64); ctx.stroke();
+        ctx.strokeStyle = mid; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(0, y + 64); ctx.stroke();
+        ctx.strokeStyle = light; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(0, y + 64); ctx.stroke();
+
+        bctx.strokeStyle = '#d8d8d8'; bctx.lineWidth = 9;
+        bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(128, y + 64); bctx.stroke();
+        bctx.beginPath(); bctx.moveTo(128, y); bctx.lineTo(0, y + 64); bctx.stroke();
+      }
+      const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 18); map.colorSpace = THREE.SRGBColorSpace;
+      const bump = new THREE.CanvasTexture(bc); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(2, 18);
+      const res = { map, bump };
+      _braidRopeTexCache.set(hexCol, res);
+      return res;
+    }
+    const BRUSHED_STEEL_TEX = createBrushedMetalTex();
+
+    // Realistic CNC-Machined Fishing Magnet Models (Recessed Neodymium Face, Steel Cup, Threaded Eye-Bolt, Hex Nut & Bumper)
     function buildMagnetModel3D(magObj, scaleMult=1.0){
       const grp = new THREE.Group();
       const v = (magObj && magObj.vis) || { style:'single_disc', bodyHex:0xdbe4ee, accentHex:0xfacc15, scale:1.0 };
-      const bodyM = new THREE.MeshStandardMaterial({ color: v.bodyHex, metalness: 0.88, roughness: 0.20 });
-      const accM  = new THREE.MeshStandardMaterial({ color: v.accentHex, metalness: 0.80, roughness: 0.26 });
-      const steelM = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+      const cupMat = new THREE.MeshStandardMaterial({ map: BRUSHED_STEEL_TEX, color: v.bodyHex, metalness: 0.90, roughness: 0.22 });
+      const neoMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.34 });
+      const accMat = new THREE.MeshStandardMaterial({ color: v.accentHex, metalness: 0.52, roughness: 0.32 });
+      const boltMat = new THREE.MeshStandardMaterial({ map: BRUSHED_STEEL_TEX, color: 0xe2e8f0, metalness: 0.94, roughness: 0.16 });
       const s = (v.scale || 1.0) * scaleMult;
       grp.scale.setScalar(s);
 
+      const addEyeBolt = (yTop) => {
+        // Washer + Hex Nut + Threaded Stud + Forged Stainless Eye Ring
+        const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), boltMat); washer.position.y = yTop + 0.01; grp.add(washer);
+        const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.055, 6), boltMat); nut.position.y = yTop + 0.048; grp.add(nut);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.09, 12), boltMat); stem.position.y = yTop + 0.095; grp.add(stem);
+        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.030, 10, 20), boltMat); eye.position.y = yTop + 0.21; grp.add(eye);
+      };
+
       if(v.style === 'double_disc'){
-        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.18, 22), bodyM));
-        const ringT = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 8, 20), accM); ringT.rotation.x = Math.PI / 2; ringT.position.y = 0.09; grp.add(ringT);
-        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.032, 8, 16), steelM); eye.position.set(0, 0.15, 0); grp.add(eye);
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.19, 28), cupMat));
+        // Recessed dark neodymium faces on both top and bottom + protective red bumper collar
+        const neoF = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.202, 24), neoMat); grp.add(neoF);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.385, 0.028, 10, 28), accMat); rim.rotation.x = Math.PI / 2; grp.add(rim);
+        addEyeBolt(0.095);
       } else if(v.style === 'cyl_360'){
-        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.36, 20), bodyM));
-        const flg = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 20), accM); flg.position.y = 0.14; grp.add(flg);
-        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 8, 16), steelM); eye.position.y = 0.24; grp.add(eye);
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.38, 28), cupMat));
+        const neoCore = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.24, 28), neoMat); grp.add(neoCore);
+        const flgT = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.31, 0.055, 28), accMat); flgT.position.y = 0.17; grp.add(flgT);
+        const flgB = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.33, 0.055, 28), accMat); flgB.position.y = -0.17; grp.add(flgB);
+        addEyeBolt(0.195);
       } else if(v.style === 'armored_cyl'){
-        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.42, 22), bodyM));
-        [-0.14, 0.14].forEach(ry => {
-          const band = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.032, 8, 22), accM); band.rotation.x = Math.PI / 2; band.position.y = ry; grp.add(band);
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.44, 28), cupMat));
+        const neoCore = new THREE.Mesh(new THREE.CylinderGeometry(0.322, 0.322, 0.28, 28), neoMat); grp.add(neoCore);
+        [-0.16, 0.16].forEach(ry => {
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.030, 10, 28), accMat); band.rotation.x = Math.PI / 2; band.position.y = ry; grp.add(band);
         });
-        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.038, 8, 16), accM); eye.position.y = 0.28; grp.add(eye);
+        addEyeBolt(0.22);
       } else if(v.style === 'heavy_drum'){
-        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.50, 24), bodyM));
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.50, 28), cupMat));
         [-0.18, 0, 0.18].forEach(ry => {
-          const band = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.028, 8, 24), accM); band.rotation.x = Math.PI / 2; band.position.y = ry; grp.add(band);
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.028, 10, 28), accMat); band.rotation.x = Math.PI / 2; band.position.y = ry; grp.add(band);
         });
-        const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 8, 18), accM); shackle.position.y = 0.34; grp.add(shackle);
+        const botFace = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.02, 24), neoMat); botFace.position.y = -0.252; grp.add(botFace);
+        addEyeBolt(0.25);
       } else if(v.style === 'octa_beast'){
-        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.48, 8), bodyM));
-        const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.12, 8), new THREE.MeshStandardMaterial({ color: v.accentHex, emissive: v.accentHex, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.2 }));
-        grp.add(glow);
-        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.042, 8, 18), steelM); eye.position.y = 0.32; grp.add(eye);
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.48, 8), cupMat));
+        const neoBand = new THREE.Mesh(new THREE.CylinderGeometry(0.382, 0.382, 0.22, 8), neoMat); grp.add(neoBand);
+        [-0.17, 0.17].forEach(ry => {
+          const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.05, 8), accMat); trim.position.y = ry; grp.add(trim);
+        });
+        addEyeBolt(0.24);
       } else if(v.style === 'mega_cube'){
-        grp.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), bodyM));
-        const cage = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.60, 0.60), new THREE.MeshStandardMaterial({ color: v.accentHex, wireframe: true }));
-        grp.add(cage);
-        const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), accM); shackle.position.y = 0.40; grp.add(shackle);
+        grp.add(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.54), cupMat));
+        const neoIn = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.40, 0.40), neoMat); grp.add(neoIn);
+        const neoIn2 = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.40, 0.56), neoMat); grp.add(neoIn2);
+        // Corner steel guard rails
+        [-0.27, 0.27].forEach(cx => [-0.27, 0.27].forEach(cz => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.58, 0.05), accMat); rail.position.set(cx, 0, cz); grp.add(rail);
+        }));
+        addEyeBolt(0.27);
       } else {
-        // Starter compact single-sided disc
-        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 20), bodyM));
-        const eye = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.030, 8, 14), accM); eye.position.y = 0.14; grp.add(eye);
+        // Starter compact single-sided CNC steel cup + recessed dark neodymium bottom disc
+        grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.33, 0.17, 26), cupMat));
+        const neoB = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 24), neoMat); neoB.position.y = -0.086; grp.add(neoB);
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.018, 8, 26), accMat); collar.rotation.x = Math.PI / 2; collar.position.y = 0.06; grp.add(collar);
+        addEyeBolt(0.085);
       }
       return grp;
     }
@@ -14336,7 +14620,8 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
       const tmpl = targetObj.tmpl;
       const regLvl = Math.max(1, (currentRegion && currentRegion.reqLvl) || 1);
       const regScale = 1 + (regLvl - 1) * 0.14;
-      const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.3), 0);
+      const minRarIdx = tmpl.isLocked ? Math.max(0, RARITIES.findIndex(r => r.id === 'legendary')) : (tmpl.isCache ? 1 : 0);
+      const rar = rollRarity(getEffSkill('luck') + Math.floor(magnetLevel * 0.3), minRarIdx);
       const rRank = RARITY_RANK[rar.id] || 1;
       const scaledBase = Math.max(4, Math.round(tmpl.value * regScale));
       const val = Math.max(4, Math.round(scaledBase * rar.mult));
@@ -14348,12 +14633,12 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
         uid, name: displayName, shape: tmpl.shape, metal: tmpl.metal,
         value: scaledBase, finalValue: val, baseValue: scaledBase,
         rarity: rar.id, rolledRarity: rar.id, cleaned: true,
-        isRelic: !tmpl.isLocked, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
+        isRelic: !tmpl.isLocked && !tmpl.isCache, isCache: !!tmpl.isCache, isLocked: !!tmpl.isLocked, boxStyle: tmpl.boxStyle || undefined,
         isWaterFind: true, plateMeta,
         weight: Math.max(1, Math.round(tmpl.pullReq / 250)),
         depth: Math.round((5 + Math.random() * 14) * 10) / 10,
         region: `${currentRegion.name} (Waterway)`, foundAt: nowStr,
-        _magXP: Math.max(15, Math.min(45, tmpl.magXP || 22)),
+        _magXP: Math.max(15, Math.min(55, tmpl.magXP || 22)),
         _magRep: Math.max(1, Math.min(6, Math.round(0.8 + rRank * 0.35)))
       };
       baseItem.traits = generateVisualTraits(baseItem);
@@ -14400,22 +14685,28 @@ function buildWearableArtisanDetails3D(g, item, shape, baseMeshes) {
 
       mgMagnet = new THREE.Group();
       mgMagnet.add(buildMagnetModel3D(equippedMagnet, 1.0));
-      // Shackle connector matching equipped rope tier
+      // Realistic Steel Locking Carabiner + Whipped Eye-Splice Knot connecting Rope to Magnet Eye-Bolt!
       const rVis = (equippedRope && equippedRope.vis) || { hex: 0xf97316, rad: 0.02, shackleHex: 0x94a3b8 };
-      const shackleMesh = new THREE.Mesh(
-        new THREE.TorusGeometry(0.085, 0.022, 8, 14),
-        new THREE.MeshStandardMaterial({ color: rVis.shackleHex || 0x94a3b8, metalness: 0.88, roughness: 0.22 })
-      );
-      shackleMesh.position.y = 0.34;
-      mgMagnet.add(shackleMesh);
+      const carabinerMat = new THREE.MeshStandardMaterial({ map: BRUSHED_STEEL_TEX, color: rVis.shackleHex || 0xdbe4ee, metalness: 0.92, roughness: 0.18 });
+      const carabiner = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 10, 18), carabinerMat);
+      carabiner.scale.set(0.72, 1.35, 1.0); carabiner.position.y = 0.44;
+      mgMagnet.add(carabiner);
+      const knotSleeve = new THREE.Mesh(new THREE.CylinderGeometry(rVis.rad * 1.9, rVis.rad * 2.1, 0.18, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 }));
+      knotSleeve.position.y = 0.64;
+      mgMagnet.add(knotSleeve);
       mgAttachedGroup = new THREE.Group();
       mgMagnet.add(mgAttachedGroup);
       mgScene.add(mgMagnet);
 
-      // 3D Cylindrical Rope Mesh whose thickness & color visually match the equipped shop rope!
-      const ropeMeshMat = new THREE.MeshStandardMaterial({ color: rVis.hex, roughness: 0.78, metalness: equippedRope.id === 'rope_abyss130' ? 0.55 : 0.08 });
-      mgRope = new THREE.Mesh(new THREE.CylinderGeometry(rVis.rad, rVis.rad, 7.2, 10), ropeMeshMat);
-      mgRope.position.set(0, 3.8, 0);
+      // Procedural Braided-Weave 3D Cylindrical Rope Mesh (realistic woven fiber + bump relief!)
+      const braidMaps = getBraidedRopeMaps(rVis.hex);
+      const ropeMeshMat = new THREE.MeshStandardMaterial({
+        map: braidMaps.map, bumpMap: braidMaps.bump, bumpScale: 0.035,
+        roughness: equippedRope.id === 'rope_abyss130' ? 0.35 : 0.82,
+        metalness: equippedRope.id === 'rope_abyss130' ? 0.62 : 0.04
+      });
+      mgRope = new THREE.Mesh(new THREE.CylinderGeometry(rVis.rad * 1.25, rVis.rad * 1.25, 7.2, 14), ropeMeshMat);
+      mgRope.position.set(0, 4.2, 0);
       mgScene.add(mgRope);
 
       const bCnt = 60, bPos = new Float32Array(bCnt * 3);
