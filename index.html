@@ -1340,26 +1340,7 @@
   </div>
 
   <script>
-    // --- ONE-TIME FORCED FULL WIPE FOR v4.0.3 (REQUIRED FOR AREA BOUNDARIES; PRESERVES ALL SAVES AFTERWARDS!) ---
-    const WIPE_V403_FLAG = 'rh_wipe_v4_0_5_full_reset_done';
-    if (!localStorage.getItem(WIPE_V403_FLAG)) {
-      [
-        'relic_hunter_v28_talo_save', 'relic_hunter_v28_save', 'rh_persistent_save_backup_v3',
-        'relic_hunter_talo_lb_cache', 'rh_talo_player_session', 'rh_talo_player_id',
-        'rh_talo_alias_id', 'rh_talo_save_id', 'rh_account_email', 'rh_submitted_uids',
-        'rh_talo_lb_name', 'rh_pawn_consignment_v29', 'rh_pawn_commissions_v29',
-        'rh_keybinds', 'rh_custom_midi_v29', 'rh_feedback_history_v1'
-      ].forEach(k => localStorage.removeItem(k));
-      Object.keys(localStorage).forEach(k => {
-        if (k.startsWith('rh_locked_username_') || k.startsWith('rh_save_user_') || k.startsWith('rh_wipe_')) {
-          localStorage.removeItem(k);
-        }
-      });
-      localStorage.setItem('rh_wipe_v38_0_full_reset_done', '1');
-      localStorage.setItem('rh_wipe_v38_10_full_reset_done', '1');
-      localStorage.setItem('rh_wipe_v4_0_0_full_reset_done', '1');
-      localStorage.setItem(WIPE_V403_FLAG, '1');
-    }
+    // --- SAVES PRESERVED (NO WIPE) ---
 
     // --- CONFIG & CONSTANTS ---
     const GAME_VERSION = '4.0.5';
@@ -7250,7 +7231,7 @@
         const bioM = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.95, roughness: 0.2 });
         const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), bioM); node.position.set(0, 0.095, -0.125); head.add(node);
         [-0.055, 0.055].forEach(ax => {
-          const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.008, 0.14, 8), sMat);
+          const ant = mkBlended(new THREE.CylinderGeometry(0.004, 0.008, 0.14, 8), sMat, 0.78, 1.04);
           ant.position.set(ax, 0.22, -0.02); ant.rotation.z = ax < 0 ? 0.34 : -0.34; head.add(ant);
           const tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), bioM);
           tip.position.set(ax * 1.65, 0.285, -0.02); head.add(tip);
@@ -7263,7 +7244,7 @@
         // Sculpted pointed ears protruding cleanly through sides of head
         const eLen = race === 'elf' ? 0.135 : (race === 'troll' ? 0.155 : 0.095);
         [-1, 1].forEach(side => {
-          const pEar = new THREE.Mesh(new THREE.ConeGeometry(0.024 * earScale, eLen * earScale, 8), sMat);
+          const pEar = mkBlended(new THREE.ConeGeometry(0.024 * earScale, eLen * earScale, 8), sMat, 0.78, 1.04);
           pEar.position.set(side * (0.128 + eLen * 0.32), 0.012 + (race === 'elf' ? 0.025 : 0.008), 0.008);
           pEar.rotation.set(0.18, side * 0.32, -side * (race === 'elf' ? 1.18 : 1.32));
           head.add(pEar);
@@ -7619,15 +7600,28 @@
       crRenderer.render(crScene, crCam);
     }
     function openCharacterCreator(){
-      document.getElementById('title-menu').style.display='none';
-      document.getElementById('creator-panel').style.display='flex';
-      accountEmail=''; taloPlayerId=''; playerProfile.name='';
-      document.getElementById('creator-email-input').value='';
-      document.getElementById('char-name-input').value='';
-      document.getElementById('name-lock-status').innerHTML='';
-      setCreatorCameraFocus('full');
-      renderAllSwatches();
-      requestAnimationFrame(()=>{ initCreator3D(); syncCreator3D(); setTimeout(()=>{ if(typeof handleViewportResize==='function') handleViewportResize(); }, 80); });
+      try{
+        const tm = document.getElementById('title-menu');
+        const lp = document.getElementById('login-panel');
+        const cp = document.getElementById('creator-panel');
+        if(tm) tm.style.display='none';
+        if(lp) lp.style.display='none';
+        if(cp){ cp.classList.remove('photo-mode'); cp.style.display='flex'; }
+        accountEmail=''; taloPlayerId=''; playerProfile.name='';
+        const emIn = document.getElementById('creator-email-input'); if(emIn) emIn.value='';
+        const nmIn = document.getElementById('char-name-input'); if(nmIn) nmIn.value='';
+        const stEl = document.getElementById('name-lock-status'); if(stEl) stEl.innerHTML='';
+        ['human','elf','dwarf','troll','alien','orc'].forEach(k => document.getElementById('btn-race-'+k)?.classList.toggle('selected', k === (playerProfile.race || 'human')));
+        setCreatorCameraFocus('full');
+        renderAllSwatches();
+        requestAnimationFrame(()=>{
+          try{ initCreator3D(); syncCreator3D(); }catch(err){ console.error('Creator3D init error:', err); }
+          setTimeout(()=>{ try{ if(typeof handleViewportResize==='function') handleViewportResize(); }catch(e){} }, 80);
+        });
+      }catch(err){
+        console.error('openCharacterCreator error:', err);
+        alert('Character Creator error: ' + (err && err.message ? err.message : err));
+      }
     }
     function backToTitleMenu(){
       const p = document.getElementById('creator-panel');
